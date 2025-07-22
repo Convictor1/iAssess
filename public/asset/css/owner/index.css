@@ -1,0 +1,82 @@
+/* ================================ */
+/* OWNER DASHBOARD - MAIN CSS INDEX */
+/* ================================ */
+
+/* Import all modular CSS files */
+@import 'variables.css';
+@import 'base.css';
+@import 'header.css';
+@import 'sidebar.css';
+@import 'appointments.css';
+@import 'transactions.css';
+@import 'properties.css';
+@import 'documents.css';
+@import 'dashboard.css';
+@import 'profile.css';
+@import 'notifications.css';
+
+/* Global Reset and Box Sizing */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Smooth Scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Focus Styles for Accessibility */
+:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+/* Print Styles */
+@media print {
+    .header,
+    .sidebar,
+    .bottom-nav,
+    .modal,
+    .notification-panel {
+        display: none !important;
+    }
+    
+    .main-content {
+        grid-area: unset;
+        padding: 0;
+    }
+    
+    .dashboard-container {
+        display: block;
+    }
+    
+    body {
+        background: white !important;
+        color: black !important;
+    }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+    :root {
+        --border-color: #000000;
+        --text-secondary: #000000;
+        --text-muted: #333333;
+    }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+} 

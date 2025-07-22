@@ -1,0 +1,964 @@
+/* Property Owner Dashboard - Custom CSS */
+
+/* ============================================
+   CSS VARIABLES - Modern Design System
+   ============================================ */
+:root {
+    /* Primary Colors - Property Owner Theme */
+    --owner-primary: #2563EB;      /* Primary Blue */
+    --owner-primary-hover: #1D4ED8;
+    --owner-primary-light: #EBF8FF;
+    --owner-primary-dark: #1E3A8A;
+    
+    /* Secondary Colors */
+    --owner-secondary: #64748B;    /* Slate Gray */
+    --owner-secondary-hover: #475569;
+    --owner-secondary-light: #F8FAFC;
+    
+    /* Status Colors */
+    --owner-success: #059669;      /* Green */
+    --owner-success-hover: #047857;
+    --owner-success-light: #ECFDF5;
+    
+    --owner-warning: #D97706;      /* Orange */
+    --owner-warning-hover: #B45309;
+    --owner-warning-light: #FFFBEB;
+    
+    --owner-danger: #DC2626;       /* Red */
+    --owner-danger-hover: #B91C1C;
+    --owner-danger-light: #FEF2F2;
+    
+    --owner-info: #0891B2;         /* Teal */
+    --owner-info-hover: #0E7490;
+    --owner-info-light: #F0FDFA;
+    
+    /* Neutral Colors */
+    --owner-white: #FFFFFF;
+    --owner-black: #111827;
+    --owner-gray-50: #F9FAFB;
+    --owner-gray-100: #F3F4F6;
+    --owner-gray-200: #E5E7EB;
+    --owner-gray-300: #D1D5DB;
+    --owner-gray-400: #9CA3AF;
+    --owner-gray-500: #6B7280;
+    --owner-gray-600: #4B5563;
+    --owner-gray-700: #374151;
+    --owner-gray-800: #1F2937;
+    --owner-gray-900: #111827;
+    
+    /* Background Colors */
+    --owner-bg-primary: #FFFFFF;
+    --owner-bg-secondary: #F9FAFB;
+    --owner-bg-tertiary: #F3F4F6;
+    
+    /* Border Colors */
+    --owner-border: #E5E7EB;
+    --owner-border-focus: #2563EB;
+    
+    /* Shadow Variables */
+    --owner-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --owner-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --owner-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --owner-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    
+    /* Animation Variables */
+    --owner-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --owner-transition-fast: all 0.15s ease-in-out;
+}
+
+/* Dark Theme Variables */
+[data-theme="dark"] {
+    --owner-primary: #3B82F6;
+    --owner-primary-hover: #2563EB;
+    --owner-primary-light: #1E3A8A;
+    
+    --owner-bg-primary: #1F2937;
+    --owner-bg-secondary: #111827;
+    --owner-bg-tertiary: #374151;
+    
+    --owner-white: #111827;
+    --owner-black: #F9FAFB;
+    
+    --owner-border: #374151;
+    --owner-border-focus: #3B82F6;
+}
+
+/* ============================================
+   BUTTON SYSTEM - Modern & Accessible
+   ============================================ */
+
+/* Base Button Styles */
+.owner-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--owner-transition);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    outline: none;
+    min-height: 2.5rem;
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.owner-btn:focus {
+    outline: 2px solid var(--owner-border-focus);
+    outline-offset: 2px;
+}
+
+.owner-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Button Sizes */
+.owner-btn-xs {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    min-height: 1.75rem;
+    border-radius: 0.375rem;
+}
+
+.owner-btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    min-height: 2rem;
+    border-radius: 0.375rem;
+}
+
+.owner-btn-md {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    min-height: 2.5rem;
+}
+
+.owner-btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    min-height: 3rem;
+    border-radius: 0.75rem;
+}
+
+.owner-btn-xl {
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+    min-height: 3.5rem;
+    border-radius: 0.75rem;
+}
+
+/* Primary Button */
+.owner-btn-primary {
+    background: var(--owner-primary);
+    color: var(--owner-white);
+    border-color: var(--owner-primary);
+}
+
+.owner-btn-primary:hover {
+    background: var(--owner-primary-hover);
+    border-color: var(--owner-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+.owner-btn-primary:active {
+    transform: translateY(0);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+/* Secondary Button */
+.owner-btn-secondary {
+    background: var(--owner-secondary);
+    color: var(--owner-white);
+    border-color: var(--owner-secondary);
+}
+
+.owner-btn-secondary:hover {
+    background: var(--owner-secondary-hover);
+    border-color: var(--owner-secondary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Success Button */
+.owner-btn-success {
+    background: var(--owner-success);
+    color: var(--owner-white);
+    border-color: var(--owner-success);
+}
+
+.owner-btn-success:hover {
+    background: var(--owner-success-hover);
+    border-color: var(--owner-success-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Warning Button */
+.owner-btn-warning {
+    background: var(--owner-warning);
+    color: var(--owner-white);
+    border-color: var(--owner-warning);
+}
+
+.owner-btn-warning:hover {
+    background: var(--owner-warning-hover);
+    border-color: var(--owner-warning-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Danger Button */
+.owner-btn-danger {
+    background: var(--owner-danger);
+    color: var(--owner-white);
+    border-color: var(--owner-danger);
+}
+
+.owner-btn-danger:hover {
+    background: var(--owner-danger-hover);
+    border-color: var(--owner-danger-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Info Button */
+.owner-btn-info {
+    background: var(--owner-info);
+    color: var(--owner-white);
+    border-color: var(--owner-info);
+}
+
+.owner-btn-info:hover {
+    background: var(--owner-info-hover);
+    border-color: var(--owner-info-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Light Button */
+.owner-btn-light {
+    background: var(--owner-bg-primary);
+    color: var(--owner-gray-700);
+    border-color: var(--owner-border);
+}
+
+.owner-btn-light:hover {
+    background: var(--owner-gray-50);
+    border-color: var(--owner-gray-300);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Outline Button Variants */
+.owner-btn-outline-primary {
+    background: transparent;
+    color: var(--owner-primary);
+    border-color: var(--owner-primary);
+}
+
+.owner-btn-outline-primary:hover {
+    background: var(--owner-primary);
+    color: var(--owner-white);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+.owner-btn-outline-secondary {
+    background: transparent;
+    color: var(--owner-secondary);
+    border-color: var(--owner-secondary);
+}
+
+.owner-btn-outline-secondary:hover {
+    background: var(--owner-secondary);
+    color: var(--owner-white);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+.owner-btn-outline-success {
+    background: transparent;
+    color: var(--owner-success);
+    border-color: var(--owner-success);
+}
+
+.owner-btn-outline-success:hover {
+    background: var(--owner-success);
+    color: var(--owner-white);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+.owner-btn-outline-warning {
+    background: transparent;
+    color: var(--owner-warning);
+    border-color: var(--owner-warning);
+}
+
+.owner-btn-outline-warning:hover {
+    background: var(--owner-warning);
+    color: var(--owner-white);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+.owner-btn-outline-danger {
+    background: transparent;
+    color: var(--owner-danger);
+    border-color: var(--owner-danger);
+}
+
+.owner-btn-outline-danger:hover {
+    background: var(--owner-danger);
+    color: var(--owner-white);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+.owner-btn-outline-info {
+    background: transparent;
+    color: var(--owner-info);
+    border-color: var(--owner-info);
+}
+
+.owner-btn-outline-info:hover {
+    background: var(--owner-info);
+    color: var(--owner-white);
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md);
+}
+
+/* Button Groups */
+.owner-btn-group {
+    display: inline-flex;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.owner-btn-group .owner-btn {
+    border-radius: 0;
+    margin: 0;
+    border-right: none;
+    box-shadow: none;
+}
+
+.owner-btn-group .owner-btn:first-child {
+    border-top-left-radius: 0.5rem;
+    border-bottom-left-radius: 0.5rem;
+}
+
+.owner-btn-group .owner-btn:last-child {
+    border-top-right-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    border-right: 1px solid;
+}
+
+.owner-btn-group .owner-btn:not(:first-child):not(:last-child) {
+    border-radius: 0;
+}
+
+/* ============================================
+   COMPONENT-SPECIFIC STYLES
+   ============================================ */
+
+/* Override Bootstrap buttons with custom styles */
+.btn.btn-primary, .btn-primary {
+    background: var(--owner-primary) !important;
+    border-color: var(--owner-primary) !important;
+    color: var(--owner-white) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-primary:hover, .btn-primary:hover {
+    background: var(--owner-primary-hover) !important;
+    border-color: var(--owner-primary-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-secondary, .btn-secondary {
+    background: var(--owner-secondary) !important;
+    border-color: var(--owner-secondary) !important;
+    color: var(--owner-white) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-secondary:hover, .btn-secondary:hover {
+    background: var(--owner-secondary-hover) !important;
+    border-color: var(--owner-secondary-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-success, .btn-success {
+    background: var(--owner-success) !important;
+    border-color: var(--owner-success) !important;
+    color: var(--owner-white) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-success:hover, .btn-success:hover {
+    background: var(--owner-success-hover) !important;
+    border-color: var(--owner-success-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-warning, .btn-warning {
+    background: var(--owner-warning) !important;
+    border-color: var(--owner-warning) !important;
+    color: var(--owner-white) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-warning:hover, .btn-warning:hover {
+    background: var(--owner-warning-hover) !important;
+    border-color: var(--owner-warning-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-danger, .btn-danger {
+    background: var(--owner-danger) !important;
+    border-color: var(--owner-danger) !important;
+    color: var(--owner-white) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-danger:hover, .btn-danger:hover {
+    background: var(--owner-danger-hover) !important;
+    border-color: var(--owner-danger-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-info, .btn-info {
+    background: var(--owner-info) !important;
+    border-color: var(--owner-info) !important;
+    color: var(--owner-white) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-info:hover, .btn-info:hover {
+    background: var(--owner-info-hover) !important;
+    border-color: var(--owner-info-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-light, .btn-light {
+    background: var(--owner-bg-primary) !important;
+    border-color: var(--owner-border) !important;
+    color: var(--owner-gray-700) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-light:hover, .btn-light:hover {
+    background: var(--owner-gray-50) !important;
+    border-color: var(--owner-gray-300) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+/* Outline Buttons */
+.btn.btn-outline-primary, .btn-outline-primary {
+    background: transparent !important;
+    border-color: var(--owner-primary) !important;
+    color: var(--owner-primary) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-outline-primary:hover, .btn-outline-primary:hover {
+    background: var(--owner-primary) !important;
+    color: var(--owner-white) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-outline-secondary, .btn-outline-secondary {
+    background: transparent !important;
+    border-color: var(--owner-secondary) !important;
+    color: var(--owner-secondary) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-outline-secondary:hover, .btn-outline-secondary:hover {
+    background: var(--owner-secondary) !important;
+    color: var(--owner-white) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-outline-success, .btn-outline-success {
+    background: transparent !important;
+    border-color: var(--owner-success) !important;
+    color: var(--owner-success) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-outline-success:hover, .btn-outline-success:hover {
+    background: var(--owner-success) !important;
+    color: var(--owner-white) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-outline-warning, .btn-outline-warning {
+    background: transparent !important;
+    border-color: var(--owner-warning) !important;
+    color: var(--owner-warning) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-outline-warning:hover, .btn-outline-warning:hover {
+    background: var(--owner-warning) !important;
+    color: var(--owner-white) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-outline-danger, .btn-outline-danger {
+    background: transparent !important;
+    border-color: var(--owner-danger) !important;
+    color: var(--owner-danger) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-outline-danger:hover, .btn-outline-danger:hover {
+    background: var(--owner-danger) !important;
+    color: var(--owner-white) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn.btn-outline-info, .btn-outline-info {
+    background: transparent !important;
+    border-color: var(--owner-info) !important;
+    color: var(--owner-info) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: var(--owner-transition);
+    box-shadow: var(--owner-shadow-sm);
+}
+
+.btn.btn-outline-info:hover, .btn-outline-info:hover {
+    background: var(--owner-info) !important;
+    color: var(--owner-white) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+/* Button Sizes */
+.btn.btn-sm, .btn-sm {
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.8125rem !important;
+    min-height: 2rem;
+    border-radius: 0.375rem !important;
+}
+
+.btn.btn-lg, .btn-lg {
+    padding: 0.75rem 1.5rem !important;
+    font-size: 1rem !important;
+    min-height: 3rem;
+    border-radius: 0.75rem !important;
+}
+
+/* Button Groups */
+.btn-group .btn {
+    border-radius: 0 !important;
+    margin: 0;
+    border-right: none !important;
+    box-shadow: none !important;
+}
+
+.btn-group .btn:first-child {
+    border-top-left-radius: 0.5rem !important;
+    border-bottom-left-radius: 0.5rem !important;
+}
+
+.btn-group .btn:last-child {
+    border-top-right-radius: 0.5rem !important;
+    border-bottom-right-radius: 0.5rem !important;
+    border-right: 1px solid !important;
+}
+
+.btn-group {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: var(--owner-shadow-sm);
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 768px) {
+    .btn {
+        font-size: 0.8125rem !important;
+        padding: 0.5rem 1rem !important;
+    }
+    
+    .btn-group {
+        display: flex !important;
+        flex-direction: column;
+        border-radius: 0.5rem;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0 !important;
+        border-right: 1px solid !important;
+        border-bottom: none !important;
+    }
+    
+    .btn-group .btn:first-child {
+        border-top-left-radius: 0.5rem !important;
+        border-top-right-radius: 0.5rem !important;
+        border-bottom-left-radius: 0 !important;
+    }
+    
+    .btn-group .btn:last-child {
+        border-bottom-left-radius: 0.5rem !important;
+        border-bottom-right-radius: 0.5rem !important;
+        border-top-right-radius: 0 !important;
+        border-bottom: 1px solid !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .btn {
+        font-size: 0.75rem !important;
+        padding: 0.4375rem 0.875rem !important;
+        min-height: 2.25rem;
+    }
+    
+    .btn.btn-sm, .btn-sm {
+        padding: 0.3125rem 0.625rem !important;
+        font-size: 0.75rem !important;
+        min-height: 1.875rem;
+    }
+}
+
+/* ============================================
+   DARK THEME ADJUSTMENTS
+   ============================================ */
+
+[data-theme="dark"] .btn.btn-light, 
+[data-theme="dark"] .btn-light {
+    background: var(--owner-gray-800) !important;
+    color: var(--owner-gray-200) !important;
+    border-color: var(--owner-gray-600) !important;
+}
+
+[data-theme="dark"] .btn.btn-light:hover, 
+[data-theme="dark"] .btn-light:hover {
+    background: var(--owner-gray-700) !important;
+    border-color: var(--owner-gray-500) !important;
+}
+
+/* ============================================
+   ACCESSIBILITY ENHANCEMENTS
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none !important;
+    }
+    
+    .btn:hover {
+        transform: none !important;
+    }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+    .btn {
+        border-width: 2px !important;
+    }
+    
+    .btn:focus {
+        outline: 3px solid !important;
+        outline-offset: 3px !important;
+    }
+}
+
+/* Focus visible for keyboard navigation */
+.btn:focus-visible {
+    outline: 2px solid var(--owner-border-focus) !important;
+    outline-offset: 2px !important;
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+.btn-block {
+    width: 100% !important;
+    display: flex !important;
+}
+
+.btn-pill {
+    border-radius: 2rem !important;
+}
+
+.btn-square {
+    border-radius: 0 !important;
+}
+
+.btn-rounded {
+    border-radius: 0.375rem !important;
+}
+
+.btn-no-shadow {
+    box-shadow: none !important;
+}
+
+.btn-shadow {
+    box-shadow: var(--owner-shadow-md) !important;
+}
+
+.btn-shadow-lg {
+    box-shadow: var(--owner-shadow-lg) !important;
+}
+
+/* ============================================
+   DASHBOARD TABLE LAYOUT - SIMPLE & BORDERED
+   ============================================ */
+
+/* Dashboard Section */
+#dashboard {
+    padding: 20px;
+    background: white;
+}
+
+/* Stats Grid as Table */
+.stats-grid {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #000;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    display: table-cell;
+    border: 1px solid #000;
+    padding: 15px;
+    text-align: center;
+    vertical-align: top;
+    background: white;
+    width: 25%;
+}
+
+.stat-card:hover {
+    background: white;
+    transform: none;
+    box-shadow: none;
+}
+
+.stat-icon {
+    display: none; /* Remove icons */
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: bold;
+    color: black;
+    margin-bottom: 5px;
+    background: none;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: black;
+    font-weight: normal;
+    margin-bottom: 5px;
+}
+
+.stat-change {
+    font-size: 12px;
+    color: black;
+}
+
+.stat-change i {
+    display: none; /* Remove icons */
+}
+
+.stat-change.positive,
+.stat-change.negative {
+    color: black;
+}
+
+/* Recent Activity as Table */
+.recent-activity {
+    background: white;
+    border: 2px solid #000;
+    padding: 0;
+}
+
+.recent-activity h4 {
+    margin: 0;
+    padding: 10px 15px;
+    border-bottom: 1px solid #000;
+    background: white;
+    color: black;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.recent-activity h4 i {
+    display: none; /* Remove icons */
+}
+
+.activity-item {
+    display: table-row;
+    border-bottom: 1px solid #000;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    display: none; /* Remove icons */
+}
+
+.activity-content {
+    display: table-cell;
+    padding: 10px 15px;
+    border: none;
+}
+
+.activity-title {
+    font-weight: bold;
+    color: black;
+    margin-bottom: 3px;
+}
+
+.activity-time {
+    color: black;
+    font-size: 12px;
+}
+
+/* Remove all colors and styling from dashboard elements */
+#dashboard .stats-grid::before,
+#dashboard .stats-grid::after,
+#dashboard .stat-card::before,
+#dashboard .stat-card::after {
+    display: none;
+}
+
+/* Override any existing styles */
+#dashboard * {
+    background-image: none !important;
+    background-gradient: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* Responsive Table Layout */
+@media (max-width: 768px) {
+    .stats-grid {
+        display: table;
+        width: 100%;
+    }
+    
+    .stat-card {
+        display: table-row;
+        width: 100%;
+        border-bottom: 1px solid #000;
+        border-right: none;
+        border-left: none;
+    }
+    
+    .stat-card:first-child {
+        border-top: none;
+    }
+    
+    .stat-card:last-child {
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        border: 1px solid #000;
+    }
+    
+    .stat-card {
+        padding: 10px;
+    }
+    
+    .stat-number {
+        font-size: 20px;
+    }
+    
+    .stat-label {
+        font-size: 13px;
+    }
+    
+    .stat-change {
+        font-size: 11px;
+    }
+} 

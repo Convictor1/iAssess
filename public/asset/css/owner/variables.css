@@ -1,0 +1,279 @@
+/* ================================ */
+/* CSS CUSTOM PROPERTIES */
+/* ================================ */
+
+/* StarAdmin Color Palette - Light Theme */
+:root {
+    /* Primary Brand Colors - StarAdmin Blue */
+    --primary-blue: #5A6ACF;
+    --primary-blue-light: #7C8DE8;
+    --primary-blue-dark: #4A5BC0;
+    --primary-blue-50: #F0F2FF;
+    --primary-blue-100: #E1E5FF;
+    --primary-blue-200: #C3CAFF;
+    --primary-blue-300: #A5B0FF;
+    --primary-blue-400: #8796FF;
+    --primary-blue-500: #697CFF;
+    --primary-blue-600: #5A6ACF;
+    --primary-blue-700: #4A5BC0;
+    --primary-blue-800: #3A4BB0;
+    --primary-blue-900: #2A3BA0;
+
+    /* Accent Colors - StarAdmin Theme */
+    --accent-green: #00D25B;      /* Success/Approved */
+    --accent-green-light: #00E676;
+    --accent-green-dark: #00C04A;
+    --accent-orange: #FF6B35;     /* Warning/Pending */
+    --accent-orange-light: #FF8A5C;
+    --accent-orange-dark: #E55A2B;
+    --accent-red: #FF4747;        /* Error/Rejected */
+    --accent-red-light: #FF6B6B;
+    --accent-red-dark: #E63939;
+    --accent-purple: #8B5CF6;     /* Premium/Featured */
+    --accent-purple-light: #A78BFA;
+    --accent-purple-dark: #7C3AED;
+    --accent-teal: #06B6D4;       /* Info/Documents */
+    --accent-teal-light: #22D3EE;
+    --accent-teal-dark: #0891B2;
+
+    /* Neutral Colors - StarAdmin Grays */
+    --neutral-50: #F8F9FA;
+    --neutral-100: #F1F3F4;
+    --neutral-200: #E8EAED;
+    --neutral-300: #DADCE0;
+    --neutral-400: #BDC1C6;
+    --neutral-500: #9AA0A6;
+    --neutral-600: #80868B;
+    --neutral-700: #5F6368;
+    --neutral-800: #3C4043;
+    --neutral-900: #202124;
+
+    /* Text Colors */
+    --text-primary: #202124;
+    --text-secondary: #5F6368;
+    --text-muted: #80868B;
+    --text-white: #FFFFFF;
+    --text-light: #F8F9FA;
+    --text-inverse: #FFFFFF;
+
+    /* Background Colors */
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F8F9FA;
+    --bg-tertiary: #F1F3F4;
+    --bg-dark: #202124;
+    --bg-hover: #F1F3F4;
+    --bg-accent: #F0F2FF;
+
+    /* Card and Surface Colors */
+    --card-bg: #FFFFFF;
+    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --card-border: #E8EAED;
+
+    /* Border Colors */
+    --border-color: #E8EAED;
+    --border-light: #F1F3F4;
+    --border-dark: #DADCE0;
+    --border-focus: #5A6ACF;
+
+    /* Input Colors */
+    --input-bg: #FFFFFF;
+    --input-border: #DADCE0;
+    --input-focus: #5A6ACF;
+    --input-placeholder: #9AA0A6;
+    --input-error: #FF4747;
+    --input-success: #00D25B;
+
+    /* Status Colors */
+    --status-active: #00D25B;
+    --status-pending: #FF6B35;
+    --status-inactive: #80868B;
+    --status-processing: #06B6D4;
+    --status-approved: #00D25B;
+    --status-rejected: #FF4747;
+    --status-review: #FFB020;
+
+    /* Button Colors */
+    --btn-primary-bg: #5A6ACF;
+    --btn-primary-hover: #4A5BC0;
+    --btn-primary-text: #FFFFFF;
+    --btn-secondary-bg: #80868B;
+    --btn-secondary-hover: #5F6368;
+    --btn-secondary-text: #FFFFFF;
+    --btn-success-bg: #00D25B;
+    --btn-success-hover: #00C04A;
+    --btn-success-text: #FFFFFF;
+    --btn-warning-bg: #FF6B35;
+    --btn-warning-hover: #E55A2B;
+    --btn-warning-text: #FFFFFF;
+    --btn-danger-bg: #FF4747;
+    --btn-danger-hover: #E63939;
+    --btn-danger-text: #FFFFFF;
+    --btn-outline-bg: transparent;
+    --btn-outline-border: #5A6ACF;
+    --btn-outline-text: #5A6ACF;
+    --btn-outline-hover: #F0F2FF;
+
+    /* Badge Colors */
+    --badge-success-bg: #E8F5E8;
+    --badge-success-text: #1E7E34;
+    --badge-warning-bg: #FFF3E0;
+    --badge-warning-text: #E65100;
+    --badge-danger-bg: #FFEBEE;
+    --badge-danger-text: #C62828;
+    --badge-info-bg: #E3F2FD;
+    --badge-info-text: #1565C0;
+    --badge-neutral-bg: #F1F3F4;
+    --badge-neutral-text: #5F6368;
+
+    /* Notification Colors */
+    --notification-success-bg: #E8F5E8;
+    --notification-success-border: #00D25B;
+    --notification-warning-bg: #FFF3E0;
+    --notification-warning-border: #FF6B35;
+    --notification-error-bg: #FFEBEE;
+    --notification-error-border: #FF4747;
+    --notification-info-bg: #E3F2FD;
+    --notification-info-border: #5A6ACF;
+
+    /* Shadow and Effects */
+    --shadow: rgba(0, 0, 0, 0.1);
+    --shadow-light: rgba(0, 0, 0, 0.05);
+    --shadow-medium: rgba(0, 0, 0, 0.15);
+    --shadow-heavy: rgba(0, 0, 0, 0.25);
+
+    /* Additional Variables */
+    --neutral-25: #FBFCFD;
+    --primary-blue-25: #F8F9FF;
+}
+
+/* StarAdmin Color Palette - Dark Theme */
+[data-theme="dark"] {
+    --primary-blue: #7C8DE8;
+    --primary-blue-light: #A3B6F7;
+    --primary-blue-dark: #4A5BC0;
+    --primary-blue-50: #181A20;
+    --primary-blue-100: #23263A;
+    --primary-blue-200: #23263A;
+    --primary-blue-300: #2C2F48;
+    --primary-blue-400: #3A3F5C;
+    --primary-blue-500: #4A5BC0;
+    --primary-blue-600: #5A6ACF;
+    --primary-blue-700: #7C8DE8;
+    --primary-blue-800: #A3B6F7;
+    --primary-blue-900: #C3CAFF;
+
+    --accent-green: #00E676;
+    --accent-green-light: #1DE9B6;
+    --accent-green-dark: #00BFAE;
+    --accent-orange: #FF8A65;
+    --accent-orange-light: #FFB300;
+    --accent-orange-dark: #FF6B35;
+    --accent-red: #FF6B6B;
+    --accent-red-light: #FF8A8A;
+    --accent-red-dark: #FF4747;
+    --accent-purple: #A78BFA;
+    --accent-purple-light: #C4B5FD;
+    --accent-purple-dark: #8B5CF6;
+    --accent-teal: #22D3EE;
+    --accent-teal-light: #67E8F9;
+    --accent-teal-dark: #06B6D4;
+
+    --neutral-50: #181A20;
+    --neutral-100: #23263A;
+    --neutral-200: #23263A;
+    --neutral-300: #2C2F48;
+    --neutral-400: #3A3F5C;
+    --neutral-500: #4A5BC0;
+    --neutral-600: #5A6ACF;
+    --neutral-700: #7C8DE8;
+    --neutral-800: #A3B6F7;
+    --neutral-900: #C3CAFF;
+
+    --text-primary: #F1F3F9;
+    --text-secondary: #B0B8C1;
+    --text-muted: #7A7F8A;
+    --text-white: #FFFFFF;
+    --text-light: #E0E6ED;
+    --text-inverse: #23263A;
+
+    --bg-primary: #181A20;
+    --bg-secondary: #23263A;
+    --bg-tertiary: #23263A;
+    --bg-dark: #101218;
+    --bg-hover: #23263A;
+    --bg-accent: #23263A;
+
+    --card-bg: #23263A;
+    --card-shadow: 0 2px 8px 0 rgba(0,0,0,0.45);
+    --card-shadow-hover: 0 4px 16px 0 rgba(0,0,0,0.55);
+    --card-border: #2C2F48;
+
+    --border-color: #2C2F48;
+    --border-light: #23263A;
+    --border-dark: #3A3F5C;
+    --border-focus: #7C8DE8;
+
+    --input-bg: #23263A;
+    --input-border: #2C2F48;
+    --input-focus: #7C8DE8;
+    --input-placeholder: #7A7F8A;
+    --input-error: #FF6B6B;
+    --input-success: #00E676;
+
+    --status-active: #00E676;
+    --status-pending: #FFB300;
+    --status-inactive: #7A7F8A;
+    --status-processing: #22D3EE;
+    --status-approved: #00E676;
+    --status-rejected: #FF6B6B;
+    --status-review: #FFB300;
+
+    --btn-primary-bg: #7C8DE8;
+    --btn-primary-hover: #A3B6F7;
+    --btn-primary-text: #181A20;
+    --btn-secondary-bg: #23263A;
+    --btn-secondary-hover: #3A3F5C;
+    --btn-secondary-text: #F1F3F9;
+    --btn-success-bg: #00E676;
+    --btn-success-hover: #1DE9B6;
+    --btn-success-text: #181A20;
+    --btn-warning-bg: #FFB300;
+    --btn-warning-hover: #FF8A65;
+    --btn-warning-text: #181A20;
+    --btn-danger-bg: #FF6B6B;
+    --btn-danger-hover: #FF8A8A;
+    --btn-danger-text: #181A20;
+    --btn-outline-bg: transparent;
+    --btn-outline-border: #7C8DE8;
+    --btn-outline-text: #7C8DE8;
+    --btn-outline-hover: #23263A;
+
+    --badge-success-bg: #1E3A2B;
+    --badge-success-text: #00E676;
+    --badge-warning-bg: #3A2B1E;
+    --badge-warning-text: #FFB300;
+    --badge-danger-bg: #3A1E1E;
+    --badge-danger-text: #FF6B6B;
+    --badge-info-bg: #1E2A3A;
+    --badge-info-text: #7C8DE8;
+    --badge-neutral-bg: #23263A;
+    --badge-neutral-text: #B0B8C1;
+
+    --notification-success-bg: #1E3A2B;
+    --notification-success-border: #00E676;
+    --notification-warning-bg: #3A2B1E;
+    --notification-warning-border: #FFB300;
+    --notification-error-bg: #3A1E1E;
+    --notification-error-border: #FF6B6B;
+    --notification-info-bg: #1E2A3A;
+    --notification-info-border: #7C8DE8;
+
+    --shadow: rgba(0,0,0,0.45);
+    --shadow-light: rgba(0,0,0,0.25);
+    --shadow-medium: rgba(0,0,0,0.55);
+    --shadow-heavy: rgba(0,0,0,0.75);
+
+    --neutral-25: #15161A;
+    --primary-blue-25: #1A1B1F;
+} 

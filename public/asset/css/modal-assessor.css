@@ -1,0 +1,1415 @@
+/* ===================================================================== */
+/* MULTI-STEP ASSESSOR SERVICE MODAL STYLES */
+/* ===================================================================== */
+
+/* Service Selection Cards */
+.service-selection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1rem;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+
+.service-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 2px solid #E8EAED;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.service-card:hover {
+    border-color: #5A6ACF;
+    box-shadow: 0 4px 12px rgba(90, 106, 207, 0.15);
+    transform: translateY(-2px);
+}
+
+.service-card.selected {
+    border-color: #5A6ACF;
+    background: #F0F2FF;
+    box-shadow: 0 4px 16px rgba(90, 106, 207, 0.2);
+}
+
+.service-card.selected::before {
+    content: '✓';
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 24px;
+    height: 24px;
+    background: #5A6ACF;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.service-icon {
+    width: 48px;
+    height: 48px;
+    background: #E1E5FF;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.service-icon i {
+    font-size: 20px;
+    color: #5A6ACF;
+}
+
+.service-content {
+    flex: 1;
+}
+
+.service-content h5 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #202124;
+    line-height: 1.3;
+}
+
+.service-content p {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.9rem;
+    color: #5F6368;
+    line-height: 1.4;
+}
+
+.service-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.service-fee {
+    font-weight: 600;
+    color: #00D25B;
+    font-size: 1rem;
+}
+
+.service-time {
+    font-size: 0.85rem;
+    color: #80868B;
+    background: #F1F3F4;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+/* Selected Service Info */
+.selected-service-info {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #F0F2FF;
+    border: 1px solid #C3CAFF;
+    border-radius: 8px;
+}
+
+.selected-service-card h6 {
+    margin: 0 0 0.5rem 0;
+    font-weight: 600;
+    color: #5A6ACF;
+}
+
+.selected-service-card p {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.9rem;
+    color: #5F6368;
+}
+
+/* Form Steps Progress */
+.form-steps {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.form-steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: #E8EAED;
+    z-index: 1;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    background: white;
+    padding: 0 0.5rem;
+    min-width: 120px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #80868B;
+    text-align: center;
+}
+
+.step::before {
+    content: '';
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E8EAED;
+    border: 3px solid white;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.step.active::before {
+    background: #5A6ACF;
+}
+
+.step.completed::before {
+    background: #00D25B;
+}
+
+.step.active {
+    color: #5A6ACF;
+    font-weight: 600;
+}
+
+.step.completed {
+    color: #00D25B;
+    font-weight: 600;
+}
+
+/* Form Step Content */
+.form-step {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.form-step.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.step-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #202124;
+    margin-bottom: 0.5rem;
+}
+
+.step-description {
+    color: #5F6368;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+/* Requirements List */
+.requirements-list h5 {
+    color: #202124;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.requirements-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+}
+
+.requirements-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #F1F3F4;
+}
+
+.requirements-checklist li:last-child {
+    border-bottom: none;
+}
+
+.requirements-checklist li i {
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+}
+
+/* Tax Declaration Number Management */
+.tax-dec-input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.tax-dec-input-group input {
+    flex: 1;
+}
+
+.tax-dec-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.tax-dec-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #F1F3F4;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.tax-dec-text {
+    color: #202124;
+    font-weight: 500;
+}
+
+.tax-dec-item button {
+    padding: 0.25rem;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Special Fields */
+.special-fields-content {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #F8F9FA;
+    border-radius: 8px;
+}
+
+.special-fields-content h6 {
+    margin: 0 0 1rem 0;
+    color: #202124;
+    font-weight: 600;
+}
+
+/* Property Section Toggle */
+.property-section {
+    transition: all 0.3s ease;
+}
+
+.property-section[style*="display: none"] {
+    display: none !important;
+}
+
+/* Review Summary */
+.review-summary {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.summary-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #F8F9FA;
+    border-radius: 8px;
+}
+
+.summary-section h5 {
+    margin: 0 0 1rem 0;
+    color: #202124;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.summary-section h5 i {
+    color: #5A6ACF;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #E8EAED;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.summary-label {
+    font-weight: 500;
+    color: #5F6368;
+    min-width: 120px;
+}
+
+.summary-value {
+    color: #202124;
+    text-align: right;
+    flex: 1;
+    margin-left: 1rem;
+}
+
+/* Character Counter */
+.character-count {
+    font-size: 0.8rem;
+    color: #80868B;
+    text-align: right;
+    margin-top: 0.25rem;
+}
+
+.character-count.warning {
+    color: #FF6B35;
+}
+
+.character-count.danger {
+    color: #FF4747;
+}
+
+/* Checkbox Labels */
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    cursor: pointer;
+    line-height: 1.4;
+}
+
+.checkbox-label input {
+    margin-top: 0.1rem;
+}
+
+/* Alert Styles for Modal */
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.alert-info {
+    background: #E6F7FF;
+    border: 1px solid #06B6D4;
+    color: #0891B2;
+}
+
+.alert-warning {
+    background: #FFF3CD;
+    border: 1px solid #FF6B35;
+    color: #856404;
+}
+
+.alert-success {
+    background: #D4EDDA;
+    border: 1px solid #00D25B;
+    color: #155724;
+}
+
+.alert i {
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+}
+
+/* Responsive Design for Modal */
+@media (max-width: 768px) {
+    .service-selection {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .service-card {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+    
+    .service-icon {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .service-icon i {
+        font-size: 18px;
+    }
+    
+    .service-content h5 {
+        font-size: 1rem;
+    }
+    
+    .service-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .form-steps {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .step {
+        min-width: 80px;
+        font-size: 0.75rem;
+    }
+    
+    .step::before {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .summary-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    
+    .summary-label {
+        min-width: auto;
+    }
+    
+    .summary-value {
+        text-align: left;
+        margin-left: 0;
+    }
+    
+    .tax-dec-input-group {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-content {
+        margin: 10px;
+        width: calc(100% - 20px) !important;
+        max-width: none !important;
+    }
+    
+    .service-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .service-card.selected::before {
+        top: 0.5rem;
+        right: 0.5rem;
+    }
+}
+
+/* ===================================================================== */
+/* END OF MULTI-STEP ASSESSOR SERVICE MODAL STYLES */
+/* ===================================================================== */
+
+/* ===================================================================== */
+/* PROPERTY MANAGEMENT MODAL STYLES */
+/* ===================================================================== */
+
+/* Image Upload Styles */
+.image-upload-container {
+    margin-bottom: 1rem;
+}
+
+.image-preview {
+    width: 200px;
+    height: 150px;
+    border: 2px dashed #E8EAED;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #F8F9FA;
+}
+
+.image-preview:hover {
+    border-color: #5A6ACF;
+    background: #F0F2FF;
+}
+
+.image-placeholder {
+    text-align: center;
+    color: #80868B;
+}
+
+.image-placeholder i {
+    font-size: 24px;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.image-placeholder p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.image-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 6px;
+}
+
+/* Profile Image Upload */
+.profile-image-upload {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.profile-image-preview {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    border: 3px solid #E8EAED;
+    transition: all 0.3s ease;
+}
+
+.profile-image-preview:hover {
+    border-color: #5A6ACF;
+}
+
+.profile-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: white;
+}
+
+.profile-image-preview:hover .image-overlay {
+    opacity: 1;
+}
+
+.image-overlay i {
+    font-size: 20px;
+    margin-bottom: 0.25rem;
+}
+
+.image-overlay p {
+    margin: 0;
+    font-size: 0.8rem;
+}
+
+/* ===================================================================== */
+/* SETTINGS MODAL STYLES */
+/* ===================================================================== */
+
+.settings-tabs {
+    width: 100%;
+}
+
+.tab-nav {
+    display: flex;
+    border-bottom: 2px solid #E8EAED;
+    margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: #80868B;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-btn.active {
+    color: #5A6ACF;
+    border-bottom-color: #5A6ACF;
+}
+
+.tab-btn:hover {
+    color: #5A6ACF;
+    background: #F0F2FF;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #F1F3F4;
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+.setting-info {
+    flex: 1;
+}
+
+.setting-info h6 {
+    margin: 0 0 0.25rem 0;
+    font-weight: 600;
+    color: #202124;
+}
+
+.setting-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #5F6368;
+}
+
+.setting-control {
+    min-width: 150px;
+    text-align: right;
+}
+
+/* Toggle Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #E8EAED;
+    transition: 0.3s;
+    border-radius: 24px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #5A6ACF;
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+/* ===================================================================== */
+/* NOTIFICATIONS MODAL STYLES */
+/* ===================================================================== */
+
+.notifications-filter {
+    margin-bottom: 1.5rem;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.filter-btn {
+    background: #F1F3F4;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #5F6368;
+    transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+    background: #5A6ACF;
+    color: white;
+}
+
+.filter-btn:hover {
+    background: #E1E5FF;
+    color: #5A6ACF;
+}
+
+.filter-btn.active:hover {
+    background: #4A5BC0;
+    color: white;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #F1F3F4;
+    transition: background 0.3s ease;
+}
+
+.notification-item:hover {
+    background: #F8F9FA;
+}
+
+.notification-item.unread {
+    background: #F0F2FF;
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notification-icon.info {
+    background: #E6F7FF;
+    color: #06B6D4;
+}
+
+.notification-icon.success {
+    background: #D4EDDA;
+    color: #00D25B;
+}
+
+.notification-icon.warning {
+    background: #FFF3CD;
+    color: #FF6B35;
+}
+
+.notification-icon.error {
+    background: #F8D7DA;
+    color: #FF4747;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    font-weight: 600;
+    color: #202124;
+    margin: 0 0 0.25rem 0;
+}
+
+.notification-message {
+    color: #5F6368;
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.notification-time {
+    font-size: 0.8rem;
+    color: #80868B;
+}
+
+.notification-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.notification-action {
+    background: none;
+    border: none;
+    color: #5A6ACF;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 0.25rem;
+}
+
+.notification-action:hover {
+    text-decoration: underline;
+}
+
+/* ===================================================================== */
+/* RESPONSIVE DESIGN FOR NEW MODALS */
+/* ===================================================================== */
+
+@media (max-width: 768px) {
+    .tab-nav {
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    
+    .tab-btn {
+        flex-shrink: 0;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .setting-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .setting-control {
+        width: 100%;
+        text-align: left;
+    }
+    
+    .filter-tabs {
+        flex-wrap: wrap;
+    }
+    
+    .filter-actions {
+        flex-direction: column;
+    }
+    
+    .notification-item {
+        padding: 0.75rem;
+    }
+    
+    .notification-icon {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-image-preview {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .image-preview {
+        width: 100%;
+        height: 120px;
+    }
+    
+    .settings-tabs .modal-content {
+        padding: 1rem;
+    }
+}
+
+/* ===================================================================== */
+/* DARK THEME SUPPORT */
+/* ===================================================================== */
+
+[data-theme="dark"] .image-preview {
+    background: #1a1a1a;
+    border-color: #333;
+    color: #ccc;
+}
+
+[data-theme="dark"] .image-preview:hover {
+    border-color: #5A6ACF;
+    background: #2a2a3a;
+}
+
+[data-theme="dark"] .profile-image-preview {
+    border-color: #333;
+}
+
+[data-theme="dark"] .tab-nav {
+    border-bottom-color: #333;
+}
+
+[data-theme="dark"] .tab-btn {
+    color: #ccc;
+}
+
+[data-theme="dark"] .tab-btn:hover {
+    background: #2a2a3a;
+}
+
+[data-theme="dark"] .setting-item {
+    border-bottom-color: #333;
+}
+
+[data-theme="dark"] .setting-info h6 {
+    color: #fff;
+}
+
+[data-theme="dark"] .setting-info p {
+    color: #ccc;
+}
+
+[data-theme="dark"] .filter-btn {
+    background: #333;
+    color: #ccc;
+}
+
+[data-theme="dark"] .filter-btn:hover {
+    background: #2a2a3a;
+}
+
+[data-theme="dark"] .notification-item {
+    border-bottom-color: #333;
+}
+
+[data-theme="dark"] .notification-item:hover {
+    background: #1a1a1a;
+}
+
+[data-theme="dark"] .notification-item.unread {
+    background: #2a2a3a;
+}
+
+[data-theme="dark"] .notification-title {
+    color: #fff;
+}
+
+[data-theme="dark"] .notification-message {
+    color: #ccc;
+}
+
+[data-theme="dark"] .notification-time {
+    color: #999;
+} 
+
+/* ===================================================================
+   VIEW TOGGLE FUNCTIONALITY
+   =================================================================== */
+
+.view-toggle-group {
+    display: flex;
+    border-radius: 8px;
+    border: 1px solid #E8EAED;
+    overflow: hidden;
+    background: white;
+}
+
+.view-toggle-btn {
+    background: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #666;
+    transition: all 0.3s ease;
+    border-right: 1px solid #E8EAED;
+}
+
+.view-toggle-btn:last-child {
+    border-right: none;
+}
+
+.view-toggle-btn:hover {
+    background: #F8F9FA;
+    color: #5A6ACF;
+}
+
+.view-toggle-btn.active {
+    background: #5A6ACF;
+    color: white;
+}
+
+/* Properties Container Views */
+.properties-container.view-grid .properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.properties-container.view-list .properties-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.properties-container.view-list .property-card {
+    display: flex;
+    flex-direction: row;
+    height: auto;
+    max-width: none;
+}
+
+.properties-container.view-list .property-image {
+    width: 200px;
+    height: 150px;
+    flex-shrink: 0;
+}
+
+.properties-container.view-list .property-content {
+    flex: 1;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.properties-container.view-list .property-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.5rem 0;
+}
+
+.properties-container.view-list .detail-item {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* Property Image Enhancements */
+.property-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+    opacity: 0;
+    background: #f0f0f0;
+}
+
+.property-image img[src*="property-default.svg"] {
+    opacity: 1;
+    object-fit: cover;
+    background: none;
+}
+
+/* Enhanced Property Actions */
+.property-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.property-card:hover .property-actions {
+    opacity: 1;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.action-btn:hover {
+    background: #5A6ACF;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Enhanced Property Footer */
+.property-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #E8EAED;
+}
+
+.property-footer .btn {
+    min-width: 80px;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+}
+
+/* ===================================================================
+   ENHANCED DARK THEME SUPPORT
+   =================================================================== */
+
+/* Root Variables for Theme Colors */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --border-color: #e8eaed;
+    --hover-bg: #f0f2ff;
+    --shadow-light: rgba(0, 0, 0, 0.1);
+    --shadow-medium: rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --border-color: #404040;
+    --hover-bg: #404040;
+    --shadow-light: rgba(0, 0, 0, 0.3);
+    --shadow-medium: rgba(0, 0, 0, 0.4);
+}
+
+/* Apply Theme Variables */
+.modal-content {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.modal-header {
+    border-bottom-color: var(--border-color);
+}
+
+.modal-footer {
+    border-top-color: var(--border-color);
+}
+
+.form-control {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.form-control:focus {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: #5A6ACF;
+    box-shadow: 0 0 0 0.2rem rgba(90, 106, 207, 0.25);
+}
+
+/* Dark Theme for Service Cards */
+[data-theme="dark"] .service-card {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .service-card:hover {
+    background: var(--hover-bg);
+}
+
+[data-theme="dark"] .service-card.selected {
+    background: #2A2F5A;
+    border-color: #5A6ACF;
+}
+
+/* Dark Theme for Property Cards */
+[data-theme="dark"] .property-card {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .property-card:hover {
+    background: var(--hover-bg);
+}
+
+/* Dark Theme for Buttons */
+[data-theme="dark"] .btn-outline-secondary {
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .btn-outline-secondary:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+}
+
+/* Dark Theme for View Toggle */
+[data-theme="dark"] .view-toggle-group {
+    border-color: var(--border-color);
+    background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .view-toggle-btn {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .view-toggle-btn:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .view-toggle-btn.active {
+    background: #5A6ACF;
+    color: white;
+}
+
+/* Dark Theme for Notifications */
+[data-theme="dark"] .notification-item {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .notification-item:hover {
+    background: var(--hover-bg);
+}
+
+[data-theme="dark"] .notification-item.unread {
+    background: #2A2F5A;
+    border-left-color: #5A6ACF;
+}
+
+/* Dark Theme for Settings */
+[data-theme="dark"] .settings-tabs {
+    background: var(--bg-primary);
+}
+
+[data-theme="dark"] .tab-nav {
+    border-bottom-color: var(--border-color);
+}
+
+[data-theme="dark"] .tab-btn {
+    color: var(--text-secondary);
+    border-bottom-color: transparent;
+}
+
+[data-theme="dark"] .tab-btn.active {
+    color: #5A6ACF;
+    border-bottom-color: #5A6ACF;
+}
+
+[data-theme="dark"] .setting-item {
+    border-bottom-color: var(--border-color);
+}
+
+/* Dark Theme for Image Placeholders */
+[data-theme="dark"] .image-placeholder {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .property-image img[src*="property-default.svg"] {
+    filter: brightness(0.8);
+}
+
+/* ===================================================================
+   THEME TOGGLE BUTTON
+   =================================================================== */
+
+.theme-toggle-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #5A6ACF;
+    color: white;
+    border: none;
+    box-shadow: 0 4px 16px rgba(90, 106, 207, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(90, 106, 207, 0.4);
+}
+
+[data-theme="dark"] .theme-toggle-btn {
+    background: #FFD700;
+    color: #333;
+}
+
+/* ===================================================================
+   RESPONSIVE IMPROVEMENTS
+   =================================================================== */
+
+@media (max-width: 768px) {
+    .view-toggle-group {
+        margin-top: 0.5rem;
+    }
+    
+    .properties-container.view-grid .properties-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .properties-container.view-list .property-card {
+        flex-direction: column;
+    }
+    
+    .properties-container.view-list .property-image {
+        width: 100%;
+        height: 200px;
+    }
+    
+    .properties-container.view-list .property-details {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .properties-container.view-list .detail-item {
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .properties-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .properties-actions {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+} 
