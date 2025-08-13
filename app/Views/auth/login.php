@@ -259,7 +259,7 @@
 
               <div class="row mb-3 px-3">
                 <button type="submit" class="btn btn-blue text-center">Login</button>
-                <button type="button" class="btn btn-secondary ml-3" onclick="window.location.href='auth/portal'">Cancel</button>
+                <button type="button" class="btn btn-secondary ml-3" onclick="window.location.href='/iassess'">Cancel</button>
               </div>
             </form>
 

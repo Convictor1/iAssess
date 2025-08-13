@@ -25,7 +25,9 @@ class AssessorOffice {
             const profile = document.querySelector('.user-profile');
             
             if (profile && !profile.contains(event.target)) {
-                dropdown.style.display = 'none';
+                if (dropdown) {
+                    dropdown.style.display = 'none';
+                }
             }
         });
 

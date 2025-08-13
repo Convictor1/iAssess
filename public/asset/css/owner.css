@@ -12,7 +12,7 @@
     --primary-blue-500: #697CFF;
     --primary-blue-600: #5A6ACF;
     --primary-blue-700: #4A5BC0;
-    --primary-blue-800: #3A4BB0;
+    --primary-blue-800: #1d2869ff;
     --primary-blue-900: #2A3BA0;
 
     /* Accent Colors - StarAdmin Theme */
@@ -144,139 +144,139 @@
 
 /* StarAdmin Color Palette - Dark Theme */
 [data-theme="dark"] {
-    /* Primary Brand Colors - StarAdmin Dark Blue */
-    --primary-blue: #7C8DE8;
-    --primary-blue-light: #9BA9F0;
-    --primary-blue-dark: #5A6ACF;
-    --primary-blue-50: #1A1B1E;
-    --primary-blue-100: #2A2B2E;
-    --primary-blue-200: #3A3B3E;
-    --primary-blue-300: #4A4B4E;
-    --primary-blue-400: #5A5B5E;
-    --primary-blue-500: #6A6B6E;
-    --primary-blue-600: #7A7B7E;
-    --primary-blue-700: #8A8B8E;
-    --primary-blue-800: #9A9B9E;
-    --primary-blue-900: #AAABAE;
+    /* Primary Brand Colors - Modern Dark Blue */
+    --primary-blue: #6366F1;
+    --primary-blue-light: #818CF8;
+    --primary-blue-dark: #4F46E5;
+    --primary-blue-50: #0F0F23;
+    --primary-blue-100: #1E1B3A;
+    --primary-blue-200: #2D2654;
+    --primary-blue-300: #3C316E;
+    --primary-blue-400: #4B3C88;
+    --primary-blue-500: #5A47A2;
+    --primary-blue-600: #6952BC;
+    --primary-blue-700: #785DD6;
+    --primary-blue-800: #8768F0;
+    --primary-blue-900: #9673FF;
 
-    /* Accent Colors - StarAdmin Dark Theme */
-    --accent-green: #00E676;
-    --accent-green-light: #00F686;
-    --accent-green-dark: #00D25B;
-    --accent-orange: #FF8A5C;
-    --accent-orange-light: #FFA07A;
-    --accent-orange-dark: #FF6B35;
-    --accent-red: #FF6B6B;
-    --accent-red-light: #FF8A8A;
-    --accent-red-dark: #FF4747;
-    --accent-purple: #A78BFA;
-    --accent-purple-light: #C4B5FD;
-    --accent-purple-dark: #8B5CF6;
-    --accent-teal: #22D3EE;
-    --accent-teal-light: #67E8F9;
-    --accent-teal-dark: #06B6D4;
+    /* Accent Colors - Modern Dark Theme */
+    --accent-green: #10B981;
+    --accent-green-light: #34D399;
+    --accent-green-dark: #059669;
+    --accent-orange: #F59E0B;
+    --accent-orange-light: #FBBF24;
+    --accent-orange-dark: #D97706;
+    --accent-red: #EF4444;
+    --accent-red-light: #F87171;
+    --accent-red-dark: #DC2626;
+    --accent-purple: #8B5CF6;
+    --accent-purple-light: #A78BFA;
+    --accent-purple-dark: #7C3AED;
+    --accent-teal: #06B6D4;
+    --accent-teal-light: #22D3EE;
+    --accent-teal-dark: #0891B2;
 
-    /* Neutral Colors - StarAdmin Dark Grays */
-    --neutral-50: #1A1B1E;
-    --neutral-100: #2A2B2E;
-    --neutral-200: #3A3B3E;
-    --neutral-300: #4A4B4E;
-    --neutral-400: #5A5B5E;
-    --neutral-500: #6A6B6E;
-    --neutral-600: #7A7B7E;
-    --neutral-700: #8A8B8E;
-    --neutral-800: #9A9B9E;
-    --neutral-900: #AAABAE;
+    /* Neutral Colors - Modern Dark Grays */
+    --neutral-50: #0F172A;
+    --neutral-100: #1E293B;
+    --neutral-200: #334155;
+    --neutral-300: #475569;
+    --neutral-400: #64748B;
+    --neutral-500: #94A3B8;
+    --neutral-600: #CBD5E1;
+    --neutral-700: #E2E8F0;
+    --neutral-800: #F1F5F9;
+    --neutral-900: #F8FAFC;
 
-    /* Text Colors - StarAdmin Dark Mode */
-    --text-primary: #FFFFFF;
-    --text-secondary: #E8EAED;
-    --text-muted: #BDC1C6;
-    --text-white: #1A1B1E;
-    --text-light: #2A2B2E;
-    --text-inverse: #1A1B1E;
+    /* Text Colors - Modern Dark Mode */
+    --text-primary: #F8FAFC;
+    --text-secondary: #E2E8F0;
+    --text-muted: #94A3B8;
+    --text-white: #0F172A;
+    --text-light: #1E293B;
+    --text-inverse: #0F172A;
 
-    /* Background Colors - StarAdmin Dark Mode */
-    --bg-primary: #1A1B1E;
-    --bg-secondary: #2A2B2E;
-    --bg-tertiary: #3A3B3E;
-    --bg-dark: #FFFFFF;
-    --bg-hover: #3A3B3E;
-    --bg-accent: #2A2B2E;
+    /* Background Colors - Modern Dark Mode */
+    --bg-primary: #0F172A;
+    --bg-secondary: #1E293B;
+    --bg-tertiary: #334155;
+    --bg-dark: #F8FAFC;
+    --bg-hover: #334155;
+    --bg-accent: #1E293B;
 
-    /* Card and Surface Colors - StarAdmin Dark Mode */
-    --card-bg: #2A2B2E;
-    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-    --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
-    --card-border: #4A4B4E;
+    /* Card and Surface Colors - Modern Dark Mode */
+    --card-bg: #1E293B;
+    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+    --card-border: #334155;
 
-    /* Border Colors - StarAdmin Dark Mode */
-    --border-color: #4A4B4E;
-    --border-light: #3A3B3E;
-    --border-dark: #5A5B5E;
-    --border-focus: #7C8DE8;
+    /* Border Colors - Modern Dark Mode */
+    --border-color: #334155;
+    --border-light: #1E293B;
+    --border-dark: #475569;
+    --border-focus: #6366F1;
 
-    /* Input Colors - StarAdmin Dark Mode */
-    --input-bg: #3A3B3E;
-    --input-border: #4A4B4E;
-    --input-focus: #7C8DE8;
-    --input-placeholder: #6A6B6E;
-    --input-error: #FF6B6B;
-    --input-success: #00E676;
+    /* Input Colors - Modern Dark Mode */
+    --input-bg: #334155;
+    --input-border: #475569;
+    --input-focus: #6366F1;
+    --input-placeholder: #64748B;
+    --input-error: #EF4444;
+    --input-success: #10B981;
 
-    /* Status Colors - StarAdmin Dark Mode */
-    --status-active: #00E676;
-    --status-pending: #FF8A5C;
-    --status-inactive: #6A6B6E;
-    --status-processing: #22D3EE;
-    --status-approved: #00E676;
-    --status-rejected: #FF6B6B;
-    --status-review: #FFB020;
+    /* Status Colors - Modern Dark Mode */
+    --status-active: #10B981;
+    --status-pending: #F59E0B;
+    --status-inactive: #64748B;
+    --status-processing: #06B6D4;
+    --status-approved: #10B981;
+    --status-rejected: #EF4444;
+    --status-review: #F59E0B;
 
-    /* Button Colors - StarAdmin Dark Mode */
-    --btn-primary-bg: #7C8DE8;
-    --btn-primary-hover: #9BA9F0;
-    --btn-primary-text: #1A1B1E;
-    --btn-secondary-bg: #5A5B5E;
-    --btn-secondary-hover: #6A6B6E;
-    --btn-secondary-text: #1A1B1E;
-    --btn-success-bg: #00E676;
-    --btn-success-hover: #00F686;
-    --btn-success-text: #1A1B1E;
-    --btn-warning-bg: #FF8A5C;
-    --btn-warning-hover: #FFA07A;
-    --btn-warning-text: #1A1B1E;
-    --btn-danger-bg: #FF6B6B;
-    --btn-danger-hover: #FF8A8A;
-    --btn-danger-text: #1A1B1E;
+    /* Button Colors - Modern Dark Mode */
+    --btn-primary-bg: #6366F1;
+    --btn-primary-hover: #4F46E5;
+    --btn-primary-text: #F8FAFC;
+    --btn-secondary-bg: #475569;
+    --btn-secondary-hover: #64748B;
+    --btn-secondary-text: #F8FAFC;
+    --btn-success-bg: #10B981;
+    --btn-success-hover: #059669;
+    --btn-success-text: #F8FAFC;
+    --btn-warning-bg: #F59E0B;
+    --btn-warning-hover: #D97706;
+    --btn-warning-text: #0F172A;
+    --btn-danger-bg: #EF4444;
+    --btn-danger-hover: #DC2626;
+    --btn-danger-text: #F8FAFC;
     --btn-outline-bg: transparent;
-    --btn-outline-border: #7C8DE8;
-    --btn-outline-text: #7C8DE8;
-    --btn-outline-hover: #2A2B2E;
+    --btn-outline-border: #6366F1;
+    --btn-outline-text: #6366F1;
+    --btn-outline-hover: #334155;
 
-    /* Badge Colors - StarAdmin Dark Mode */
-    --badge-success-bg: #1E3A2B;
-    --badge-success-text: #00E676;
-    --badge-warning-bg: #3A2B1E;
-    --badge-warning-text: #FF8A5C;
-    --badge-danger-bg: #3A1E1E;
-    --badge-danger-text: #FF6B6B;
-    --badge-info-bg: #1E2A3A;
-    --badge-info-text: #7C8DE8;
-    --badge-neutral-bg: #3A3B3E;
-    --badge-neutral-text: #E8EAED;
+    /* Badge Colors - Modern Dark Mode */
+    --badge-success-bg: #064E3B;
+    --badge-success-text: #10B981;
+    --badge-warning-bg: #451A03;
+    --badge-warning-text: #F59E0B;
+    --badge-danger-bg: #450A0A;
+    --badge-danger-text: #EF4444;
+    --badge-info-bg: #0C4A6E;
+    --badge-info-text: #6366F1;
+    --badge-neutral-bg: #334155;
+    --badge-neutral-text: #E2E8F0;
 
-    /* Notification Colors - StarAdmin Dark Mode */
-    --notification-success-bg: #1E3A2B;
-    --notification-success-border: #00E676;
-    --notification-warning-bg: #3A2B1E;
-    --notification-warning-border: #FF8A5C;
-    --notification-error-bg: #3A1E1E;
-    --notification-error-border: #FF6B6B;
-    --notification-info-bg: #1E2A3A;
-    --notification-info-border: #7C8DE8;
+    /* Notification Colors - Modern Dark Mode */
+    --notification-success-bg: #064E3B;
+    --notification-success-border: #10B981;
+    --notification-warning-bg: #451A03;
+    --notification-warning-border: #F59E0B;
+    --notification-error-bg: #450A0A;
+    --notification-error-border: #EF4444;
+    --notification-info-bg: #0C4A6E;
+    --notification-info-border: #6366F1;
 
-    /* Gradient Colors - StarAdmin Dark Mode */
+    /* Gradient Colors - Modern Dark Mode */
     /* Gradients - Removed for cleaner design */
 }
 
@@ -288,6 +288,313 @@
     filter: none !important;
     backdrop-filter: none !important;
     transform: none !important;
+}
+
+/* ================================ */
+/* DARK THEME OVERRIDES */
+/* ================================ */
+[data-theme="dark"] {
+    /* Primary Brand Colors - Dark Mode */
+    --primary-blue: #6366F1;
+    --primary-blue-light: #818CF8;
+    --primary-blue-dark: #4F46E5;
+    --primary-blue-50: #0F172A;
+    --primary-blue-100: #1E293B;
+    --primary-blue-200: #334155;
+    --primary-blue-300: #475569;
+    --primary-blue-400: #64748B;
+    --primary-blue-500: #94A3B8;
+    --primary-blue-600: #CBD5E1;
+    --primary-blue-700: #E2E8F0;
+    --primary-blue-800: #F1F5F9;
+    --primary-blue-900: #F8FAFC;
+
+    /* Text Colors - Dark Mode */
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --text-white: #FFFFFF;
+    --text-light: #F8FAFC;
+    --text-inverse: #0F172A;
+
+    /* Background Colors - Dark Mode */
+    --bg-primary: #0F172A;
+    --bg-secondary: #1E293B;
+    --bg-tertiary: #334155;
+    --bg-dark: #000000;
+    --bg-hover: rgba(148, 163, 184, 0.1);
+    --bg-accent: rgba(99, 102, 241, 0.1);
+
+    /* Card and Surface Colors - Dark Mode */
+    --card-bg: #1E293B;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+    --card-border: #475569;
+
+    /* Border Colors - Dark Mode */
+    --border-color: #475569;
+    --border-light: #334155;
+    --border-dark: #64748B;
+    --border-focus: #6366F1;
+
+    /* Input Colors - Dark Mode */
+    --input-bg: #1E293B;
+    --input-border: #475569;
+    --input-focus: #6366F1;
+    --input-placeholder: #64748B;
+    --input-error: #EF4444;
+    --input-success: #10B981;
+
+    /* Button Colors - Dark Mode */
+    --btn-primary-bg: #6366F1;
+    --btn-primary-hover: #4F46E5;
+    --btn-primary-text: #FFFFFF;
+    --btn-secondary-bg: #475569;
+    --btn-secondary-hover: #334155;
+    --btn-secondary-text: #FFFFFF;
+    --btn-success-bg: #10B981;
+    --btn-success-hover: #059669;
+    --btn-success-text: #FFFFFF;
+    --btn-danger-bg: #EF4444;
+    --btn-danger-hover: #DC2626;
+    --btn-danger-text: #FFFFFF;
+
+    /* Neutral Colors Override - Dark Mode */
+    --neutral-50: #0F172A;
+    --neutral-100: #1E293B;
+    --neutral-200: #334155;
+    --neutral-300: #475569;
+    --neutral-400: #64748B;
+    --neutral-500: #94A3B8;
+    --neutral-600: #CBD5E1;
+    --neutral-700: #E2E8F0;
+    --neutral-800: #F1F5F9;
+    --neutral-900: #F8FAFC;
+}
+
+/* Dark Theme Body Override */
+[data-theme="dark"] body {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Dark Theme Main Layout */
+[data-theme="dark"] .dashboard-container {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .main-content {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .header {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .sidebar {
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .sidebar-header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .sidebar-header h2 {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .sidebar-header p {
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .nav-link {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .nav-link:hover,
+[data-theme="dark"] .nav-link.active {
+    background: var(--bg-hover);
+    color: var(--primary-blue);
+}
+
+/* Dark Theme Cards */
+[data-theme="dark"] .card {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--card-border);
+    box-shadow: var(--card-shadow);
+}
+
+[data-theme="dark"] .card-header {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .card-body {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+/* Dark Theme Buttons */
+[data-theme="dark"] .btn-primary {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border-color: var(--btn-primary-bg);
+}
+
+[data-theme="dark"] .btn-primary:hover {
+    background: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover);
+}
+
+[data-theme="dark"] .btn-secondary {
+    background: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text);
+    border-color: var(--btn-secondary-bg);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+    background: var(--btn-secondary-hover);
+    border-color: var(--btn-secondary-hover);
+}
+
+/* Dark Theme Forms */
+[data-theme="dark"] .form-control {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-border);
+}
+
+[data-theme="dark"] .form-control:focus {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: var(--input-placeholder);
+}
+
+/* Dark Theme Tables */
+[data-theme="dark"] .table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .table th,
+[data-theme="dark"] .table td {
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .table thead th {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .table-hover tbody tr:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* Dark Theme Badges */
+[data-theme="dark"] .badge {
+    color: inherit;
+}
+
+[data-theme="dark"] .badge-primary {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+}
+
+[data-theme="dark"] .badge-success {
+    background: var(--badge-success-bg);
+    color: var(--badge-success-text);
+}
+
+[data-theme="dark"] .badge-warning {
+    background: var(--badge-warning-bg);
+    color: var(--badge-warning-text);
+}
+
+[data-theme="dark"] .badge-danger {
+    background: var(--badge-danger-bg);
+    color: var(--badge-danger-text);
+}
+
+/* Dark Theme Dropdowns */
+[data-theme="dark"] .dropdown-menu {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+    box-shadow: var(--card-shadow);
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* Dark Theme Modals */
+[data-theme="dark"] .modal-content {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .modal-header {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .modal-footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+}
+
+/* Dark Theme Close Buttons */
+[data-theme="dark"] .btn-close {
+    background: none;
+    border: none;
+    color: var(--text-white);
+    opacity: 1;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .btn-close:hover {
+    color: var(--text-white);
+    opacity: 0.8;
+}
+
+[data-theme="dark"] .modal-close {
+    color: var(--text-white);
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+[data-theme="dark"] .modal-close:hover {
+    color: var(--text-white);
+    background: var(--bg-hover);
+    border-radius: 4px;
 }
 
 /* Enhanced Animations */
@@ -677,7 +984,7 @@ body {
 .modal-close {
     background: none;
     border: none;
-    color: white;
+    color: var(--text-white);
     font-size: 1.5rem;
     cursor: pointer;
     padding: 0;
@@ -687,11 +994,48 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background 0.3s;
+    transition: all 0.3s ease;
+    opacity: 0.8;
 }
 
 .modal-close:hover {
     background: rgba(255, 255, 255, 0.2);
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Bootstrap close button improvements */
+.btn-close {
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.btn-close:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.btn-close:focus {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+/* Ensure close buttons work in both themes */
+[data-theme="light"] .modal-close {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dark"] .modal-close {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Bootstrap close button theme adjustments */
+[data-theme="light"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
 }
 
 .modal-body {
@@ -707,12 +1051,6 @@ body {
 }
 
 @keyframes slideIn {}
-
-/* Scrollbar Styling */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
 
 ::-webkit-scrollbar-track {
     background: var(--bg-primary);
@@ -2601,7 +2939,7 @@ body {
 #simpleTimeSlots .simple-time-slot.selected::after,
 #rescheduleTimeSlots .simple-time-slot.selected::after,
 .simple-time-slot.selected::after {
-    content: '✓' !important;
+
     position: absolute !important;
     top: -5px !important;
     right: -5px !important;
@@ -2971,122 +3309,9 @@ body {
     color: var(--text-primary) !important;
 }
 
-/* Dark Theme Overrides for Appointments Section */
-[data-theme="dark"] #appointments .card {
-    background-color: var(--card-bg) !important;
-    border-color: var(--border-color) !important;
-    box-shadow: 0 2px 12px var(--shadow) !important;
-}
-
-[data-theme="dark"] #appointments .card-header {
-    background-color: var(--bg-secondary) !important;
-    border-bottom-color: var(--border-color) !important;
-    color: var(--text-primary) !important;
-}
-
-[data-theme="dark"] #appointments .card-body {
-    background-color: var(--card-bg) !important;
-    color: var(--text-primary) !important;
-}
-
-[data-theme="dark"] #appointments .table {
-    background-color: var(--card-bg) !important;
-    color: var(--text-primary) !important;
-}
-
-[data-theme="dark"] #appointments .table thead {
-    background-color: var(--bg-secondary) !important;
-    color: var(--text-primary) !important;
-}
-
-[data-theme="dark"] #appointments .table th {
-    background-color: var(--bg-secondary) !important;
-    color: var(--text-primary) !important;
-    border-color: var(--border-color) !important;
-}
-
-[data-theme="dark"] #appointments .table td {
-    background-color: var(--card-bg) !important;
-    color: var(--text-primary) !important;
-    border-color: var(--border-color) !important;
-}
-
-[data-theme="dark"] #appointments .table tbody tr:hover {
-    background-color: var(--bg-tertiary) !important;
-}
-
-[data-theme="dark"] #appointments .row.mb-4 {
-    background-color: var(--bg-secondary) !important;
-    border-color: var(--border-color) !important;
-}
-
-[data-theme="dark"] #appointments .rounded.shadow-sm.p-3.d-flex {
-    background-color: var(--bg-secondary) !important;
-    border-color: var(--border-color) !important;
-}
-
-[data-theme="dark"] #appointments .fa-calendar-week {
-    background-color: var(--bg-accent) !important;
-    color: var(--text-inverse) !important;
-}
-
-[data-theme="dark"] #appointments .form-control.form-control-sm {
-    background-color: var(--input-bg) !important;
-    border-color: var(--input-border) !important;
-    color: var(--text-primary) !important;
-}
-
-[data-theme="dark"] #appointments .form-control.form-control-sm:focus {
-    background-color: var(--input-bg) !important;
-    border-color: var(--bg-accent) !important;
-    color: var(--text-primary) !important;
-}
-
-/* Dark theme badge adjustments */
-[data-theme="dark"] #appointments .badge-warning {
-    background: #664d03;
-    color: #fff3cd;
-}
-
-[data-theme="dark"] #appointments .badge-success,
-[data-theme="dark"] #appointments .badge-primary {
-    background: #0f5132;
-    color: #d1e7dd;
-}
-
-[data-theme="dark"] #appointments .badge-danger {
-    background: #842029;
-    color: #f8d7da;
-}
-
-[data-theme="dark"] #appointments .badge-info {
-    background: #055160;
-    color: #cff4fc;
-}
-
-[data-theme="dark"] #appointments .badge-secondary {
-    background: #495057;
-    color: #e2e3e5;
-}
-
-/* Dark theme button adjustments */
-[data-theme="dark"] #appointments .btn-info {
-    background: var(--info-light);
-    color: var(--info-color);
-    border: 1px solid var(--info-color);
-}
-
-[data-theme="dark"] #appointments .btn-info:hover {
-    background: var(--info-color);
-    color: var(--text-inverse);
-    border-color: var(--info-dark);
-}
-
-[data-theme="dark"] #appointments .btn-warning {
-    background: var(--warning-light);
-    color: var(--warning-color);
-    border: 1px solid var(--warning-color);
-}
+/* Dark Theme Overrides for Appointments Section - REMOVED */
+/* Appointments dark theme styles are now handled by appointments.css */
+/* This section has been cleaned up to avoid duplication */
 
 [data-theme="dark"] #appointments .btn-warning:hover {
     background: var(--warning-color);
@@ -4346,7 +4571,7 @@ body {
     background: none;
     border: none;
     font-size: 1.5rem;
-    color: var(--text-secondary);
+    color: var(--text-white);
     cursor: pointer;
     padding: 0;
     width: 30px;
@@ -4355,11 +4580,14 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background 0.3s;
+    transition: all 0.3s ease;
+    opacity: 0.8;
 }
 
 .modal-close:hover {
-    background: var(--bg-hover);
+    background: rgba(255, 255, 255, 0.2);
+    opacity: 1;
+    transform: scale(1.1);
 }
 
 /* Responsive Design */
@@ -4992,7 +5220,7 @@ body {
     background: none;
     border: none;
     font-size: 1.5rem;
-    color: var(--text-secondary);
+    color: var(--text-white);
     cursor: pointer;
     padding: 0;
     width: 30px;
@@ -5001,11 +5229,14 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background 0.3s;
+    transition: all 0.3s ease;
+    opacity: 0.8;
 }
 
 .modal-close:hover {
-    background: var(--bg-hover);
+    background: rgba(255, 255, 255, 0.2);
+    opacity: 1;
+    transform: scale(1.1);
 }
 
 /* Responsive Design */
@@ -8890,3 +9121,370 @@ body {
 /* Form Sections for Add Property Modal */
 .form-section {
     margin-bottom: 2rem;
+}
+
+/* ================================
+   TRANSACTION MODAL STYLES
+   ================================ */
+
+/* Transaction Steps Indicator */
+.transaction-steps {
+    margin-bottom: 2rem;
+}
+
+.step-indicator {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.step-indicator::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e9ecef;
+    z-index: 1;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    background: white;
+    padding: 0 10px;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-bottom: 8px;
+    transition: all 0.3s ease;
+}
+
+.step-title {
+    font-size: 0.875rem;
+    color: #6c757d;
+    text-align: center;
+    font-weight: 500;
+}
+
+.step.active .step-number {
+    background: var(--primary-color);
+    color: white;
+}
+
+.step.active .step-title {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.step.completed .step-number {
+    background: var(--success-color);
+    color: white;
+}
+
+.step.completed .step-title {
+    color: var(--success-color);
+}
+
+/* Transaction Type Cards */
+.transaction-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.transaction-type-card {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.transaction-type-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(78, 115, 223, 0.15);
+    transform: translateY(-2px);
+}
+
+.transaction-type-card.selected {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-color), #6610f2);
+    color: white;
+}
+
+.transaction-type-card .type-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+.transaction-type-card.selected .type-icon {
+    color: white;
+}
+
+.transaction-type-card h5 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.transaction-type-card p {
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    opacity: 0.8;
+}
+
+/* Sub-transaction Options */
+.sub-types {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f8f9fc;
+    border-radius: 8px;
+    border: 1px solid #e3e6f0;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.radio-option:hover {
+    background: white;
+}
+
+.radio-option input[type="radio"] {
+    margin-right: 0.75rem;
+    accent-color: var(--primary-color);
+}
+
+.radio-option span {
+    font-weight: 500;
+    color: #5a5c69;
+}
+
+/* Step Content */
+.step-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.step-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.step-content h4 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #5a5c69;
+}
+
+/* Auto-fill Notice */
+.auto-fill-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8f9fc, #e3e6f0);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid var(--primary-color);
+}
+
+.auto-fill-notice i {
+    color: var(--primary-color);
+}
+
+.auto-fill-notice span {
+    flex-grow: 1;
+    font-weight: 500;
+    color: #5a5c69;
+}
+
+/* Review Section */
+.transaction-review-content {
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #e3e6f0;
+}
+
+.review-section {
+    margin-bottom: 1.5rem;
+}
+
+.review-section:last-child {
+    margin-bottom: 0;
+}
+
+.review-section h5 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.review-item {
+    display: flex;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.review-label {
+    font-weight: 600;
+    color: #5a5c69;
+    min-width: 120px;
+    margin-right: 1rem;
+}
+
+.review-value {
+    color: #858796;
+    flex-grow: 1;
+}
+
+/* Transaction Details Modal */
+.transaction-details {
+    padding: 1rem;
+}
+
+.transaction-header-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e3e6f0;
+}
+
+.transaction-header-info h4 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #5a5c69;
+    margin: 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.detail-section {
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #e3e6f0;
+}
+
+.detail-section h5 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.detail-value {
+    color: #858796;
+    text-align: right;
+    word-break: break-word;
+}
+
+/* Compact Modal Styles */
+.compact-modal {
+    max-width: 500px;
+    width: 90%;
+}
+
+.compact-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.compact-body {
+    padding: 1.5rem;
+}
+
+.compact-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e3e6f0;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+/* Form Grid for Compact Layout */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.error-message {
+    color: #e74a3b;
+    font-size: 0.8125rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+
+.error-message.show {
+    display: block;
+}

@@ -1,0 +1,1422 @@
+DEBUG - 2025-07-30 19:01:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:01:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:01:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:01:32 --> Request validated: {"transaction_type":"Assessment","sub_transaction":"new_house","owner_name":"sadsa","tax_declaration_nos":"DSAD","title_number":"dsadsa","unit_no":"dsa","lot_no":"dsa","block_no":"dsa","street":"dsa","location":"dsa","barangay":"SALVACION","requestor_name":"dsadsadsa","requestor_address":"dsadsa","contact_number":"09951311038","email_address":"dareyes@my.cspc.edu.ph","purpose":"dsadsa"}
+INFO - 2025-07-30 19:01:32 --> Application saved successfully. ID: 34, Code: IRI202507307421
+INFO - 2025-07-30 19:01:38 --> Email notification sent successfully to: dareyes@my.cspc.edu.ph
+INFO - 2025-07-30 19:01:38 --> Email notification sent successfully for: IRI202507307421
+DEBUG - 2025-07-30 19:02:06 --> Request validated: {"transaction_type":"Certificate of No Property","names_to_search":"ddaarr","requestor_name":"dsada","requestor_address":"dsa","contact_number":"09951311038","email_address":"dareyes@my.cspc.edu.ph","purpose":"dsadwdsadw"}
+INFO - 2025-07-30 19:02:06 --> Application saved successfully. ID: 35, Code: IRI202507308542
+INFO - 2025-07-30 19:02:12 --> Email notification sent successfully to: dareyes@my.cspc.edu.ph
+INFO - 2025-07-30 19:02:12 --> Email notification sent successfully for: IRI202507308542
+DEBUG - 2025-07-30 19:02:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:02:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:02:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:02:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:02:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:02:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:03:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:08:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:08:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:08:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:08:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:08:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:10:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:10:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:10:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:11:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:11:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:13:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:13:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:14:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:14:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:14:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:14:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:19:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:19:09 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:19:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:19:11 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:23 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:25 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:36 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:37 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:38 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:38 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:22:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:22:40 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:26:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:26:10 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:26:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:26:43 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:03 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:06 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:06 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:07 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:28 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:30 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:27:31 --> ErrorException: Undefined array key "area"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 195.
+ 1 APPPATH\Views\sections\properties.php(195): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "area"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 195)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:27:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:27:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:27:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:30:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:30:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:30:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:30:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:30:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:30:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:50:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:50:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:50:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:50:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 19:54:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:54:17 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:54:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:54:18 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:54:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:54:54 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:55:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:55:02 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:55:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:55:03 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:55:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:55:24 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:55:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:55:25 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:58:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:58:26 --> ParseError: syntax error, unexpected token "<", expecting end of file
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 289.
+ 1 SYSTEMPATH\View\View.php(224): include()
+ 2 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 3 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 4 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 5 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 6 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 7 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:59:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:59:23 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 19:59:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 19:59:24 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 235.
+ 1 APPPATH\Views\sections\properties.php(235): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 235)
+ 2 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 6 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:04:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:04:29 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\property_edit_modal.php on line 21.
+ 1 APPPATH\Views\sections\property_edit_modal.php(21): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\property_edit_modal.php', 21)
+ 2 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\property_edit_modal.php')
+ 3 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\View\View.php(475): CodeIgniter\View\View->render('sections/property_edit_modal', null, true)
+ 5 APPPATH\Views\sections\properties.php(214): CodeIgniter\View\View->include('sections/property_edit_modal')
+ 6 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 7 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 8 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 9 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+10 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+11 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+12 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+13 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+14 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+15 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+16 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:04:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:04:31 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\property_edit_modal.php on line 21.
+ 1 APPPATH\Views\sections\property_edit_modal.php(21): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\property_edit_modal.php', 21)
+ 2 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\property_edit_modal.php')
+ 3 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\View\View.php(475): CodeIgniter\View\View->render('sections/property_edit_modal', null, true)
+ 5 APPPATH\Views\sections\properties.php(214): CodeIgniter\View\View->include('sections/property_edit_modal')
+ 6 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 7 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 8 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 9 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+10 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+11 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+12 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+13 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+14 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+15 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+16 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:04:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:04:35 --> ErrorException: Undefined array key "type"
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\property_edit_modal.php on line 21.
+ 1 APPPATH\Views\sections\property_edit_modal.php(21): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "type"', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\property_edit_modal.php', 21)
+ 2 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\property_edit_modal.php')
+ 3 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\View\View.php(475): CodeIgniter\View\View->render('sections/property_edit_modal', null, true)
+ 5 APPPATH\Views\sections\properties.php(214): CodeIgniter\View\View->include('sections/property_edit_modal')
+ 6 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 7 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 8 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 9 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+10 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+11 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+12 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+13 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+14 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+15 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+16 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:05:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:05:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:05:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:05:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:07:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:08:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:09:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:09:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:09:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:09:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:10:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:10:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:10:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:11:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:11:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:11:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:12:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:12:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:12:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:12:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:12:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:12:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:13:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:13:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:13:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:14:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:14:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:14:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:15:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:18:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:18:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:18:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:18:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:19:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:20:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:20:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:20:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:20:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:20:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:20:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:22:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:23:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:32 --> Upload Image - User ID: 1
+DEBUG - 2025-07-30 20:24:32 --> Upload Image - Property ID: 31
+DEBUG - 2025-07-30 20:24:32 --> Current image count: 0
+DEBUG - 2025-07-30 20:24:32 --> New filename: 1753907072_92d403e5067638633e84.png
+DEBUG - 2025-07-30 20:24:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:24:52 --> Upload Image - User ID: 1
+DEBUG - 2025-07-30 20:24:52 --> Upload Image - Property ID: 31
+DEBUG - 2025-07-30 20:24:52 --> Current image count: 1
+DEBUG - 2025-07-30 20:24:52 --> New filename: 1753907092_ff7464cfefedc875ba65.png
+DEBUG - 2025-07-30 20:24:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:34:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:36:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:36:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:36:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:37:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:38:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:38:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:38:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:38:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:42:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:42:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:49:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:49:29 --> ErrorException: include(includes/javascript.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 310.
+ 1 APPPATH\Views\sections\properties.php(310): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/javascript.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 310)
+ 2 APPPATH\Views\sections\properties.php(310): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:49:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:49:35 --> ErrorException: include(includes/javascript.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 310.
+ 1 APPPATH\Views\sections\properties.php(310): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/javascript.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 310)
+ 2 APPPATH\Views\sections\properties.php(310): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:49:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:49:40 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:49:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:49:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 20:49:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:49:47 --> ErrorException: include(includes/javascript.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 310.
+ 1 APPPATH\Views\sections\properties.php(310): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/javascript.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 310)
+ 2 APPPATH\Views\sections\properties.php(310): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:49:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:49:49 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:50:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:50:29 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(61): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:53:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:53:17 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:53:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:53:18 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:54:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:54:20 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:54:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:54:24 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:54:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:54:25 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:54:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:54:36 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:56:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:56:40 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:56:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:56:41 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:59:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:59:40 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 20:59:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 20:59:41 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:19 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:20 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:20 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:21 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:21 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:22 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:03:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-30 21:03:23 --> ErrorException: include(includes/property_documents.php): Failed to open stream: No such file or directory
+[Method: GET, Route: public/owner]
+in APPPATH\Views\sections\properties.php on line 312.
+ 1 APPPATH\Views\sections\properties.php(312): CodeIgniter\Debug\Exceptions->errorHandler(2, 'include(includes/property_documents.php): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php', 312)
+ 2 APPPATH\Views\sections\properties.php(312): include()
+ 3 APPPATH\Views\public\owner.php(121): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\sections\\properties.php')
+ 4 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\owner.php')
+ 5 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/owner', [], true)
+ 7 APPPATH\Controllers\Owner.php(115): view('public/owner', [...])
+ 8 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->index()
+ 9 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+10 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 21:04:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:05:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:09:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:09:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:10:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:10:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:10:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:11:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:11:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:11:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:11:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:11:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:12:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:12:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:12:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:14:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:15:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:15:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:15:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:15:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:16:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:16:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:16:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:17:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:17:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:18:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:18:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:21:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:21:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:21:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:22:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:22:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:23:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:23:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:23:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:25:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:25:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:25:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:25:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:25:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:28:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:28:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:28:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:28:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:28:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:36:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:36:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:36:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:36:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:36:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:37:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:40:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:40:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:40:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:40:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:40:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:41:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:42:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:42:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:42:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:43:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:43:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:43:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:44:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:44:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:44:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:46:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:48:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:48:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:50:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:50:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:51:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:51:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:51:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:51:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:53:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:54:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:54:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:54:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:54:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:54:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:54:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:55:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:55:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:55:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:56:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:56:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:56:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:56:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:56:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:57:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:57:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:57:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:57:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:57:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:57:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:58:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 21:59:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:00:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:00:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:00:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:04:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:04:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:05:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:05:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:08:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:08:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:08:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:08:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:08:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:08:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:09:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:10:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:10:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:10:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:10:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:10:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:11:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:11:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:14:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:17:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:17:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:25:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:26:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:26:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:26:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:26:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:27:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:27:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:27:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+WARNING - 2025-07-30 22:27:26 --> [DEPRECATED] json_decode(): Passing null to parameter #1 ($json) of type string is deprecated in APPPATH\Controllers\Owner.php on line 1089.
+ 1 APPPATH\Controllers\Owner.php(1089): json_decode(null, true)
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->cancelAppointment('26')
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-07-30 22:27:26 --> TypeError: App\Models\AppointmentModel::createAppointmentNotification(): Argument #1 ($appointmentId) must be of type int, array given, called in C:\xampp\htdocs\iAssess\app\Models\AppointmentModel.php on line 452
+[Method: POST, Route: owner/appointment/cancel/26]
+in APPPATH\Models\AppointmentModel.php on line 457.
+ 1 APPPATH\Models\AppointmentModel.php(452): App\Models\AppointmentModel->createAppointmentNotification([...], 'appointment_updated')
+ 2 SYSTEMPATH\BaseModel.php(1701): App\Models\AppointmentModel->afterUpdate([...])
+ 3 SYSTEMPATH\BaseModel.php(1035): CodeIgniter\BaseModel->trigger('afterUpdate', [...])
+ 4 SYSTEMPATH\Model.php(863): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Models\AppointmentModel.php(176): CodeIgniter\Model->update(26, [...])
+ 6 APPPATH\Controllers\Owner.php(1122): App\Models\AppointmentModel->cancelAppointment(26, 'Cancelled by user')
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->cancelAppointment('26')
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 22:27:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:27:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:27:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+WARNING - 2025-07-30 22:28:37 --> [DEPRECATED] json_decode(): Passing null to parameter #1 ($json) of type string is deprecated in APPPATH\Controllers\Owner.php on line 1089.
+ 1 APPPATH\Controllers\Owner.php(1089): json_decode(null, true)
+ 2 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->cancelAppointment('29')
+ 3 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-07-30 22:28:37 --> TypeError: App\Models\AppointmentModel::createAppointmentNotification(): Argument #1 ($appointmentId) must be of type int, array given, called in C:\xampp\htdocs\iAssess\app\Models\AppointmentModel.php on line 452
+[Method: POST, Route: owner/appointment/cancel/29]
+in APPPATH\Models\AppointmentModel.php on line 457.
+ 1 APPPATH\Models\AppointmentModel.php(452): App\Models\AppointmentModel->createAppointmentNotification([...], 'appointment_updated')
+ 2 SYSTEMPATH\BaseModel.php(1701): App\Models\AppointmentModel->afterUpdate([...])
+ 3 SYSTEMPATH\BaseModel.php(1035): CodeIgniter\BaseModel->trigger('afterUpdate', [...])
+ 4 SYSTEMPATH\Model.php(863): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Models\AppointmentModel.php(176): CodeIgniter\Model->update(29, [...])
+ 6 APPPATH\Controllers\Owner.php(1122): App\Models\AppointmentModel->cancelAppointment(29, 'Cancelled by user')
+ 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->cancelAppointment('29')
+ 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-30 22:28:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:28:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:29:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:35:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:35:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:38:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:38:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:47:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:47:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:48:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:49:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:49:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:50:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:50:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:50:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:50:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:50:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:50:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2025-07-30 22:51:25 --> User logout: ID 1, Role owner
+DEBUG - 2025-07-30 22:51:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 22:51:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-07-30 22:51:30 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(107): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(59): App\Controllers\Assessor->getPropertyOwnersOverview('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-07-30 22:51:30 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
+ERROR - 2025-07-30 22:51:30 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(128): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(60): App\Controllers\Assessor->getDocumentsPendingReview('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-07-30 22:51:30 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-07-30 22:51:30 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(152): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(61): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-07-30 22:51:30 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
+DEBUG - 2025-07-30 22:51:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-07-30 22:51:31 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(278): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getAssignedPropertyOwners()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-07-30 22:51:31 --> Error getting assigned property owners: Unknown column 'u.id' in 'field list'
+DEBUG - 2025-07-30 23:09:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2025-07-30 23:09:15 --> User logout: ID 2, Role assessor
+DEBUG - 2025-07-30 23:09:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:09:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:09:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:09:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:10:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:10:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:10:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:12:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-30 23:12:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.

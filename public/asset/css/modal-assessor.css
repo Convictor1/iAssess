@@ -38,7 +38,6 @@
 }
 
 .service-card.selected::before {
-    content: '✓';
     position: absolute;
     top: 1rem;
     right: 1rem;
@@ -1186,12 +1185,12 @@ input:checked + .slider:before {
 }
 
 [data-theme="dark"] {
-    --bg-primary: #1a1a1a;
-    --bg-secondary: #2d2d2d;
-    --text-primary: #ffffff;
-    --text-secondary: #cccccc;
-    --border-color: #404040;
-    --hover-bg: #404040;
+    --bg-primary: var(--bg-primary);
+    --bg-secondary: var(--bg-secondary);
+    --text-primary: var(--text-primary);
+    --text-secondary: var(--text-secondary);
+    --border-color: var(--border-color);
+    --hover-bg: var(--bg-hover);
     --shadow-light: rgba(0, 0, 0, 0.3);
     --shadow-medium: rgba(0, 0, 0, 0.4);
 }
@@ -1220,8 +1219,8 @@ input:checked + .slider:before {
 .form-control:focus {
     background: var(--bg-primary);
     color: var(--text-primary);
-    border-color: #5A6ACF;
-    box-shadow: 0 0 0 0.2rem rgba(90, 106, 207, 0.25);
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
 }
 
 /* Dark Theme for Service Cards */
@@ -1236,8 +1235,8 @@ input:checked + .slider:before {
 }
 
 [data-theme="dark"] .service-card.selected {
-    background: #2A2F5A;
-    border-color: #5A6ACF;
+    background: var(--primary-blue-dark);
+    border-color: var(--primary-blue);
 }
 
 /* Dark Theme for Property Cards */

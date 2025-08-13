@@ -116,8 +116,11 @@ function viewAllNotifications() {
 // Close notification dropdown when clicking outside
 document.addEventListener('click', function (event) {
     const dropdown = document.querySelector('.notification-dropdown');
-    if (!dropdown.contains(event.target)) {
-        document.getElementById('notificationDropdownMenu').style.display = 'none';
+    if (dropdown && !dropdown.contains(event.target)) {
+        const notificationMenu = document.getElementById('notificationDropdownMenu');
+        if (notificationMenu) {
+            notificationMenu.style.display = 'none';
+        }
     }
 });
 
@@ -185,9 +188,12 @@ function toggleProfileDropdown() {
 // Close dropdown when clicking outside
 document.addEventListener('click', function (event) {
     const dropdown = document.querySelector('.profile-dropdown');
-    if (!dropdown.contains(event.target)) {
+    if (dropdown && !dropdown.contains(event.target)) {
         dropdown.classList.remove('active');
-        document.getElementById('profileDropdownMenu').classList.remove('show');
+        const profileMenu = document.getElementById('profileDropdownMenu');
+        if (profileMenu) {
+            profileMenu.classList.remove('show');
+        }
     }
 });
 

@@ -9,6 +9,8 @@ use App\Models\TransactionModel;
 use App\Models\AppointmentModel;
 use App\Models\DocumentModel;
 use App\Models\NotificationModel;
+use CodeIgniter\I18n\Time;
+use App\Models\PropertyOwnerImagesModel;
 
 class Owner extends BaseController
 {
@@ -157,7 +159,7 @@ class Owner extends BaseController
     {
         return $this->propertyModel
             ->where('user_id', $userId)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'pending', 'under_review', 'disputed'])
             ->orderBy('created_at', 'DESC')
             ->findAll();
     }
@@ -175,7 +177,7 @@ class Owner extends BaseController
         $userId = $this->session->get('user_id');
         $properties = $this->propertyModel
             ->where('user_id', $userId)
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'pending', 'under_review', 'disputed'])
             ->select('id, tax_declaration_no, street, barangay')
             ->orderBy('created_at', 'DESC')
             ->findAll();
@@ -189,8 +191,13 @@ class Owner extends BaseController
     private function getRecentTransactions($userId, $limit = 5)
     {
         return $this->transactionModel
-            ->where('user_id', $userId)
-            ->orderBy('created_at', 'DESC')
+            ->select('transactions.*, 
+                     CONCAT(assessors.firstname, " ", assessors.lastname) as assessor_name,
+                     assessors.position as assessor_position,
+                     assessors.department as assessor_department')
+            ->join('users as assessors', 'assessors.user_id = transactions.assigned_to', 'left')
+            ->where('transactions.user_id', $userId)
+            ->orderBy('transactions.created_at', 'DESC')
             ->limit($limit)
             ->findAll();
     }
@@ -198,10 +205,27 @@ class Owner extends BaseController
     private function getUpcomingAppointments($userId, $limit = 5)
     {
         return $this->appointmentModel
-            ->where('user_id', $userId)
-            ->where('appointment_date >=', date('Y-m-d'))
-            ->orderBy('appointment_date', 'ASC')
-            ->orderBy('appointment_time', 'ASC')
+            ->select('appointments.*, 
+                     CONCAT(assessors.firstname, " ", assessors.lastname) as assessor_name,
+                     assessors.position as assessor_position,
+                     assessors.department as assessor_department,
+                     properties.tax_declaration_no,
+                     properties.title_number,
+                     properties.property_type,
+                     properties.property_classification,
+                     properties.unit_no,
+                     properties.lot_no,
+                     properties.block_no,
+                     properties.street,
+                     properties.barangay,
+                     properties.city_municipality,
+                     properties.full_address')
+            ->join('users as assessors', 'assessors.user_id = appointments.assigned_to', 'left')
+            ->join('properties', 'properties.id = appointments.property_id', 'left')
+            ->where('appointments.user_id', $userId)
+            ->where('appointments.appointment_date >=', date('Y-m-d'))
+            ->orderBy('appointments.appointment_date', 'ASC')
+            ->orderBy('appointments.appointment_time', 'ASC')
             ->limit($limit)
             ->findAll();
     }
@@ -294,24 +318,6 @@ class Owner extends BaseController
         return $this->response->setJSON([
             'success' => true,
             'data' => $properties
-        ]);
-    }
-
-    public function getTransactionsData()
-    {
-        if (!$this->request->isAJAX() || !$this->checkAuth()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $userId = $this->session->get('user_id');
-        $transactions = $this->transactionModel
-            ->where('user_id', $userId)
-            ->orderBy('created_at', 'DESC')
-            ->findAll();
-
-        return $this->response->setJSON([
-            'success' => true,
-            'data' => $transactions
         ]);
     }
 
@@ -443,6 +449,95 @@ class Owner extends BaseController
         }
     }
 
+    public function exportProperties()
+    {
+        if (!$this->checkAuth()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            // Get user's properties
+            $properties = $this->getOwnerProperties($userId);
+
+            // Prepare CSV headers
+            $headers = [
+                'Tax Declaration No',
+                'Title Number',
+                'Property Type',
+                'Classification',
+                'Unit No',
+                'Lot No',
+                'Block No',
+                'Street',
+                'Barangay',
+                'City/Municipality',
+                'Province',
+                'Full Address',
+                'Land Area (sq.m)',
+                'Floor Area (sq.m)',
+                'Market Value',
+                'Assessed Value',
+                'Tax Amount',
+                'Status',
+                'Year Constructed',
+                'Created Date',
+                'Updated Date'
+            ];
+
+            // Prepare CSV data
+            $csvData = [];
+            $csvData[] = $headers;
+
+            foreach ($properties as $property) {
+                $csvData[] = [
+                    $property['tax_declaration_no'] ?? '',
+                    $property['title_number'] ?? '',
+                    $property['property_type'] ?? '',
+                    $property['property_classification'] ?? '',
+                    $property['unit_no'] ?? '',
+                    $property['lot_no'] ?? '',
+                    $property['block_no'] ?? '',
+                    $property['street'] ?? '',
+                    $property['barangay'] ?? '',
+                    $property['city_municipality'] ?? '',
+                    $property['province'] ?? '',
+                    $property['full_address'] ?? '',
+                    $property['land_area'] ?? '',
+                    $property['floor_area'] ?? '',
+                    $property['market_value'] ?? '',
+                    $property['assessed_value'] ?? '',
+                    $property['tax_amount'] ?? '',
+                    $property['status'] ?? '',
+                    $property['year_constructed'] ?? '',
+                    $property['created_at'] ?? '',
+                    $property['updated_at'] ?? ''
+                ];
+            }
+
+            // Generate CSV content
+            $output = fopen('php://temp', 'r+');
+            foreach ($csvData as $row) {
+                fputcsv($output, $row);
+            }
+            rewind($output);
+            $csvContent = stream_get_contents($output);
+            fclose($output);
+
+            // Set headers for file download
+            $this->response->setHeader('Content-Type', 'text/csv');
+            $this->response->setHeader('Content-Disposition', 'attachment; filename="properties-export-' . date('Y-m-d') . '.csv"');
+
+            return $this->response->setBody($csvContent);
+        } catch (\Exception $e) {
+            log_message('error', 'Error exporting properties: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to export properties'
+            ]);
+        }
+    }
 
     public function createProperty()
     {
@@ -451,36 +546,14 @@ class Owner extends BaseController
         }
 
         $userId = $this->session->get('user_id');
-        $propertyModel = $this->propertyModel;
-        $data = [];
-        $imageFile = null;
-        $isMultipart = strpos($this->request->getHeaderLine('Content-Type'), 'multipart/form-data') !== false;
+        $data = $this->request->getJSON(true);
 
-        if ($isMultipart) {
-            // Handle form-data
-            $data = $this->request->getPost();
-            $imageFile = $this->request->getFile('property_image');
-        } else {
-            // Handle JSON
-            $data = $this->request->getJSON(true);
-        }
-
+        // Add user_id to the data
         $data['user_id'] = $userId;
         $data['status'] = 'active';
 
-        // Handle image upload if present
-        if ($imageFile && $imageFile->isValid() && !$imageFile->hasMoved()) {
-            $newName = uniqid('property_', true) . '.' . $imageFile->getExtension();
-            $uploadPath = WRITEPATH . 'uploads/properties/';
-            if (!is_dir($uploadPath)) {
-                mkdir($uploadPath, 0777, true);
-            }
-            $imageFile->move($uploadPath, $newName);
-            $data['property_image'] = $newName;
-        }
-
         try {
-            $propertyId = $propertyModel->insert($data);
+            $propertyId = $this->propertyModel->insert($data);
 
             if ($propertyId) {
                 return $this->response->setJSON([
@@ -492,7 +565,7 @@ class Owner extends BaseController
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => 'Failed to add property',
-                    'errors' => $propertyModel->errors()
+                    'errors' => $this->propertyModel->errors()
                 ]);
             }
         } catch (\Exception $e) {
@@ -526,12 +599,8 @@ class Owner extends BaseController
             // Step 4: Save to database with retry logic
             $transactionId = $this->saveTransactionWithRetry($transactionData);
 
-            // Step 5: Send email notification (non-blocking)
-            $this->handleTransactionEmailNotification($transactionData);
-
-            // Step 6: Return success response
+            // Step 5: Return success response (email notification removed)
             return $this->respondTransactionSuccess($transactionData);
-
         } catch (\InvalidArgumentException $e) {
             log_message('error', 'Transaction validation error: ' . $e->getMessage());
             return $this->response->setJSON(['success' => false, 'message' => $e->getMessage()]);
@@ -546,8 +615,8 @@ class Owner extends BaseController
      */
     private function validateTransactionRequest(): array
     {
-        // Extract request data
-        $requestData = $this->request->getPost();
+        // Extract request data (handle both JSON and form data)
+        $requestData = $this->request->getJSON(true) ?: $this->request->getPost();
 
         if (empty($requestData)) {
             throw new \InvalidArgumentException('No data received');
@@ -576,6 +645,18 @@ class Owner extends BaseController
         // Generate unique transaction code
         $transactionCode = $this->generateTransactionCode();
 
+        // Determine assigned assessor: use provided one or auto-assign
+        $assignedTo = null;
+        if (!empty($requestData['assigned_to'])) {
+            $assignedTo = $requestData['assigned_to'];
+        } else {
+            // Auto-assign based on transaction type
+            $assignedTo = $this->getAutoAssignedAssessor(
+                $requestData['transaction_type'],
+                $requestData['sub_transaction'] ?? ''
+            );
+        }
+
         // Base transaction data (common to all flows)
         $transactionData = [
             'user_id' => $this->session->get('user_id'),
@@ -583,7 +664,8 @@ class Owner extends BaseController
             'transaction_type' => $requestData['transaction_type'],
             'status' => 'pending',
             'priority' => 'normal',
-            'created_at' => date('Y-m-d H:i:s'),
+            'assigned_to' => $assignedTo, // Can be null, manually assigned, or auto-assigned
+            'created_at' => Time::now()->toDateTimeString(),
             'ip_address' => $this->request->getIPAddress(),
             'user_agent' => $this->request->getUserAgent()->getAgentString()
         ];
@@ -750,6 +832,88 @@ class Owner extends BaseController
         // Validate Philippine mobile number format
         if (!preg_match('/^09[0-9]{9}$/', $data['contact_number'])) {
             throw new \InvalidArgumentException('Invalid contact number format. Use 09XXXXXXXXX format');
+        }
+
+        // Validate assigned assessor if provided
+        if (!empty($data['assigned_to'])) {
+            $this->validateAssignedAssessor($data['assigned_to']);
+        }
+    }
+
+    /**
+     * Get auto-assigned assessor based on transaction type
+     */
+    private function getAutoAssignedAssessor(string $transactionType, string $subTransaction = ''): ?int
+    {
+        try {
+            $department = $this->mapTransactionToDepartment($transactionType, $subTransaction);
+
+            if (!$department) {
+                return null;
+            }
+
+            // Get available assessors from the mapped department
+            $assessors = $this->userModel
+                ->where('role', 'assessor')
+                ->where('status', 'active')
+                ->where('department', $department)
+                ->findAll();
+
+            if (empty($assessors)) {
+                return null;
+            }
+
+            // For now, return a random assessor from the department
+            // You could implement more sophisticated logic like round-robin or workload-based assignment
+            $randomIndex = array_rand($assessors);
+            return $assessors[$randomIndex]['user_id'];
+        } catch (\Exception $e) {
+            log_message('error', 'Auto-assignment failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Map transaction type to appropriate department
+     */
+    private function mapTransactionToDepartment(string $transactionType, string $subTransaction = ''): ?string
+    {
+        $mapping = [
+            'Assessment' => 'Assessment & Appraisal Division - Land', // Default to Land for assessments
+            'Certification' => 'Tax Declaration Services',
+            'Certificate of No Property' => 'Tax Declaration Services', // Fallback since Records & Documentation doesn't exist
+            'Property Transfer' => 'Property Transfer Services'
+        ];
+
+        // Special handling for Assessment sub-types
+        if ($transactionType === 'Assessment') {
+            // You could add logic here to determine Land vs Building vs Machinery
+            // based on sub_transaction or other criteria
+            if (stripos($subTransaction, 'building') !== false) {
+                return 'Assessment & Appraisal Division - Building';
+            } elseif (stripos($subTransaction, 'machinery') !== false) {
+                return 'Assessment & Appraisal Division - Machinery';
+            }
+            // Default to Land division
+            return 'Assessment & Appraisal Division - Land';
+        }
+
+        return $mapping[$transactionType] ?? null;
+    }
+
+    /**
+     * Validate assigned assessor
+     */
+    private function validateAssignedAssessor($assessorId): void
+    {
+        $assessor = $this->userModel
+            ->where('user_id', $assessorId)
+            ->where('role', 'assessor')
+            ->where('status', 'active')
+            ->first();
+
+        if (!$assessor) {
+            throw new \InvalidArgumentException('Invalid or inactive assessor selected');
         }
     }
 
@@ -927,8 +1091,16 @@ class Owner extends BaseController
             'message' => "Your transaction request ({$transactionData['transaction_code']}) has been submitted successfully.",
             'type' => 'success',
             'is_read' => 0,
-            'created_at' => date('Y-m-d H:i:s')
+            'created_at' => Time::now()->toDateTimeString()
         ]);
+
+        // Prepare enhanced success message for advanced notification
+        $successMessage = " Transaction submitted successfully!\n\n" .
+            " Transaction Code: {$transactionData['transaction_code']}\n" .
+            " Type: {$transactionData['transaction_type']}\n" .
+            " Requestor: " . ($transactionData['requestor_name'] ?? 'N/A') . "\n\n" .
+            " Your request has been received and is being processed.\n" .
+            " Track your transaction status in your dashboard.";
 
         return $this->response->setJSON([
             'success' => true,
@@ -937,7 +1109,17 @@ class Owner extends BaseController
             'data' => [
                 'transaction_code' => $transactionData['transaction_code'],
                 'transaction_type' => $transactionData['transaction_type'],
-                'requestor_name' => $transactionData['requestor_name'] ?? ''
+                'requestor_name' => $transactionData['requestor_name'] ?? '',
+                'appointment_date' => Time::now()->addDays(7)->toDateString() // Estimated processing date (7 days)
+            ],
+            // Enhanced notification data for frontend
+            'notification' => [
+                'type' => 'success',
+                'title' => 'Transaction Submitted Successfully!',
+                'message' => $successMessage,
+                'duration' => 8000, // Show for 8 seconds
+                'showIcon' => true,
+                'allowDismiss' => true
             ]
         ]);
     }
@@ -1040,9 +1222,9 @@ class Owner extends BaseController
             ];
 
             // Validate assigned assessor if provided
-            if (!empty($input['assigned_assessor'])) {
+            if (!empty($input['assigned_to'])) {
                 // Check if assessor exists and is active
-                $assessor = $this->userModel->where('user_id', $input['assigned_assessor'])
+                $assessor = $this->userModel->where('user_id', $input['assigned_to'])
                     ->where('role', 'assessor')
                     ->where('status', 'active')
                     ->first();
@@ -1054,7 +1236,7 @@ class Owner extends BaseController
                     ]);
                 }
 
-                $appointmentData['assigned_assessor'] = $assessor['user_id'];
+                $appointmentData['assigned_to'] = $assessor['user_id'];
             }
 
             // Add property if provided (optional)
@@ -1094,6 +1276,28 @@ class Owner extends BaseController
      */
     public function getAppointments()
     {
+        if (!$this->checkAuth()) {
+            return redirect()->to('/login');
+        }
+
+        $userId = $this->session->get('user_id');
+
+        // Join with users (assessors) and properties tables to get names
+        $appointments = $this->db->table('appointments a')
+            ->select('a.*, u.firstname as assessor_firstname, u.lastname as assessor_lastname, 
+                     p.tax_declaration_no, p.property_type, p.street, p.barangay')
+            ->join('users u', 'u.user_id = a.assigned_to', 'left')
+            ->join('properties p', 'p.id = a.property_id', 'left')
+            ->where('a.user_id', $userId)
+            ->orderBy('a.appointment_date', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $data = [
+            'appointments' => $appointments
+        ];
+
+        return view('sections/appointments', $data);
         if (!$this->request->isAJAX()) {
             return $this->response->setStatusCode(403);
         }
@@ -1373,17 +1577,72 @@ class Owner extends BaseController
     public function getAssessors()
     {
         try {
-            $assessors = $this->userModel
+            $transactionType = $this->request->getGet('transaction_type');
+            $subTransaction = $this->request->getGet('sub_transaction');
+
+            $assessorsQuery = $this->userModel
                 ->select('user_id as id, firstname, lastname, email, phone, department, position')
                 ->where('role', 'assessor')
-                ->orderBy('department', 'ASC')
-                ->orderBy('position', 'ASC')
-                ->orderBy('lastname', 'ASC')
-                ->findAll();
+                ->where('status', 'active');
+
+            // If transaction type is provided, prioritize relevant departments
+            if ($transactionType) {
+                $relevantDepartment = $this->mapTransactionToDepartment($transactionType, $subTransaction ?? '');
+                if ($relevantDepartment) {
+                    // First get assessors from relevant department
+                    $relevantAssessors = $this->userModel
+                        ->select('user_id as id, firstname, lastname, email, phone, department, position, 1 as is_preferred')
+                        ->where('role', 'assessor')
+                        ->where('status', 'active')
+                        ->where('department', $relevantDepartment)
+                        ->orderBy('position', 'ASC')
+                        ->orderBy('lastname', 'ASC')
+                        ->findAll();
+
+                    // Then get other assessors
+                    $otherAssessors = $this->userModel
+                        ->select('user_id as id, firstname, lastname, email, phone, department, position, 0 as is_preferred')
+                        ->where('role', 'assessor')
+                        ->where('status', 'active')
+                        ->where('department !=', $relevantDepartment)
+                        ->orderBy('department', 'ASC')
+                        ->orderBy('position', 'ASC')
+                        ->orderBy('lastname', 'ASC')
+                        ->findAll();
+
+                    $assessors = array_merge($relevantAssessors, $otherAssessors);
+                } else {
+                    // No specific department mapping, get all assessors
+                    $assessors = $assessorsQuery
+                        ->orderBy('department', 'ASC')
+                        ->orderBy('position', 'ASC')
+                        ->orderBy('lastname', 'ASC')
+                        ->findAll();
+
+                    // Add is_preferred flag as false for all
+                    foreach ($assessors as &$assessor) {
+                        $assessor['is_preferred'] = false;
+                    }
+                }
+            } else {
+                // No transaction type specified, get all assessors
+                $assessors = $assessorsQuery
+                    ->orderBy('department', 'ASC')
+                    ->orderBy('position', 'ASC')
+                    ->orderBy('lastname', 'ASC')
+                    ->findAll();
+
+                // Add is_preferred flag as false for all
+                foreach ($assessors as &$assessor) {
+                    $assessor['is_preferred'] = false;
+                }
+            }
 
             return $this->response->setJSON([
                 'success' => true,
-                'assessors' => $assessors
+                'assessors' => $assessors,
+                'transaction_type' => $transactionType,
+                'recommended_department' => $transactionType ? $this->mapTransactionToDepartment($transactionType, $subTransaction ?? '') : null
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Error fetching assessors: ' . $e->getMessage());
@@ -1394,119 +1653,136 @@ class Owner extends BaseController
         }
     }
 
-    public function property($action = '', $id = null)
+    /**
+     * Get transactions data for dashboard
+     */
+    public function getTransactionsData()
     {
-        if (!session()->get('isLoggedIn')) {
-            return redirect()->to('/login');
-        }
-
-        switch ($action) {
-            case 'view':
-                return $this->viewProperty($id);
-            case 'edit':
-                return $this->editProperty($id);
-            case 'update':
-                return $this->updateProperty($id);
-            case 'create':
-                return $this->createProperty();
-            default:
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Invalid action'
-                ]);
-        }
-    }
-
-    public function viewProperty($id = null)
-    {
-        $propertyModel = new \App\Models\PropertyModel();
-
-        try {
-            $property = $propertyModel->where('user_id', $this->session->get('user_id'))
-                ->where('id', $id)
-                ->first();
-
-            if ($property) {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'property' => $property
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Property not found'
-                ]);
-            }
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error retrieving property details'
-            ]);
-        }
-    }
-
-    private function editProperty($id)
-    {
-        $propertyModel = new \App\Models\PropertyModel();
-
-        try {
-            $property = $propertyModel->where('user_id', session()->get('id'))
-                ->where('id', $id)
-                ->first();
-
-            if ($property) {
-                // You may want to return a view for editing, or just the property data for AJAX
-                return $this->response->setJSON([
-                    'success' => true,
-                    'property' => $property
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Property not found'
-                ]);
-            }
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error retrieving property for edit'
-            ]);
-        }
-    }
-
-    private function updateProperty($id)
-    {
-        if (!$this->request->isAJAX()) {
+        if (!$this->request->isAJAX() || !$this->checkAuth()) {
             return $this->response->setStatusCode(403);
         }
 
-        $propertyModel = new \App\Models\PropertyModel();
-        $ownerId = session()->get('id');
-        $input = $this->request->getJSON(true);
+        $userId = $this->session->get('user_id');
 
         try {
-            // Check if property exists and belongs to owner
-            $property = $propertyModel->where('user_id', $ownerId)
-                ->where('id', $id)
+            $transactions = $this->transactionModel
+                ->where('user_id', $userId)
+                ->orderBy('created_at', 'DESC')
+                ->findAll();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $transactions
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Error fetching transactions: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to fetch transactions'
+            ]);
+        }
+    }
+
+    /**
+     * View transaction details
+     */
+    public function viewTransaction($id = null)
+    {
+        if (!$this->request->isAJAX() || !$this->checkAuth()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        if (!$id) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Transaction ID is required'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            $transaction = $this->transactionModel
+                ->select('transactions.*, 
+                         CONCAT(assessors.firstname, " ", assessors.lastname) as assessor_name,
+                         assessors.position as assessor_position,
+                         assessors.department as assessor_department')
+                ->join('users as assessors', 'assessors.user_id = transactions.assigned_to', 'left')
+                ->where('transactions.id', $id)
+                ->where('transactions.user_id', $userId)
                 ->first();
 
-            if (!$property) {
+            if (!$transaction) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Property not found or not authorized'
+                    'message' => 'Transaction not found'
                 ]);
             }
 
-            // Update property fields (only allow certain fields)
+            return $this->response->setJSON([
+                'success' => true,
+                'transaction' => $transaction
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Error viewing transaction: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load transaction details'
+            ]);
+        }
+    }
+
+    /**
+     * Update transaction
+     */
+    public function updateTransaction($id = null)
+    {
+        if (!$this->request->isAJAX() || !$this->checkAuth()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        if (!$id) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Transaction ID is required'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+        $input = $this->request->getJSON(true);
+
+        try {
+            // Check if transaction exists and belongs to user
+            $transaction = $this->transactionModel
+                ->where('id', $id)
+                ->where('user_id', $userId)
+                ->first();
+
+            if (!$transaction) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Transaction not found or not authorized'
+                ]);
+            }
+
+            // Check if transaction can be updated
+            if (in_array($transaction['status'], ['completed', 'cancelled'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Transaction cannot be updated'
+                ]);
+            }
+
+            // Update allowed fields
             $allowedFields = [
-                'property_name',
-                'address',
-                'status',
-                'description',
-                'type',
-                'size',
-                'value'
+                'requestor_name',
+                'requestor_address',
+                'contact_number',
+                'email_address',
+                'purpose',
+                'notes'
             ];
+
             $updateData = [];
             foreach ($allowedFields as $field) {
                 if (isset($input[$field])) {
@@ -1521,20 +1797,264 @@ class Owner extends BaseController
                 ]);
             }
 
+            $updateData['updated_at'] = date('Y-m-d H:i:s');
+
+            $updated = $this->transactionModel->update($id, $updateData);
+
+            if ($updated) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Transaction updated successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to update transaction'
+                ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Error updating transaction: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error updating transaction: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Cancel transaction
+     */
+    public function cancelTransaction($id = null)
+    {
+        if (!$this->request->isAJAX() || !$this->checkAuth()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        if (!$id) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Transaction ID is required'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+        $input = $this->request->getJSON(true);
+        $reason = $input['reason'] ?? 'Cancelled by user';
+
+        try {
+            // Verify the transaction belongs to the user
+            $transaction = $this->transactionModel
+                ->where('id', $id)
+                ->where('user_id', $userId)
+                ->first();
+
+            if (!$transaction) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Transaction not found or not authorized'
+                ]);
+            }
+
+            // Check if transaction can be cancelled
+            if (in_array($transaction['status'], ['completed', 'cancelled'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Transaction cannot be cancelled'
+                ]);
+            }
+
+            // Update transaction status
+            $updated = $this->transactionModel->update($id, [
+                'status' => 'cancelled',
+                'cancellation_reason' => $reason,
+                'cancelled_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+
+            if ($updated) {
+                // Create notification
+                $this->notificationModel->insert([
+                    'user_id' => $userId,
+                    'title' => 'Transaction Cancelled',
+                    'message' => "Your transaction ({$transaction['transaction_code']}) has been cancelled.",
+                    'type' => 'info',
+                    'is_read' => 0,
+                    'created_at' => date('Y-m-d H:i:s')
+                ]);
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Transaction cancelled successfully'
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to cancel transaction'
+                ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Error cancelling transaction: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error cancelling transaction: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+
+    /**
+     * View a property by ID (AJAX)
+     */
+    public function viewProperty($id = null)
+    {
+        try {
+            $propertyModel = isset($this->propertyModel) ? $this->propertyModel : new \App\Models\PropertyModel();
+            $userId = $this->session->get('user_id');
+            $property = $propertyModel->where('user_id', $userId)
+                ->where('id', $id)
+                ->first();
+
+            if ($property) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'property' => $property
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property not found'
+                ]);
+            }
+        } catch (\Throwable $e) {
+            return $this->handleApiError($e, 'Error retrieving property details');
+        }
+    }
+
+
+    /**
+     * Edit property (AJAX)
+     */
+    public function editProperty($id)
+    {
+        try {
+            $propertyModel = isset($this->propertyModel) ? $this->propertyModel : new \App\Models\PropertyModel();
+            $userId = $this->session->get('user_id');
+            $property = $propertyModel->where('user_id', $userId)
+                ->where('id', $id)
+                ->first();
+
+            if ($property) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'property' => $property
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property not found'
+                ]);
+            }
+        } catch (\Throwable $e) {
+            return $this->handleApiError($e, 'Error retrieving property for edit');
+        }
+    }
+
+
+    /**
+     * Update property (AJAX)
+     */
+    public function updateProperty($id)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        try {
+            $propertyModel = isset($this->propertyModel) ? $this->propertyModel : new \App\Models\PropertyModel();
+            $userId = $this->session->get('user_id');
+            $input = $this->request->getJSON(true);
+
+            // Check if property exists and belongs to owner
+            $property = $propertyModel->where('user_id', $userId)
+                ->where('id', $id)
+                ->first();
+
+            if (!$property) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property not found or not authorized.'
+                ]);
+            }
+
+            // Update property fields (only allow fields defined in model)
+            $allowedFields = [
+                'tax_declaration_no',
+                'title_number',
+                'property_type',
+                'property_classification',
+                'unit_no',
+                'lot_no',
+                'block_no',
+                'street',
+                'barangay',
+                'city_municipality',
+                'province',
+                'zip_code',
+                'land_area',
+                'floor_area',
+                'market_value',
+                'year_constructed',
+                'boundaries_north',
+                'boundaries_south',
+                'boundaries_east',
+                'boundaries_west',
+                'notes'
+            ];
+
+            $updateData = [];
+            foreach ($allowedFields as $field) {
+                if (isset($input[$field]) && !empty($input[$field])) {
+                    $updateData[$field] = $input[$field];
+                }
+            }
+
+            // Validate required fields
+            $requiredFields = ['tax_declaration_no', 'property_type', 'street', 'barangay'];
+            $missingFields = [];
+            foreach ($requiredFields as $field) {
+                if (!isset($updateData[$field]) || empty($updateData[$field])) {
+                    $missingFields[] = $field;
+                }
+            }
+
+            if (!empty($missingFields)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Required fields missing: ' . implode(', ', $missingFields)
+                ]);
+            }
+
+            if (empty($updateData)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No valid fields to update.'
+                ]);
+            }
+
             $updated = $propertyModel->update($id, $updateData);
 
             if ($updated) {
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => 'Property updated successfully'
+                    'message' => 'Property updated!'
                 ]);
             } else {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Failed to update property'
+                    'message' => 'Update failed.'
                 ]);
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error updating property: ' . $e->getMessage()
@@ -1542,19 +2062,20 @@ class Owner extends BaseController
         }
     }
 
-    // Expose deleteProperty as a public method for usage
+
+
+
+
     public function deleteProperty($id)
     {
         if (!$this->request->isAJAX()) {
             return $this->response->setStatusCode(403);
         }
 
-        $propertyModel = $this->propertyModel;
-        $ownerId = $this->session->get('user_id');
-
         try {
-            // Check if property exists and belongs to owner
-            $property = $propertyModel->where('user_id', $ownerId)
+            $propertyModel = isset($this->propertyModel) ? $this->propertyModel : new \App\Models\PropertyModel();
+            $userId = $this->session->get('user_id');
+            $property = $propertyModel->where('user_id', $userId)
                 ->where('id', $id)
                 ->first();
 
@@ -1578,147 +2099,11 @@ class Owner extends BaseController
                     'message' => 'Failed to delete property'
                 ]);
             }
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error deleting property: ' . $e->getMessage()
-            ]);
-        }
-    }
-    public function transactionview($id = null)
-    {
-        $TransactionModel = new \App\Models\TransactionModel();
-
-        try {
-            $transaction = $TransactionModel->where('user_id', $this->session->get('user_id'))
-                ->where('id', $id)
-                ->first();
-
-            if ($transaction) {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'transaction' => $transaction
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Transaction not found'
-                ]);
-            }
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error retrieving transaction details'
-            ]);
+        } catch (\Throwable $e) {
+            return $this->handleApiError($e, 'Error deleting property');
         }
     }
 
-    function editTransaction($id = null)
-    {
-        $TransactionModel = new \App\Models\TransactionModel();
-
-        try {
-            $transaction = $TransactionModel->where('user_id', $this->session->get('user_id'))
-                ->where('id', $id)
-                ->first();
-
-            if ($transaction) {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'transaction' => $transaction
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Transaction not found'
-                ]);
-            }
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error retrieving transaction details'
-            ]);
-        }
-    }
-
-    public function cancelTransaction($transactionID)
-    {
-        if (!$this->request->isAJAX()) {
-            return $this->response->setStatusCode(403);
-        }
-
-        $TransactionModel = new \App\Models\TransactionModel();
-        $userId = $this->session->get('user_id');
-
-        try {
-            $transaction = $TransactionModel->where('user_id', $userId)
-                ->where('id', $transactionID)
-                ->first();
-
-            if (!$transaction) {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Transaction not found or not authorized'
-                ]);
-            }
-
-            $deleted = $TransactionModel->delete($transactionID);
-
-            if ($deleted) {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => 'Transaction deleted successfully'
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Failed to delete transaction'
-                ]);
-            }
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error deleting transaction: ' . $e->getMessage()
-            ]);
-        }
-    }
-
-    /**
-     * Validate and sanitize input data
-     */
-    private function validateAndSanitizeInput(array $data, array $rules): array
-    {
-        if (!$this->validate($rules)) {
-            throw new \InvalidArgumentException('Validation failed: ' . json_encode($this->validator->getErrors()));
-        }
-
-        $sanitized = [];
-        foreach ($data as $key => $value) {
-            if (is_string($value)) {
-                $sanitized[$key] = trim(strip_tags($value));
-            } else {
-                $sanitized[$key] = $value;
-            }
-        }
-
-        return $sanitized;
-    }
-
-    /**
-     * Generate secure response
-     */
-    private function secureResponse(array $data, int $statusCode = 200): \CodeIgniter\HTTP\Response
-    {
-        $response = $this->response->setJSON($data);
-        $response->setHeader('X-Content-Type-Options', 'nosniff');
-        $response->setHeader('X-Frame-Options', 'DENY');
-        $response->setHeader('X-XSS-Protection', '1; mode=block');
-        return $response->setStatusCode($statusCode);
-    }
-
-    /**
-     * Log errors with context
-     */
     private function logError(string $message, array $context = [], \Throwable $exception = null): void
     {
         $logData = [
@@ -1941,138 +2326,5 @@ class Owner extends BaseController
             log_message('error', 'Error getting comprehensive dashboard data: ' . $e->getMessage());
             return null;
         }
-    }
-
-    /**
-     * Check rate limiting for API endpoints
-     */
-    private function checkRateLimit(string $action, int $maxAttempts = 10, int $timeWindow = 300): bool
-    {
-        $userId = $this->session->get('user_id');
-        $cacheKey = "rate_limit_{$action}_{$userId}";
-
-        $cache = \Config\Services::cache();
-        $attempts = $cache->get($cacheKey) ?: 0;
-
-        if ($attempts >= $maxAttempts) {
-            return false;
-        }
-
-        $cache->save($cacheKey, $attempts + 1, $timeWindow);
-        return true;
-    }
-
-    /**
-     * Apply rate limiting to sensitive operations
-     */
-    private function applyRateLimit(string $action): void
-    {
-        if (!$this->checkRateLimit($action)) {
-            throw new \RuntimeException('Rate limit exceeded. Please try again later.');
-        }
-    }
-
-    /**
-     * Add new property (for property owners)
-     */
-    public function addProperty()
-    {
-        // Check if user is logged in and is a property owner
-        if (!$this->session->get('user_id') || $this->session->get('role') !== 'owner') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized access']);
-        }
-
-        $userId = $this->session->get('user_id');
-
-        // Validate input
-        $validation = \Config\Services::validation();
-        $validation->setRules([
-            'tax_declaration_no' => 'required|is_unique[properties.tax_declaration_no]',
-            'address' => 'required|min_length[10]',
-            'property_type' => 'required|in_list[residential,commercial,industrial,agricultural]',
-            'market_value' => 'permit_empty|decimal',
-            'verify_ownership' => 'required'
-        ]);
-
-        if (!$validation->withRequest($this->request)->run()) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validation->getErrors()
-            ]);
-        }
-
-        try {
-            // Check rate limiting
-            $this->applyRateLimit('add_property');
-
-            $propertyData = [
-                'user_id' => $userId,
-                'tax_declaration_no' => $this->request->getPost('tax_declaration_no'),
-                'address' => $this->request->getPost('address'),
-                'property_type' => $this->request->getPost('property_type'),
-                'market_value' => $this->request->getPost('market_value') ?: 0,
-                'status' => 'pending_verification',
-                'created_at' => date('Y-m-d H:i:s')
-            ];
-
-            // Insert property
-            $propertyId = $this->propertyModel->insert($propertyData);
-
-            if ($propertyId) {
-                // Create notification
-                $this->notificationModel->insert([
-                    'user_id' => $userId,
-                    'title' => 'Property Added',
-                    'message' => "Your property ({$propertyData['tax_declaration_no']}) has been added and is pending verification.",
-                    'type' => 'info',
-                    'is_read' => 0,
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
-
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => 'Property added successfully',
-                    'property_id' => $propertyId
-                ]);
-            } else {
-                throw new \Exception('Failed to create property');
-            }
-
-        } catch (\Exception $e) {
-            log_message('error', 'Property creation error: ' . $e->getMessage());
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error adding property: ' . $e->getMessage()
-            ]);
-        }
-    }
-
-    /**
-     * Get service data by service ID
-     */
-    private function getServiceData($serviceId)
-    {
-        $services = [
-            // Assessment services
-            'transfer_ownership' => ['fee' => 100, 'processingTime' => '2-3 days'],
-            'building_assessment' => ['fee' => 300, 'processingTime' => '1 week'],
-            'annotation_levy' => ['fee' => 100, 'processingTime' => '30 minutes'],
-            'cancellation_levy' => ['fee' => 100, 'processingTime' => '30 minutes'],
-            'cancellation_building' => ['fee' => 300, 'processingTime' => '8 hours'],
-
-            // Certification services
-            'cert_landholding' => ['fee' => 200, 'processingTime' => '15 minutes'],
-            'cert_land_improvements' => ['fee' => 200, 'processingTime' => '15 minutes'],
-            'cert_latest_existing' => ['fee' => 200, 'processingTime' => '15 minutes'],
-            'cert_no_improvement' => ['fee' => 200, 'processingTime' => '15 minutes'],
-            'cert_tax_declaration' => ['fee' => 200, 'processingTime' => '15 minutes'],
-
-            // No property services
-            'cert_no_property' => ['fee' => 200, 'processingTime' => '15 minutes'],
-            'history_trace' => ['fee' => 200, 'processingTime' => '5 days']
-        ];
-
-        return $services[$serviceId] ?? null;
     }
 }

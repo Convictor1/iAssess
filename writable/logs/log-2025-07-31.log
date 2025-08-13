@@ -1,0 +1,77 @@
+DEBUG - 2025-07-31 21:22:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:22:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-31 21:22:52 --> TypeError: App\Models\TransactionModel::logTransactionHistory(): Argument #1 ($transactionId) must be of type int, array given, called in C:\xampp\htdocs\iAssess\app\Models\TransactionModel.php on line 155
+[Method: POST, Route: owner/transaction/update/66]
+in APPPATH\Models\TransactionModel.php on line 160.
+ 1 APPPATH\Models\TransactionModel.php(155): App\Models\TransactionModel->logTransactionHistory([...], 'updated', null, 'Transaction updated')
+ 2 SYSTEMPATH\BaseModel.php(1701): App\Models\TransactionModel->afterUpdate([...])
+ 3 SYSTEMPATH\BaseModel.php(1035): CodeIgniter\BaseModel->trigger('afterUpdate', [...])
+ 4 SYSTEMPATH\Model.php(863): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Owner.php(1519): CodeIgniter\Model->update('66', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->updateTransaction('66')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-31 21:22:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:23:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:23:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-31 21:23:04 --> TypeError: App\Models\TransactionModel::logTransactionHistory(): Argument #1 ($transactionId) must be of type int, array given, called in C:\xampp\htdocs\iAssess\app\Models\TransactionModel.php on line 155
+[Method: POST, Route: owner/transaction/update/66]
+in APPPATH\Models\TransactionModel.php on line 160.
+ 1 APPPATH\Models\TransactionModel.php(155): App\Models\TransactionModel->logTransactionHistory([...], 'updated', null, 'Transaction updated')
+ 2 SYSTEMPATH\BaseModel.php(1701): App\Models\TransactionModel->afterUpdate([...])
+ 3 SYSTEMPATH\BaseModel.php(1035): CodeIgniter\BaseModel->trigger('afterUpdate', [...])
+ 4 SYSTEMPATH\Model.php(863): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Owner.php(1519): CodeIgniter\Model->update('66', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->updateTransaction('66')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-31 21:23:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:24:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-31 21:24:50 --> TypeError: App\Models\TransactionModel::logTransactionHistory(): Argument #1 ($transactionId) must be of type int, array given, called in C:\xampp\htdocs\iAssess\app\Models\TransactionModel.php on line 155
+[Method: POST, Route: owner/transaction/cancel/63]
+in APPPATH\Models\TransactionModel.php on line 160.
+ 1 APPPATH\Models\TransactionModel.php(155): App\Models\TransactionModel->logTransactionHistory([...], 'updated', null, 'Transaction updated')
+ 2 SYSTEMPATH\BaseModel.php(1701): App\Models\TransactionModel->afterUpdate([...])
+ 3 SYSTEMPATH\BaseModel.php(1035): CodeIgniter\BaseModel->trigger('afterUpdate', [...])
+ 4 SYSTEMPATH\Model.php(863): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Owner.php(1584): CodeIgniter\Model->update('63', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->cancelTransaction('63')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-31 21:24:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:25:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:25:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:25:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:25:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2025-07-31 21:25:27 --> TypeError: App\Models\TransactionModel::logTransactionHistory(): Argument #1 ($transactionId) must be of type int, array given, called in C:\xampp\htdocs\iAssess\app\Models\TransactionModel.php on line 155
+[Method: POST, Route: owner/transaction/cancel/64]
+in APPPATH\Models\TransactionModel.php on line 160.
+ 1 APPPATH\Models\TransactionModel.php(155): App\Models\TransactionModel->logTransactionHistory([...], 'updated', null, 'Transaction updated')
+ 2 SYSTEMPATH\BaseModel.php(1701): App\Models\TransactionModel->afterUpdate([...])
+ 3 SYSTEMPATH\BaseModel.php(1035): CodeIgniter\BaseModel->trigger('afterUpdate', [...])
+ 4 SYSTEMPATH\Model.php(863): CodeIgniter\BaseModel->update([...], [...])
+ 5 APPPATH\Controllers\Owner.php(1584): CodeIgniter\Model->update('64', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Owner->cancelTransaction('64')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Owner))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2025-07-31 21:49:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-07-31 21:49:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.

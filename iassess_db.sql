@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 19, 2025 at 01:39 AM
+-- Generation Time: Aug 07, 2025 at 06:30 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -29,9 +29,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `applications` (
   `id` int(11) UNSIGNED NOT NULL,
-  `user_id` int(11) DEFAULT NULL,
   `transaction_code` varchar(50) NOT NULL,
-  `reference_number` varchar(100) DEFAULT NULL,
   `transaction_type` varchar(50) NOT NULL,
   `sub_transaction` varchar(50) DEFAULT NULL,
   `owner_name` varchar(100) DEFAULT NULL,
@@ -71,9 +69,22 @@ CREATE TABLE `applications` (
 -- Dumping data for table `applications`
 --
 
-INSERT INTO `applications` (`id`, `user_id`, `transaction_code`, `reference_number`, `transaction_type`, `sub_transaction`, `owner_name`, `tax_declaration_nos`, `title_number`, `unit_no`, `lot_no`, `block_no`, `street`, `location`, `barangay`, `cert_types`, `cert_copies`, `traceback_year`, `names_to_search`, `requestor_name`, `requestor_address`, `contact_number`, `email_address`, `purpose`, `requirements`, `status`, `priority`, `assigned_to`, `estimated_completion`, `actual_completion`, `rating`, `remarks`, `created_at`, `processed_at`, `updated_at`, `ip_address`, `user_agent`) VALUES
-(23, NULL, 'IRI202507082474', NULL, 'Certification', NULL, 'dsadsa', 'DSADSA', 'dsad', 'dsa', 'dsa', 'dsa', 'dsadsa', 'dsadsa', 'SAN AGUSTIN', 'Tax Copy', 0, '', NULL, 'sadsadsa', 'dsad', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadsa', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-08 19:43:33', NULL, '2025-07-08 19:43:33', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
-(24, NULL, 'IRI202507121290', NULL, 'Assessment', 'new_house', 'sadsa', 'DSAD', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SAN ANDRES', NULL, NULL, NULL, NULL, 'dsa', 'dsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsawdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-12 05:31:52', NULL, '2025-07-12 05:31:52', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+INSERT INTO `applications` (`id`, `transaction_code`, `transaction_type`, `sub_transaction`, `owner_name`, `tax_declaration_nos`, `title_number`, `unit_no`, `lot_no`, `block_no`, `street`, `location`, `barangay`, `cert_types`, `cert_copies`, `traceback_year`, `names_to_search`, `requestor_name`, `requestor_address`, `contact_number`, `email_address`, `purpose`, `requirements`, `status`, `priority`, `assigned_to`, `estimated_completion`, `actual_completion`, `rating`, `remarks`, `created_at`, `processed_at`, `updated_at`, `ip_address`, `user_agent`) VALUES
+(23, 'IRI202507082474', 'Certification', NULL, 'dsadsa', 'DSADSA', 'dsad', 'dsa', 'dsa', 'dsa', 'dsadsa', 'dsadsa', 'SAN AGUSTIN', 'Tax Copy', 0, '', NULL, 'sadsadsa', 'dsad', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadsa', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-08 19:43:33', NULL, '2025-07-08 19:43:33', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(24, 'IRI202507121290', 'Assessment', 'new_house', 'sadsa', 'DSAD', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SAN ANDRES', NULL, NULL, NULL, NULL, 'dsa', 'dsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsawdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-12 05:31:52', NULL, '2025-07-12 05:31:52', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(25, 'IRI202507241398', 'Certification', NULL, 'darryl john reyes', 'DTADS', 'dsadsa', 'dsad', 'dsa', 'dsad', 'dsads', 'dsadsa', 'SAN ANDRES', 'Tax Copy', 0, '', NULL, 'darryl john reyes', 'san miguel nabua camarines sur', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadsad', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-24 09:33:44', NULL, '2025-07-24 09:33:44', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(26, 'IRI202507243847', 'Assessment', 'consolidation', 'dsaw', 'DSAWDSA', 'dsadsa', 'adsa', 'dsa', 'dsa', 'ds', 'dsad', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsa', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-24 09:37:35', NULL, '2025-07-24 09:37:35', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(27, 'IRI202507241369', 'Certificate of No Property', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'dsads', 'dsad', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadsa', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-24 23:16:53', NULL, '2025-07-24 23:16:53', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(28, '', 'Certificate of No Property', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'dsdsadsadsa', 'dsad', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-24 23:26:57', NULL, '2025-07-24 23:26:57', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(29, 'IRI202507281184', 'Assessment', 'new_machinery', 'adsadsa', 'DSADS', 'dsadsa', 'dsad', 'sadsa', 'dsadsa', 'dsadsa', 'dsadsa', 'SAN ISIDRO', NULL, NULL, NULL, NULL, 'dsad', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-28 21:53:48', NULL, '2025-07-28 21:53:48', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(30, 'IRI202507285363', 'Certification', NULL, 'dsadsa', 'DSADSA', 'dsadsadsa', 'dsd', 'dsa', 'dsadsa', 'dsadsa', 'dsadsa', 'SAN ANDRES', 'Taxmap', 0, '', NULL, 'dsada', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-28 21:55:21', NULL, '2025-07-28 21:55:21', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(31, 'IRI202507301754', 'Assessment', 'new_house', 'dsadsa', 'DSDSA', 'dsadsa', 'sadsa', 'dsadsa', 'dsad', 'dsadsa', 'dsadsa', 'SAN FRANCISCO', NULL, NULL, NULL, NULL, 'dsada', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-30 15:43:51', NULL, '2025-07-30 15:43:51', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(32, 'IRI202507306150', 'Certificate of No Property', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'dsadsd', 'dsada', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-30 18:45:36', NULL, '2025-07-30 18:45:36', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(33, 'IRI202507307542', 'Assessment', 'new_machinery', 'dsadsa', 'DSA', 'dsa', 'dsa', 'dsa', 'sa', 'dsa', 'dsa', 'SAN JOSE', NULL, NULL, NULL, NULL, 'dsad', 'dsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsada', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-30 18:46:26', NULL, '2025-07-30 18:46:26', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(34, 'IRI202507307421', 'Assessment', 'new_house', 'sadsa', 'DSAD', 'dsadsa', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SALVACION', NULL, NULL, NULL, NULL, 'dsadsadsa', 'dsadsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadsa', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-30 19:01:32', NULL, '2025-07-30 19:01:32', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(35, 'IRI202507308542', 'Certificate of No Property', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'ddaarr', 'dsada', 'dsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-07-30 19:02:06', NULL, '2025-07-30 19:02:06', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(36, 'IRI202508046311', 'Assessment', 'new_house', 'dsadw', 'DSADW, DSADWDSADW', 'dsad', 'dsad', 's', 'adsa', 'dsa', 'dsad', 'SALVACION', NULL, NULL, NULL, NULL, 'dsada', 'darr', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-08-04 23:58:21', NULL, '2025-08-04 23:58:21', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(37, 'IRI202508074597', 'Assessment', 'new_house', 'andrea reyes', 'HDIUSADAD, DSADWDSADS', 'sdfrgthyujkl;', '233', '23', '122', 'san miguel reyes', 'dsadw', 'STO. DOMINGO', NULL, NULL, NULL, NULL, 'andrea', 'dsadw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', '', 'pending', 'normal', NULL, NULL, NULL, 0, NULL, '2025-08-07 15:12:42', NULL, '2025-08-07 07:12:42', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
 
 -- --------------------------------------------------------
 
@@ -93,7 +104,7 @@ CREATE TABLE `appointments` (
   `title` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
   `location` varchar(255) DEFAULT NULL,
-  `assigned_assessor` int(11) DEFAULT NULL,
+  `assigned_to` int(11) DEFAULT NULL,
   `status` enum('pending','confirmed','rescheduled','completed','cancelled','no_show') DEFAULT 'pending',
   `priority` enum('low','normal','high','urgent') DEFAULT 'normal',
   `reminder_sent` tinyint(1) DEFAULT 0,
@@ -108,15 +119,19 @@ CREATE TABLE `appointments` (
 -- Dumping data for table `appointments`
 --
 
-INSERT INTO `appointments` (`id`, `user_id`, `property_id`, `transaction_id`, `appointment_type`, `appointment_date`, `appointment_time`, `duration_minutes`, `title`, `description`, `location`, `assigned_assessor`, `status`, `priority`, `reminder_sent`, `notes`, `cancellation_reason`, `rescheduled_from`, `created_at`, `updated_at`) VALUES
+INSERT INTO `appointments` (`id`, `user_id`, `property_id`, `transaction_id`, `appointment_type`, `appointment_date`, `appointment_time`, `duration_minutes`, `title`, `description`, `location`, `assigned_to`, `status`, `priority`, `reminder_sent`, `notes`, `cancellation_reason`, `rescheduled_from`, `created_at`, `updated_at`) VALUES
 (10, 1, NULL, NULL, 'property_inspection', '2025-07-14', '10:00:00', 60, 'dsawdsa', 'dsadwads', 'dsadw', NULL, 'pending', 'urgent', 0, 'dsadw', NULL, NULL, '2025-07-14 03:23:14', '2025-07-13 19:23:14'),
-(12, 1, 6, NULL, 'document_submission', '2025-07-17', '09:00:00', 60, 'dsawd', 'dsawdsa', 'dsads', 15, 'cancelled', 'urgent', 0, 'Related Property: TD-D211752537507 - zone 2, san miguel\n\ndsawdsa', 'Cancelled by user', NULL, '2025-07-16 16:49:05', '2025-07-17 12:36:53'),
-(13, 1, 6, NULL, 'property_inspection', '2025-07-17', '14:00:00', 60, 'dsads', 'dsa', 'dsads', 14, 'cancelled', 'high', 0, 'Related Property: TD-D211752537507 - zone 2, san miguel', 'Cancelled by user', NULL, '2025-07-16 17:30:47', '2025-07-17 11:42:46'),
-(14, 1, 7, NULL, 'consultation', '2025-07-23', '14:00:00', 30, 'dsadw', 'dsadsadw', 'dsaw', 18, 'pending', 'high', 0, 'Related Property: TTD23213 - dsadsa, dsa\n\ndsawdsdsadwadsad', NULL, NULL, '2025-07-17 15:30:51', '2025-07-17 07:30:51'),
-(15, 1, 7, NULL, 'consultation', '2025-07-18', '15:00:00', 60, 'dsawd', 'dsadwdsa', 'dsads', 8, 'cancelled', 'normal', 0, 'Related Property: TTD23213 - dsadsa, dsa\n\ndsadw', 'Cancelled by user', NULL, '2025-07-17 16:08:23', '2025-07-17 11:32:11'),
-(16, 1, 6, NULL, 'property_inspection', '2025-07-19', '14:00:00', 60, 'dsawd', 'dsadw', 'dsadsa', 18, 'cancelled', 'urgent', 0, 'Related Property: TD-D211752537507 - zone 2, san miguel\n\ndsadwads', 'Cancelled by user', NULL, '2025-07-17 16:09:59', '2025-07-17 11:31:00'),
-(17, 1, 7, NULL, 'document_submission', '2025-07-18', '14:00:00', 60, 'dsa', 'dsadw', 'dsadwdsa', 14, 'cancelled', 'urgent', 0, 'Related Property: TTD23213 - dsadsa, dsa\n\ndsawdsa', 'Cancelled by user', NULL, '2025-07-17 19:04:10', '2025-07-17 11:36:56'),
-(18, 1, 4, NULL, 'property_inspection', '2025-07-18', '08:00:00', 60, 'dsa', 'dsa', 'dsads', 7, 'pending', 'urgent', 0, 'Related Property: 2321321 - dsa, dsadsa', NULL, NULL, '2025-07-17 20:38:30', '2025-07-17 12:38:30');
+(25, 1, 34, NULL, 'property_inspection', '2025-07-31', '10:00:00', 60, 'dsad', 'dsa', 'dsadw', NULL, 'pending', 'urgent', 0, 'Related Property: 3213 - 32132, 1321321', NULL, NULL, '2025-07-30 22:00:02', '2025-07-30 14:00:02'),
+(26, 1, 34, NULL, 'document_submission', '2025-08-01', '14:00:00', 60, 'dsadsa', 'dsads', 'dsads', NULL, 'cancelled', 'normal', 0, 'Related Property: 3213 - 32132, 1321321\n\ndsadsa', 'Cancelled by user', NULL, '2025-07-30 22:10:00', '2025-07-30 14:27:26'),
+(27, 1, 34, NULL, 'property_inspection', '2025-07-31', '09:00:00', 60, 'asedsa', 'dsads', 'dsadsa', 18, 'pending', 'high', 0, 'Related Property: 3213 - 32132, 1321321\n\ndsadw', NULL, NULL, '2025-07-30 22:14:40', '2025-07-30 14:14:40'),
+(28, 1, NULL, NULL, 'document_submission', '2025-07-31', '11:00:00', 60, 'wawa', 'dsads', 'dsadsa', 2, 'pending', 'high', 0, 'dsadsa', NULL, NULL, '2025-07-30 22:25:58', '2025-07-30 14:25:58'),
+(29, 1, 34, NULL, 'document_submission', '2025-07-31', '14:00:00', 60, 'wawa', 'dsa', 'dsadsa', 2, 'cancelled', 'high', 0, 'Related Property: 3213 - 32132, 1321321\n\ndddsaw', 'Cancelled by user', NULL, '2025-07-30 22:28:19', '2025-07-30 14:28:37'),
+(30, 1, 34, NULL, 'meeting', '2025-08-01', '09:00:00', 90, 'wawa', 'dsadw', 'dsadw', 18, 'pending', 'high', 0, 'Related Property: 3213 - 32132, 1321321', NULL, NULL, '2025-07-30 22:29:22', '2025-07-30 14:29:22'),
+(31, 1, 34, NULL, 'property_inspection', '2025-08-02', '16:00:00', 30, 'gggg', 'gddssaw', 'dsadsa', NULL, 'pending', 'high', 0, 'Related Property: 3213 - 32132, 1321321\n\ndsa', NULL, NULL, '2025-07-30 22:50:25', '2025-07-30 14:50:25'),
+(32, 1, NULL, NULL, 'document_submission', '2025-08-20', '14:00:00', 60, 'dsadw', 'dsadw', 'dsadsadadw', NULL, 'cancelled', 'normal', 0, 'dsa', 'Cancelled by user', NULL, '2025-08-03 20:49:53', '2025-08-06 16:52:18'),
+(33, 1, 36, NULL, 'consultation', '2025-08-07', '10:00:00', 60, 'dsad', 'wdsadw', 'dsadw', 2, 'pending', 'normal', 0, 'Related Property: dsad - adsa, dsadw\n\ndsadw', NULL, NULL, '2025-08-06 23:55:43', '2025-08-06 15:55:43'),
+(34, 1, 35, NULL, 'consultation', '2025-08-06', '08:00:00', 60, 'dawdsadw', 'dsadwdsa', 'dsad', 2, 'pending', 'normal', 0, 'Related Property: dsadsadsadsadsa - dsad, sadsa\n\ndsadw', NULL, NULL, '2025-08-06 23:56:53', '2025-08-06 15:56:53'),
+(35, 1, NULL, NULL, 'consultation', '2025-08-07', '09:00:00', 60, 'dsadw', 'dsadw', 'dsaw', NULL, 'pending', 'urgent', 0, 'dsadwdsa', NULL, NULL, '2025-08-06 23:58:02', '2025-08-06 15:58:02');
 
 -- --------------------------------------------------------
 
@@ -240,10 +255,10 @@ CREATE TABLE `documents` (
 --
 
 INSERT INTO `documents` (`id`, `user_id`, `transaction_id`, `appointment_id`, `document_type`, `document_name`, `original_filename`, `file_path`, `file_size`, `file_type`, `file_hash`, `verification_status`, `verified_by`, `verified_at`, `expiry_date`, `rejection_reason`, `is_required`, `is_public`, `notes`, `created_at`, `updated_at`) VALUES
-(1, 1, NULL, NULL, 'tax_declaration', 'DSADW', 'Application-development-emerging-technologies-Rubric-1.pdf', 'documents/1752746550_4b1471baae6b5695f3b3.pdf', 145982, 'application/pdf', 'bd4456b81faccf842eb8ff4490bdb41b7acadc9fc38971f29a0155934e6936a7', 'pending', NULL, NULL, NULL, NULL, 0, 1, NULL, '2025-07-17 10:02:30', '2025-07-17 02:02:30'),
+(1, 1, NULL, NULL, 'tax_declaration', 'DSADW22222', 'Application-development-emerging-technologies-Rubric-1.pdf', 'documents/1752746550_4b1471baae6b5695f3b3.pdf', 145982, 'application/pdf', 'bd4456b81faccf842eb8ff4490bdb41b7acadc9fc38971f29a0155934e6936a7', 'pending', NULL, NULL, NULL, NULL, 0, 1, NULL, '2025-07-17 10:02:30', '2025-07-20 14:03:18'),
 (2, 1, NULL, NULL, 'tax_declaration', 'this is for tax declaration ', 'Araneae_Chapter-1-2-3.pdf', 'documents/1752753594_a9c25da74c4fff72fe4d.pdf', 1073042, 'application/pdf', 'a08eb806030a8ef2a13914bafd0deb4f6bc1f3b24973fb124be58813a0eb0330', 'pending', NULL, NULL, NULL, NULL, 0, 0, 'this tax declaration document is for my heir', '2025-07-17 11:59:54', '2025-07-17 03:59:54'),
-(3, 1, NULL, NULL, 'other', 'dsadw', 'IMG_20250228_113155.jpg', 'documents/1752769006_cc3a8dd246561199538d.jpg', 2941647, 'image/jpeg', 'aa45b49f40dd565bb11a2484bb7dc354da337ccbaea1cdb067292517f33ebbd2', 'pending', NULL, NULL, NULL, NULL, 0, 0, 'dsadsadsa', '2025-07-17 16:16:47', '2025-07-17 08:16:47'),
-(4, 1, NULL, NULL, 'title', 'dsawdsa', 'transactions.png', 'documents/1752771186_396a7320dfba44da9e9e.png', 100293, 'image/png', 'f2e4ad4d146e3bc158d2386f406d9919df537e6201b62da5149e4f80675d6e9d', 'pending', NULL, NULL, NULL, NULL, 0, 1, 'dsad', '2025-07-17 16:53:06', '2025-07-17 08:53:06');
+(3, 1, NULL, NULL, 'survey_plan', 'dsadw2222', 'IMG_20250228_113155.jpg', 'documents/1752769006_cc3a8dd246561199538d.jpg', 2941647, 'image/jpeg', 'aa45b49f40dd565bb11a2484bb7dc354da337ccbaea1cdb067292517f33ebbd2', 'pending', NULL, NULL, NULL, NULL, 0, 0, 'dsadsadsa', '2025-07-17 16:16:47', '2025-07-20 14:03:35'),
+(5, 1, NULL, NULL, 'title', 'dsadsa', 'flow of iassess.png', 'documents/1753309459_f2a76e0f690e188d12cc.png', 181151, 'image/png', 'ac94194c4419c67983ea2d2b7cc24574ea3674d7fd3a9da0ab789eaac9bc7479', 'pending', NULL, NULL, NULL, NULL, 0, 1, 'wala laangdd', '2025-07-23 22:24:19', '2025-07-23 14:25:07');
 
 -- --------------------------------------------------------
 
@@ -314,7 +329,25 @@ INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `relat
 (22, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsadw\' has been uploaded successfully.', 3, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 16:16:47', '2025-07-17 08:16:47'),
 (23, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsawdsa\' has been uploaded successfully.', 4, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 16:53:06', '2025-07-17 08:53:06'),
 (24, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 17, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 19:04:10', '2025-07-17 11:04:10'),
-(25, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 18, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 20:38:30', '2025-07-17 12:38:30');
+(25, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 18, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 20:38:30', '2025-07-17 12:38:30'),
+(26, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 19, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-21 19:07:49', '2025-07-21 11:07:49'),
+(27, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsadsa\' has been appointment created.', 20, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-21 19:08:34', '2025-07-21 11:08:34'),
+(28, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'ase\' has been appointment created.', 21, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-21 22:49:42', '2025-07-21 14:49:42'),
+(29, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 22, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-23 22:19:02', '2025-07-23 14:19:02'),
+(30, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsadsa\' has been uploaded successfully.', 5, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-23 22:24:19', '2025-07-23 14:24:19'),
+(31, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsa\' has been appointment created.', 23, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-28 21:33:49', '2025-07-28 13:33:49'),
+(32, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsads\' has been appointment created.', 24, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-28 22:56:13', '2025-07-28 14:56:13'),
+(33, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 25, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:00:02', '2025-07-30 14:00:02'),
+(34, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsa\' has been appointment created.', 26, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:10:00', '2025-07-30 14:10:00'),
+(35, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'asedsa\' has been appointment created.', 27, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:14:40', '2025-07-30 14:14:40'),
+(36, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 28, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:25:58', '2025-07-30 14:25:58'),
+(37, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 29, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:28:19', '2025-07-30 14:28:19'),
+(38, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 30, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:29:23', '2025-07-30 14:29:23'),
+(39, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'gggg\' has been appointment created.', 31, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:50:25', '2025-07-30 14:50:25'),
+(40, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 32, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-03 20:49:53', '2025-08-03 12:49:53'),
+(41, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 33, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-06 23:55:43', '2025-08-06 15:55:43'),
+(42, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dawdsadw\' has been appointment created.', 34, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-06 23:56:53', '2025-08-06 15:56:53'),
+(43, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 35, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-06 23:58:02', '2025-08-06 15:58:02');
 
 -- --------------------------------------------------------
 
@@ -362,10 +395,22 @@ CREATE TABLE `properties` (
 --
 
 INSERT INTO `properties` (`id`, `user_id`, `tax_declaration_no`, `title_number`, `property_type`, `property_classification`, `unit_no`, `lot_no`, `block_no`, `street`, `barangay`, `city_municipality`, `province`, `zip_code`, `full_address`, `land_area`, `floor_area`, `market_value`, `assessed_value`, `assessment_level`, `tax_amount`, `year_constructed`, `occupancy_date`, `boundaries_north`, `boundaries_south`, `boundaries_east`, `boundaries_west`, `status`, `notes`, `metadata`, `created_at`, `updated_at`) VALUES
-(4, 1, '2321321', 'wdsa', 'industrial', 'dsad', 'dsa', 'dsa', 'dsa', 'dsa', 'dsadsa', 'dsa', 'sdadwa', '3232', 'Unit dsa, Block dsa, Lot dsa, dsa, Brgy. dsadsa, dsa, sdadwa, 3232', 32.00, 32.00, 3232.00, NULL, NULL, NULL, '0000', NULL, '32', '321', '23dsds', '32', 'active', 'adadsads', NULL, '2025-07-12 22:50:58', '2025-07-12 14:50:58'),
-(5, 2, 'fff22dsa', 'da2323', 'institutional', 'dsada', '33', '22', '11', 'dsadsadsa', 'dwdsa', 'dsadw', 'dwa', 'dsa', 'Unit 33, Block 11, Lot 22, dsadsadsa, Brgy. dwdsa, dsadw, dwa, dsa', 0.00, 34.00, 22.00, NULL, NULL, NULL, '2007', NULL, 'cs', 'wd', '', 'sa', 'active', 'ddsa', NULL, '2025-07-14 22:35:21', '2025-07-14 14:35:21'),
-(6, 1, 'TD-D211752537507', 'F22441133', 'residential', 'dsad', 'dsa', 'dsa', 'dsadd', 'zone 2', 'san miguel', 'iriga city', 'camarines sur', '3232', 'Unit dsa, Block dsadd, Lot dsa, zone 2, Brgy. san miguel, iriga city, camarines sur, 3232', 22.00, 43.00, 111132.07, 190000.00, NULL, NULL, '0000', NULL, '32', '321', '23dsds', '322222', 'active', 'adadsads', NULL, '2025-07-14 23:58:27', '2025-07-16 05:03:35'),
-(7, 1, 'TTD23213', 'dsad2c', 'commercial', 'dsad2', 'dsa2d', 'dsads', 'dsads', 'dsadsa', 'dsa', 'dsad', 'sad', 'sadsa', 'Unit dsa2d, Block dsads, Lot dsads, dsadsa, Brgy. dsa, dsad, sad, sadsa', 23.00, 232323.00, 3232.00, NULL, NULL, NULL, '0000', NULL, 'dsadsa', 'ds', 'ds', 'adsa', 'active', 'dsad', NULL, '2025-07-16 13:28:56', '2025-07-16 05:28:56');
+(34, 1, '3213', '21321', 'institutional', '3213', '323', '232', '323', '32132', '1321321', '32132', '321321', '132', 'Unit 323, Block 323, Lot 232, 32132, Brgy. 1321321, 32132, 321321, 132', 321321.00, 3213.00, NULL, NULL, NULL, NULL, '0000', NULL, '3232', '323232', '', '', 'active', '', NULL, '2025-07-30 21:58:24', '2025-07-30 13:58:24'),
+(35, 1, 'dsadsadsadsadsa', 'dsadsadsa', 'commercial', 'sadsadsa', 'dsadsa', 'dsad', 'dsadw', 'dsad', 'sadsa', 'ds', 'dsadsa', 'dsadsa', 'Unit dsadsa, Block dsadw, Lot dsad, dsad, Brgy. sadsa, ds, dsadsa, dsadsa', 23.00, 32.00, NULL, NULL, NULL, NULL, '0000', NULL, '3232', '3232', '323', '323', 'active', '32323', NULL, '2025-08-02 20:33:22', '2025-08-02 12:33:22'),
+(36, 1, 'dsad', 'wd', 'industrial', 'sad', 'dsadw', 'dwds', 'dsa', 'adsa', 'dsadw', 'dsadw', 'dsa', 'dw', 'Unit dsadw, Block dsa, Lot dwds, adsa, Brgy. dsadw, dsadw, dsa, dw', 32.00, 32.00, NULL, NULL, NULL, NULL, '0000', NULL, 'dsa', 'dsa', 'dsa', 'dsad', 'active', 'dsadwdsa', NULL, '2025-08-06 13:45:32', '2025-08-06 05:45:32');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `property_images`
+--
+
+CREATE TABLE `property_images` (
+  `id` int(11) NOT NULL,
+  `property_id` int(11) NOT NULL,
+  `image_path` varchar(255) NOT NULL,
+  `uploaded_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -377,9 +422,8 @@ CREATE TABLE `transactions` (
   `id` int(11) NOT NULL,
   `user_id` int(11) DEFAULT NULL,
   `transaction_code` varchar(50) NOT NULL,
-  `reference_number` varchar(100) DEFAULT NULL,
   `transaction_type` varchar(50) NOT NULL,
-  `sub_transaction` varchar(50) DEFAULT NULL,
+  `sub_transaction` varchar(255) DEFAULT NULL,
   `owner_name` varchar(100) DEFAULT NULL,
   `tax_declaration_nos` varchar(100) DEFAULT NULL,
   `title_number` varchar(100) DEFAULT NULL,
@@ -390,7 +434,7 @@ CREATE TABLE `transactions` (
   `location` varchar(255) DEFAULT NULL,
   `barangay` varchar(100) DEFAULT NULL,
   `cert_types` varchar(255) DEFAULT NULL,
-  `cert_copies` int(11) DEFAULT NULL,
+  `cert_copies` text DEFAULT NULL,
   `traceback_year` varchar(50) DEFAULT NULL,
   `names_to_search` varchar(255) DEFAULT NULL,
   `requestor_name` varchar(100) DEFAULT NULL,
@@ -402,10 +446,6 @@ CREATE TABLE `transactions` (
   `status` varchar(50) DEFAULT 'pending',
   `priority` enum('low','normal','high','urgent') DEFAULT 'normal',
   `assigned_to` int(11) DEFAULT NULL,
-  `estimated_completion` date DEFAULT NULL,
-  `actual_completion` date DEFAULT NULL,
-  `rating` int(11) DEFAULT NULL,
-  `remarks` text DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
   `processed_at` datetime DEFAULT NULL,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -417,9 +457,18 @@ CREATE TABLE `transactions` (
 -- Dumping data for table `transactions`
 --
 
-INSERT INTO `transactions` (`id`, `user_id`, `transaction_code`, `reference_number`, `transaction_type`, `sub_transaction`, `owner_name`, `tax_declaration_nos`, `title_number`, `unit_no`, `lot_no`, `block_no`, `street`, `location`, `barangay`, `cert_types`, `cert_copies`, `traceback_year`, `names_to_search`, `requestor_name`, `requestor_address`, `contact_number`, `email_address`, `purpose`, `requirements`, `status`, `priority`, `assigned_to`, `estimated_completion`, `actual_completion`, `rating`, `remarks`, `created_at`, `processed_at`, `updated_at`, `ip_address`, `user_agent`) VALUES
-(14, 1, 'TXN2025070014', NULL, 'certification', 'tax_clearance', NULL, 'darryljohn', 'reyes', 'dsa', 'dsa', 'dsa', 'dsadsadsa', NULL, 'dsa', 'zonal_valuation', 3, NULL, NULL, 'darryl john reyes', 'dsadwdsadwadsadw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadwdsadsa', 'dwdsa', 'pending', 'urgent', NULL, NULL, NULL, NULL, 'dsawdsa', '2025-07-16 20:48:23', NULL, '2025-07-16 12:48:23', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
-(15, 1, 'TXN2025070015', NULL, 'assessment', 'revaluation', NULL, 'darryljohn', 'reyes', 'dsa', 'dsa', 'dsa', 'dsadsadsa', NULL, 'dsa', 'certified_copy', 3, NULL, NULL, 'darryl john reyes', 'dsadwdsadwadsadw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwdsadwdsadsa', 'dwdsa', 'pending', 'urgent', NULL, NULL, NULL, NULL, 'dsawdsa', '2025-07-16 20:49:17', NULL, '2025-07-16 12:49:17', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+INSERT INTO `transactions` (`id`, `user_id`, `transaction_code`, `transaction_type`, `sub_transaction`, `owner_name`, `tax_declaration_nos`, `title_number`, `unit_no`, `lot_no`, `block_no`, `street`, `location`, `barangay`, `cert_types`, `cert_copies`, `traceback_year`, `names_to_search`, `requestor_name`, `requestor_address`, `contact_number`, `email_address`, `purpose`, `requirements`, `status`, `priority`, `assigned_to`, `created_at`, `processed_at`, `updated_at`, `ip_address`, `user_agent`) VALUES
+(141, 1, 'TXN20250806142121', 'Assessment', 'Segregation', 'adw', '', 'dsad', 'ds', 'adsa', 'dsa', 'dsa', 'dsadw', 'SAN ANTONIO', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dawd', 'Standard requirements as per service type', 'pending', 'normal', 8, '2025-08-06 14:21:21', NULL, '2025-08-06 06:21:21', '::1', 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'),
+(142, 1, 'TXN20250806142233', 'Assessment', 'Segregation', 'dsadw', 'dsadw', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SAN ANTONIO', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsawdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsawdsa', 'Standard requirements as per service type', 'pending', 'normal', 9, '2025-08-06 14:22:33', NULL, '2025-08-06 06:22:33', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(143, 1, 'TXN20250806142546', 'Assessment', 'Segregation', 'wdsadw', 'dsad', 'dsads', 'adsa', 'dsadsa', 'dsa', 'dsa', 'dsa', 'SAN ISIDRO', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 10, '2025-08-06 14:25:46', NULL, '2025-08-06 06:25:46', '::1', 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'),
+(144, 1, 'TXN20250806143717', 'Assessment', 'Segregation', 'dsa', 'dsadsa', 'dsadsa', 'dsa', 'dsa', 'ds', 'dsadsa', 'dsa', 'SAN ANDRES', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsawdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 7, '2025-08-06 14:37:17', NULL, '2025-08-06 06:37:17', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(145, 1, 'TXN20250806145146', 'Assessment', 'Segregation', 'dsadw', 'dsadw', 'dsa', 'wdsadw', 'dsadw', 'dsadw', 'dsadw', 'dsadw', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwdsad', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 3, '2025-08-06 14:51:46', NULL, '2025-08-06 06:51:46', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(146, 1, 'TXN20250806145155', 'Assessment', 'Segregation', 'dsadw', 'dsadw', 'dsa', 'wdsadw', 'dsadw', 'dsadw', 'dsadw', 'dsadw', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwdsad', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'cancelled', 'normal', 9, '2025-08-06 14:51:55', NULL, '2025-08-06 16:02:55', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(147, 1, 'TXN20250806150413', 'Assessment', 'Others: Correction', 'dsa', 'wdsa', 'dsaw', 'ds', 'adw', 'dsa', 'dwds', 'dsad', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsaw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsaw', 'Standard requirements as per service type', 'pending', 'normal', NULL, '2025-08-06 15:04:13', NULL, '2025-08-06 07:04:13', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(148, 1, 'TXN20250806150549', 'Assessment', 'Others: Untagging of Idle Land', 'dsadw', '', 'dsadw', 'dsadw', 'dsa', 'dsa', 'dsa', 'dsa', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwds', 'Standard requirements as per service type', 'pending', 'normal', 10, '2025-08-06 15:05:49', NULL, '2025-08-06 07:05:49', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(149, 1, 'TXN20250806151129', 'Assessment', 'New Declaration (Machineries)', 'dsadw', '', 'dsa', 'dsa', 'dsa', 'dsa', 'dsads', 'dsa', 'SAN ANTONIO', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dawdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 3, '2025-08-06 15:11:29', NULL, '2025-08-06 07:11:29', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(150, 1, 'TXN20250806231909', 'Assessment', 'Segregation', 'dsa', '', 'dsadw', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SAGRADA', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwd', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 10, '2025-08-06 23:19:09', NULL, '2025-08-06 15:19:09', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(151, 1, 'TXN20250807011010', 'Certification', 'CERTIFIED TRUE COPY OF TAX DECLARATION (1 copy - ₱50)', 'wdsa', 'dsad', 'dsads', 'dsa', 'dsa', 'dsad', 'dsa', 'dsadw', 'SAN ANTONIO', '', '', '', NULL, 'darryl john reyes', 'dsadwdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 18, '2025-08-07 01:10:10', NULL, '2025-08-06 17:10:10', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
 
 -- --------------------------------------------------------
 
@@ -491,8 +540,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `firstname`, `lastname`, `email`, `username`, `phone`, `password`, `role`, `department`, `position`, `status`, `created_at`, `updated_at`, `language`, `notifications`, `profile_picture`) VALUES
-(1, 'darryl john', 'reyes', 'dareyes@my.cspc.edu.ph', '', '09951311038', '$2y$10$x7mIMsdDIgtYDgGlkk4qmuxUs1GqKwANzivfDO1AtlitJr4qx2Fiq', 'assessor', NULL, NULL, 'active', '2025-07-09 03:51:17', '2025-07-18 09:45:57', NULL, NULL, NULL),
-(2, 'admin', 'reyes', 'tingetsuka2@gmail.com', '', '09951311038', '$2y$10$JCqyshaAuVfrYIDPXcaCIOemWwcCCy1ovGSqOTOrzMbHpY2e62VpC', 'owner', 'Assessment & Appraisal Division - Land', 'LAOO III', 'active', '2025-07-13 01:44:36', '2025-07-15 03:52:30', NULL, NULL, NULL),
+(1, 'darryl john', 'reyes', 'dareyes@my.cspc.edu.ph', '', '09951311038', '$2y$10$x7mIMsdDIgtYDgGlkk4qmuxUs1GqKwANzivfDO1AtlitJr4qx2Fiq', 'owner', 'IT Support', 'Assistant City Assessor', 'active', '2025-07-09 03:51:17', '2025-08-07 15:30:30', NULL, NULL, NULL),
+(2, 'Darryl john', 'reyes', 'tingetsuka2@gmail.com', '', '09951311038', '$2y$10$JCqyshaAuVfrYIDPXcaCIOemWwcCCy1ovGSqOTOrzMbHpY2e62VpC', 'assessor', 'Property Transfer Services', 'Assistant City Assessor', 'active', '2025-07-13 01:44:36', '2025-07-28 08:18:39', NULL, NULL, NULL),
 (3, 'Juan', 'Santos', 'assessor@iassess.local', '', '09123456789', '$2y$10$DaI4tPqavXBcdRwUIvh5x.slL2bMD1U3gFvYCTIViO.OC5Bvc.wcC', 'assessor', 'Assessment & Appraisal Division - Land', 'LAOO III', 'active', '2025-07-13 05:42:07', '2025-07-15 00:51:23', NULL, NULL, NULL),
 (4, 'Maria', 'Cruz', 'admin@iassess.local', '', '09123456788', '$2y$10$N/kKFxtWTXUm.Jl1CrqsK.64.jk82SJ6MB1Az9OOjJ.VLqmAjLRw.', 'admin', 'General Administration', 'Administrative Aide IV', 'active', '2025-07-13 05:42:07', '2025-07-15 00:51:23', NULL, NULL, NULL),
 (5, 'Maria', 'Santos', 'maria.santos@cityassessor.gov', 'maria.santos', NULL, '482c811da5d5b4bc6d497ffa98491e38', 'admin', 'General Administration', 'City Assessor', 'active', '2025-07-15 01:04:19', '2025-07-15 01:04:19', NULL, NULL, NULL),
@@ -525,8 +574,6 @@ INSERT INTO `users` (`user_id`, `firstname`, `lastname`, `email`, `username`, `p
 --
 ALTER TABLE `applications`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `reference_number` (`reference_number`),
-  ADD KEY `idx_user_id` (`user_id`),
   ADD KEY `idx_status` (`status`),
   ADD KEY `idx_transaction_type` (`transaction_type`),
   ADD KEY `idx_created_at` (`created_at`);
@@ -543,12 +590,12 @@ ALTER TABLE `appointments`
   ADD KEY `idx_appointments_property` (`property_id`),
   ADD KEY `idx_appointments_property_id` (`property_id`),
   ADD KEY `idx_appointments_transaction_id` (`transaction_id`),
-  ADD KEY `idx_appointments_assigned_assessor` (`assigned_assessor`),
+  ADD KEY `idx_appointments_assigned_assessor` (`assigned_to`),
   ADD KEY `idx_appointments_priority` (`priority`),
   ADD KEY `idx_appointments_date` (`appointment_date`),
   ADD KEY `idx_appointments_created_at` (`created_at`),
   ADD KEY `idx_appointments_user_date` (`user_id`,`appointment_date`),
-  ADD KEY `idx_appointments_assessor_date` (`assigned_assessor`,`appointment_date`);
+  ADD KEY `idx_appointments_assessor_date` (`assigned_to`,`appointment_date`);
 ALTER TABLE `appointments` ADD FULLTEXT KEY `title` (`title`,`description`,`notes`);
 
 --
@@ -632,6 +679,13 @@ ALTER TABLE `properties`
   ADD KEY `idx_properties_user_status` (`user_id`,`status`);
 
 --
+-- Indexes for table `property_images`
+--
+ALTER TABLE `property_images`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `property_id` (`property_id`);
+
+--
 -- Indexes for table `transactions`
 --
 ALTER TABLE `transactions`
@@ -641,11 +695,11 @@ ALTER TABLE `transactions`
   ADD KEY `idx_transactions_status` (`status`),
   ADD KEY `idx_transactions_created_at` (`created_at`),
   ADD KEY `idx_transactions_priority` (`priority`),
-  ADD KEY `idx_transactions_assigned_to` (`assigned_to`),
   ADD KEY `idx_transactions_updated_at` (`updated_at`),
   ADD KEY `idx_transactions_type` (`transaction_type`),
-  ADD KEY `idx_transactions_property_status` (`status`);
-ALTER TABLE `transactions` ADD FULLTEXT KEY `purpose` (`purpose`,`requirements`,`remarks`);
+  ADD KEY `idx_transactions_property_status` (`status`),
+  ADD KEY `idx_transactions_assigned_to` (`assigned_to`) USING BTREE;
+ALTER TABLE `transactions` ADD FULLTEXT KEY `purpose` (`purpose`,`requirements`);
 
 --
 -- Indexes for table `transaction_types`
@@ -678,13 +732,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `applications`
 --
 ALTER TABLE `applications`
-  MODIFY `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
+  MODIFY `id` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT for table `appointments`
 --
 ALTER TABLE `appointments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `assessments`
@@ -708,7 +762,7 @@ ALTER TABLE `audit_logs`
 -- AUTO_INCREMENT for table `documents`
 --
 ALTER TABLE `documents`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `migrations`
@@ -720,19 +774,25 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT for table `properties`
 --
 ALTER TABLE `properties`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+
+--
+-- AUTO_INCREMENT for table `property_images`
+--
+ALTER TABLE `property_images`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=152;
 
 --
 -- AUTO_INCREMENT for table `transaction_types`
@@ -744,7 +804,7 @@ ALTER TABLE `transaction_types`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- Constraints for dumped tables
@@ -757,7 +817,7 @@ ALTER TABLE `appointments`
   ADD CONSTRAINT `appointments_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `appointments_ibfk_2` FOREIGN KEY (`transaction_id`) REFERENCES `transactions` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `appointments_ibfk_4` FOREIGN KEY (`rescheduled_from`) REFERENCES `appointments` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_appointments_assigned_assessor` FOREIGN KEY (`assigned_assessor`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_appointments_assigned_assessor` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_appointments_property_id` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
@@ -787,6 +847,12 @@ ALTER TABLE `notifications`
 ALTER TABLE `properties`
   ADD CONSTRAINT `fk_properties_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `properties_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `property_images`
+--
+ALTER TABLE `property_images`
+  ADD CONSTRAINT `property_images_ibfk_1` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `transactions`

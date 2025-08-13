@@ -182,10 +182,10 @@ class TransactionHistoryModel extends Model
     protected function beforeInsert(array $data): array
     {
         // Ensure IP address and user agent are captured
-        if (!isset($data['data']['ip_address'])) {
+        if (!isset($data['data']['ip_address']) && empty($data['data']['ip_address'])) {
             $data['data']['ip_address'] = service('request')->getIPAddress();
         }
-        if (!isset($data['data']['user_agent'])) {
+        if (!isset($data['data']['user_agent']) && empty($data['data']['user_agent'])) {
             $data['data']['user_agent'] = service('request')->getUserAgent()->getAgentString();
         }
 

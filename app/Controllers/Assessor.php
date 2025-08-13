@@ -480,6 +480,6 @@ class Assessor extends BaseController
             ]
         ];
 
-        return view('public/enhanced_tax_mapping', $data);
+        return view('public/tax-mapping', $data);
     }
 }

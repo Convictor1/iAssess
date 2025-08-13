@@ -25,6 +25,25 @@ class TaxMapping extends BaseController
     }
 
     /**
+     * Display the tax mapping interface
+     */
+    public function index()
+    {
+        // Check if user is authenticated
+        if (!$this->session->get('isLoggedIn')) {
+            return redirect()->to('/auth/login');
+        }
+
+        // Load the tax mapping view
+        $data = [
+            'title' => 'Tax Mapping - iAssess',
+            'page' => 'tax-mapping'
+        ];
+
+        return view('public/tax-mapping', $data);
+    }
+
+    /**
      * Get all parcels with their boundaries for mapping
      */
     public function getProperties()
@@ -36,7 +55,7 @@ class TaxMapping extends BaseController
         try {
             $filters = $this->request->getGet();
             $bounds = $this->request->getGet('bounds');
-            
+
             if ($bounds) {
                 // Get parcels within map bounds for performance
                 $boundsArray = json_decode($bounds, true);
@@ -45,7 +64,7 @@ class TaxMapping extends BaseController
                 // Get all parcels with owner information
                 $parcels = $this->parcelModel->getWithOwner();
             }
-            
+
             // Transform parcels for mapping display
             $mappingData = [];
             foreach ($parcels as $parcel) {

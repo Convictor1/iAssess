@@ -71,8 +71,11 @@
         // Close notification dropdown when clicking outside
         document.addEventListener('click', function(event) {
             const dropdown = document.querySelector('.notification-dropdown');
-            if (!dropdown.contains(event.target)) {
-                document.getElementById('notificationDropdownMenu').style.display = 'none';
+            if (dropdown && !dropdown.contains(event.target)) {
+                const notificationMenu = document.getElementById('notificationDropdownMenu');
+                if (notificationMenu) {
+                    notificationMenu.style.display = 'none';
+                }
             }
         });
 
@@ -86,14 +89,15 @@
             const clock = document.getElementById('headerClock');
             const now = new Date();
 
-            const timeString = now.toLocaleString('en-US', {
+            const timeString = now.toLocaleString('en-PH', {
                 weekday: 'short',
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit',
-                hour12: true
+                hour12: true,
+                timeZone: 'Asia/Manila'
             });
 
             if (clock) {
@@ -165,9 +169,12 @@
         // Close dropdown when clicking outside
         document.addEventListener('click', function(event) {
             const dropdown = document.querySelector('.profile-dropdown');
-            if (!dropdown.contains(event.target)) {
+            if (dropdown && !dropdown.contains(event.target)) {
                 dropdown.classList.remove('active');
-                document.getElementById('profileDropdownMenu').classList.remove('show');
+                const profileMenu = document.getElementById('profileDropdownMenu');
+                if (profileMenu) {
+                    profileMenu.classList.remove('show');
+                }
             }
         });
 
@@ -1533,7 +1540,14 @@
                                 <p><strong>Sub-Type:</strong> ${transaction.sub_type || 'N/A'}</p>
                                 <p><strong>Status:</strong> ${statusBadge}</p>
                                 <p><strong>Priority:</strong> ${priorityBadge}</p>
-                                <p><strong>Created:</strong> ${new Date(transaction.created_at).toLocaleDateString()}</p>
+                                <p><strong>Created:</strong> ${new Date(transaction.created_at).toLocaleDateString('en-PH', {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    timeZone: 'Asia/Manila'
+                                })}</p>
                                 <p><strong>Purpose:</strong> ${transaction.purpose || 'N/A'}</p>
                             </div>
                         </div>
@@ -1740,7 +1754,14 @@
                         <p><strong>Type:</strong> ${transaction.transaction_type}</p>
                         <p><strong>Property:</strong> ${transaction.tax_declaration_no || 'N/A'}</p>
                         <p><strong>Requestor:</strong> ${transaction.requestor_name || 'N/A'}</p>
-                        <p><strong>Created:</strong> ${new Date(transaction.created_at).toLocaleDateString()}</p>
+                        <p><strong>Created:</strong> ${new Date(transaction.created_at).toLocaleDateString('en-PH', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            timeZone: 'Asia/Manila'
+                        })}</p>
                     </div>
                 </div>
             `;
@@ -1896,11 +1917,28 @@
         let simpleSelectedDate = null;
         let simpleSelectedTime = null; // Initialize simple appointment modal
         function initSimpleAppointmentModal() {
-            const today = new Date().toISOString().split('T')[0];
+            // Get current date and time in Philippines timezone
+            const now = new Date();
+            const philippinesTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Manila"}));
+            
+            // Check if current time plus 4 hours exceeds business hours (5 PM = 17:00)
+            const fourHoursLater = new Date(philippinesTime.getTime() + (4 * 60 * 60 * 1000));
+            const currentHour = fourHoursLater.getHours();
+            
+            // If 4 hours from now is past 5 PM, set minimum date to tomorrow
+            let minDate;
+            if (currentHour >= 17) {
+                const tomorrow = new Date(philippinesTime);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                minDate = tomorrow.toISOString().split('T')[0];
+            } else {
+                minDate = philippinesTime.toISOString().split('T')[0];
+            }
+            
             const dateInput = document.getElementById('simpleDate');
 
             if (dateInput) {
-                dateInput.min = today;
+                dateInput.min = minDate;
 
                 // Remove existing listeners to prevent duplicates
                 dateInput.removeEventListener('change', handleSimpleDateChange);
@@ -2016,7 +2054,7 @@
                 if (!slot.available) {
                     className += ' unavailable';
                     if (slot.reason === 'past_time') {
-                        title = 'Time not available (requires 1-hour advance booking)';
+                        title = 'Time not available (requires 4-hour advance booking)';
                         className += ' past-time';
                     } else if (slot.reason === 'booked') {
                         title = 'Time slot is already booked';

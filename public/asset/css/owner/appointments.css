@@ -968,7 +968,7 @@
     color: var(--text-primary);
 }
 [data-theme="dark"] .title-icon {
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.1);
 }
 [data-theme="dark"] .title-icon i,
 [data-theme="dark"] .title-text h2 {
@@ -978,13 +978,13 @@
     color: var(--text-secondary);
 }
 [data-theme="dark"] .btn-primary-modern {
-    background: var(--primary-blue);
-    color: var(--text-white);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
 }
 [data-theme="dark"] .btn-primary-modern:hover {
-    color: var(--primary-blue-50);
-    background: var(--primary-blue-dark);
+    color: var(--btn-primary-text);
+    background: var(--btn-primary-hover);
 }
 [data-theme="dark"] .appointments-controls {
     background: var(--bg-secondary);
@@ -997,11 +997,11 @@
 }
 [data-theme="dark"] .filter-tab.active {
     background: var(--primary-blue);
-    color: var(--text-white);
+    color: var(--btn-primary-text);
     border-color: var(--primary-blue);
 }
 [data-theme="dark"] .filter-tab:hover {
-    background: var(--primary-blue-light);
+    background: var(--bg-hover);
     color: var(--text-primary);
 }
 [data-theme="dark"] .search-container,
@@ -1009,12 +1009,12 @@
     background: var(--bg-primary);
 }
 [data-theme="dark"] .search-input {
-    background: var(--bg-secondary);
+    background: var(--input-bg);
     color: var(--text-primary);
-    border-color: var(--border-color);
+    border-color: var(--input-border);
 }
 [data-theme="dark"] .search-input:focus {
-    border-color: var(--primary-blue);
+    border-color: var(--input-focus);
 }
 [data-theme="dark"] .next-appointment-card {
     background: var(--card-bg);
@@ -1023,11 +1023,11 @@
     box-shadow: var(--card-shadow);
 }
 [data-theme="dark"] .preview-icon {
-    background: var(--primary-blue-dark);
-    color: var(--text-white);
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .preview-icon i {
-    color: var(--text-white);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .appointments-list {
     background: transparent;
@@ -1040,6 +1040,7 @@
 }
 [data-theme="dark"] .appointment-card:hover {
     box-shadow: var(--card-shadow-hover);
+    background: var(--bg-hover);
 }
 [data-theme="dark"] .appointment-main .appointment-title {
     color: var(--text-primary);
@@ -1061,7 +1062,7 @@
 }
 [data-theme="dark"] .status-badge.status-completed {
     background: var(--primary-blue);
-    color: var(--text-white);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .status-badge.status-cancelled {
     background: var(--badge-danger-bg);
@@ -1072,8 +1073,8 @@
     color: var(--text-primary);
 }
 [data-theme="dark"] .detail-icon {
-    background: var(--primary-blue-100);
-    color: var(--primary-blue);
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .detail-label {
     color: var(--text-secondary);
@@ -1082,13 +1083,13 @@
     color: var(--text-primary);
 }
 [data-theme="dark"] .action-btn {
-    background: var(--primary-blue-100);
+    background: var(--bg-hover);
     color: var(--primary-blue);
-    border-color: var(--primary-blue-200);
+    border-color: var(--border-color);
 }
 [data-theme="dark"] .action-btn:hover {
     background: var(--primary-blue);
-    color: var(--text-white);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .empty-appointments {
     background: var(--bg-secondary);
@@ -1104,21 +1105,21 @@
     box-shadow: var(--card-shadow);
 }
 [data-theme="dark"] .modal-icon {
-    background: var(--primary-blue-dark);
-    color: var(--text-white);
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .modal-icon i {
-    color: var(--text-white);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .modern-input,
 [data-theme="dark"] .modern-textarea {
-    background: var(--bg-secondary);
+    background: var(--input-bg);
     color: var(--text-primary);
-    border-color: var(--border-color);
+    border-color: var(--input-border);
 }
 [data-theme="dark"] .modern-input:focus,
 [data-theme="dark"] .modern-textarea:focus {
-    border-color: var(--primary-blue);
+    border-color: var(--input-focus);
 }
 [data-theme="dark"] .form-label {
     color: var(--text-secondary);
@@ -1127,21 +1128,22 @@
     color: var(--text-muted);
 }
 [data-theme="dark"] .time-slot-btn {
-    background: var(--primary-blue-100);
-    color: var(--primary-blue);
-    border-color: var(--primary-blue-200);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: var(--border-color);
 }
 [data-theme="dark"] .time-slot-btn.selected {
     background: var(--primary-blue);
-    color: var(--text-white);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .time-slot-btn.unavailable {
     background: var(--badge-danger-bg);
     color: var(--badge-danger-text);
+    opacity: 0.6;
 }
-[data-theme="dark"] .time-slot-btn:hover {
+[data-theme="dark"] .time-slot-btn:hover:not(.unavailable) {
     background: var(--primary-blue-light);
-    color: var(--text-primary);
+    color: var(--btn-primary-text);
 }
 [data-theme="dark"] .slots-placeholder {
     background: var(--bg-secondary);
@@ -1171,25 +1173,116 @@
     border-top: 1px solid var(--border-color);
 }
 [data-theme="dark"] .btn-secondary-modern {
-    background: var(--primary-blue-100);
-    color: var(--primary-blue);
+    background: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text);
 }
 [data-theme="dark"] .btn-secondary-modern:hover {
-    background: var(--primary-blue);
-    color: var(--text-white);
+    background: var(--btn-secondary-hover);
+    color: var(--btn-secondary-text);
 }
 [data-theme="dark"] .btn-cancel-modern {
-    background: var(--badge-danger-bg);
-    color: var(--badge-danger-text);
+    background: var(--btn-danger-bg);
+    color: var(--btn-danger-text);
 }
 [data-theme="dark"] .btn-cancel-modern:hover {
-    background: var(--badge-danger-text);
-    color: var(--badge-danger-bg);
+    background: var(--btn-danger-hover);
+    color: var(--btn-danger-text);
 }
 [data-theme="dark"] .btn-primary-modern:disabled {
-    background: var(--primary-blue-100);
+    background: var(--bg-hover);
+    color: var(--text-muted);
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Additional dark theme styles for better contrast */
+[data-theme="dark"] .table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .table th,
+[data-theme="dark"] .table td {
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .table thead th {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .table-hover tbody tr:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+[data-theme="dark"] .badge {
+    color: inherit;
+}
+[data-theme="dark"] .btn-outline-primary {
+    color: var(--primary-blue);
+    border-color: var(--primary-blue);
+}
+[data-theme="dark"] .btn-outline-primary:hover {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+}
+[data-theme="dark"] .btn-outline-secondary {
     color: var(--text-secondary);
-    opacity: 0.7;
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .btn-outline-secondary:hover {
+    background: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text);
+}
+[data-theme="dark"] .btn-outline-success {
+    color: var(--accent-green);
+    border-color: var(--accent-green);
+}
+[data-theme="dark"] .btn-outline-success:hover {
+    background: var(--accent-green);
+    color: var(--text-white);
+}
+[data-theme="dark"] .btn-outline-danger {
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+[data-theme="dark"] .btn-outline-danger:hover {
+    background: var(--accent-red);
+    color: var(--text-white);
+}
+[data-theme="dark"] .form-control {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-border);
+}
+[data-theme="dark"] .form-control:focus {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+}
+[data-theme="dark"] .form-control::placeholder {
+    color: var(--input-placeholder);
+}
+[data-theme="dark"] .card {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--card-border);
+}
+[data-theme="dark"] .card-body {
+    color: var(--text-primary);
+}
+[data-theme="dark"] .view-toggle .view-btn {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+[data-theme="dark"] .view-toggle .view-btn.active {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+    border-color: var(--primary-blue);
+}
+[data-theme="dark"] .view-toggle .view-btn:hover {
+    background: var(--primary-blue-light);
+    color: var(--btn-primary-text);
 } 
 
 /* Remove or minimize heavy effects for performance */
@@ -1212,3 +1305,422 @@
     transition: none !important;
     animation: none !important;
 } 
+
+/* ================================ */
+/* CALENDAR DARK THEME SUPPORT */
+/* ================================ */
+
+[data-theme="dark"] .appointments-calendar {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .calendar-header {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .calendar-header h5 {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .calendar-grid {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .calendar-header-days {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .calendar-day-header {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border-right: 1px solid var(--border-color);
+    font-weight: 600;
+    text-align: center;
+    padding: 12px;
+}
+
+[data-theme="dark"] .calendar-day-header:last-child {
+    border-right: none;
+}
+
+[data-theme="dark"] .calendar-days {
+    background: var(--card-bg);
+}
+
+[data-theme="dark"] .calendar-day {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    min-height: 120px;
+    padding: 8px;
+    position: relative;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .calendar-day:hover {
+    background: var(--bg-hover);
+}
+
+[data-theme="dark"] .calendar-day.selected {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+}
+
+[data-theme="dark"] .calendar-day.today {
+    background: var(--primary-blue-100);
+    color: var(--primary-blue);
+    font-weight: bold;
+}
+
+[data-theme="dark"] .calendar-day.other-month {
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+    opacity: 0.5;
+}
+
+[data-theme="dark"] .day-number {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+[data-theme="dark"] .calendar-day.today .day-number {
+    color: var(--primary-blue);
+}
+
+[data-theme="dark"] .calendar-day.selected .day-number {
+    color: var(--btn-primary-text);
+}
+
+[data-theme="dark"] .appointment-item {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 10px;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .appointment-item.status-pending {
+    background: var(--badge-warning-bg);
+    color: var(--badge-warning-text);
+}
+
+[data-theme="dark"] .appointment-item.status-confirmed {
+    background: var(--badge-success-bg);
+    color: var(--badge-success-text);
+}
+
+[data-theme="dark"] .appointment-item.status-completed {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+}
+
+[data-theme="dark"] .appointment-item.status-cancelled {
+    background: var(--badge-danger-bg);
+    color: var(--badge-danger-text);
+}
+
+[data-theme="dark"] .selected-day-appointments {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+[data-theme="dark"] .selected-day-appointments h6 {
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+/* ================================ */
+/* MODALS DARK THEME SUPPORT */
+/* ================================ */
+
+[data-theme="dark"] .modal {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dark"] .modal-content {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+}
+
+[data-theme="dark"] .modal-header {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .modal-header h3,
+[data-theme="dark"] .modal-header h4,
+[data-theme="dark"] .modal-header h5 {
+    color: var(--text-primary);
+    margin: 0;
+}
+
+[data-theme="dark"] .modal-close {
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+[data-theme="dark"] .modal-close:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+    border-radius: 4px;
+}
+
+[data-theme="dark"] .modal-body {
+    background: var(--card-bg);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .modal-footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    padding: 16px;
+}
+
+/* Modal specific form controls */
+[data-theme="dark"] .modal .form-control,
+[data-theme="dark"] .modal .form-select {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-border);
+}
+
+[data-theme="dark"] .modal .form-control:focus,
+[data-theme="dark"] .modal .form-select:focus {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+}
+
+[data-theme="dark"] .modal .form-control::placeholder {
+    color: var(--input-placeholder);
+}
+
+[data-theme="dark"] .modal .form-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+[data-theme="dark"] .modal .form-text {
+    color: var(--text-muted);
+}
+
+[data-theme="dark"] .modal .table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .modal .table th,
+[data-theme="dark"] .modal .table td {
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .modal .table th {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+[data-theme="dark"] .modal .table tbody tr:nth-child(even) {
+    background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .modal .table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+/* Time slots styling in modals */
+[data-theme="dark"] .time-slots-container {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+[data-theme="dark"] .time-slot {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 4px;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .time-slot:hover {
+    background: var(--primary-blue-light);
+    color: var(--btn-primary-text);
+    border-color: var(--primary-blue);
+}
+
+[data-theme="dark"] .time-slot.selected {
+    background: var(--primary-blue);
+    color: var(--btn-primary-text);
+    border-color: var(--primary-blue);
+}
+
+[data-theme="dark"] .time-slot.unavailable {
+    background: var(--badge-danger-bg);
+    color: var(--badge-danger-text);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+[data-theme="dark"] .time-slot.unavailable:hover {
+    background: var(--badge-danger-bg);
+    color: var(--badge-danger-text);
+}
+
+/* Alert/Info boxes in modals */
+[data-theme="dark"] .modal .alert {
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .modal .alert-info {
+    background: var(--badge-info-bg);
+    color: var(--badge-info-text);
+    border-color: var(--badge-info-text);
+}
+
+[data-theme="dark"] .modal .alert-success {
+    background: var(--badge-success-bg);
+    color: var(--badge-success-text);
+    border-color: var(--badge-success-text);
+}
+
+[data-theme="dark"] .modal .alert-warning {
+    background: var(--badge-warning-bg);
+    color: var(--badge-warning-text);
+    border-color: var(--badge-warning-text);
+}
+
+[data-theme="dark"] .modal .alert-danger {
+    background: var(--badge-danger-bg);
+    color: var(--badge-danger-text);
+    border-color: var(--badge-danger-text);
+}
+
+/* Summary content in modals */
+[data-theme="dark"] .appointment-summary {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+[data-theme="dark"] .appointment-summary h6 {
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+[data-theme="dark"] .appointment-summary .summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .appointment-summary .summary-item:last-child {
+    border-bottom: none;
+}
+
+[data-theme="dark"] .appointment-summary .summary-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+[data-theme="dark"] .appointment-summary .summary-value {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* Loading states in modals */
+[data-theme="dark"] .modal .loading-placeholder {
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+}
+
+[data-theme="dark"] .modal .loading-spinner {
+    color: var(--primary-blue);
+}
+
+/* Cancel appointment reason textarea */
+[data-theme="dark"] .modal textarea[name="reason"] {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--input-border);
+    resize: vertical;
+    min-height: 100px;
+}
+
+[data-theme="dark"] .modal textarea[name="reason"]:focus {
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+}
+
+/* Modal button groups */
+[data-theme="dark"] .modal .btn-group {
+    gap: 8px;
+}
+
+[data-theme="dark"] .modal .btn-group .btn {
+    border-radius: 6px;
+}
+
+/* Responsive modal adjustments for dark theme */
+@media (max-width: 768px) {
+    [data-theme="dark"] .modal-content {
+        margin: 5% auto;
+        width: 95%;
+        max-width: none;
+    }
+    
+    [data-theme="dark"] .calendar-day {
+        min-height: 80px;
+        font-size: 12px;
+        padding: 4px;
+    }
+    
+    [data-theme="dark"] .calendar-day-header {
+        padding: 8px 4px;
+        font-size: 12px;
+    }
+    
+    [data-theme="dark"] .appointment-item {
+        font-size: 9px;
+        padding: 1px 2px;
+    }
+    
+    [data-theme="dark"] .day-number {
+        font-size: 12px;
+    }
+}

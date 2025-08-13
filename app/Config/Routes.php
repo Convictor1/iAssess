@@ -46,20 +46,21 @@ $routes->get('public/admin', 'Auth::admin', ['filter' => 'auth']);
 $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     //properties
     $routes->get('properties', 'Owner::getPropertiesData');
+    $routes->get('properties/export', 'Owner::exportProperties');
     $routes->get('property/view/(:num)', 'Owner::viewProperty/$1');
     $routes->get('property/edit/(:num)', 'Owner::editProperty/$1');
     $routes->post('property/update/(:num)', 'Owner::updateProperty/$1');
-    $routes->get('property/delete/(:num)', 'Owner::deleteProperty/$1');
     $routes->post('property/create', 'Owner::createProperty');
-    $routes->post('properties/add', 'Owner::addProperty'); // New compact route
+    $routes->get('property/delete/(:num)', 'Owner::deleteProperty/$1');
+
 
     //transactions
-    $routes->get('transactions/view/(:num)', 'Owner::transactionview/$1');
-    $routes->get('transaction/edit/(:num)', 'Owner::editTransaction/$1');
-    // $routes->post('transaction/delete/(:num)', 'Owner::deleteTransaction/$1');
+    $routes->get('transactions', 'Owner::getTransactionsData');
+    $routes->get('transactions/list', 'Owner::getRecentTransactions');
+    $routes->post('transaction/create', 'Owner::createTransaction');
+    $routes->get('transaction/view/(:num)', 'Owner::viewTransaction/$1');
+    $routes->post('transaction/update/(:num)', 'Owner::updateTransaction/$1');
     $routes->post('transaction/cancel/(:num)', 'Owner::cancelTransaction/$1');
-    $routes->post('transactions/create(:num)', 'Owner::createTransaction/$1'); // Main transaction creation route
-    $routes->post('transaction/create', 'Owner::createTransaction'); // Fallback route
 
     // Notifications and Transactions
     $routes->get('notifications', 'Owner::getNotifications');
@@ -68,11 +69,8 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->post('notification/mark-as-read', 'Owner::markNotificationAsRead');
     $routes->post('notification/mark-all-as-read', 'Owner::markAllNotificationsAsRead');
     $routes->post('notification/delete', 'Owner::deleteNotification');
-    $routes->get('transactions', 'Owner::TransactionsData');
     // user data
     $routes->get('user-data', 'Owner::getUserData');
-    $routes->post('property/create', 'Owner::createProperty');
-    $routes->post('transaction/create', 'Owner::createTransaction');
     // appointment
     $routes->get('appointments', 'Owner::getAppointmentsData');
     $routes->get('appointments/list', 'Owner::getAppointments');
@@ -142,8 +140,8 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
 });
 
 // Tax Mapping API Routes
-$routes->group('api/tax-mapping', ['filter' => 'auth'], function ($routes) {
-    $routes->get('properties', 'TaxMapping::getProperties');
+$routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
+    $routes->get('getProperties', 'TaxMapping::getProperties');
     $routes->get('districts', 'TaxMapping::getDistricts');
     $routes->get('barangays', 'TaxMapping::getBarangays');
     $routes->get('boundaries/(:segment)', 'TaxMapping::getBoundaries/$1');
@@ -155,23 +153,10 @@ $routes->group('api/tax-mapping', ['filter' => 'auth'], function ($routes) {
     $routes->post('export', 'TaxMapping::exportData');
 });
 
-// Enhanced Tax Mapping API Routes (individual routes for testing)
-$routes->get('api/enhanced-tax-mapping/parcels', 'EnhancedTaxMapping::getParcels');
-$routes->get('api/enhanced-tax-mapping/administrative-boundaries', 'EnhancedTaxMapping::getAdministrativeBoundaries');
-$routes->get('api/enhanced-tax-mapping/statistics', 'EnhancedTaxMapping::getStatistics');
-$routes->get('api/enhanced-tax-mapping/property-details/(:num)', 'EnhancedTaxMapping::getPropertyDetails/$1');
-$routes->post('api/enhanced-tax-mapping/parcel/save', 'EnhancedTaxMapping::saveParcel');
-$routes->post('api/enhanced-tax-mapping/parcel/(:num)/save', 'EnhancedTaxMapping::saveParcel/$1');
-$routes->post('api/enhanced-tax-mapping/upload-property-images/(:num)', 'EnhancedTaxMapping::uploadPropertyImages/$1');
-$routes->get('api/enhanced-tax-mapping/thematic-map', 'EnhancedTaxMapping::generateThematicMap');
-$routes->get('api/enhanced-tax-mapping/search', 'EnhancedTaxMapping::search');
-$routes->post('api/enhanced-tax-mapping/export-data', 'EnhancedTaxMapping::exportData');
-$routes->get('api/enhanced-tax-mapping/overlapping-parcels', 'EnhancedTaxMapping::getOverlappingParcels');
-$routes->get('api/enhanced-tax-mapping/buffer-analysis/(:num)', 'EnhancedTaxMapping::performBufferAnalysis/$1');
 
 // Enhanced Tax Mapping Views
-$routes->get('enhanced-tax-mapping', 'EnhancedTaxMapping::index');
-$routes->get('assessor/enhanced-tax-mapping', 'Assessor::enhancedTaxMapping');
+$routes->get('tax-mapping', 'TaxMapping::index');
+$routes->get('assessor/tax-mapping', 'Assessor::TaxMapping');
 
 // Transaction API Routes
 $routes->group('transactions', ['filter' => 'auth'], function ($routes) {
@@ -221,5 +206,3 @@ $routes->group('admin/api', function ($routes) {
     $routes->get('performance-metrics', 'Admin::getPerformanceMetrics');
     $routes->get('system-alerts', 'Admin::getSystemAlerts');
 });
-
-

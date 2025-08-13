@@ -4,14 +4,14 @@
     <div class="welcome-banner">
         <div class="welcome-content">
             <div class="welcome-text">
-                <h2>Welcome back, <?= esc($user['firstname']) ?>! 👋</h2>
+                <h2>Welcome back, <?= esc($user['firstname']) ?>! </h2>
                 <p>Here's what's happening with your properties today</p>
             </div>
             <div class="welcome-actions">
                 <button class="btn btn-primary" onclick="openModal('addPropertyModal')">
                     <i class="fas fa-plus"></i> Add Property
                 </button>
-                <button class="btn btn-outline-primary" onclick="openModal('newTransactionModal')">
+                <button class="btn btn-outline-primary" onclick="showTransactionModal()">
                     <i class="fas fa-file-alt"></i> New Transaction
                 </button>
             </div>
@@ -163,7 +163,55 @@
             </div>
         </div>
     </div>
-
+    <div class="status-indicators-widget">
+        <div class="widget-header">
+            <h4><i class="fas fa-chart-pie"></i> Status Overview</h4>
+        </div>
+        <div class="widget-body">
+            <div class="status-charts">
+                <div class="status-chart-item">
+                    <div class="chart-container">
+                        <div class="mini-donut-chart" data-percentage="75">
+                            <div class="chart-center">
+                                <span class="chart-value">75%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-label">
+                        <h6>Transactions</h6>
+                        <p>Completion Rate</p>
+                    </div>
+                </div>
+                <div class="status-chart-item">
+                    <div class="chart-container">
+                        <div class="mini-donut-chart" data-percentage="88">
+                            <div class="chart-center">
+                                <span class="chart-value">88%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-label">
+                        <h6>Documents</h6>
+                        <p>Verified Rate</p>
+                    </div>
+                </div>
+            </div>
+            <div class="status-legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--accent-green);"></div>
+                    <span>Completed</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--accent-orange);"></div>
+                    <span>In Progress</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--neutral-300);"></div>
+                    <span>Pending</span>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Dashboard Content Grid -->
     <div class="dashboard-content-grid">
         <!-- Quick Actions Widget -->
@@ -182,7 +230,7 @@
                             <p>Register a new property</p>
                         </div>
                     </button>
-                    <button class="quick-action-card" onclick="openModal('newTransactionModal')">
+                    <button class="quick-action-card" onclick="openModal('TransactionModal')">
                         <div class="action-icon">
                             <i class="fas fa-file-alt"></i>
                         </div>
@@ -263,57 +311,47 @@
                 <?php endif; ?>
             </div>
         </div>
-
-        <!-- Status Indicators Widget -->
-        <div class="status-indicators-widget">
+        <div class="realtime-widget">
             <div class="widget-header">
-                <h4><i class="fas fa-chart-pie"></i> Status Overview</h4>
+                <h4><i class="fas fa-bolt"></i> Live Updates</h4>
+                <div class="widget-status">
+                    <div class="status-indicator online" id="connectionStatus"></div>
+                    <span class="status-text">Connected</span>
+                </div>
             </div>
             <div class="widget-body">
-                <div class="status-charts">
-                    <div class="status-chart-item">
-                        <div class="chart-container">
-                            <div class="mini-donut-chart" data-percentage="75">
-                                <div class="chart-center">
-                                    <span class="chart-value">75%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="chart-label">
-                            <h6>Transactions</h6>
-                            <p>Completion Rate</p>
+                <div class="realtime-feed" id="realtimeFeed">
+                    <div class="feed-item">
+                        <div class="feed-time">2 min ago</div>
+                        <div class="feed-content">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Document verification completed for Property #TD2024001</span>
                         </div>
                     </div>
-                    <div class="status-chart-item">
-                        <div class="chart-container">
-                            <div class="mini-donut-chart" data-percentage="88">
-                                <div class="chart-center">
-                                    <span class="chart-value">88%</span>
-                                </div>
-                            </div>
+                    <div class="feed-item">
+                        <div class="feed-time">5 min ago</div>
+                        <div class="feed-content">
+                            <i class="fas fa-calendar text-primary"></i>
+                            <span>New appointment scheduled for tomorrow at 2:00 PM</span>
                         </div>
-                        <div class="chart-label">
-                            <h6>Documents</h6>
-                            <p>Verified Rate</p>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-time">15 min ago</div>
+                        <div class="feed-content">
+                            <i class="fas fa-file-alt text-warning"></i>
+                            <span>Transaction TR2024003 moved to assessment phase</span>
                         </div>
                     </div>
                 </div>
-                <div class="status-legend">
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: var(--accent-green);"></div>
-                        <span>Completed</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: var(--accent-orange);"></div>
-                        <span>In Progress</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: var(--neutral-300);"></div>
-                        <span>Pending</span>
-                    </div>
+                <div class="widget-footer">
+                    <button class="btn btn-outline-primary btn-sm" onclick="refreshRealTimeUpdates()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
                 </div>
             </div>
         </div>
+        <!-- Status Indicators Widget -->
+
 
         <!-- Analytics Widget -->
         <div class="analytics-widget">
@@ -386,99 +424,9 @@
         </div>
 
         <!-- Calendar Widget -->
-        <div class="calendar-widget">
-            <div class="widget-header">
-                <h4><i class="fas fa-calendar-alt"></i> Upcoming Events</h4>
-                <button class="widget-menu-btn" onclick="showSection('appointments')">
-                    <i class="fas fa-plus"></i>
-                </button>
-            </div>
-            <div class="widget-body">
-                <div class="mini-calendar">
-                    <div class="calendar-header">
-                        <button class="calendar-nav" onclick="previousMonth()">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <h6 id="currentMonthYear">January 2024</h6>
-                        <button class="calendar-nav" onclick="nextMonth()">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                    <div class="calendar-days">
-                        <div class="day-header">Su</div>
-                        <div class="day-header">Mo</div>
-                        <div class="day-header">Tu</div>
-                        <div class="day-header">We</div>
-                        <div class="day-header">Th</div>
-                        <div class="day-header">Fr</div>
-                        <div class="day-header">Sa</div>
-                        <!-- Calendar days will be populated by JavaScript -->
-                    </div>
-                </div>
-                <div class="upcoming-events">
-                    <div class="event-item">
-                        <div class="event-date">
-                            <span class="event-day">15</span>
-                            <span class="event-month">Jan</span>
-                        </div>
-                        <div class="event-content">
-                            <h6>Property Inspection</h6>
-                            <p>2:00 PM - 3:00 PM</p>
-                        </div>
-                    </div>
-                    <div class="event-item">
-                        <div class="event-date">
-                            <span class="event-day">22</span>
-                            <span class="event-month">Jan</span>
-                        </div>
-                        <div class="event-content">
-                            <h6>Document Submission</h6>
-                            <p>10:00 AM - 11:00 AM</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+
 
         <!-- Real-time Updates Widget -->
-        <div class="realtime-widget">
-            <div class="widget-header">
-                <h4><i class="fas fa-bolt"></i> Live Updates</h4>
-                <div class="widget-status">
-                    <div class="status-indicator online" id="connectionStatus"></div>
-                    <span class="status-text">Connected</span>
-                </div>
-            </div>
-            <div class="widget-body">
-                <div class="realtime-feed" id="realtimeFeed">
-                    <div class="feed-item">
-                        <div class="feed-time">2 min ago</div>
-                        <div class="feed-content">
-                            <i class="fas fa-check-circle text-success"></i>
-                            <span>Document verification completed for Property #TD2024001</span>
-                        </div>
-                    </div>
-                    <div class="feed-item">
-                        <div class="feed-time">5 min ago</div>
-                        <div class="feed-content">
-                            <i class="fas fa-calendar text-primary"></i>
-                            <span>New appointment scheduled for tomorrow at 2:00 PM</span>
-                        </div>
-                    </div>
-                    <div class="feed-item">
-                        <div class="feed-time">15 min ago</div>
-                        <div class="feed-content">
-                            <i class="fas fa-file-alt text-warning"></i>
-                            <span>Transaction TR2024003 moved to assessment phase</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="widget-footer">
-                    <button class="btn btn-outline-primary btn-sm" onclick="refreshRealTimeUpdates()">
-                        <i class="fas fa-sync-alt"></i> Refresh
-                    </button>
-                </div>
-            </div>
-        </div>
+
     </div>
 </section>

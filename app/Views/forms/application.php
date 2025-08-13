@@ -156,7 +156,6 @@
         }
 
         .radio-option input[type="radio"]:checked+label::before {
-            content: '✓';
             position: absolute;
             right: 16px;
             top: 50%;
@@ -817,7 +816,6 @@
         <div id="submissionModal" class="modal">
             <div class="modal-content">
                 <span class="modal-close" onclick="closeSubmissionModal()">&times;</span>
-                <div class="modal-success-icon">✅</div>
                 <h2 style="color: #28a745; margin-bottom: 20px;">Request Submitted Successfully!</h2>
 
                 <div id="modalDetails" style="margin-bottom: 20px; font-size: 16px; color: #333;"></div>

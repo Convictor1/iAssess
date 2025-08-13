@@ -2506,7 +2506,7 @@
 
         // Tax Mapping Function
         function openTaxMapping() {
-            window.location.href = baseUrl + 'enhanced-tax-mapping';
+            window.location.href = baseUrl + 'tax-mapping';
         }
 
         // Initialize

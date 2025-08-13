@@ -9,9 +9,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Import all modular CSS files directly -->
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/base.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/owner.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/owner/appointments.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/modal-assessor.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('public/asset/css/owner/transactions.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/notifications.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/transaction-modal.css') ?>">
 </head>
 
 <body>
@@ -55,50 +58,6 @@
                             </div>
                         </div>
 
-                        <!-- Notifications Section -->
-                        <div class="dropdown-section">
-                            <div class="section-header">
-                                <i class="fas fa-bell"></i>
-                                <span>Notifications</span>
-                                <span class="notification-count">3</span>
-                            </div>
-                            <div class="notification-preview">
-                                <div class="notification-item-small">
-                                    <i class="fas fa-check-circle text-success"></i>
-                                    <span>Transaction approved</span>
-                                </div>
-                                <div class="notification-item-small">
-                                    <i class="fas fa-calendar text-primary"></i>
-                                    <span>Appointment reminder</span>
-                                </div>
-                                <div class="notification-item-small">
-                                    <i class="fas fa-file text-warning"></i>
-                                    <span>Document pending</span>
-                                </div>
-                                <button class="btn-link-small" onclick="showNotificationPanel()">
-                                    View all notifications
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Profile Menu Items -->
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item" onclick="showSection('profile')">
-                            <i class="fas fa-user"></i>
-                            <span>My Profile</span>
-                        </a>
-                        <a href="#" class="dropdown-item" onclick="showSection('properties')">
-                            <i class="fas fa-home"></i>
-                            <span>My Properties</span>
-                        </a>
-                        <a href="#" class="dropdown-item" onclick="showSection('transactions')">
-                            <i class="fas fa-file-alt"></i>
-                            <span>Transactions</span>
-                        </a>
-                        <a href="#" class="dropdown-item" onclick="showSection('appointments')">
-                            <i class="fas fa-calendar"></i>
-                            <span>Appointments</span>
-                        </a>
                         <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item">
                             <i class="fas fa-cog"></i>
@@ -176,9 +135,8 @@
     <?php include APPPATH . 'Views/includes/modals.php'; ?>
     <?php include APPPATH . 'Views/includes/javascript.php'; ?>
 
-    <!-- Transaction Modal JavaScript -->
-    <script src="<?= base_url('public/asset/js/transaction-modal.js') ?>"></script>
-    </div>
+    <!-- Error Handler (Load First) -->
+    <script src="<?= base_url('public/asset/js/error-handler.js') ?>"></script>
 
     <!-- Notification Panel -->
     <div class="notification-panel-overlay" id="notificationOverlay" onclick="closeNotificationPanel()"></div>
@@ -275,22 +233,44 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Update theme toggle icon based on current theme
-        function updateThemeToggleIcon() {
-            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-            const icon = document.getElementById('themeToggleIcon');
-            if (icon) {
-                icon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        // Theme toggle functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeToggleIcon = document.getElementById('themeToggleIcon');
+            const currentTheme = html.getAttribute('data-theme') || 'light';
+
+            if (currentTheme === 'light') {
+                html.setAttribute('data-theme', 'dark');
+                if (themeIcon) themeIcon.className = 'fas fa-sun';
+                if (themeToggleIcon) themeToggleIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.removeAttribute('data-theme');
+                if (themeIcon) themeIcon.className = 'fas fa-moon';
+                if (themeToggleIcon) themeToggleIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
             }
         }
 
-        // Initialize theme toggle icon
-        document.addEventListener('DOMContentLoaded', function () {
+        // Initialize theme from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+            if (savedTheme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                if (themeIcon) themeIcon.className = 'fas fa-sun';
+                if (themeToggleIcon) themeToggleIcon.className = 'fas fa-sun';
+            }
+
             updateThemeToggleIcon();
 
             // Update icon when theme changes
-            const observer = new MutationObserver(function (mutations) {
-                mutations.forEach(function (mutation) {
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
                     if (mutation.type === 'attributes' && mutation.attributeName === 'data-theme') {
                         updateThemeToggleIcon();
                     }
@@ -302,6 +282,15 @@
                 attributeFilter: ['data-theme']
             });
         });
+
+        // Update theme toggle icon based on current theme
+        function updateThemeToggleIcon() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const icon = document.getElementById('themeToggleIcon');
+            if (icon) {
+                icon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
     </script>
 </body>
 
