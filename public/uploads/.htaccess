@@ -1,0 +1,24 @@
+# Prevent execution of PHP files in uploads directory
+<Files "*.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Allow only specific image types
+<FilesMatch "\.(png|jpg|jpeg)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Set appropriate cache headers for images
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options nosniff
+</IfModule>

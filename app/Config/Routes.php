@@ -71,6 +71,13 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->post('notification/delete', 'Owner::deleteNotification');
     // user data
     $routes->get('user-data', 'Owner::getUserData');
+
+    // Profile management
+    $routes->post('upload-profile-picture', 'Owner::uploadProfilePicture');
+    $routes->post('update-profile', 'Owner::updateProfile');
+    $routes->post('settings/update', 'Owner::updateSettings');
+    $routes->delete('remove-profile-picture', 'Owner::removeProfilePicture');
+
     // appointment
     $routes->get('appointments', 'Owner::getAppointmentsData');
     $routes->get('appointments/list', 'Owner::getAppointments');

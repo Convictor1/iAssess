@@ -37,24 +37,24 @@
             </div>
             <div class="stat-body">
                 <div class="stat-main">
-                    <h3><?= $stats['properties_count'] ?? 3 ?></h3>
+                    <h3><?= $stats['properties_count'] ?? 0 ?></h3>
                     <p>Total Properties</p>
                 </div>
                 <div class="stat-details">
                     <div class="stat-detail-item">
-                        <span class="detail-value"><?= $stats['active_properties'] ?? 2 ?></span>
+                        <span class="detail-value"><?= $stats['active_properties'] ?? 0 ?></span>
                         <span class="detail-label">Active</span>
                     </div>
                     <div class="stat-detail-item">
-                        <span class="detail-value"><?= $stats['pending_properties'] ?? 1 ?></span>
+                        <span class="detail-value"><?= $stats['pending_properties'] ?? 0 ?></span>
                         <span class="detail-label">Pending</span>
                     </div>
                 </div>
             </div>
             <div class="stat-footer">
-                <div class="stat-change positive">
-                    <i class="fas fa-arrow-up"></i>
-                    <span>+2.5% from last month</span>
+                <div class="stat-change <?= ($stats['active_properties'] ?? 0) > 0 ? 'positive' : 'neutral' ?>">
+                    <i class="fas fa-<?= ($stats['active_properties'] ?? 0) > 0 ? 'check-circle' : 'info-circle' ?>"></i>
+                    <span>Active portfolio</span>
                 </div>
             </div>
         </div>
@@ -73,20 +73,25 @@
             </div>
             <div class="stat-body">
                 <div class="stat-main">
-                    <h3><?= $stats['active_transactions'] ?? 5 ?></h3>
+                    <h3><?= $stats['active_transactions'] ?? 0 ?></h3>
                     <p>Active Transactions</p>
                 </div>
                 <div class="stat-progress">
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: 68%"></div>
+                        <?php
+                        $total = ($stats['total_transactions'] ?? 0);
+                        $completed = ($stats['completed_transactions'] ?? 0);
+                        $completion_rate = $total > 0 ? round(($completed / $total) * 100) : 0;
+                        ?>
+                        <div class="progress-fill" style="width: <?= $completion_rate ?>%"></div>
                     </div>
-                    <span class="progress-text">68% completion rate</span>
+                    <span class="progress-text"><?= $completion_rate ?>% completion rate</span>
                 </div>
             </div>
             <div class="stat-footer">
-                <div class="stat-change negative">
-                    <i class="fas fa-arrow-down"></i>
-                    <span>-1.2% from last month</span>
+                <div class="stat-change <?= ($stats['pending_transactions'] ?? 0) === 0 ? 'positive' : 'neutral' ?>">
+                    <i class="fas fa-<?= ($stats['pending_transactions'] ?? 0) === 0 ? 'check-circle' : 'info-circle' ?>"></i>
+                    <span><?= $stats['pending_transactions'] ?? 0 ?> pending</span>
                 </div>
             </div>
         </div>
@@ -105,20 +110,24 @@
             </div>
             <div class="stat-body">
                 <div class="stat-main">
-                    <h3><?= $stats['upcoming_appointments'] ?? 3 ?></h3>
+                    <h3><?= $stats['upcoming_appointments'] ?? 0 ?></h3>
                     <p>Upcoming Appointments</p>
                 </div>
                 <div class="stat-calendar">
                     <div class="next-appointment">
                         <i class="fas fa-clock"></i>
-                        <span>Next: Tomorrow 2:00 PM</span>
+                        <?php if (!empty($upcomingEvents) && count($upcomingEvents) > 0): ?>
+                            <span>Next: <?= date('M d', strtotime($upcomingEvents[0]['date'])) ?> at <?= date('g:i A', strtotime($upcomingEvents[0]['time'])) ?></span>
+                        <?php else: ?>
+                            <span>No appointments scheduled</span>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
             <div class="stat-footer">
-                <div class="stat-change positive">
-                    <i class="fas fa-arrow-up"></i>
-                    <span>+5.8% from last month</span>
+                <div class="stat-change <?= ($stats['upcoming_appointments'] ?? 0) > 0 ? 'positive' : 'neutral' ?>">
+                    <i class="fas fa-calendar-check"></i>
+                    <span><?= $stats['total_appointments'] ?? 0 ?> total scheduled</span>
                 </div>
             </div>
         </div>
@@ -137,28 +146,33 @@
             </div>
             <div class="stat-body">
                 <div class="stat-main">
-                    <h3><?= $stats['documents_count'] ?? 12 ?></h3>
+                    <h3><?= $stats['total_documents'] ?? 0 ?></h3>
                     <p>Total Documents</p>
                 </div>
                 <div class="stat-breakdown">
                     <div class="breakdown-item verified">
                         <div class="breakdown-dot"></div>
-                        <span><?= $stats['verified_documents'] ?? 8 ?> Verified</span>
+                        <span><?= $stats['verified_documents'] ?? 0 ?> Verified</span>
                     </div>
                     <div class="breakdown-item pending">
                         <div class="breakdown-dot"></div>
-                        <span><?= $stats['pending_documents'] ?? 3 ?> Pending</span>
+                        <span><?= $stats['pending_documents'] ?? 0 ?> Pending</span>
                     </div>
                     <div class="breakdown-item rejected">
                         <div class="breakdown-dot"></div>
-                        <span><?= $stats['rejected_documents'] ?? 1 ?> Rejected</span>
+                        <span><?= $stats['rejected_documents'] ?? 0 ?> Rejected</span>
                     </div>
                 </div>
             </div>
             <div class="stat-footer">
                 <div class="stat-change positive">
-                    <i class="fas fa-arrow-up"></i>
-                    <span>+8.3% from last month</span>
+                    <i class="fas fa-check-circle"></i>
+                    <span><?php
+                            $total_docs = $stats['total_documents'] ?? 0;
+                            $verified_docs = $stats['verified_documents'] ?? 0;
+                            $verification_rate = $total_docs > 0 ? round(($verified_docs / $total_docs) * 100) : 0;
+                            echo $verification_rate . '% verified';
+                            ?></span>
                 </div>
             </div>
         </div>
@@ -171,9 +185,14 @@
             <div class="status-charts">
                 <div class="status-chart-item">
                     <div class="chart-container">
-                        <div class="mini-donut-chart" data-percentage="75">
+                        <?php
+                        $total_transactions = $stats['total_transactions'] ?? 1;
+                        $completed_transactions = $stats['completed_transactions'] ?? 0;
+                        $transaction_completion_rate = round(($completed_transactions / $total_transactions) * 100);
+                        ?>
+                        <div class="mini-donut-chart" data-percentage="<?= $transaction_completion_rate ?>">
                             <div class="chart-center">
-                                <span class="chart-value">75%</span>
+                                <span class="chart-value"><?= $transaction_completion_rate ?>%</span>
                             </div>
                         </div>
                     </div>
@@ -184,9 +203,14 @@
                 </div>
                 <div class="status-chart-item">
                     <div class="chart-container">
-                        <div class="mini-donut-chart" data-percentage="88">
+                        <?php
+                        $total_documents = $stats['total_documents'] ?? 1;
+                        $verified_documents = $stats['verified_documents'] ?? 0;
+                        $document_verification_rate = round(($verified_documents / $total_documents) * 100);
+                        ?>
+                        <div class="mini-donut-chart" data-percentage="<?= $document_verification_rate ?>">
                             <div class="chart-center">
-                                <span class="chart-value">88%</span>
+                                <span class="chart-value"><?= $document_verification_rate ?>%</span>
                             </div>
                         </div>
                     </div>
@@ -321,27 +345,29 @@
             </div>
             <div class="widget-body">
                 <div class="realtime-feed" id="realtimeFeed">
-                    <div class="feed-item">
-                        <div class="feed-time">2 min ago</div>
-                        <div class="feed-content">
-                            <i class="fas fa-check-circle text-success"></i>
-                            <span>Document verification completed for Property #TD2024001</span>
+                    <?php if (!empty($recentActivity) && count($recentActivity) > 0): ?>
+                        <?php foreach ($recentActivity as $activity): ?>
+                            <div class="feed-item">
+                                <div class="feed-time"><?= timeAgo($activity['date']) ?></div>
+                                <div class="feed-content">
+                                    <?php
+                                    $icon = $activity['type'] === 'transaction' ? 'fas fa-file-alt' : 'fas fa-calendar';
+                                    $color = $activity['status'] === 'completed' ? 'text-success' : ($activity['status'] === 'pending' ? 'text-warning' : 'text-primary');
+                                    ?>
+                                    <i class="<?= $icon ?> <?= $color ?>"></i>
+                                    <span><?= esc($activity['title']) ?> - <?= esc($activity['description']) ?></span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="feed-item">
+                            <div class="feed-time">Now</div>
+                            <div class="feed-content">
+                                <i class="fas fa-info-circle text-muted"></i>
+                                <span>No recent activity to display</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="feed-item">
-                        <div class="feed-time">5 min ago</div>
-                        <div class="feed-content">
-                            <i class="fas fa-calendar text-primary"></i>
-                            <span>New appointment scheduled for tomorrow at 2:00 PM</span>
-                        </div>
-                    </div>
-                    <div class="feed-item">
-                        <div class="feed-time">15 min ago</div>
-                        <div class="feed-content">
-                            <i class="fas fa-file-alt text-warning"></i>
-                            <span>Transaction TR2024003 moved to assessment phase</span>
-                        </div>
-                    </div>
+                    <?php endif; ?>
                 </div>
                 <div class="widget-footer">
                     <button class="btn btn-outline-primary btn-sm" onclick="refreshRealTimeUpdates()">
@@ -377,11 +403,11 @@
                         <div class="analytics-metrics">
                             <div class="metric-card">
                                 <div class="metric-icon success">
-                                    <i class="fas fa-arrow-up"></i>
+                                    <i class="fas fa-home"></i>
                                 </div>
                                 <div class="metric-content">
-                                    <h5>+12%</h5>
-                                    <p>Property Value Growth</p>
+                                    <h5><?= $stats['properties_count'] ?? 0 ?></h5>
+                                    <p>Properties Managed</p>
                                 </div>
                             </div>
                             <div class="metric-card">
@@ -389,7 +415,7 @@
                                     <i class="fas fa-exclamation-triangle"></i>
                                 </div>
                                 <div class="metric-content">
-                                    <h5>2</h5>
+                                    <h5><?= $stats['pending_documents'] ?? 0 ?></h5>
                                     <p>Pending Reviews</p>
                                 </div>
                             </div>
@@ -406,16 +432,24 @@
                     <div class="analytics-tab-content" id="performance-tab">
                         <div class="performance-metrics">
                             <div class="performance-item">
-                                <span class="performance-label">Average Response Time</span>
-                                <span class="performance-value">2.3 days</span>
+                                <span class="performance-label">Active Properties</span>
+                                <span class="performance-value"><?= $stats['active_properties'] ?? 0 ?></span>
                             </div>
                             <div class="performance-item">
-                                <span class="performance-label">Success Rate</span>
-                                <span class="performance-value">94%</span>
+                                <span class="performance-label">Transaction Success Rate</span>
+                                <span class="performance-value"><?php
+                                                                $total_t = $stats['total_transactions'] ?? 1;
+                                                                $completed_t = $stats['completed_transactions'] ?? 0;
+                                                                echo round(($completed_t / $total_t) * 100);
+                                                                ?>%</span>
                             </div>
                             <div class="performance-item">
-                                <span class="performance-label">Customer Satisfaction</span>
-                                <span class="performance-value">4.7/5</span>
+                                <span class="performance-label">Document Verification Rate</span>
+                                <span class="performance-value"><?php
+                                                                $total_d = $stats['total_documents'] ?? 1;
+                                                                $verified_d = $stats['verified_documents'] ?? 0;
+                                                                echo round(($verified_d / $total_d) * 100);
+                                                                ?>%</span>
                             </div>
                         </div>
                     </div>

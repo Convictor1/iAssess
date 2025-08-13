@@ -54,6 +54,7 @@ class Owner extends BaseController
             'properties' => $this->getOwnerProperties($userId),
             'transactions' => $this->getRecentTransactions($userId),
             'appointments' => $this->getUpcomingAppointments($userId),
+            'upcomingEvents' => $this->getUpcomingEvents($userId),
             'documents' => $this->getRecentDocuments($userId),
             'notifications' => $this->getUnreadNotifications($userId),
             'recentActivity' => $this->getRecentActivity($userId)
@@ -294,6 +295,32 @@ class Owner extends BaseController
         });
 
         return array_slice($activities, 0, $limit);
+    }
+
+    private function getUpcomingEvents($userId, $limit = 3)
+    {
+        $events = [];
+
+        // Get upcoming appointments
+        $appointments = $this->appointmentModel
+            ->where('user_id', $userId)
+            ->where('appointment_date >=', date('Y-m-d'))
+            ->orderBy('appointment_date', 'ASC')
+            ->orderBy('appointment_time', 'ASC')
+            ->limit($limit)
+            ->findAll();
+
+        foreach ($appointments as $appointment) {
+            $events[] = [
+                'title' => $appointment['title'] ?? 'Appointment',
+                'type' => ucwords(str_replace('_', ' ', $appointment['appointment_type'])),
+                'date' => $appointment['appointment_date'],
+                'time' => $appointment['appointment_time'],
+                'status' => $appointment['status']
+            ];
+        }
+
+        return $events;
     }
 
     // Helper method to check authentication
@@ -2325,6 +2352,299 @@ class Owner extends BaseController
         } catch (\Exception $e) {
             log_message('error', 'Error getting comprehensive dashboard data: ' . $e->getMessage());
             return null;
+        }
+    }
+
+    // ============================================================================
+    // PROFILE MANAGEMENT METHODS
+    // ============================================================================
+
+    /**
+     * Upload profile picture
+     */
+    public function uploadProfilePicture()
+    {
+        // Check if user is logged in
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            $file = $this->request->getFile('profile_picture');
+
+            if (!$file || !$file->isValid()) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No valid file uploaded'
+                ]);
+            }
+
+            // Validate file type (only PNG and JPEG)
+            $allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+            if (!in_array($file->getMimeType(), $allowedTypes)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Only PNG and JPEG files are allowed'
+                ]);
+            }
+
+            // Validate file size (5MB max)
+            $maxSize = 5 * 1024 * 1024; // 5MB
+            if ($file->getSize() > $maxSize) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'File size must be less than 5MB'
+                ]);
+            }
+
+            // Create upload directory if it doesn't exist
+            $uploadPath = FCPATH . 'uploads/profile_pictures/';
+            if (!is_dir($uploadPath)) {
+                mkdir($uploadPath, 0755, true);
+            }
+
+            // Generate unique filename
+            $extension = $file->getExtension();
+            $filename = 'profile_' . $userId . '_' . time() . '.' . $extension;
+
+            // Remove old profile picture if exists
+            $user = $this->userModel->find($userId);
+            if (!empty($user['profile_picture'])) {
+                $oldFile = $uploadPath . $user['profile_picture'];
+                if (file_exists($oldFile)) {
+                    unlink($oldFile);
+                }
+            }
+
+            // Move uploaded file
+            if ($file->move($uploadPath, $filename)) {
+                // Update user record
+                $updateData = ['profile_picture' => $filename];
+                $this->userModel->update($userId, $updateData);
+
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Profile picture uploaded successfully',
+                    'filename' => $filename,
+                    'url' => base_url('uploads/profile_pictures/' . $filename)
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to save uploaded file'
+                ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Profile picture upload error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Upload failed: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Remove profile picture
+     */
+    public function removeProfilePicture()
+    {
+        // Check if user is logged in
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            $user = $this->userModel->find($userId);
+
+            if (!empty($user['profile_picture'])) {
+                // Remove file from filesystem
+                $uploadPath = FCPATH . 'uploads/profile_pictures/';
+                $filePath = $uploadPath . $user['profile_picture'];
+
+                if (file_exists($filePath)) {
+                    unlink($filePath);
+                }
+
+                // Update user record
+                $this->userModel->update($userId, ['profile_picture' => null]);
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Profile picture removed successfully'
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Profile picture removal error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to remove profile picture: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Update user profile
+     */
+    public function updateProfile()
+    {
+        // Check if user is logged in
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            // Get input data
+            $data = $this->request->getJSON(true) ?? $this->request->getPost();
+
+            // Validate required fields
+            $validation = \Config\Services::validation();
+            $validation->setRules([
+                'firstName' => 'required|min_length[2]|max_length[255]',
+                'lastName' => 'required|min_length[2]|max_length[255]',
+                'email' => 'required|valid_email|max_length[255]',
+                'phone' => 'permit_empty|max_length[20]',
+                'language' => 'permit_empty|in_list[en,tl,es]',
+                'timezone' => 'permit_empty|max_length[50]'
+            ]);
+
+            if (!$validation->run($data)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $validation->getErrors()
+                ]);
+            }
+
+            // Check if email is already taken by another user
+            $existingUser = $this->userModel->where('email', $data['email'])
+                ->where('user_id !=', $userId)
+                ->first();
+            if ($existingUser) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Email address is already in use by another account'
+                ]);
+            }
+
+            // Prepare update data
+            $updateData = [
+                'firstname' => $data['firstName'],
+                'lastname' => $data['lastName'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'language' => $data['language'] ?? 'en',
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            // Handle profile picture removal if requested
+            if (isset($data['remove_profile_picture']) && $data['remove_profile_picture']) {
+                $user = $this->userModel->find($userId);
+                if (!empty($user['profile_picture'])) {
+                    $uploadPath = FCPATH . 'uploads/profile_pictures/';
+                    $filePath = $uploadPath . $user['profile_picture'];
+                    if (file_exists($filePath)) {
+                        unlink($filePath);
+                    }
+                }
+                $updateData['profile_picture'] = null;
+            }
+
+            // Update user record
+            $this->userModel->update($userId, $updateData);
+
+            // Update session data
+            $this->session->set([
+                'firstname' => $updateData['firstname'],
+                'lastname' => $updateData['lastname'],
+                'email' => $updateData['email']
+            ]);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Profile updated successfully',
+                'user' => $this->userModel->find($userId)
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Profile update error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to update profile: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Update user settings
+     */
+    public function updateSettings()
+    {
+        // Check if user is logged in
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            // Get input data
+            $data = $this->request->getJSON(true) ?? $this->request->getPost();
+
+            // Prepare notification settings (store as JSON)
+            $notificationSettings = [
+                'email_notifications' => isset($data['emailNotifications']) ? (bool)$data['emailNotifications'] : true,
+                'sms_notifications' => isset($data['smsNotifications']) ? (bool)$data['smsNotifications'] : false,
+                'appointment_reminders' => isset($data['appointmentReminders']) ? (bool)$data['appointmentReminders'] : true,
+                'transaction_updates' => isset($data['transactionUpdates']) ? (bool)$data['transactionUpdates'] : true,
+                'system_announcements' => isset($data['systemAnnouncements']) ? (bool)$data['systemAnnouncements'] : true
+            ];
+
+            // Prepare update data
+            $updateData = [
+                'notifications' => json_encode($notificationSettings),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            // Add other settings if provided
+            if (isset($data['language'])) {
+                $updateData['language'] = $data['language'];
+            }
+
+            if (isset($data['timezone'])) {
+                $updateData['timezone'] = $data['timezone'];
+            }
+
+            // Update user record
+            $this->userModel->update($userId, $updateData);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Settings updated successfully',
+                'settings' => $notificationSettings
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Settings update error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to update settings: ' . $e->getMessage()
+            ]);
         }
     }
 }
