@@ -32,7 +32,7 @@
                                     $next = $a;
                                     break;
                                 }
-                            }
+                            }   
                         ?>
                             <?php if ($next): ?>
                                 <span class="text-primary fw-bold"><?= esc($next['title']) ?></span>

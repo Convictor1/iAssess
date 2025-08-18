@@ -436,7 +436,7 @@
 
         /* Application Status Card */
         #applicationStatus .card {
-            border-left: 4px solid var(--brand-primary);
+            border: 1px solid var(--brand-primary);
         }
 
         .progress {

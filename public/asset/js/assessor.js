@@ -490,6 +490,12 @@ function exportAssessments() {
     // Add your export logic here
 }
 
+// Tax Mapping Function
+function openTaxMapping() {
+    // Navigate to tax mapping page
+    window.location.href = '/iassess/tax-mapping';
+}
+
 // Initialize application when page loads
 document.addEventListener('DOMContentLoaded', function () {
     // Set theme from localStorage
@@ -512,4 +518,4 @@ document.addEventListener('DOMContentLoaded', function () {
     if (currentSection === 'appointments-section') {
         generateCalendar();
     }
-}); 
+});

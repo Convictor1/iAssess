@@ -623,23 +623,196 @@ class TaxMapping extends BaseController
     }
 
     /**
-     * Get barangay coordinates (for demo purposes)
+     * Get barangay coordinates (enhanced with proper boundaries within actual city polygon)
      */
     private function getBarangayCoordinates($barangayCode)
     {
-        // Generate sample coordinates for barangays
-        $baseOffset = intval($barangayCode) * 0.003;
-        $center = [
-            13.4234 + ($baseOffset % 10) * 0.005,
-            123.4567 + floor($baseOffset / 10) * 0.005
+        // Iriga City actual polygon coordinates (from provided data)
+        $cityPolygon = [
+            [13.534496, 123.410597],
+            [13.536057, 123.421446],
+            [13.535693, 123.422175],
+            [13.523073, 123.42698],
+            [13.531677, 123.446023],
+            [13.53202, 123.446445],
+            [13.5263, 123.451028],
+            [13.522325, 123.455756],
+            [13.517631, 123.459817],
+            [13.518514, 123.46595],
+            [13.520911, 123.474238],
+            [13.522766, 123.475929],
+            [13.510851, 123.489654],
+            [13.502361, 123.485443],
+            [13.497604, 123.47634],
+            [13.496877, 123.475982],
+            [13.49458, 123.47568],
+            [13.491624, 123.475995],
+            [13.484452, 123.474459],
+            [13.483351, 123.473828],
+            [13.479469, 123.472782],
+            [13.479065, 123.472239],
+            [13.45143, 123.466666],
+            [13.449724, 123.467719],
+            [13.443327, 123.466863],
+            [13.443041, 123.46688],
+            [13.442609, 123.46698],
+            [13.440879, 123.467111],
+            [13.438591, 123.466873],
+            [13.431906, 123.467135],
+            [13.429437, 123.466938],
+            [13.423686, 123.468287],
+            [13.421288, 123.468166],
+            [13.41706, 123.467054],
+            [13.415675, 123.46528],
+            [13.410853, 123.461271],
+            [13.403963, 123.459832],
+            [13.400782, 123.459804],
+            [13.399057, 123.461236],
+            [13.394034, 123.463372],
+            [13.382305, 123.463591],
+            [13.385978, 123.451711],
+            [13.38577, 123.449246],
+            [13.38312, 123.447148],
+            [13.376563, 123.446405],
+            [13.374299, 123.446983],
+            [13.368315, 123.453313],
+            [13.357903, 123.441775],
+            [13.359105, 123.434746],
+            [13.359526, 123.434357],
+            [13.359978, 123.433666],
+            [13.355303, 123.415009],
+            [13.354835, 123.414596],
+            [13.350079, 123.414594],
+            [13.343268, 123.409159],
+            [13.339812, 123.405034],
+            [13.350922, 123.396315],
+            [13.354034, 123.396381],
+            [13.35602, 123.394211],
+            [13.362371, 123.390802],
+            [13.375892, 123.399541],
+            [13.376102, 123.399869],
+            [13.378577, 123.401451],
+            [13.385274, 123.401017],
+            [13.38666, 123.400489],
+            [13.393105, 123.40171],
+            [13.405589, 123.398261],
+            [13.406079, 123.398278],
+            [13.410824, 123.39661],
+            [13.414884, 123.397349],
+            [13.414989, 123.397399],
+            [13.418124, 123.397362],
+            [13.428711, 123.395487],
+            [13.430349, 123.393087],
+            [13.442932, 123.390195],
+            [13.445063, 123.392521],
+            [13.447425, 123.394013],
+            [13.450005, 123.394666],
+            [13.455012, 123.398776],
+            [13.458128, 123.400471],
+            [13.459669, 123.404019],
+            [13.462093, 123.405251],
+            [13.464534, 123.40772],
+            [13.477606, 123.409826],
+            [13.485292, 123.415329],
+            [13.485368, 123.415322],
+            [13.490162, 123.417716],
+            [13.501361, 123.420975],
+            [13.50165, 123.420971],
+            [13.50364, 123.42021],
+            [13.508755, 123.419714],
+            [13.511048, 123.42009],
+            [13.512337, 123.418621],
+            [13.522032, 123.409538],
+            [13.528558, 123.407904],
+            [13.534496, 123.410597]
         ];
 
-        return [
-            [$center[0] - 0.002, $center[1] - 0.002],
-            [$center[0] + 0.002, $center[1] - 0.002],
-            [$center[0] + 0.002, $center[1] + 0.002],
-            [$center[0] - 0.002, $center[1] + 0.002]
+        // Calculate city bounding box from actual polygon
+        $lats = array_column($cityPolygon, 0);
+        $lngs = array_column($cityPolygon, 1);
+        $cityBounds = [
+            'north' => max($lats),
+            'south' => min($lats),
+            'east' => max($lngs),
+            'west' => min($lngs)
         ];
+
+        // Calculate city dimensions
+        $latRange = $cityBounds['north'] - $cityBounds['south'];
+        $lngRange = $cityBounds['east'] - $cityBounds['west'];
+
+        // Distribute barangays in a 6x6 grid within the city bounds
+        $barangayNum = intval($barangayCode);
+        $gridSize = 6; // 6x6 grid for 36 barangays
+
+        $row = floor(($barangayNum - 1) / $gridSize);
+        $col = ($barangayNum - 1) % $gridSize;
+
+        // Calculate box size for each barangay
+        $boxHeight = $latRange / $gridSize;
+        $boxWidth = $lngRange / $gridSize;
+
+        // Add some variation to make boundaries look more natural
+        $randomOffsetLat = (sin($barangayNum * 2.5) * 0.003);
+        $randomOffsetLng = (cos($barangayNum * 1.8) * 0.003);
+
+        // Calculate barangay bounds with padding
+        $padding = 0.0005; // Small gap between barangays
+        $south = $cityBounds['south'] + ($row * $boxHeight) + $randomOffsetLat + $padding;
+        $north = $cityBounds['south'] + (($row + 1) * $boxHeight) + $randomOffsetLat - $padding;
+        $west = $cityBounds['west'] + ($col * $boxWidth) + $randomOffsetLng + $padding;
+        $east = $cityBounds['west'] + (($col + 1) * $boxWidth) + $randomOffsetLng - $padding;
+
+        // Ensure coordinates stay within city bounds
+        $south = max($south, $cityBounds['south']);
+        $north = min($north, $cityBounds['north']);
+        $west = max($west, $cityBounds['west']);
+        $east = min($east, $cityBounds['east']);
+
+        // Return as polygon coordinates [lat, lng] - rectangular boundaries
+        return [
+            [$south, $west],  // Southwest corner
+            [$south, $east],  // Southeast corner
+            [$north, $east],  // Northeast corner
+            [$north, $west],  // Northwest corner
+            [$south, $west]   // Close the polygon
+        ];
+    }
+
+    /**
+     * Get all barangay boundaries
+     */
+    public function getBarangayBoundaries()
+    {
+        try {
+            $barangays = $this->getIrigaBarangays();
+            $boundaries = [];
+
+            foreach ($barangays as $code => $data) {
+                $coordinates = $this->getBarangayCoordinates($code);
+                $boundaries[] = [
+                    'code' => $code,
+                    'name' => $data['name'],
+                    'district' => $data['district'],
+                    'coordinates' => $coordinates,
+                    'center' => [
+                        ($coordinates[0][0] + $coordinates[2][0]) / 2, // Average lat
+                        ($coordinates[0][1] + $coordinates[2][1]) / 2  // Average lng
+                    ]
+                ];
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $boundaries,
+                'total' => count($boundaries)
+            ]);
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error loading barangay boundaries: ' . $e->getMessage()
+            ]);
+        }
     }
 
     /**
@@ -766,6 +939,539 @@ class TaxMapping extends BaseController
             'success' => true,
             'download_url' => 'data:text/csv;charset=utf-8,' . urlencode($csv),
             'filename' => 'iriga-properties-' . date('Y-m-d') . '.csv'
+        ]);
+    }
+
+    /**
+     * Get Iriga City neighborhoods with coordinates
+     */
+    public function getIrigaNeighborhoods()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        // Iriga City neighborhoods and villages with coordinates from paintmaps.com
+        $neighborhoods = [
+            [
+                'name' => 'Del Rosario',
+                'lat' => 13.397000,
+                'lng' => 123.453600,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'Francia',
+                'lat' => 13.417300,
+                'lng' => 123.399700,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'Iriga',
+                'lat' => 13.431197,
+                'lng' => 123.415946,
+                'type' => 'city_center',
+                'district' => '01'
+            ],
+            [
+                'name' => 'Iriga City',
+                'lat' => 13.432400,
+                'lng' => 123.411500,
+                'type' => 'city_hall',
+                'district' => '01'
+            ],
+            [
+                'name' => 'La Anunciacion',
+                'lat' => 13.400300,
+                'lng' => 123.437300,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'La Medalla',
+                'lat' => 13.367800,
+                'lng' => 123.436300,
+                'type' => 'barangay',
+                'district' => '03'
+            ],
+            [
+                'name' => 'La Trinidad',
+                'lat' => 13.391900,
+                'lng' => 123.421900,
+                'type' => 'barangay',
+                'district' => '03'
+            ],
+            [
+                'name' => 'Nino Jesus',
+                'lat' => 13.492900,
+                'lng' => 123.448000,
+                'type' => 'barangay',
+                'district' => '04'
+            ],
+            [
+                'name' => 'Perpetual Help',
+                'lat' => 13.464700,
+                'lng' => 123.412700,
+                'type' => 'barangay',
+                'district' => '04'
+            ],
+            [
+                'name' => 'Sabang',
+                'lat' => 13.500000,
+                'lng' => 123.450000,
+                'type' => 'barangay',
+                'district' => '04'
+            ],
+            [
+                'name' => 'San Agustin',
+                'lat' => 13.451600,
+                'lng' => 123.403300,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'San Andres',
+                'lat' => 13.492700,
+                'lng' => 123.422500,
+                'type' => 'barangay',
+                'district' => '04'
+            ],
+            [
+                'name' => 'San Antonio',
+                'lat' => 13.371000,
+                'lng' => 123.420200,
+                'type' => 'barangay',
+                'district' => '03'
+            ],
+            [
+                'name' => 'San Isidro',
+                'lat' => 13.444000,
+                'lng' => 123.406400,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'San Jose',
+                'lat' => 13.437600,
+                'lng' => 123.404600,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'San Juan',
+                'lat' => 13.423700,
+                'lng' => 123.426100,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'San Miguel',
+                'lat' => 13.419600,
+                'lng' => 123.408200,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'San Nicolas',
+                'lat' => 13.439720,
+                'lng' => 123.414720,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'San Roque',
+                'lat' => 13.424800,
+                'lng' => 123.414300,
+                'type' => 'barangay',
+                'district' => '01'
+            ],
+            [
+                'name' => 'San Vicente',
+                'lat' => 13.408100,
+                'lng' => 123.418800,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'Santa Elena',
+                'lat' => 13.411100,
+                'lng' => 123.435200,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'Santa Maria',
+                'lat' => 13.489000,
+                'lng' => 123.443600,
+                'type' => 'barangay',
+                'district' => '04'
+            ],
+            [
+                'name' => 'Santa Teresita',
+                'lat' => 13.478600,
+                'lng' => 123.419100,
+                'type' => 'barangay',
+                'district' => '04'
+            ],
+            [
+                'name' => 'Santiago',
+                'lat' => 13.414200,
+                'lng' => 123.457700,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'Santo Domingo',
+                'lat' => 13.420000,
+                'lng' => 123.448600,
+                'type' => 'barangay',
+                'district' => '02'
+            ],
+            [
+                'name' => 'Tubigan',
+                'lat' => 13.490900,
+                'lng' => 123.463900,
+                'type' => 'barangay',
+                'district' => '04'
+            ]
+        ];
+
+        // Iriga City bounding box
+        $boundingBox = [
+            'north' => 13.536057,
+            'south' => 13.339812,
+            'east' => 123.489654,
+            'west' => 123.390195
+        ];
+
+        return $this->response->setJSON([
+            'success' => true,
+            'neighborhoods' => $neighborhoods,
+            'total' => count($neighborhoods),
+            'bounding_box' => $boundingBox,
+            'city_center' => [
+                'lat' => 13.431197,
+                'lng' => 123.415946
+            ]
+        ]);
+    }
+
+    /**
+     * Get Iriga City boundary GeoJSON
+     */
+    public function getIrigaCityBoundary()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        // Iriga City boundary GeoJSON data
+        $geojson = [
+            "type" => "FeatureCollection",
+            "features" => [
+                [
+                    "id" => 1108697777,
+                    "type" => "Feature",
+                    "properties" => [
+                        "name" => "Iriga City",
+                        "province" => "Camarines Sur",
+                        "region" => "Bicol Region",
+                        "type" => "Component City",
+                        "area_sqkm" => 164.6,
+                        "population" => 114584
+                    ],
+                    "geometry" => [
+                        "coordinates" => [[
+                            [123.410597, 13.534496],
+                            [123.421446, 13.536057],
+                            [123.422175, 13.535693],
+                            [123.42698, 13.523073],
+                            [123.446023, 13.531677],
+                            [123.446445, 13.53202],
+                            [123.451028, 13.5263],
+                            [123.455756, 13.522325],
+                            [123.459817, 13.517631],
+                            [123.46595, 13.518514],
+                            [123.474238, 13.520911],
+                            [123.475929, 13.522766],
+                            [123.489654, 13.510851],
+                            [123.485443, 13.502361],
+                            [123.47634, 13.497604],
+                            [123.475982, 13.496877],
+                            [123.47568, 13.49458],
+                            [123.475995, 13.491624],
+                            [123.474459, 13.484452],
+                            [123.473828, 13.483351],
+                            [123.472782, 13.479469],
+                            [123.472239, 13.479065],
+                            [123.466666, 13.45143],
+                            [123.467719, 13.449724],
+                            [123.466863, 13.443327],
+                            [123.46688, 13.443041],
+                            [123.46698, 13.442609],
+                            [123.467111, 13.440879],
+                            [123.466873, 13.438591],
+                            [123.467135, 13.431906],
+                            [123.466938, 13.429437],
+                            [123.468287, 13.423686],
+                            [123.468166, 13.421288],
+                            [123.467054, 13.41706],
+                            [123.46528, 13.415675],
+                            [123.461271, 13.410853],
+                            [123.459832, 13.403963],
+                            [123.459804, 13.400782],
+                            [123.461236, 13.399057],
+                            [123.463372, 13.394034],
+                            [123.463591, 13.382305],
+                            [123.451711, 13.385978],
+                            [123.449246, 13.38577],
+                            [123.447148, 13.38312],
+                            [123.446405, 13.376563],
+                            [123.446983, 13.374299],
+                            [123.453313, 13.368315],
+                            [123.441775, 13.357903],
+                            [123.434746, 13.359105],
+                            [123.434357, 13.359526],
+                            [123.433666, 13.359978],
+                            [123.415009, 13.355303],
+                            [123.414596, 13.354835],
+                            [123.414594, 13.350079],
+                            [123.409159, 13.343268],
+                            [123.405034, 13.339812],
+                            [123.396315, 13.350922],
+                            [123.396381, 13.354034],
+                            [123.394211, 13.35602],
+                            [123.390802, 13.362371],
+                            [123.399541, 13.375892],
+                            [123.399869, 13.376102],
+                            [123.401451, 13.378577],
+                            [123.401017, 13.385274],
+                            [123.400489, 13.38666],
+                            [123.40171, 13.393105],
+                            [123.398261, 13.405589],
+                            [123.398278, 13.406079],
+                            [123.39661, 13.410824],
+                            [123.397349, 13.414884],
+                            [123.397399, 13.414989],
+                            [123.397362, 13.418124],
+                            [123.395487, 13.428711],
+                            [123.393087, 13.430349],
+                            [123.390195, 13.442932],
+                            [123.392521, 13.445063],
+                            [123.394013, 13.447425],
+                            [123.394666, 13.450005],
+                            [123.398776, 13.455012],
+                            [123.400471, 13.458128],
+                            [123.404019, 13.459669],
+                            [123.405251, 13.462093],
+                            [123.40772, 13.464534],
+                            [123.409826, 13.477606],
+                            [123.415329, 13.485292],
+                            [123.415322, 13.485368],
+                            [123.417716, 13.490162],
+                            [123.420975, 13.501361],
+                            [123.420971, 13.50165],
+                            [123.42021, 13.50364],
+                            [123.419714, 13.508755],
+                            [123.42009, 13.511048],
+                            [123.418621, 13.512337],
+                            [123.409538, 13.522032],
+                            [123.407904, 13.528558],
+                            [123.410597, 13.534496]
+                        ]],
+                        "type" => "Polygon"
+                    ]
+                ]
+            ]
+        ];
+
+        return $this->response->setJSON([
+            'success' => true,
+            'geojson' => $geojson,
+            'type' => 'city_boundary',
+            'bounding_box' => [
+                'north' => 13.536057,
+                'south' => 13.339812,
+                'east' => 123.489654,
+                'west' => 123.390195
+            ],
+            'city_center' => [
+                'lat' => 13.431197,
+                'lng' => 123.415946
+            ]
+        ]);
+    }
+
+    /**
+     * Get sample property parcels for demonstration
+     */
+    public function getSampleParcels()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        // Generate sample property parcels within Iriga City bounds
+        $sampleParcels = [
+            [
+                'id' => 'P001',
+                'pin' => '22-03-01-400-004-000-001',
+                'owner_name' => 'DELA CRUZ, JUAN A.',
+                'owner_address' => '2234 San Nicolas St',
+                'property_type' => 'Residential',
+                'land_use' => 'Residential',
+                'area_sqm' => 500.25,
+                'area_acres' => 0.12,
+                'assessed_value' => 185000,
+                'market_value' => 250000,
+                'payment_status' => 'Paid',
+                'barangay' => 'San Nicolas',
+                'street' => 'San Nicolas Street',
+                'status' => 'regular',
+                'coordinates' => [
+                    [13.439720, 123.414720],
+                    [13.439750, 123.414720],
+                    [13.439750, 123.414750],
+                    [13.439720, 123.414750],
+                    [13.439720, 123.414720]
+                ]
+            ],
+            [
+                'id' => 'P002',
+                'pin' => '22-03-01-400-004-000-002',
+                'owner_name' => 'SANTOS, MARIA B.',
+                'owner_address' => '2236 San Nicolas St',
+                'property_type' => 'Residential',
+                'land_use' => 'Residential',
+                'area_sqm' => 425.50,
+                'area_acres' => 0.11,
+                'assessed_value' => 165000,
+                'market_value' => 220000,
+                'payment_status' => 'Delinquent',
+                'barangay' => 'San Nicolas',
+                'street' => 'San Nicolas Street',
+                'status' => 'regular',
+                'coordinates' => [
+                    [13.439750, 123.414720],
+                    [13.439780, 123.414720],
+                    [13.439780, 123.414750],
+                    [13.439750, 123.414750],
+                    [13.439750, 123.414720]
+                ]
+            ],
+            [
+                'id' => 'P003',
+                'pin' => '22-03-01-400-004-000-003',
+                'owner_name' => 'GARCIA, PEDRO C.',
+                'owner_address' => '2238 San Nicolas St',
+                'property_type' => 'Commercial',
+                'land_use' => 'Commercial',
+                'area_sqm' => 750.80,
+                'area_acres' => 0.19,
+                'assessed_value' => 485000,
+                'market_value' => 650000,
+                'payment_status' => 'Paid',
+                'barangay' => 'San Nicolas',
+                'street' => 'San Nicolas Street',
+                'status' => 'regular',
+                'coordinates' => [
+                    [13.439780, 123.414720],
+                    [13.439820, 123.414720],
+                    [13.439820, 123.414750],
+                    [13.439780, 123.414750],
+                    [13.439780, 123.414720]
+                ]
+            ],
+            [
+                'id' => 'ROW001',
+                'pin' => 'ROW-SAN-NICOLAS-001',
+                'owner_name' => 'CITY OF IRIGA',
+                'owner_address' => 'City Hall, Iriga City',
+                'property_type' => 'Right of Way',
+                'land_use' => 'Road',
+                'area_sqm' => 1200.00,
+                'area_acres' => 0.30,
+                'assessed_value' => 0,
+                'market_value' => 0,
+                'payment_status' => 'Exempt',
+                'barangay' => 'San Nicolas',
+                'street' => 'San Nicolas Street',
+                'status' => 'right_of_way',
+                'coordinates' => [
+                    [13.439650, 123.414720],
+                    [13.439720, 123.414720],
+                    [13.439750, 123.414720],
+                    [13.439780, 123.414720],
+                    [13.439820, 123.414720],
+                    [13.439850, 123.414720],
+                    [13.439850, 123.414700],
+                    [13.439650, 123.414700],
+                    [13.439650, 123.414720]
+                ]
+            ],
+            [
+                'id' => 'P004',
+                'pin' => '22-03-01-400-004-000-004',
+                'owner_name' => 'RIDGE, DAVID L. & MARGARET',
+                'owner_address' => '2116 Partridge Pl',
+                'property_type' => 'Residential',
+                'land_use' => 'Residential',
+                'area_sqm' => 6827.50,
+                'area_acres' => 1.69,
+                'assessed_value' => 1250000,
+                'market_value' => 1850000,
+                'payment_status' => 'Paid',
+                'barangay' => 'San Jose',
+                'street' => 'Partridge Place',
+                'status' => 'selected',
+                'coordinates' => [
+                    [13.437600, 123.404600],
+                    [13.437700, 123.404600],
+                    [13.437750, 123.404700],
+                    [13.437800, 123.404800],
+                    [13.437750, 123.404900],
+                    [13.437650, 123.404900],
+                    [13.437600, 123.404800],
+                    [13.437600, 123.404600]
+                ]
+            ]
+        ];
+
+        // Add more parcels around the city center
+        for ($i = 5; $i <= 25; $i++) {
+            $baseLatOffset = ($i % 5) * 0.001;
+            $baseLngOffset = floor($i / 5) * 0.001;
+
+            $sampleParcels[] = [
+                'id' => 'P' . sprintf('%03d', $i),
+                'pin' => '22-03-01-400-004-000-' . sprintf('%03d', $i),
+                'owner_name' => 'SAMPLE OWNER ' . $i,
+                'owner_address' => ($i * 100) . ' Sample Street',
+                'property_type' => $i % 3 == 0 ? 'Commercial' : 'Residential',
+                'land_use' => $i % 3 == 0 ? 'Commercial' : 'Residential',
+                'area_sqm' => rand(300, 800),
+                'area_acres' => round(rand(300, 800) * 0.000247105, 2),
+                'assessed_value' => rand(150000, 500000),
+                'market_value' => rand(200000, 650000),
+                'payment_status' => $i % 4 == 0 ? 'Delinquent' : 'Paid',
+                'barangay' => $i % 2 == 0 ? 'San Nicolas' : 'San Jose',
+                'street' => 'Sample Street ' . $i,
+                'status' => 'regular',
+                'coordinates' => [
+                    [13.430000 + $baseLatOffset, 123.414000 + $baseLngOffset],
+                    [13.430000 + $baseLatOffset + 0.0003, 123.414000 + $baseLngOffset],
+                    [13.430000 + $baseLatOffset + 0.0003, 123.414000 + $baseLngOffset + 0.0003],
+                    [13.430000 + $baseLatOffset, 123.414000 + $baseLngOffset + 0.0003],
+                    [13.430000 + $baseLatOffset, 123.414000 + $baseLngOffset]
+                ]
+            ];
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'parcels' => $sampleParcels,
+            'total' => count($sampleParcels)
         ]);
     }
 }

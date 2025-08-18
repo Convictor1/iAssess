@@ -2518,8 +2518,18 @@ class Owner extends BaseController
                 'lastName' => 'required|min_length[2]|max_length[255]',
                 'email' => 'required|valid_email|max_length[255]',
                 'phone' => 'permit_empty|max_length[20]',
+                'altPhone' => 'permit_empty|max_length[20]',
+                'addressLine1' => 'permit_empty|max_length[255]',
+                'addressLine2' => 'permit_empty|max_length[255]',
+                'barangay' => 'permit_empty|max_length[100]',
+                'city' => 'permit_empty|max_length[100]',
+                'province' => 'permit_empty|max_length[100]',
+                'zip' => 'permit_empty|max_length[10]',
                 'language' => 'permit_empty|in_list[en,tl,es]',
-                'timezone' => 'permit_empty|max_length[50]'
+                'timezone' => 'permit_empty|max_length[50]',
+                'prefEmailNotif' => 'permit_empty|in_list[0,1,true,false]',
+                'prefSmsNotif' => 'permit_empty|in_list[0,1,true,false]',
+                'prefAppointmentReminder' => 'permit_empty|in_list[0,1,true,false]'
             ]);
 
             if (!$validation->run($data)) {
@@ -2547,7 +2557,18 @@ class Owner extends BaseController
                 'lastname' => $data['lastName'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
+                'alt_phone' => $data['altPhone'] ?? null,
+                'address_line1' => $data['addressLine1'] ?? null,
+                'address_line2' => $data['addressLine2'] ?? null,
+                'barangay' => $data['barangay'] ?? null,
+                'city' => $data['city'] ?? null,
+                'province' => $data['province'] ?? null,
+                'zip_code' => $data['zip'] ?? null,
                 'language' => $data['language'] ?? 'en',
+                'timezone' => $data['timezone'] ?? 'Asia/Manila',
+                'pref_email_notif' => isset($data['prefEmailNotif']) ? (int)filter_var($data['prefEmailNotif'], FILTER_VALIDATE_BOOLEAN) : 1,
+                'pref_sms_notif' => isset($data['prefSmsNotif']) ? (int)filter_var($data['prefSmsNotif'], FILTER_VALIDATE_BOOLEAN) : 0,
+                'pref_appointment_reminder' => isset($data['prefAppointmentReminder']) ? (int)filter_var($data['prefAppointmentReminder'], FILTER_VALIDATE_BOOLEAN) : 0,
                 'updated_at' => date('Y-m-d H:i:s')
             ];
 
@@ -2564,10 +2585,15 @@ class Owner extends BaseController
                 $updateData['profile_picture'] = null;
             }
 
+            // Handle profile picture upload if provided
+            if (isset($data['profile_picture']) && !empty($data['profile_picture'])) {
+                $updateData['profile_picture'] = $data['profile_picture'];
+            }
+
             // Update user record
             $this->userModel->update($userId, $updateData);
 
-            // Update session data
+            // Update session data with new information
             $this->session->set([
                 'firstname' => $updateData['firstname'],
                 'lastname' => $updateData['lastname'],
@@ -2646,5 +2672,513 @@ class Owner extends BaseController
                 'message' => 'Failed to update settings: ' . $e->getMessage()
             ]);
         }
+    }
+
+    /**
+     * Change user password
+     */
+    public function changePassword()
+    {
+        // Check if user is logged in
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized access'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            // Get input data
+            $data = $this->request->getJSON(true) ?? $this->request->getPost();
+
+            // Validate required fields
+            $validation = \Config\Services::validation();
+            $validation->setRules([
+                'currentPassword' => 'required|min_length[1]',
+                'newPassword' => 'required|min_length[8]|regex_match[/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/]',
+                'confirmPassword' => 'required|matches[newPassword]'
+            ]);
+
+            if (!$validation->run($data)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $validation->getErrors()
+                ]);
+            }
+
+            // Get current user
+            $user = $this->userModel->find($userId);
+            if (!$user) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'User not found'
+                ]);
+            }
+
+            // Verify current password
+            if (!password_verify($data['currentPassword'], $user['password'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Current password is incorrect'
+                ]);
+            }
+
+            // Check if new password is different from current
+            if (password_verify($data['newPassword'], $user['password'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'New password must be different from current password'
+                ]);
+            }
+
+            // Hash new password
+            $hashedPassword = password_hash($data['newPassword'], PASSWORD_DEFAULT);
+
+            // Update password
+            $updateData = [
+                'password' => $hashedPassword,
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $this->userModel->update($userId, $updateData);
+
+            // Log password change
+            log_message('info', "Password changed for user ID: $userId");
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Password changed successfully'
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Password change error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to change password: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Get notifications for the owner
+     */
+    public function getNotifications()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+            $limit = $this->request->getGet('limit') ?? 10;
+            $includeRead = $this->request->getGet('include_read') ?? false;
+
+            $query = $this->notificationModel->where('user_id', $userId);
+
+            if (!$includeRead) {
+                $query->where('is_read', 0);
+            }
+
+            $notifications = $query
+                ->orderBy('created_at', 'DESC')
+                ->limit($limit)
+                ->findAll();
+
+            // Format notifications for frontend
+            $formattedNotifications = array_map(function ($notification) {
+                return [
+                    'id' => $notification['id'],
+                    'type' => $notification['type'],
+                    'title' => $notification['title'],
+                    'message' => $notification['message'],
+                    'is_read' => (bool)$notification['is_read'],
+                    'created_at' => $notification['created_at'],
+                    'time_ago' => $this->getTimeAgo($notification['created_at'])
+                ];
+            }, $notifications);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'notifications' => $formattedNotifications,
+                'unread_count' => $this->getUnreadNotificationCount($userId)
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Get notifications error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load notifications'
+            ]);
+        }
+    }
+
+    /**
+     * Get all notifications (including read ones)
+     */
+    public function getAllNotifications()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+            $page = $this->request->getGet('page') ?? 1;
+            $limit = $this->request->getGet('limit') ?? 20;
+            $offset = ($page - 1) * $limit;
+
+            $notifications = $this->notificationModel
+                ->where('user_id', $userId)
+                ->orderBy('created_at', 'DESC')
+                ->limit($limit, $offset)
+                ->findAll();
+
+            $totalCount = $this->notificationModel
+                ->where('user_id', $userId)
+                ->countAllResults();
+
+            // Format notifications for frontend
+            $formattedNotifications = array_map(function ($notification) {
+                return [
+                    'id' => $notification['id'],
+                    'type' => $notification['type'],
+                    'title' => $notification['title'],
+                    'message' => $notification['message'],
+                    'is_read' => (bool)$notification['is_read'],
+                    'created_at' => $notification['created_at'],
+                    'time_ago' => $this->getTimeAgo($notification['created_at'])
+                ];
+            }, $notifications);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'notifications' => $formattedNotifications,
+                'total_count' => $totalCount,
+                'page' => $page,
+                'limit' => $limit,
+                'unread_count' => $this->getUnreadNotificationCount($userId)
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Get all notifications error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load notifications'
+            ]);
+        }
+    }
+
+    /**
+     * Mark notification as read (enhanced version)
+     */
+    public function markNotificationAsReadById($notificationId = null)
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        if (!$notificationId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Notification ID is required'
+            ]);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+
+            // Verify notification belongs to user
+            $notification = $this->notificationModel
+                ->where('id', $notificationId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if (!$notification) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Notification not found'
+                ]);
+            }
+
+            // Mark as read
+            $this->notificationModel->update($notificationId, [
+                'is_read' => 1,
+                'read_at' => date('Y-m-d H:i:s')
+            ]);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Notification marked as read',
+                'unread_count' => $this->getUnreadNotificationCount($userId)
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Mark notification as read error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to mark notification as read'
+            ]);
+        }
+    }
+
+    /**
+     * Mark all notifications as read
+     */
+    public function markAllNotificationsAsRead()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+
+            // Mark all unread notifications as read
+            $this->notificationModel
+                ->where('user_id', $userId)
+                ->where('is_read', 0)
+                ->set([
+                    'is_read' => 1,
+                    'read_at' => date('Y-m-d H:i:s')
+                ])
+                ->update();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'All notifications marked as read',
+                'unread_count' => 0
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Mark all notifications as read error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to mark all notifications as read'
+            ]);
+        }
+    }
+
+    /**
+     * Delete notification
+     */
+    public function deleteNotification($notificationId = null)
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        if (!$notificationId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Notification ID is required'
+            ]);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+
+            // Verify notification belongs to user
+            $notification = $this->notificationModel
+                ->where('id', $notificationId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if (!$notification) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Notification not found'
+                ]);
+            }
+
+            // Delete notification
+            $this->notificationModel->delete($notificationId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Notification deleted',
+                'unread_count' => $this->getUnreadNotificationCount($userId)
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Delete notification error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to delete notification'
+            ]);
+        }
+    }
+
+    /**
+     * Get unread notification count
+     */
+    public function getNotificationCount()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+            $unreadCount = $this->getUnreadNotificationCount($userId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'unread_count' => $unreadCount
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Get notification count error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to get notification count'
+            ]);
+        }
+    }
+
+    /**
+     * Helper method to get unread notification count
+     */
+    private function getUnreadNotificationCount($userId)
+    {
+        return $this->notificationModel
+            ->where('user_id', $userId)
+            ->where('is_read', 0)
+            ->countAllResults();
+    }
+
+    /**
+     * Helper method to format time ago
+     */
+    private function getTimeAgo($dateTime)
+    {
+        $time = strtotime($dateTime);
+        $now = time();
+        $diff = $now - $time;
+
+        if ($diff < 60) {
+            return 'Just now';
+        } elseif ($diff < 3600) {
+            $minutes = floor($diff / 60);
+            return $minutes . ' minute' . ($minutes > 1 ? 's' : '') . ' ago';
+        } elseif ($diff < 86400) {
+            $hours = floor($diff / 3600);
+            return $hours . ' hour' . ($hours > 1 ? 's' : '') . ' ago';
+        } elseif ($diff < 2592000) {
+            $days = floor($diff / 86400);
+            return $days . ' day' . ($days > 1 ? 's' : '') . ' ago';
+        } else {
+            return date('M j, Y', $time);
+        }
+    }
+
+    /**
+     * Create a new notification for the user
+     */
+    public function createNotification($userId, $type, $title, $message, $relatedId = null, $relatedType = null)
+    {
+        try {
+            $notificationData = [
+                'user_id' => $userId,
+                'type' => $type,
+                'title' => $title,
+                'message' => $message,
+                'is_read' => 0,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            if ($relatedId) {
+                $notificationData['related_id'] = $relatedId;
+            }
+
+            if ($relatedType) {
+                $notificationData['related_type'] = $relatedType;
+            }
+
+            return $this->notificationModel->insert($notificationData);
+        } catch (\Exception $e) {
+            log_message('error', 'Create notification error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Create sample notifications for testing (remove in production)
+     */
+    public function createSampleNotifications()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return redirect()->to('/auth/login');
+        }
+
+        $userId = $this->session->get('user_id');
+
+        // Check if samples already exist
+        $existingCount = $this->notificationModel
+            ->where('user_id', $userId)
+            ->countAllResults();
+
+        if ($existingCount < 5) {
+            // Create sample notifications
+            $sampleNotifications = [
+                [
+                    'type' => 'transaction_update',
+                    'title' => 'Property Assessment Complete',
+                    'message' => 'Your property assessment has been completed successfully. You can now view the results in your dashboard.',
+                    'priority' => 'normal'
+                ],
+                [
+                    'type' => 'appointment_reminder',
+                    'title' => 'Upcoming Appointment',
+                    'message' => 'You have an appointment scheduled for tomorrow at 2:00 PM with an assessor.',
+                    'priority' => 'high'
+                ],
+                [
+                    'type' => 'document_verification',
+                    'title' => 'Document Required',
+                    'message' => 'Please upload your property deed to complete the verification process.',
+                    'priority' => 'normal'
+                ],
+                [
+                    'type' => 'payment_reminder',
+                    'title' => 'Payment Due',
+                    'message' => 'Your assessment fee payment is due in 3 days. Please make the payment to avoid delays.',
+                    'priority' => 'high'
+                ],
+                [
+                    'type' => 'system_announcement',
+                    'title' => 'System Maintenance Notice',
+                    'message' => 'Our system will undergo maintenance this weekend. Some features may be temporarily unavailable.',
+                    'priority' => 'low'
+                ]
+            ];
+
+            foreach ($sampleNotifications as $notification) {
+                $this->notificationModel->insert([
+                    'user_id' => $userId,
+                    'type' => $notification['type'],
+                    'title' => $notification['title'],
+                    'message' => $notification['message'],
+                    'priority' => $notification['priority'],
+                    'is_read' => rand(0, 1), // Random read status for testing
+                    'created_at' => date('Y-m-d H:i:s', strtotime('-' . rand(1, 72) . ' hours'))
+                ]);
+            }
+        }
+
+        return redirect()->to('/public/owner')->with('success', 'Sample notifications created!');
     }
 }

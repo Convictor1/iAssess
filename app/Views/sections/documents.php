@@ -103,7 +103,7 @@
                             </span>
                             <input type="text" class="form-control" id="documentSearch"
                                 placeholder="Search by name, type, or notes..." onkeyup="filterDocuments()"
-                                style="border-left: none;">
+                                style="border: none;">
                         </div>
                     </div>
                     <div class="col-md-2">
@@ -263,7 +263,7 @@
 
                                 <?php if (!empty($doc['notes'])): ?>
                                     <div class="document-notes-modern"
-                                        style="background: #f8f9fa; border-left: 4px solid #007bff; padding: 0.75rem; border-radius: 0 8px 8px 0; margin-bottom: 1rem;">
+                                        style="background: #f8f9fa; border: 1px solid #e9ecef; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem;">
                                         <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
                                             <i class="fas fa-sticky-note" style="color: #007bff; margin-top: 0.125rem;"></i>
                                             <small style="color: #495057; line-height: 1.4;"><?= esc($doc['notes']) ?></small>

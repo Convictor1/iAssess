@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 07, 2025 at 06:30 PM
+-- Generation Time: Aug 14, 2025 at 10:02 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -120,18 +120,12 @@ CREATE TABLE `appointments` (
 --
 
 INSERT INTO `appointments` (`id`, `user_id`, `property_id`, `transaction_id`, `appointment_type`, `appointment_date`, `appointment_time`, `duration_minutes`, `title`, `description`, `location`, `assigned_to`, `status`, `priority`, `reminder_sent`, `notes`, `cancellation_reason`, `rescheduled_from`, `created_at`, `updated_at`) VALUES
-(10, 1, NULL, NULL, 'property_inspection', '2025-07-14', '10:00:00', 60, 'dsawdsa', 'dsadwads', 'dsadw', NULL, 'pending', 'urgent', 0, 'dsadw', NULL, NULL, '2025-07-14 03:23:14', '2025-07-13 19:23:14'),
-(25, 1, 34, NULL, 'property_inspection', '2025-07-31', '10:00:00', 60, 'dsad', 'dsa', 'dsadw', NULL, 'pending', 'urgent', 0, 'Related Property: 3213 - 32132, 1321321', NULL, NULL, '2025-07-30 22:00:02', '2025-07-30 14:00:02'),
-(26, 1, 34, NULL, 'document_submission', '2025-08-01', '14:00:00', 60, 'dsadsa', 'dsads', 'dsads', NULL, 'cancelled', 'normal', 0, 'Related Property: 3213 - 32132, 1321321\n\ndsadsa', 'Cancelled by user', NULL, '2025-07-30 22:10:00', '2025-07-30 14:27:26'),
-(27, 1, 34, NULL, 'property_inspection', '2025-07-31', '09:00:00', 60, 'asedsa', 'dsads', 'dsadsa', 18, 'pending', 'high', 0, 'Related Property: 3213 - 32132, 1321321\n\ndsadw', NULL, NULL, '2025-07-30 22:14:40', '2025-07-30 14:14:40'),
-(28, 1, NULL, NULL, 'document_submission', '2025-07-31', '11:00:00', 60, 'wawa', 'dsads', 'dsadsa', 2, 'pending', 'high', 0, 'dsadsa', NULL, NULL, '2025-07-30 22:25:58', '2025-07-30 14:25:58'),
-(29, 1, 34, NULL, 'document_submission', '2025-07-31', '14:00:00', 60, 'wawa', 'dsa', 'dsadsa', 2, 'cancelled', 'high', 0, 'Related Property: 3213 - 32132, 1321321\n\ndddsaw', 'Cancelled by user', NULL, '2025-07-30 22:28:19', '2025-07-30 14:28:37'),
-(30, 1, 34, NULL, 'meeting', '2025-08-01', '09:00:00', 90, 'wawa', 'dsadw', 'dsadw', 18, 'pending', 'high', 0, 'Related Property: 3213 - 32132, 1321321', NULL, NULL, '2025-07-30 22:29:22', '2025-07-30 14:29:22'),
-(31, 1, 34, NULL, 'property_inspection', '2025-08-02', '16:00:00', 30, 'gggg', 'gddssaw', 'dsadsa', NULL, 'pending', 'high', 0, 'Related Property: 3213 - 32132, 1321321\n\ndsa', NULL, NULL, '2025-07-30 22:50:25', '2025-07-30 14:50:25'),
-(32, 1, NULL, NULL, 'document_submission', '2025-08-20', '14:00:00', 60, 'dsadw', 'dsadw', 'dsadsadadw', NULL, 'cancelled', 'normal', 0, 'dsa', 'Cancelled by user', NULL, '2025-08-03 20:49:53', '2025-08-06 16:52:18'),
-(33, 1, 36, NULL, 'consultation', '2025-08-07', '10:00:00', 60, 'dsad', 'wdsadw', 'dsadw', 2, 'pending', 'normal', 0, 'Related Property: dsad - adsa, dsadw\n\ndsadw', NULL, NULL, '2025-08-06 23:55:43', '2025-08-06 15:55:43'),
-(34, 1, 35, NULL, 'consultation', '2025-08-06', '08:00:00', 60, 'dawdsadw', 'dsadwdsa', 'dsad', 2, 'pending', 'normal', 0, 'Related Property: dsadsadsadsadsa - dsad, sadsa\n\ndsadw', NULL, NULL, '2025-08-06 23:56:53', '2025-08-06 15:56:53'),
-(35, 1, NULL, NULL, 'consultation', '2025-08-07', '09:00:00', 60, 'dsadw', 'dsadw', 'dsaw', NULL, 'pending', 'urgent', 0, 'dsadwdsa', NULL, NULL, '2025-08-06 23:58:02', '2025-08-06 15:58:02');
+(37, 1, 36, NULL, 'property_inspection', '2025-08-09', '14:30:00', 60, 'daw', 'dsadw', 'duran', 2, 'rescheduled', 'urgent', 0, 'Related Property: dsad - adsa, dsadw\n\ndddd', 'dsawdsa', NULL, '2025-08-09 08:42:36', '2025-08-09 02:31:59'),
+(38, 1, 35, NULL, 'property_inspection', '2025-08-09', '12:00:00', 90, 'dsad', 'dsadw', 'duran balatan', 2, 'rescheduled', 'normal', 0, 'Related Property: dsadsadsadsadsa - dsad, sadsa', 'dsadw', NULL, '2025-08-09 10:44:59', '2025-08-09 02:45:39'),
+(39, 1, 36, NULL, 'consultation', '2025-08-10', '10:30:00', 90, 'da', 'wdsad', 'adwdsa', 2, 'rescheduled', 'high', 0, 'Related Property: dsad - adsa, dsadw', 'dwdsad', NULL, '2025-08-09 10:48:09', '2025-08-09 02:48:43'),
+(40, 1, 35, NULL, 'document_submission', '2025-08-09', '16:00:00', 60, 'dsadw', 'dsa', 'dsadwd', 2, 'cancelled', 'urgent', 0, 'Related Property: dsadsadsadsadsa - dsad, sadsa\n\ndsadw', 'dwdsadw', NULL, '2025-08-09 11:02:48', '2025-08-09 03:05:03'),
+(41, 1, NULL, NULL, 'property_inspection', '2025-08-11', '15:00:00', 120, 'dsadw', 'dsadw', '', NULL, 'pending', 'normal', 0, 'dwadsa', NULL, NULL, '2025-08-11 07:13:58', '2025-08-10 23:13:58'),
+(42, 1, 36, NULL, 'consultation', '2025-08-14', '10:00:00', 60, 'dsad', 'wdsad', 'dsadwdsadsa', 2, 'pending', 'urgent', 0, 'Related Property: dsad - adsa, dsadw\n\ndsadwds', NULL, NULL, '2025-08-13 19:50:38', '2025-08-13 11:50:38');
 
 -- --------------------------------------------------------
 
@@ -314,40 +308,48 @@ INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `relat
 (7, 4, '', 'System Alert: High Transaction Volume', 'Transaction volume is 15% higher than usual today. Consider adding more assessors.', NULL, NULL, 'normal', 0, 0, NULL, NULL, NULL, '2025-07-13 04:05:48', '2025-07-12 20:05:48'),
 (8, 4, '', 'Approval Required: Property Assessment', 'A property assessment by Juan Santos requires your approval.', NULL, NULL, 'normal', 0, 0, NULL, NULL, NULL, '2025-07-13 05:05:48', '2025-07-12 21:05:48'),
 (9, 4, '', 'Monthly Report Available', 'The system has generated the monthly performance report.', NULL, NULL, 'normal', 1, 0, NULL, NULL, NULL, '2025-07-12 06:05:48', '2025-07-11 22:05:48'),
-(10, 1, '', 'Appointment Confirmed', 'Your appointment for property inspection has been confirmed', NULL, NULL, 'normal', 0, 0, NULL, NULL, NULL, '2025-07-13 05:17:05', '2025-07-12 21:17:05'),
+(10, 1, '', 'Appointment Confirmed', 'Your appointment for property inspection has been confirmed', NULL, NULL, 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-13 05:17:05', '2025-08-14 07:24:56'),
 (11, 2, '', 'New Appointment Scheduled', 'A new property inspection appointment has been scheduled for tomorrow', NULL, NULL, 'normal', 0, 0, NULL, NULL, NULL, '2025-07-13 05:47:05', '2025-07-12 21:47:05'),
-(12, 1, '', 'Appointment Reminder', 'Reminder: You have a document verification appointment tomorrow at 2:00 PM', NULL, NULL, 'normal', 0, 0, NULL, NULL, NULL, '2025-07-13 06:02:05', '2025-07-12 22:02:05'),
-(13, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 9, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-14 03:22:27', '2025-07-13 19:22:27'),
-(14, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawdsa\' has been appointment created.', 10, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-14 03:23:14', '2025-07-13 19:23:14'),
-(15, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawd\' has been appointment created.', 12, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-16 16:49:05', '2025-07-16 08:49:05'),
-(16, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsads\' has been appointment created.', 13, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-16 17:30:47', '2025-07-16 09:30:47'),
-(17, 1, 'document_verification', 'Document Uploaded', 'Your document \'DSADW\' has been uploaded successfully.', 1, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 10:02:30', '2025-07-17 02:02:30'),
-(18, 1, 'document_verification', 'Document Uploaded', 'Your document \'this is for tax declaration \' has been uploaded successfully.', 2, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 11:59:54', '2025-07-17 03:59:54'),
-(19, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 14, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 15:30:51', '2025-07-17 07:30:51'),
-(20, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawd\' has been appointment created.', 15, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 16:08:23', '2025-07-17 08:08:23'),
-(21, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawd\' has been appointment created.', 16, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 16:09:59', '2025-07-17 08:09:59'),
-(22, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsadw\' has been uploaded successfully.', 3, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 16:16:47', '2025-07-17 08:16:47'),
-(23, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsawdsa\' has been uploaded successfully.', 4, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 16:53:06', '2025-07-17 08:53:06'),
-(24, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 17, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 19:04:10', '2025-07-17 11:04:10'),
-(25, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 18, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-17 20:38:30', '2025-07-17 12:38:30'),
-(26, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 19, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-21 19:07:49', '2025-07-21 11:07:49'),
-(27, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsadsa\' has been appointment created.', 20, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-21 19:08:34', '2025-07-21 11:08:34'),
-(28, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'ase\' has been appointment created.', 21, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-21 22:49:42', '2025-07-21 14:49:42'),
-(29, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 22, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-23 22:19:02', '2025-07-23 14:19:02'),
-(30, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsadsa\' has been uploaded successfully.', 5, 'document', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-23 22:24:19', '2025-07-23 14:24:19'),
-(31, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsa\' has been appointment created.', 23, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-28 21:33:49', '2025-07-28 13:33:49'),
-(32, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsads\' has been appointment created.', 24, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-28 22:56:13', '2025-07-28 14:56:13'),
-(33, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 25, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:00:02', '2025-07-30 14:00:02'),
-(34, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsa\' has been appointment created.', 26, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:10:00', '2025-07-30 14:10:00'),
-(35, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'asedsa\' has been appointment created.', 27, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:14:40', '2025-07-30 14:14:40'),
-(36, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 28, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:25:58', '2025-07-30 14:25:58'),
-(37, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 29, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:28:19', '2025-07-30 14:28:19'),
-(38, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 30, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:29:23', '2025-07-30 14:29:23'),
-(39, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'gggg\' has been appointment created.', 31, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-07-30 22:50:25', '2025-07-30 14:50:25'),
-(40, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 32, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-03 20:49:53', '2025-08-03 12:49:53'),
-(41, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 33, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-06 23:55:43', '2025-08-06 15:55:43'),
-(42, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dawdsadw\' has been appointment created.', 34, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-06 23:56:53', '2025-08-06 15:56:53'),
-(43, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 35, 'appointment', 'normal', 0, 0, NULL, NULL, NULL, '2025-08-06 23:58:02', '2025-08-06 15:58:02');
+(12, 1, '', 'Appointment Reminder', 'Reminder: You have a document verification appointment tomorrow at 2:00 PM', NULL, NULL, 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-13 06:02:05', '2025-08-14 07:24:56'),
+(13, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 9, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-14 03:22:27', '2025-08-14 07:24:56'),
+(14, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawdsa\' has been appointment created.', 10, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-14 03:23:14', '2025-08-14 07:24:56'),
+(15, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawd\' has been appointment created.', 12, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-16 16:49:05', '2025-08-14 07:24:56'),
+(16, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsads\' has been appointment created.', 13, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-16 17:30:47', '2025-08-14 07:24:56'),
+(17, 1, 'document_verification', 'Document Uploaded', 'Your document \'DSADW\' has been uploaded successfully.', 1, 'document', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 10:02:30', '2025-08-14 07:24:56'),
+(18, 1, 'document_verification', 'Document Uploaded', 'Your document \'this is for tax declaration \' has been uploaded successfully.', 2, 'document', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 11:59:54', '2025-08-14 07:24:56'),
+(19, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 14, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 15:30:51', '2025-08-14 07:24:56'),
+(20, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawd\' has been appointment created.', 15, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 16:08:23', '2025-08-14 07:24:56'),
+(21, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsawd\' has been appointment created.', 16, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 16:09:59', '2025-08-14 07:24:56'),
+(22, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsadw\' has been uploaded successfully.', 3, 'document', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 16:16:47', '2025-08-14 07:24:56'),
+(23, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsawdsa\' has been uploaded successfully.', 4, 'document', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 16:53:06', '2025-08-14 07:24:56'),
+(24, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 17, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 19:04:10', '2025-08-14 07:24:56'),
+(25, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsa\' has been appointment created.', 18, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-17 20:38:30', '2025-08-14 07:24:56'),
+(26, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 19, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-21 19:07:49', '2025-08-14 07:24:56'),
+(27, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsadsa\' has been appointment created.', 20, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-21 19:08:34', '2025-08-14 07:24:56'),
+(28, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'ase\' has been appointment created.', 21, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-21 22:49:42', '2025-08-14 07:24:56'),
+(29, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 22, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-23 22:19:02', '2025-08-14 07:24:56'),
+(30, 1, 'document_verification', 'Document Uploaded', 'Your document \'dsadsa\' has been uploaded successfully.', 5, 'document', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-23 22:24:19', '2025-08-14 07:24:56'),
+(31, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsa\' has been appointment created.', 23, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-28 21:33:49', '2025-08-14 07:24:56'),
+(32, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsads\' has been appointment created.', 24, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-28 22:56:13', '2025-08-14 07:24:56'),
+(33, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 25, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:00:02', '2025-08-14 07:24:56'),
+(34, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadsa\' has been appointment created.', 26, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:10:00', '2025-08-14 07:24:56'),
+(35, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'asedsa\' has been appointment created.', 27, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:14:40', '2025-08-14 07:24:56'),
+(36, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 28, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:25:58', '2025-08-14 07:24:56'),
+(37, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 29, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:28:19', '2025-08-14 07:24:56'),
+(38, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'wawa\' has been appointment created.', 30, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:29:23', '2025-08-14 07:24:56'),
+(39, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'gggg\' has been appointment created.', 31, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-07-30 22:50:25', '2025-08-14 07:24:56'),
+(40, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 32, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-03 20:49:53', '2025-08-14 07:24:56'),
+(41, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 33, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-06 23:55:43', '2025-08-14 07:24:56'),
+(42, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dawdsadw\' has been appointment created.', 34, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-06 23:56:53', '2025-08-14 07:24:56'),
+(43, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 35, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-06 23:58:02', '2025-08-14 07:24:56'),
+(44, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 36, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-09 07:30:02', '2025-08-14 07:24:56'),
+(45, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'daw\' has been appointment created.', 37, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-09 08:42:36', '2025-08-14 07:24:56'),
+(46, 1, 'appointment_reminder', 'Appointment updated', 'Your appointment \'daw\' has been appointment updated.', 37, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-09 10:31:59', '2025-08-14 07:24:56'),
+(47, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 38, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-09 10:44:59', '2025-08-14 07:24:56'),
+(48, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'da\' has been appointment created.', 39, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:50', NULL, NULL, '2025-08-09 10:48:09', '2025-08-14 07:24:50'),
+(49, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 40, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-09 11:02:48', '2025-08-14 07:24:56'),
+(50, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsadw\' has been appointment created.', 41, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:56', NULL, NULL, '2025-08-11 07:13:58', '2025-08-14 07:24:56'),
+(51, 1, 'appointment_reminder', 'Appointment created', 'Your appointment \'dsad\' has been appointment created.', 42, 'appointment', 'normal', 1, 0, '2025-08-14 15:24:53', NULL, NULL, '2025-08-13 19:50:38', '2025-08-14 07:24:53');
 
 -- --------------------------------------------------------
 
@@ -395,9 +397,10 @@ CREATE TABLE `properties` (
 --
 
 INSERT INTO `properties` (`id`, `user_id`, `tax_declaration_no`, `title_number`, `property_type`, `property_classification`, `unit_no`, `lot_no`, `block_no`, `street`, `barangay`, `city_municipality`, `province`, `zip_code`, `full_address`, `land_area`, `floor_area`, `market_value`, `assessed_value`, `assessment_level`, `tax_amount`, `year_constructed`, `occupancy_date`, `boundaries_north`, `boundaries_south`, `boundaries_east`, `boundaries_west`, `status`, `notes`, `metadata`, `created_at`, `updated_at`) VALUES
-(34, 1, '3213', '21321', 'institutional', '3213', '323', '232', '323', '32132', '1321321', '32132', '321321', '132', 'Unit 323, Block 323, Lot 232, 32132, Brgy. 1321321, 32132, 321321, 132', 321321.00, 3213.00, NULL, NULL, NULL, NULL, '0000', NULL, '3232', '323232', '', '', 'active', '', NULL, '2025-07-30 21:58:24', '2025-07-30 13:58:24'),
+(34, 1, '3213', '21321', 'institutional', '3213', '323', '232', '323', '32132', '1321321', '32132', '321321', '132', 'Unit 323, Block 323, Lot 232, 32132, Brgy. 1321321, 32132, 321321, 132', 321321.00, 3213.00, NULL, 100.00, NULL, NULL, '0000', NULL, '3232', '323232', '', '', 'under_review', '', NULL, '2025-07-30 21:58:24', '2025-08-13 13:51:22'),
 (35, 1, 'dsadsadsadsadsa', 'dsadsadsa', 'commercial', 'sadsadsa', 'dsadsa', 'dsad', 'dsadw', 'dsad', 'sadsa', 'ds', 'dsadsa', 'dsadsa', 'Unit dsadsa, Block dsadw, Lot dsad, dsad, Brgy. sadsa, ds, dsadsa, dsadsa', 23.00, 32.00, NULL, NULL, NULL, NULL, '0000', NULL, '3232', '3232', '323', '323', 'active', '32323', NULL, '2025-08-02 20:33:22', '2025-08-02 12:33:22'),
-(36, 1, 'dsad', 'wd', 'industrial', 'sad', 'dsadw', 'dwds', 'dsa', 'adsa', 'dsadw', 'dsadw', 'dsa', 'dw', 'Unit dsadw, Block dsa, Lot dwds, adsa, Brgy. dsadw, dsadw, dsa, dw', 32.00, 32.00, NULL, NULL, NULL, NULL, '0000', NULL, 'dsa', 'dsa', 'dsa', 'dsad', 'active', 'dsadwdsa', NULL, '2025-08-06 13:45:32', '2025-08-06 05:45:32');
+(36, 1, 'dsad', 'wd', 'industrial', 'sad', 'dsadw', 'dwds', 'dsa', 'adsa', 'dsadw', 'dsadw', 'dsa', 'dw', 'Unit dsadw, Block dsa, Lot dwds, adsa, Brgy. dsadw, dsadw, dsa, dw', 32.00, 32.00, NULL, NULL, NULL, NULL, '0000', NULL, 'dsa', 'dsa', 'dsa', 'dsad', 'active', 'dsadwdsa', NULL, '2025-08-06 13:45:32', '2025-08-06 05:45:32'),
+(37, 1, 'dsa', 'dsa', 'agricultural', 'dsa', 'adsa', 'dsa', 'ds', 'dsa', 'dsa', 'ddsad', 'dsa', 'dsa', 'Unit adsa, Block ds, Lot dsa, dsa, Brgy. dsa, ddsad, dsa, dsa', 32.00, 323.00, NULL, NULL, NULL, NULL, '0000', NULL, 'dsa', 'dsa', 'dsads', 'dsa', 'under_review', 'adsadsa', NULL, '2025-08-11 14:15:15', '2025-08-11 06:15:15');
 
 -- --------------------------------------------------------
 
@@ -467,8 +470,9 @@ INSERT INTO `transactions` (`id`, `user_id`, `transaction_code`, `transaction_ty
 (147, 1, 'TXN20250806150413', 'Assessment', 'Others: Correction', 'dsa', 'wdsa', 'dsaw', 'ds', 'adw', 'dsa', 'dwds', 'dsad', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsaw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsaw', 'Standard requirements as per service type', 'pending', 'normal', NULL, '2025-08-06 15:04:13', NULL, '2025-08-06 07:04:13', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
 (148, 1, 'TXN20250806150549', 'Assessment', 'Others: Untagging of Idle Land', 'dsadw', '', 'dsadw', 'dsadw', 'dsa', 'dsa', 'dsa', 'dsa', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadwds', 'Standard requirements as per service type', 'pending', 'normal', 10, '2025-08-06 15:05:49', NULL, '2025-08-06 07:05:49', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
 (149, 1, 'TXN20250806151129', 'Assessment', 'New Declaration (Machineries)', 'dsadw', '', 'dsa', 'dsa', 'dsa', 'dsa', 'dsads', 'dsa', 'SAN ANTONIO', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dawdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 3, '2025-08-06 15:11:29', NULL, '2025-08-06 07:11:29', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
-(150, 1, 'TXN20250806231909', 'Assessment', 'Segregation', 'dsa', '', 'dsadw', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SAGRADA', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwd', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 10, '2025-08-06 23:19:09', NULL, '2025-08-06 15:19:09', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
-(151, 1, 'TXN20250807011010', 'Certification', 'CERTIFIED TRUE COPY OF TAX DECLARATION (1 copy - ₱50)', 'wdsa', 'dsad', 'dsads', 'dsa', 'dsa', 'dsad', 'dsa', 'dsadw', 'SAN ANTONIO', '', '', '', NULL, 'darryl john reyes', 'dsadwdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 18, '2025-08-07 01:10:10', NULL, '2025-08-06 17:10:10', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+(150, 1, 'TXN20250806231909', 'Assessment', 'Segregation', 'dsa', '', 'dsadw', 'dsa', 'dsa', 'dsa', 'dsa', 'dsa', 'SAGRADA', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadwdddd', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'pending', 'normal', 10, '2025-08-06 23:19:09', NULL, '2025-08-08 23:21:45', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(151, 1, 'TXN20250807011010', 'Certification', 'CERTIFIED TRUE COPY OF TAX DECLARATION (1 copy - ₱50)', 'wdsa', 'dsad', 'dsads', 'dsa', 'dsa', 'dsad', 'dsa', 'dsadw', 'SAN ANTONIO', '', '', '', NULL, 'darryl john reyes', 'dsadwdsa', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsadw', 'Standard requirements as per service type', 'cancelled', 'normal', 18, '2025-08-07 01:10:10', NULL, '2025-08-08 22:56:17', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'),
+(152, 1, 'TXN20250808003302', 'Assessment', 'Re-Assessment', 'dsa', 'wdsa', 'dsad', 'wdsa', 'dsa', 'dsadsadsa', 'dsa', 'dsa', 'SAN AGUSTIN', NULL, NULL, NULL, NULL, 'darryl john reyes', 'dsadw', '09951311038', 'dareyes@my.cspc.edu.ph', 'dsawd', 'Standard requirements as per service type', 'cancelled', 'normal', 7, '2025-08-08 00:33:02', NULL, '2025-08-08 21:34:02', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
 
 -- --------------------------------------------------------
 
@@ -540,7 +544,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `firstname`, `lastname`, `email`, `username`, `phone`, `password`, `role`, `department`, `position`, `status`, `created_at`, `updated_at`, `language`, `notifications`, `profile_picture`) VALUES
-(1, 'darryl john', 'reyes', 'dareyes@my.cspc.edu.ph', '', '09951311038', '$2y$10$x7mIMsdDIgtYDgGlkk4qmuxUs1GqKwANzivfDO1AtlitJr4qx2Fiq', 'owner', 'IT Support', 'Assistant City Assessor', 'active', '2025-07-09 03:51:17', '2025-08-07 15:30:30', NULL, NULL, NULL),
+(1, 'darryl john', 'reyes', 'dareyes@my.cspc.edu.ph', '', '09951311038', '$2y$10$x7mIMsdDIgtYDgGlkk4qmuxUs1GqKwANzivfDO1AtlitJr4qx2Fiq', 'owner', 'IT Support', 'Assistant City Assessor', 'active', '2025-07-09 03:51:17', '2025-08-14 09:17:10', NULL, NULL, 'profile_1_1755134230.jpg'),
 (2, 'Darryl john', 'reyes', 'tingetsuka2@gmail.com', '', '09951311038', '$2y$10$JCqyshaAuVfrYIDPXcaCIOemWwcCCy1ovGSqOTOrzMbHpY2e62VpC', 'assessor', 'Property Transfer Services', 'Assistant City Assessor', 'active', '2025-07-13 01:44:36', '2025-07-28 08:18:39', NULL, NULL, NULL),
 (3, 'Juan', 'Santos', 'assessor@iassess.local', '', '09123456789', '$2y$10$DaI4tPqavXBcdRwUIvh5x.slL2bMD1U3gFvYCTIViO.OC5Bvc.wcC', 'assessor', 'Assessment & Appraisal Division - Land', 'LAOO III', 'active', '2025-07-13 05:42:07', '2025-07-15 00:51:23', NULL, NULL, NULL),
 (4, 'Maria', 'Cruz', 'admin@iassess.local', '', '09123456788', '$2y$10$N/kKFxtWTXUm.Jl1CrqsK.64.jk82SJ6MB1Az9OOjJ.VLqmAjLRw.', 'admin', 'General Administration', 'Administrative Aide IV', 'active', '2025-07-13 05:42:07', '2025-07-15 00:51:23', NULL, NULL, NULL),
@@ -738,7 +742,7 @@ ALTER TABLE `applications`
 -- AUTO_INCREMENT for table `appointments`
 --
 ALTER TABLE `appointments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT for table `assessments`
@@ -774,13 +778,13 @@ ALTER TABLE `migrations`
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT for table `properties`
 --
 ALTER TABLE `properties`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=38;
 
 --
 -- AUTO_INCREMENT for table `property_images`
@@ -792,7 +796,7 @@ ALTER TABLE `property_images`
 -- AUTO_INCREMENT for table `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=152;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=153;
 
 --
 -- AUTO_INCREMENT for table `transaction_types`

@@ -653,7 +653,7 @@
     }
 
     .view-toggle-btn+.view-toggle-btn {
-        border-left: 1px solid #e9ecef;
+        border: 1px solid #e9ecef;
     }
 
     /* Properties grid */
@@ -729,7 +729,7 @@
     .property-actions .action-btn {
         width: 36px;
         height: 36px;
-        border-radius: 50%;
+        /* border-radius removed */
         border: none;
         background: rgba(255, 255, 255, 0.9);
         display: grid;

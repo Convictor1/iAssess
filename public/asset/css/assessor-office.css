@@ -165,7 +165,7 @@
     padding: 0.75rem 1rem;
     color: rgba(255, 255, 255, 0.8);
     text-decoration: none;
-    border-radius: 8px;
+    
     transition: all 0.3s;
     font-weight: 500;
     cursor: pointer;
@@ -204,7 +204,7 @@
 /* Transaction Cards - Modern Admin Style */
 .transaction-card {
     background: var(--card-bg);
-    border-radius: 0.5rem;
+    
     box-shadow: var(--assessor-shadow);
     padding: 1rem;
     margin-bottom: 1rem;
@@ -227,7 +227,7 @@
     background: var(--assessor-primary);
     color: white;
     padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
+    
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -236,7 +236,7 @@
     background: var(--assessor-info);
     color: white;
     padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
+    
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -290,7 +290,7 @@
 
 .stat-card {
     background: var(--card-bg);
-    border-radius: 0.5rem;
+    
     padding: 1rem;
     box-shadow: var(--assessor-shadow);
     transition: transform 0.2s ease;
@@ -303,7 +303,7 @@
 .stat-card .stat-icon {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -328,7 +328,7 @@
 /* Recent Transactions - Modern Admin Style */
 .recent-transactions {
     background: var(--card-bg);
-    border-radius: 0.5rem;
+    
     padding: 1rem;
     box-shadow: var(--assessor-shadow);
 }
@@ -376,7 +376,7 @@
 .transaction-status {
     display: inline-block;
     padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
+    
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -434,7 +434,7 @@
 
 .search-box input {
     padding-right: 2.5rem;
-    border-radius: 0.375rem;
+    
     border: 1px solid var(--border-color);
     padding-left: 0.75rem;
     font-size: 0.875rem;
@@ -470,7 +470,7 @@
 .owner-avatar-small {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    
     background: var(--assessor-primary);
     color: white;
     display: flex;
@@ -528,7 +528,7 @@
 
 /* Table Responsive Design */
 .table-responsive {
-    border-radius: 0.5rem;
+    
     overflow: hidden;
     box-shadow: var(--assessor-shadow);
 }
@@ -581,7 +581,7 @@
     margin-bottom: 2rem;
     padding: 1rem;
     background: var(--card-bg);
-    border-radius: 0.5rem;
+    
     box-shadow: var(--assessor-shadow);
 }
 
@@ -591,7 +591,7 @@
     gap: 1rem;
     padding: 1rem;
     background: var(--bg-tertiary);
-    border-radius: 0.5rem;
+    
     transition: transform 0.2s ease;
 }
 
@@ -602,7 +602,7 @@
 .document-stats .stat-icon {
     width: 50px;
     height: 50px;
-    border-radius: 50%;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -652,7 +652,7 @@
 
 .document-card {
     background: var(--card-bg);
-    border-radius: 0.75rem;
+    
     box-shadow: var(--assessor-shadow);
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -704,7 +704,7 @@
     background: var(--assessor-danger);
     color: white;
     padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
+    
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -754,7 +754,7 @@
     color: var(--text-muted);
     background: var(--bg-tertiary);
     padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
+    
 }
 
 .upload-date {
@@ -777,7 +777,7 @@
 /* Document Filters Enhancement */
 .filters-container {
     background: var(--card-bg);
-    border-radius: 8px;
+    
     padding: 1.5rem;
     margin-bottom: 2rem;
     box-shadow: var(--assessor-shadow);
@@ -978,7 +978,7 @@
     margin-bottom: 2rem;
     padding: 1.5rem;
     background: var(--card-bg);
-    border-radius: 0.75rem;
+    
     box-shadow: var(--assessor-shadow);
 }
 
@@ -1037,7 +1037,7 @@
 
 .metric-card {
     background: var(--card-bg);
-    border-radius: 0.75rem;
+    
     padding: 1.5rem;
     box-shadow: var(--assessor-shadow);
     transition: transform 0.2s ease;
@@ -1083,7 +1083,7 @@
 
 .chart-card {
     background: var(--card-bg);
-    border-radius: 0.75rem;
+    
     padding: 1.5rem;
     box-shadow: var(--assessor-shadow);
 }
@@ -1137,7 +1137,7 @@
 .status-card {
     background: var(--assessor-secondary);
     color: white;
-    border-radius: 0.75rem;
+    
     padding: 1.5rem;
     box-shadow: var(--assessor-shadow);
 }
@@ -1181,7 +1181,7 @@
 
 .visitor-card {
     background: var(--card-bg);
-    border-radius: 0.75rem;
+    
     padding: 1.5rem;
     box-shadow: var(--assessor-shadow);
     text-align: center;
@@ -1222,7 +1222,7 @@
 /* Todo Card */
 .todo-card {
     background: var(--card-bg);
-    border-radius: 0.75rem;
+    
     padding: 1.5rem;
     box-shadow: var(--assessor-shadow);
 }
@@ -1252,7 +1252,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem;
-    border-radius: 0.5rem;
+    
     background: var(--bg-tertiary);
     transition: background-color 0.2s ease;
 }
@@ -1283,7 +1283,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
+    
 }
 
 .todo-status.done {
@@ -1354,7 +1354,7 @@
 .stat-card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    
     padding: 1.5rem;
     display: flex;
     align-items: center;
@@ -1371,7 +1371,7 @@
 .stat-icon {
     width: 50px;
     height: 50px;
-    border-radius: 8px;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1404,7 +1404,7 @@
 /* Transaction Table Styles */
 .table-container {
     background: var(--card-bg);
-    border-radius: 8px;
+    
     box-shadow: var(--card-shadow);
     overflow: hidden;
 }
@@ -1498,7 +1498,7 @@
     background: var(--card-bg);
     padding: 0.5rem 0.75rem;
     margin: 0 0.125rem;
-    border-radius: 6px;
+    
     transition: all 0.3s ease;
 }
 

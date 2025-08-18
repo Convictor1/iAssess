@@ -27,7 +27,7 @@
 .header-clock {
     background: rgba(255, 255, 255, 0.1);
     padding: 0.5rem 1rem;
-    border-radius: 20px;
+    
     font-family: 'Courier New', monospace;
     font-size: 0.9rem;
     font-weight: 600;
@@ -52,7 +52,7 @@
     border: none;
     color: var(--text-inverse);
     padding: 0.5rem;
-    border-radius: 50%;
+    
     cursor: pointer;
     transition: all 0.3s;
     width: 40px;
@@ -73,7 +73,7 @@
     right: -2px;
     background: var(--danger-color);
     color: white;
-    border-radius: 50%;
+    
     width: 18px;
     height: 18px;
     font-size: 0.7rem;
@@ -90,7 +90,7 @@
     right: 0;
     background-color: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    
     box-shadow: 0 8px 32px var(--shadow);
     width: 380px;
     max-height: 500px;
@@ -121,7 +121,7 @@
     cursor: pointer;
     font-size: 14px;
     padding: 4px 8px;
-    border-radius: 4px;
+    
     transition: all 0.3s ease;
 }
 
@@ -216,7 +216,7 @@
     border: none;
     color: var(--text-inverse);
     padding: 0.5rem;
-    border-radius: 50%;
+    
     cursor: pointer;
     transition: all 0.3s;
     width: 40px;
@@ -242,7 +242,7 @@
     gap: 0.75rem;
     background: rgba(255, 255, 255, 0.1);
     padding: 0.5rem 1rem;
-    border-radius: 25px;
+    
     cursor: pointer;
     transition: all 0.3s;
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -255,7 +255,7 @@
 .user-avatar {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     display: flex;
     align-items: center;
@@ -272,7 +272,7 @@
     right: -2px;
     width: 12px;
     height: 12px;
-    border-radius: 50%;
+    
     border: 2px solid var(--bg-accent);
     animation: pulse 2s infinite;
 }
@@ -323,7 +323,7 @@
     min-width: 220px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    
     box-shadow: 0 10px 30px var(--shadow-hover);
     z-index: 1000;
     opacity: 0;
@@ -345,7 +345,7 @@
     padding: 12px 16px;
     cursor: pointer;
     transition: background 0.2s ease;
-    border-radius: 8px;
+    
     margin: 4px 8px;
 }
 
@@ -389,27 +389,7 @@
 .notification-bg-calendar {
     background: #f0f4ff;
 }
-
-/* Dark theme notification backgrounds */
-[data-theme="dark"] .notification-bg-success {
-    background: #0f5132;
-}
-
-[data-theme="dark"] .notification-bg-warning {
-    background: #664d03;
-}
-
-[data-theme="dark"] .notification-bg-error {
-    background: #842029;
-}
-
-[data-theme="dark"] .notification-bg-info {
-    background: #055160;
-}
-
-[data-theme="dark"] .notification-bg-calendar {
-    background: #0a6b7a;
-}
+ 
 
 /* Notification Center */
 .notification-center {
@@ -437,7 +417,7 @@
     background: var(--bg-secondary);
     color: var(--text-primary);
     border: 2px solid var(--border-color);
-    border-radius: 12px;
+    
     padding: 1rem 1.5rem;
     box-shadow: 0 8px 25px var(--shadow-hover);
     transform: translateY(-20px);
@@ -544,131 +524,4 @@
         font-size: 0.8rem;
     }
 }
-
-/* Dark theme header enhancements */
-[data-theme="dark"] .header {
-    background: var(--header-bg);
-    border-bottom-color: var(--border-color);
-}
-
-[data-theme="dark"] .header h1 {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .header-center {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .header-clock {
-    color: var(--text-secondary);
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .header-actions {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .notification-btn {
-    color: var(--text-primary);
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .notification-btn:hover {
-    background: var(--bg-tertiary);
-    border-color: var(--bg-accent);
-}
-
-[data-theme="dark"] .theme-toggle {
-    color: var(--text-primary);
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .theme-toggle:hover {
-    background: var(--bg-tertiary);
-    border-color: var(--bg-accent);
-}
-
-[data-theme="dark"] .notification-dropdown-menu {
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .notification-item {
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .notification-item:hover {
-    background: var(--bg-tertiary);
-}
-
-[data-theme="dark"] .notification-title {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .notification-message {
-    color: var(--text-secondary);
-}
-
-[data-theme="dark"] .notification-time {
-    color: var(--text-muted);
-}
-
-[data-theme="dark"] .user-profile {
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .user-profile:hover {
-    background: var(--bg-tertiary);
-}
-
-[data-theme="dark"] .user-name {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .user-role {
-    color: var(--text-secondary);
-}
-
-[data-theme="dark"] .profile-dropdown-menu {
-    background: var(--card-bg);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .dropdown-item {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .dropdown-item:hover {
-    background: var(--bg-tertiary);
-}
-
-[data-theme="dark"] .dropdown-item span {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .dropdown-item i {
-    color: var(--text-secondary);
-}
-
-[data-theme="dark"] .dropdown-divider {
-    background: var(--border-color);
-}
-
-[data-theme="dark"] .advanced-notification {
-    background: var(--card-bg);
-    border-color: var(--border-color);
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .notification-title {
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .notification-message {
-    color: var(--text-secondary);
-} 
+ 

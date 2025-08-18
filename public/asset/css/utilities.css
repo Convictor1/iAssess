@@ -84,19 +84,19 @@
 }
 
 .rounded {
-    border-radius: 0.375rem !important;
+    
 }
 
 .rounded-sm {
-    border-radius: 0.25rem !important;
+    
 }
 
 .rounded-lg {
-    border-radius: 0.5rem !important;
+    
 }
 
 .rounded-xl {
-    border-radius: 0.75rem !important;
+    
 }
 
 .shadow {
@@ -594,7 +594,7 @@
     border: 1px solid #f5c6cb;
     color: #721c24;
     padding: 1rem;
-    border-radius: 0.375rem;
+    
     margin-bottom: 1rem;
 }
 
@@ -643,7 +643,7 @@
     background: #dc3545;
     color: white;
     padding: 5px 10px;
-    border-radius: 4px;
+    
     font-size: 12px;
     z-index: 1000;
     white-space: nowrap;
@@ -676,7 +676,7 @@
 
 .time-unavailable-modal .modal-content {
     border: none;
-    border-radius: 12px;
+    
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
     animation: timeUnavailableSlideIn 0.3s ease-out;
 }
@@ -684,7 +684,7 @@
 .time-unavailable-modal .modal-header {
     background: linear-gradient(135deg, #dc3545, #c82333);
     color: white;
-    border-radius: 12px 12px 0 0;
+    
 }
 
 .time-unavailable-modal .modal-header h5 {
@@ -706,7 +706,7 @@
 
 .time-unavailable-modal .modal-footer {
     background: #f8f9fa;
-    border-radius: 0 0 12px 12px;
+    
 }
 
 @keyframes timeUnavailableSlideIn {
@@ -769,7 +769,7 @@
     height: 50px;
     border: 3px solid var(--color-slate-200);
     border-top: 3px solid var(--color-indigo-600);
-    border-radius: 50%;
+    
     animation: spin 1s linear infinite;
 }
 
@@ -784,7 +784,7 @@
     background: linear-gradient(90deg, var(--color-slate-200) 25%, var(--color-slate-100) 50%, var(--color-slate-200) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
-    border-radius: 4px;
+    
 }
 
 .skeleton-text {
@@ -813,7 +813,7 @@
 .toast {
     background: var(--color-white);
     border: 1px solid var(--color-slate-200);
-    border-radius: 8px;
+    
     padding: 1rem;
     margin-bottom: 0.5rem;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -869,44 +869,11 @@
     color: var(--color-slate-400);
     cursor: pointer;
     padding: 0.25rem;
-    border-radius: 4px;
+    
     transition: color 0.2s;
 }
 
 .toast-close:hover {
     color: var(--color-slate-600);
 }
-
-/* Dark theme for loading and toasts */
-[data-theme="dark"] .loading-overlay {
-    background: rgba(0, 0, 0, 0.7);
-}
-
-[data-theme="dark"] .loading-text {
-    color: var(--color-slate-300);
-}
-
-[data-theme="dark"] .skeleton {
-    background: linear-gradient(90deg, var(--color-slate-700) 25%, var(--color-slate-600) 50%, var(--color-slate-700) 75%);
-}
-
-[data-theme="dark"] .toast {
-    background: var(--color-slate-800);
-    border-color: var(--color-slate-600);
-}
-
-[data-theme="dark"] .toast-title {
-    color: var(--color-slate-100);
-}
-
-[data-theme="dark"] .toast-message {
-    color: var(--color-slate-300);
-}
-
-[data-theme="dark"] .toast-close {
-    color: var(--color-slate-400);
-}
-
-[data-theme="dark"] .toast-close:hover {
-    color: var(--color-slate-200);
-} 
+ 

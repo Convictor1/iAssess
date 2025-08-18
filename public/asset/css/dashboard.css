@@ -9,7 +9,7 @@
 .stat-card {
     background: var(--card-bg);
     padding: 1.5rem;
-    border-radius: 8px;
+    
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     text-align: center;
     border: 1px solid var(--border-color);
@@ -55,7 +55,7 @@
 .activity-icon {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -98,7 +98,7 @@
 
 .activity-status {
     padding: 0.25rem 0.5rem;
-    border-radius: 4px;
+    
     font-size: 0.75rem;
     font-weight: 500;
 }
@@ -121,7 +121,7 @@
 /* Dashboard Cards */
 .dashboard-card {
     background: var(--card-bg);
-    border-radius: 12px;
+    
     box-shadow: 0 4px 6px var(--shadow);
     margin-bottom: 2rem;
     overflow: hidden;
@@ -165,7 +165,7 @@
 .quick-action-btn {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    
     padding: 1.5rem;
     text-align: center;
     cursor: pointer;
@@ -196,7 +196,7 @@
     background: linear-gradient(135deg, var(--bg-accent) 0%, #0056b3 100%);
     color: white;
     padding: 2rem;
-    border-radius: 12px;
+    
     margin-bottom: 2rem;
     text-align: center;
 }
@@ -275,7 +275,7 @@
 .spinner {
     border: 4px solid #f3f3f3;
     border-top: 4px solid var(--bg-accent);
-    border-radius: 50%;
+    
     width: 40px;
     height: 40px;
     animation: spin 1s linear infinite;

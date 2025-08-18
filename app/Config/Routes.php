@@ -42,6 +42,9 @@ $routes->post('public/owner/update_profile', 'Auth::update_profile', ['filter' =
 $routes->post('public/owner/update_settings', 'Auth::update_settings', ['filter' => 'auth']);
 $routes->get('public/admin', 'Auth::admin', ['filter' => 'auth']);
 
+// Test endpoint without auth
+$routes->get('assessor/test', 'Assessor::testEndpoint');
+
 // Owner Dashboard API Routes
 $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     //properties
@@ -71,13 +74,6 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->post('notification/delete', 'Owner::deleteNotification');
     // user data
     $routes->get('user-data', 'Owner::getUserData');
-
-    // Profile management
-    $routes->post('upload-profile-picture', 'Owner::uploadProfilePicture');
-    $routes->post('update-profile', 'Owner::updateProfile');
-    $routes->post('settings/update', 'Owner::updateSettings');
-    $routes->delete('remove-profile-picture', 'Owner::removeProfilePicture');
-
     // appointment
     $routes->get('appointments', 'Owner::getAppointmentsData');
     $routes->get('appointments/list', 'Owner::getAppointments');
@@ -102,11 +98,6 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
         $routes->post('delete/(:num)', 'Documents::delete/$1');
         $routes->get('download/(:num)', 'Documents::download/$1');
     });
-
-    // API endpoints for assessor access
-    $routes->get('profile-for-assessor/(:num)', 'Owner::getOwnerProfileForAssessor/$1');
-    $routes->get('transactions-for-assessor/(:num)', 'Owner::getTransactionsForAssessor/$1');
-    $routes->get('appointments-for-assessor/(:num)', 'Owner::getAppointmentsForAssessor/$1');
 });
 
 // Assessor Dashboard Routes
@@ -114,12 +105,21 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('/', 'Assessor::index');
     $routes->get('dashboard', 'Assessor::dashboard');
 
+    // Dashboard API endpoints
+    $routes->get('dashboard-data', 'Assessor::getDashboardData');
+    $routes->get('metrics', 'Assessor::getMetrics');
+    $routes->get('recent-activity', 'Assessor::getRecentActivity');
+    $routes->get('debug-transactions', 'Assessor::debugTransactions');
+    $routes->get('test-transactions', 'Assessor::testTransactions');
+
     // Property Owners Management
     $routes->get('property-owners', 'Assessor::getAssignedPropertyOwners');
     $routes->get('property-owner/(:num)', 'Assessor::getPropertyOwnerDetails/$1');
 
     // Transactions
     $routes->get('transactions', 'Assessor::getTransactions');
+    $routes->get('transaction/(:num)', 'Assessor::getTransactionDetails/$1');
+    $routes->get('transactions/(:num)/download', 'Assessor::downloadTransaction/$1');
     $routes->post('transaction/update-status', 'Assessor::updateTransactionStatus');
 
     // Appointments
@@ -149,8 +149,12 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
 // Tax Mapping API Routes
 $routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
     $routes->get('getProperties', 'TaxMapping::getProperties');
+    $routes->get('sample-parcels', 'TaxMapping::getSampleParcels');
     $routes->get('districts', 'TaxMapping::getDistricts');
     $routes->get('barangays', 'TaxMapping::getBarangays');
+    $routes->get('barangay-boundaries', 'TaxMapping::getBarangayBoundaries');
+    $routes->get('neighborhoods', 'TaxMapping::getIrigaNeighborhoods');
+    $routes->get('city-boundary', 'TaxMapping::getIrigaCityBoundary');
     $routes->get('boundaries/(:segment)', 'TaxMapping::getBoundaries/$1');
     $routes->post('property/create', 'TaxMapping::createProperty');
     $routes->post('boundary/register', 'TaxMapping::registerBoundary');
@@ -164,52 +168,3 @@ $routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
 // Enhanced Tax Mapping Views
 $routes->get('tax-mapping', 'TaxMapping::index');
 $routes->get('assessor/tax-mapping', 'Assessor::TaxMapping');
-
-// Transaction API Routes
-$routes->group('transactions', ['filter' => 'auth'], function ($routes) {
-    $routes->get('/', 'TransactionController::getTransactions');
-    $routes->get('test', 'TransactionController::test');
-    $routes->get('stats', 'TransactionController::getStats');
-    $routes->get('types', 'TransactionController::getTransactionTypes');
-    $routes->get('priorities', 'TransactionController::getTransactionPriorities');
-    $routes->get('pending', 'TransactionController::getPendingTransactions');
-    $routes->get('(:num)', 'TransactionController::getTransaction/$1');
-    $routes->post('update-status', 'TransactionController::updateStatus');
-    $routes->post('assign', 'TransactionController::assignTransaction');
-});
-
-// Appointment API Routes
-$routes->group('api/appointments', ['filter' => 'auth'], function ($routes) {
-    $routes->get('/', 'AppointmentController::getAppointments');
-    $routes->get('stats', 'AppointmentController::getAppointmentStats');
-    $routes->get('calendar', 'AppointmentController::getCalendarAppointments');
-    $routes->get('(:num)', 'AppointmentController::getAppointment/$1');
-    $routes->post('create', 'AppointmentController::createAppointment');
-    $routes->post('update-status', 'AppointmentController::updateAppointmentStatus');
-});
-
-// Admin Dashboard Routes
-$routes->group('admin', function ($routes) {
-    $routes->get('/', 'Admin::index');
-    $routes->get('transactions', 'Admin::getTransactions');
-    $routes->post('transaction/assign', 'Admin::assignTransaction');
-    $routes->get('users', 'Admin::getUserManagement');
-    $routes->post('user/verify', 'Admin::verifyUser');
-    $routes->post('user/suspend', 'Admin::suspendUser');
-    $routes->post('assessment/approve', 'Admin::approveAssessment');
-    $routes->get('analytics', 'Admin::getAnalytics');
-    $routes->get('reports', 'Admin::generateReports');
-    $routes->get('settings', 'Admin::getSettings');
-    $routes->post('settings/update', 'Admin::updateSettings');
-});
-
-// Admin API Routes
-$routes->group('admin/api', function ($routes) {
-    $routes->get('transactions', 'Admin::getTransactions');
-    $routes->get('users', 'Admin::getUserManagement');
-    $routes->post('assign-transaction', 'Admin::assignTransaction');
-    $routes->post('approve-assessment', 'Admin::approveAssessment');
-    $routes->get('dashboard-stats', 'Admin::getDashboardStats');
-    $routes->get('performance-metrics', 'Admin::getPerformanceMetrics');
-    $routes->get('system-alerts', 'Admin::getSystemAlerts');
-});

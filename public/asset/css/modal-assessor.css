@@ -18,7 +18,7 @@
     gap: 1rem;
     padding: 1.25rem;
     border: 2px solid #E8EAED;
-    border-radius: 12px;
+    
     background: white;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -45,7 +45,7 @@
     height: 24px;
     background: #5A6ACF;
     color: white;
-    border-radius: 50%;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -57,7 +57,7 @@
     width: 48px;
     height: 48px;
     background: #E1E5FF;
-    border-radius: 12px;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -105,7 +105,7 @@
     color: #80868B;
     background: #F1F3F4;
     padding: 0.25rem 0.5rem;
-    border-radius: 4px;
+    
 }
 
 /* Selected Service Info */
@@ -114,7 +114,7 @@
     padding: 1rem;
     background: #F0F2FF;
     border: 1px solid #C3CAFF;
-    border-radius: 8px;
+    
 }
 
 .selected-service-card h6 {
@@ -167,7 +167,7 @@
     content: '';
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    
     background: #E8EAED;
     border: 3px solid white;
     margin-bottom: 0.5rem;
@@ -274,7 +274,7 @@
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     background: #F1F3F4;
-    border-radius: 6px;
+    
     font-size: 0.9rem;
 }
 
@@ -297,7 +297,7 @@
     margin-top: 1.5rem;
     padding: 1rem;
     background: #F8F9FA;
-    border-radius: 8px;
+    
 }
 
 .special-fields-content h6 {
@@ -325,7 +325,7 @@
     margin-bottom: 1.5rem;
     padding: 1rem;
     background: #F8F9FA;
-    border-radius: 8px;
+    
 }
 
 .summary-section h5 {
@@ -398,7 +398,7 @@
 /* Alert Styles for Modal */
 .alert {
     padding: 0.75rem 1rem;
-    border-radius: 6px;
+    
     margin-bottom: 1rem;
     display: flex;
     align-items: flex-start;
@@ -529,7 +529,7 @@
     width: 200px;
     height: 150px;
     border: 2px dashed #E8EAED;
-    border-radius: 8px;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -562,7 +562,7 @@
 .image-preview img {
     max-width: 100%;
     max-height: 100%;
-    border-radius: 6px;
+    
 }
 
 /* Profile Image Upload */
@@ -576,7 +576,7 @@
     position: relative;
     width: 120px;
     height: 120px;
-    border-radius: 50%;
+    
     overflow: hidden;
     cursor: pointer;
     border: 3px solid #E8EAED;
@@ -722,7 +722,7 @@
     bottom: 0;
     background-color: #E8EAED;
     transition: 0.3s;
-    border-radius: 24px;
+    
 }
 
 .slider:before {
@@ -734,7 +734,7 @@
     bottom: 3px;
     background-color: white;
     transition: 0.3s;
-    border-radius: 50%;
+    
 }
 
 input:checked + .slider {
@@ -763,7 +763,7 @@ input:checked + .slider:before {
     background: #F1F3F4;
     border: none;
     padding: 0.5rem 1rem;
-    border-radius: 20px;
+    
     cursor: pointer;
     font-size: 0.9rem;
     color: #5F6368;
@@ -815,7 +815,7 @@ input:checked + .slider:before {
 .notification-icon {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    
     display: flex;
     align-items: center;
     justify-content: center;
@@ -941,82 +941,7 @@ input:checked + .slider:before {
         padding: 1rem;
     }
 }
-
-/* ===================================================================== */
-/* DARK THEME SUPPORT */
-/* ===================================================================== */
-
-[data-theme="dark"] .image-preview {
-    background: #1a1a1a;
-    border-color: #333;
-    color: #ccc;
-}
-
-[data-theme="dark"] .image-preview:hover {
-    border-color: #5A6ACF;
-    background: #2a2a3a;
-}
-
-[data-theme="dark"] .profile-image-preview {
-    border-color: #333;
-}
-
-[data-theme="dark"] .tab-nav {
-    border-bottom-color: #333;
-}
-
-[data-theme="dark"] .tab-btn {
-    color: #ccc;
-}
-
-[data-theme="dark"] .tab-btn:hover {
-    background: #2a2a3a;
-}
-
-[data-theme="dark"] .setting-item {
-    border-bottom-color: #333;
-}
-
-[data-theme="dark"] .setting-info h6 {
-    color: #fff;
-}
-
-[data-theme="dark"] .setting-info p {
-    color: #ccc;
-}
-
-[data-theme="dark"] .filter-btn {
-    background: #333;
-    color: #ccc;
-}
-
-[data-theme="dark"] .filter-btn:hover {
-    background: #2a2a3a;
-}
-
-[data-theme="dark"] .notification-item {
-    border-bottom-color: #333;
-}
-
-[data-theme="dark"] .notification-item:hover {
-    background: #1a1a1a;
-}
-
-[data-theme="dark"] .notification-item.unread {
-    background: #2a2a3a;
-}
-
-[data-theme="dark"] .notification-title {
-    color: #fff;
-}
-
-[data-theme="dark"] .notification-message {
-    color: #ccc;
-}
-
-[data-theme="dark"] .notification-time {
-    color: #999;
-} 
+ 
 
 /* ===================================================================
    VIEW TOGGLE FUNCTIONALITY
@@ -1024,7 +949,7 @@ input:checked + .slider:before {
 
 .view-toggle-group {
     display: flex;
-    border-radius: 8px;
+    
     border: 1px solid #E8EAED;
     overflow: hidden;
     background: white;
@@ -1135,7 +1060,6 @@ input:checked + .slider:before {
 .action-btn {
     background: rgba(255, 255, 255, 0.9);
     border: none;
-    border-radius: 50%;
     width: 36px;
     height: 36px;
     display: flex;
@@ -1183,17 +1107,7 @@ input:checked + .slider:before {
     --shadow-light: rgba(0, 0, 0, 0.1);
     --shadow-medium: rgba(0, 0, 0, 0.15);
 }
-
-[data-theme="dark"] {
-    --bg-primary: var(--bg-primary);
-    --bg-secondary: var(--bg-secondary);
-    --text-primary: var(--text-primary);
-    --text-secondary: var(--text-secondary);
-    --border-color: var(--border-color);
-    --hover-bg: var(--bg-hover);
-    --shadow-light: rgba(0, 0, 0, 0.3);
-    --shadow-medium: rgba(0, 0, 0, 0.4);
-}
+ 
 
 /* Apply Theme Variables */
 .modal-content {
@@ -1222,116 +1136,7 @@ input:checked + .slider:before {
     border-color: var(--input-focus);
     box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
 }
-
-/* Dark Theme for Service Cards */
-[data-theme="dark"] .service-card {
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .service-card:hover {
-    background: var(--hover-bg);
-}
-
-[data-theme="dark"] .service-card.selected {
-    background: var(--primary-blue-dark);
-    border-color: var(--primary-blue);
-}
-
-/* Dark Theme for Property Cards */
-[data-theme="dark"] .property-card {
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .property-card:hover {
-    background: var(--hover-bg);
-}
-
-/* Dark Theme for Buttons */
-[data-theme="dark"] .btn-outline-secondary {
-    color: var(--text-secondary);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .btn-outline-secondary:hover {
-    background: var(--hover-bg);
-    color: var(--text-primary);
-}
-
-/* Dark Theme for View Toggle */
-[data-theme="dark"] .view-toggle-group {
-    border-color: var(--border-color);
-    background: var(--bg-secondary);
-}
-
-[data-theme="dark"] .view-toggle-btn {
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .view-toggle-btn:hover {
-    background: var(--hover-bg);
-    color: var(--text-primary);
-}
-
-[data-theme="dark"] .view-toggle-btn.active {
-    background: #5A6ACF;
-    color: white;
-}
-
-/* Dark Theme for Notifications */
-[data-theme="dark"] .notification-item {
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .notification-item:hover {
-    background: var(--hover-bg);
-}
-
-[data-theme="dark"] .notification-item.unread {
-    background: #2A2F5A;
-    border-left-color: #5A6ACF;
-}
-
-/* Dark Theme for Settings */
-[data-theme="dark"] .settings-tabs {
-    background: var(--bg-primary);
-}
-
-[data-theme="dark"] .tab-nav {
-    border-bottom-color: var(--border-color);
-}
-
-[data-theme="dark"] .tab-btn {
-    color: var(--text-secondary);
-    border-bottom-color: transparent;
-}
-
-[data-theme="dark"] .tab-btn.active {
-    color: #5A6ACF;
-    border-bottom-color: #5A6ACF;
-}
-
-[data-theme="dark"] .setting-item {
-    border-bottom-color: var(--border-color);
-}
-
-/* Dark Theme for Image Placeholders */
-[data-theme="dark"] .image-placeholder {
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    border-color: var(--border-color);
-}
-
-[data-theme="dark"] .property-image img[src*="property-default.svg"] {
-    filter: brightness(0.8);
-}
-
+ 
 /* ===================================================================
    THEME TOGGLE BUTTON
    =================================================================== */
@@ -1342,7 +1147,7 @@ input:checked + .slider:before {
     right: 20px;
     width: 50px;
     height: 50px;
-    border-radius: 50%;
+    
     background: #5A6ACF;
     color: white;
     border: none;
@@ -1360,12 +1165,7 @@ input:checked + .slider:before {
     transform: scale(1.1);
     box-shadow: 0 6px 20px rgba(90, 106, 207, 0.4);
 }
-
-[data-theme="dark"] .theme-toggle-btn {
-    background: #FFD700;
-    color: #333;
-}
-
+ 
 /* ===================================================================
    RESPONSIVE IMPROVEMENTS
    =================================================================== */

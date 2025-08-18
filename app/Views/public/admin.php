@@ -72,8 +72,7 @@
             gap: 1rem;
         }
 
-        .notification-btn,
-        .theme-toggle {
+        .notification-btn {
             background: rgba(255, 255, 255, 0.1);
             border: none;
             color: white;
@@ -84,8 +83,7 @@
             position: relative;
         }
 
-        .notification-btn:hover,
-        .theme-toggle:hover {
+        .notification-btn:hover {
             background: rgba(255, 255, 255, 0.2);
         }
 
@@ -247,19 +245,19 @@
             color: rgba(255, 255, 255, 0.8);
             text-decoration: none;
             transition: all 0.3s;
-            border-left: 4px solid transparent;
+            border: 1px solid transparent;
         }
 
         .nav-link:hover {
             background: rgba(255, 255, 255, 0.1);
             color: white;
-            border-left-color: var(--admin-primary);
+            border-color: var(--admin-primary);
         }
 
         .nav-link.active {
             background: rgba(220, 53, 69, 0.1);
             color: white;
-            border-left-color: var(--admin-primary);
+            border-color: var(--admin-primary);
         }
 
         .nav-link i {
@@ -295,7 +293,7 @@
             border-radius: 0.75rem;
             padding: 1.5rem;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid var(--admin-primary);
+            border: 1px solid var(--admin-primary);
             transition: transform 0.3s;
         }
 
@@ -669,19 +667,19 @@
         }
 
         .notification.info {
-            border-left: 4px solid #17a2b8;
+            border: 1px solid #17a2b8;
         }
 
         .notification.success {
-            border-left: 4px solid #28a745;
+            border: 1px solid #28a745;
         }
 
         .notification.warning {
-            border-left: 4px solid #ffc107;
+            border: 1px solid #ffc107;
         }
 
         .notification.error {
-            border-left: 4px solid #dc3545;
+            border: 1px solid #dc3545;
         }
     </style>
 </head>
@@ -701,9 +699,6 @@
                 <button class="notification-btn" onclick="showNotifications()">
                     <i class="fas fa-bell"></i>
                     <span class="notification-badge">3</span>
-                </button>
-                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
-                    <i class="fas fa-moon" id="themeIcon"></i>
                 </button>
                 <div class="profile-dropdown">
                     <div class="user-profile" onclick="toggleProfileDropdown()">
@@ -847,32 +842,6 @@
                         </div>
                     </div>
 
-                    <!-- Quick Actions -->
-                    <div class="card">
-                        <div class="card-header">
-                            <span><i class="fas fa-bolt"></i> Quick Actions</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="quick-actions-grid">
-                                <button class="quick-action-btn" onclick="openModal('addUserModal')">
-                                    <i class="fas fa-user-plus"></i>
-                                    <span>Add New User</span>
-                                </button>
-                                <button class="quick-action-btn" onclick="openModal('bulkImportModal')">
-                                    <i class="fas fa-upload"></i>
-                                    <span>Bulk Import</span>
-                                </button>
-                                <button class="quick-action-btn" onclick="generateSystemReport()">
-                                    <i class="fas fa-chart-line"></i>
-                                    <span>Generate Report</span>
-                                </button>
-                                <button class="quick-action-btn" onclick="openModal('systemMaintenanceModal')">
-                                    <i class="fas fa-tools"></i>
-                                    <span>System Maintenance</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- System Alerts -->
                     <div class="card">
@@ -1131,12 +1100,6 @@
             showAdvancedNotification('Feature Coming Soon', `${modalId} functionality will be available in the next update.`, 'info');
         }
 
-        function toggleTheme() {
-            // Theme toggle functionality
-            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-            showAdvancedNotification('Theme Changed', `Switched to ${currentTheme} mode`, 'success', 2000);
-        }
-
         function showNotifications() {
             showAdvancedNotification('Notifications', 'You have 3 new notifications', 'info');
         }
@@ -1153,7 +1116,7 @@
             notification.innerHTML = `
                 <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
                     <strong style="color: #333;">${title}</strong>
-                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; margin-left: auto;">&times;</button>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; margin-left: auto; color: #666;" aria-label="Close"><i class="fas fa-times"></i></button>
                 </div>
                 <p style="margin: 0; color: #666;">${message}</p>
             `;
