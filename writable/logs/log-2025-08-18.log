@@ -1,8 +1,9 @@
-DEBUG - 2025-08-18 08:18:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 08:18:26 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+DEBUG - 2025-08-18 13:57:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-18 13:58:03 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
@@ -17,8 +18,8 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 08:18:26 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 08:18:26 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:03 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
+ERROR - 2025-08-18 13:58:03 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
@@ -33,8 +34,8 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 08:18:26 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 08:18:26 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:03 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:03 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
@@ -49,8 +50,8 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 08:18:26 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 08:18:26 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:03 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:03 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
@@ -65,658 +66,9 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 08:18:26 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 08:18:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:27 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 08:18:27 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 08:18:27 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 08:18:27 --> Total transactions in database: 14
-DEBUG - 2025-08-18 08:18:27 --> Returning 10 transactions
-DEBUG - 2025-08-18 08:18:27 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 08:18:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 08:18:28 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1032): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 08:18:28 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 08:18:28 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1033): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 08:18:28 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 08:18:28 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1034): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 08:18:28 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 08:18:28 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1035): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 08:18:28 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 08:18:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:28 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 08:18:28 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 08:18:28 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 08:18:28 --> Total transactions in database: 14
-DEBUG - 2025-08-18 08:18:28 --> Returning 10 transactions
-DEBUG - 2025-08-18 08:18:28 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 08:18:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:18:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:44:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 08:59:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:09:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:09:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:10:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:10:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:11:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:22:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:22:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:22:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:23:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 09:23:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:20:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:20:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:20:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:20:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 11:20:44 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(59): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:44 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 11:20:44 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(60): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:44 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 11:20:44 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(61): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:44 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 11:20:44 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(62): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:44 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 11:20:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:20:45 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 11:20:45 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 11:20:45 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 11:20:45 --> Total transactions in database: 14
-DEBUG - 2025-08-18 11:20:45 --> Returning 10 transactions
-DEBUG - 2025-08-18 11:20:45 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 11:20:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 11:20:46 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1032): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:46 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 11:20:46 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1033): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:46 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 11:20:46 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1034): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:46 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 11:20:46 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1035): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 11:20:46 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 11:20:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:20:46 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 11:20:46 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 11:20:46 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 11:20:46 --> Total transactions in database: 14
-DEBUG - 2025-08-18 11:20:46 --> Returning 10 transactions
-DEBUG - 2025-08-18 11:20:46 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 11:20:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:21:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:21:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:21:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:29:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:29:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 11:29:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 12:04:05 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(59): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:05 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 12:04:05 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(60): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:05 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 12:04:05 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(61): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:05 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 12:04:05 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(62): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:05 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 12:04:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:06 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 12:04:06 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 12:04:06 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 12:04:06 --> Total transactions in database: 14
-DEBUG - 2025-08-18 12:04:06 --> Returning 10 transactions
-DEBUG - 2025-08-18 12:04:06 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 12:04:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 12:04:06 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1032): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:06 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 12:04:06 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1033): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:06 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 12:04:06 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1034): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:06 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 12:04:06 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1035): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 12:04:06 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 12:04:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:06 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 12:04:06 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 12:04:06 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 12:04:06 --> Total transactions in database: 14
-DEBUG - 2025-08-18 12:04:06 --> Returning 10 transactions
-DEBUG - 2025-08-18 12:04:06 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 12:04:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:04:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:28:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-CRITICAL - 2025-08-18 12:28:25 --> ErrorException: file_get_contents(C:\xampp\htdocs\iAssess\asset/js/Iriga City.geojson): Failed to open stream: No such file or directory
-[Method: GET, Route: tax-mapping]
-in APPPATH\Views\public\tax-mapping.php on line 740.
- 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'file_get_contents(C:\\xampp\\htdocs\\iAssess\\asset/js/Iriga City.geojson): Failed to open stream: No such file or directory', 'C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\tax-mapping.php', 740)
- 2 APPPATH\Views\public\tax-mapping.php(740): file_get_contents('C:\\xampp\\htdocs\\iAssess\\asset/js/Iriga City.geojson')
- 3 SYSTEMPATH\View\View.php(224): include('C:\\xampp\\htdocs\\iAssess\\app\\Views\\public\\tax-mapping.php')
- 4 SYSTEMPATH\View\View.php(227): CodeIgniter\View\View->CodeIgniter\View\{closure}()
- 5 SYSTEMPATH\Common.php(1173): CodeIgniter\View\View->render('public/tax-mapping', [], true)
- 6 APPPATH\Controllers\Assessor.php(990): view('public/tax-mapping', [...])
- 7 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\Assessor->taxMapping()
- 8 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
- 9 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
-10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
-11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-DEBUG - 2025-08-18 12:29:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:29:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:41:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:41:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:41:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:41:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:44:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:44:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:44:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 12:44:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:36:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:36:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:36:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:36:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 13:36:49 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(59): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:49 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 13:36:49 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(60): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:49 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:36:49 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(61): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:49 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:36:49 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(62): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:49 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 13:36:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 13:36:50 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1032): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:50 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 13:36:50 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1033): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:50 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:36:50 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1034): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:50 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:36:50 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1035): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:36:50 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 13:36:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:36:50 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:36:50 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:36:50 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 13:36:50 --> Total transactions in database: 14
-DEBUG - 2025-08-18 13:36:50 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:36:50 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 13:36:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:36:51 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:36:51 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:36:51 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 13:36:51 --> Total transactions in database: 14
-DEBUG - 2025-08-18 13:36:51 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:36:51 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 13:39:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:39:10 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:39:10 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:39:10 --> Parameters - limit: 10, page: 1
-DEBUG - 2025-08-18 13:39:10 --> Total transactions in database: 14
-DEBUG - 2025-08-18 13:39:11 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:39:11 --> Pagination: {"current_page":1,"total_pages":2,"total_items":14,"items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 13:48:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 13:48:25 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(59): App\Controllers\Assessor->getPropertyOwnersOverview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:48:25 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 13:48:25 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(60): App\Controllers\Assessor->getDocumentsPendingReview('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:48:25 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:48:25 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(61): App\Controllers\Assessor->getUpcomingDeadlines('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:48:25 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:48:25 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
-Stack trace:
-#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
-#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
-#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
-#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
-#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
-#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(62): App\Controllers\Assessor->getWorkloadSummary('2')
-#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
-#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
-#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
-#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
-#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
-#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
-#12 {main}
-ERROR - 2025-08-18 13:48:25 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 13:48:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:48:27 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:48:27 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:48:27 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
-DEBUG - 2025-08-18 13:48:27 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:48:27 --> Pagination: {"current_page":1,"total_pages":3,"total_items":"30","items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 13:48:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-ERROR - 2025-08-18 13:48:27 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:03 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-18 13:58:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-18 13:58:04 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
@@ -731,8 +83,8 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 13:48:27 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
-ERROR - 2025-08-18 13:48:27 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:04 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
+ERROR - 2025-08-18 13:58:04 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
@@ -747,8 +99,8 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 13:48:27 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:48:27 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:04 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:04 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
@@ -763,8 +115,8 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 13:48:27 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
-ERROR - 2025-08-18 13:48:27 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+ERROR - 2025-08-18 13:58:04 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:04 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
 Stack trace:
 #0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
 #1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
@@ -779,35 +131,498 @@ Stack trace:
 #10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 #11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
 #12 {main}
-ERROR - 2025-08-18 13:48:27 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
-DEBUG - 2025-08-18 13:48:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:48:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:48:31 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:48:31 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:48:31 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: unassigned
-DEBUG - 2025-08-18 13:48:31 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:48:31 --> Pagination: {"current_page":1,"total_pages":2,"total_items":"17","items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 13:48:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:48:43 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:48:43 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:48:43 --> Parameters - limit: 10, page: 2, search: , status: , priority: , transactionType: , assignedTo: unassigned
-DEBUG - 2025-08-18 13:48:43 --> Returning 7 transactions
-DEBUG - 2025-08-18 13:48:43 --> Pagination: {"current_page":2,"total_pages":2,"total_items":"17","items_per_page":10,"has_next":false,"has_prev":true}
-DEBUG - 2025-08-18 13:49:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:49:47 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:49:47 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:49:47 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: unassigned
-DEBUG - 2025-08-18 13:49:47 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:49:47 --> Pagination: {"current_page":1,"total_pages":2,"total_items":"17","items_per_page":10,"has_next":true,"has_prev":false}
-DEBUG - 2025-08-18 13:50:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:50:06 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:50:06 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:50:06 --> Parameters - limit: 10, page: 2, search: , status: , priority: , transactionType: , assignedTo: unassigned
-DEBUG - 2025-08-18 13:50:06 --> Returning 7 transactions
-DEBUG - 2025-08-18 13:50:06 --> Pagination: {"current_page":2,"total_pages":2,"total_items":"17","items_per_page":10,"has_next":false,"has_prev":true}
-DEBUG - 2025-08-18 13:50:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
-DEBUG - 2025-08-18 13:50:09 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
-DEBUG - 2025-08-18 13:50:09 --> Processing transactions for assessor ID: 2
-DEBUG - 2025-08-18 13:50:09 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: unassigned
-DEBUG - 2025-08-18 13:50:09 --> Returning 10 transactions
-DEBUG - 2025-08-18 13:50:09 --> Pagination: {"current_page":1,"total_pages":2,"total_items":"17","items_per_page":10,"has_next":true,"has_prev":false}
+ERROR - 2025-08-18 13:58:04 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-18 13:58:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:04 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:04 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:04 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-18 13:58:04 --> Returning 10 transactions
+DEBUG - 2025-08-18 13:58:04 --> Pagination: {"current_page":1,"total_pages":3,"total_items":"30","items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-18 13:58:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:08 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:08 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:08 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: unassigned
+DEBUG - 2025-08-18 13:58:08 --> Returning 10 transactions
+DEBUG - 2025-08-18 13:58:08 --> Pagination: {"current_page":1,"total_pages":2,"total_items":"17","items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-18 13:58:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:15 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:15 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:15 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: undefined
+ERROR - 2025-08-18 13:58:15 --> mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20 in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:15 --> Get transactions error: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20
+ERROR - 2025-08-18 13:58:15 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:17 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:17 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:17 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: undefined
+ERROR - 2025-08-18 13:58:17 --> mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20 in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:17 --> Get transactions error: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20
+ERROR - 2025-08-18 13:58:17 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:18 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:18 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:18 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: undefined
+ERROR - 2025-08-18 13:58:18 --> mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20 in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:18 --> Get transactions error: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20
+ERROR - 2025-08-18 13:58:18 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:21 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:21 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:21 --> Parameters - limit: 10, page: 2, search: , status: , priority: , transactionType: , assignedTo: undefined
+ERROR - 2025-08-18 13:58:21 --> mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20 in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 2, '', '', '', '', 'undefined', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:21 --> Get transactions error: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20
+ERROR - 2025-08-18 13:58:21 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 2, '', '', '', '', 'undefined', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:22 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:22 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:22 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: undefined
+ERROR - 2025-08-18 13:58:22 --> mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20 in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:22 --> Get transactions error: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?)
+                UNION ALL
+                (SELECT 
+                    ...' at line 20
+ERROR - 2025-08-18 13:58:22 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', '', 'undefined', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-18 13:58:23 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(59): App\Controllers\Assessor->getPropertyOwnersOverview('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:23 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
+ERROR - 2025-08-18 13:58:23 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(60): App\Controllers\Assessor->getDocumentsPendingReview('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:23 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:23 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(61): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:23 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:23 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(62): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:23 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-18 13:58:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:24 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:24 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:24 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-18 13:58:24 --> Returning 10 transactions
+DEBUG - 2025-08-18 13:58:24 --> Pagination: {"current_page":1,"total_pages":3,"total_items":"30","items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-18 13:58:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-18 13:58:24 --> mysqli_sql_exception: Unknown column 'u.id' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `u`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `u`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `u`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `u`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(171): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1151): App\Controllers\Assessor->getPropertyOwnersOverview('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:24 --> Error getting property owners overview: Unknown column 'u.id' in 'field list'
+ERROR - 2025-08-18 13:58:24 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `d`.*, `...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `d`.*, `...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `d`.*, `...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `d`.*, `...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(192): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1152): App\Controllers\Assessor->getDocumentsPendingReview('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:24 --> Error getting documents pending review: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:24 --> mysqli_sql_exception: Unknown column 'u.id' in 'on clause' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `a`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `a`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `a`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `a`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(216): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1153): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:24 --> Error getting upcoming deadlines: Unknown column 'u.id' in 'on clause'
+ERROR - 2025-08-18 13:58:24 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(260): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1154): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-18 13:58:24 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-18 13:58:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:26 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:26 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:26 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: guest, assignedTo: 
+ERROR - 2025-08-18 13:58:26 --> mysqli_sql_exception: Duplicate column name 'owner_name' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', 'guest', '', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:26 --> Get transactions error: Duplicate column name 'owner_name'
+ERROR - 2025-08-18 13:58:26 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', 'guest', '', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:28 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:28 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:28 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: logged_in, assignedTo: 
+DEBUG - 2025-08-18 13:58:28 --> Returning 10 transactions
+DEBUG - 2025-08-18 13:58:28 --> Pagination: {"current_page":1,"total_pages":2,"total_items":"14","items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-18 13:58:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:30 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:30 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:30 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: guest, assignedTo: 
+ERROR - 2025-08-18 13:58:30 --> mysqli_sql_exception: Duplicate column name 'owner_name' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', 'guest', '', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:30 --> Get transactions error: Duplicate column name 'owner_name'
+ERROR - 2025-08-18 13:58:30 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', 'guest', '', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:33 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:33 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:33 --> Parameters - limit: 10, page: 1, search: , status: , priority: low, transactionType: guest, assignedTo: 
+ERROR - 2025-08-18 13:58:33 --> mysqli_sql_exception: Duplicate column name 'owner_name' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', 'low', 'guest', '', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:33 --> Get transactions error: Duplicate column name 'owner_name'
+ERROR - 2025-08-18 13:58:33 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', 'low', 'guest', '', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:34 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:34 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:34 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: guest, assignedTo: 
+ERROR - 2025-08-18 13:58:34 --> mysqli_sql_exception: Duplicate column name 'owner_name' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', 'guest', '', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:34 --> Get transactions error: Duplicate column name 'owner_name'
+ERROR - 2025-08-18 13:58:34 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', '', '', 'guest', '', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 13:58:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 13:58:36 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 13:58:36 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 13:58:36 --> Parameters - limit: 10, page: 1, search: , status: pending, priority: , transactionType: guest, assignedTo: 
+ERROR - 2025-08-18 13:58:36 --> mysqli_sql_exception: Column 'status' in where clause is ambiguous in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', 'pending', '', 'guest', '', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 13:58:36 --> Get transactions error: Column 'status' in where clause is ambiguous
+ERROR - 2025-08-18 13:58:36 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', 'pending', '', 'guest', '', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
+DEBUG - 2025-08-18 14:08:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-18 14:08:51 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-18 14:08:51 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-18 14:08:51 --> Parameters - limit: 10, page: 1, search: , status: pending, priority: , transactionType: guest, assignedTo: 
+ERROR - 2025-08-18 14:08:52 --> mysqli_sql_exception: Column 'status' in where clause is ambiguous in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', 'pending', '', 'guest', '', '2')
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+ERROR - 2025-08-18 14:08:52 --> Get transactions error: Column 'status' in where clause is ambiguous
+ERROR - 2025-08-18 14:08:52 --> Stack trace: #0 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(587): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array)
+#1 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(396): App\Controllers\Assessor->getCombinedTransactions(10, 1, '', 'pending', '', 'guest', '', '2')
+#2 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getTransactions()
+#3 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#4 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#5 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#6 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#7 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#8 {main}
