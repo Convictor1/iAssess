@@ -153,17 +153,17 @@ class Assessor extends BaseController
         try {
             // Get property owners with assigned transactions/appointments
             $ownersQuery = $this->db->table('users u')
-                ->select('u.id, u.firstname, u.lastname, u.email, u.phone, 
+                ->select('u.user_id as id, u.firstname, u.lastname, u.email, u.phone, 
                          COUNT(DISTINCT t.id) as total_transactions,
                          COUNT(DISTINCT a.id) as total_appointments,
                          COUNT(DISTINCT p.id) as total_properties,
                          MAX(t.created_at) as last_transaction_date,
                          MAX(a.created_at) as last_appointment_date')
-                ->join('transactions t', 't.user_id = u.id AND t.assigned_to = ' . $assessorId, 'left')
-                ->join('appointments a', 'a.user_id = u.id AND a.assigned_to = ' . $assessorId, 'left')
-                ->join('properties p', 'p.user_id = u.id', 'left')
+                ->join('transactions t', 't.user_id = u.user_id AND t.assigned_to = ' . $assessorId, 'left')
+                ->join('appointments a', 'a.user_id = u.user_id AND a.assigned_to = ' . $assessorId, 'left')
+                ->join('properties p', 'p.user_id = u.user_id', 'left')
                 ->where('u.role', 'owner')
-                ->groupBy('u.id')
+                ->groupBy('u.user_id')
                 ->having('total_transactions > 0 OR total_appointments > 0')
                 ->orderBy('last_transaction_date', 'DESC')
                 ->limit(10);
@@ -324,26 +324,65 @@ class Assessor extends BaseController
         $assessorId = $this->session->get('user_id');
 
         try {
-            $owners = $this->db->table('users u')
-                ->select('u.id, u.firstname, u.lastname, u.email, u.phone, u.created_at,
+            // Filters & pagination
+            $limit = (int) ($this->request->getGet('limit') ?? 12);
+            $page = (int) ($this->request->getGet('page') ?? 1);
+            $search = trim($this->request->getGet('search') ?? '');
+            $status = trim($this->request->getGet('status') ?? '');
+            $barangay = trim($this->request->getGet('barangay') ?? '');
+            $viewAll = filter_var($this->request->getGet('all') ?? 'false', FILTER_VALIDATE_BOOLEAN);
+
+            $baseQuery = $this->db->table('users u')
+                ->select('u.user_id as id, u.firstname, u.lastname, u.email, u.phone, u.status, u.created_at,
                          COUNT(DISTINCT t.id) as total_transactions,
+                         SUM(CASE WHEN t.status IN ("pending","in_progress") THEN 1 ELSE 0 END) as active_transactions,
                          COUNT(DISTINCT a.id) as total_appointments,
+                         SUM(CASE WHEN a.status = "pending" THEN 1 ELSE 0 END) as pending_appointments,
                          COUNT(DISTINCT p.id) as total_properties,
-                         SUM(CASE WHEN t.status = "pending" THEN 1 ELSE 0 END) as pending_transactions,
-                         SUM(CASE WHEN t.status = "in_progress" THEN 1 ELSE 0 END) as active_transactions,
-                         SUM(CASE WHEN a.status = "pending" THEN 1 ELSE 0 END) as pending_appointments')
-                ->join('transactions t', 't.user_id = u.id AND t.assigned_to = ' . $assessorId, 'left')
-                ->join('appointments a', 'a.user_id = u.id AND a.assigned_to = ' . $assessorId, 'left')
-                ->join('properties p', 'p.user_id = u.id', 'left')
-                ->where('u.role', 'owner')
-                ->groupBy('u.id')
-                ->having('total_transactions > 0 OR total_appointments > 0')
+                         MAX(t.created_at) as last_transaction_date,
+                         MAX(a.created_at) as last_appointment_date')
+                ->join('transactions t', 't.user_id = u.user_id' . ($viewAll ? '' : ' AND t.assigned_to = ' . $assessorId), 'left')
+                ->join('appointments a', 'a.user_id = u.user_id' . ($viewAll ? '' : ' AND a.assigned_to = ' . $assessorId), 'left')
+                ->join('properties p', 'p.user_id = u.user_id', 'left')
+                ->where('u.role', 'owner');
+
+            if ($search !== '') {
+                $baseQuery->groupStart()
+                    ->like('u.firstname', $search)
+                    ->orLike('u.lastname', $search)
+                    ->orLike('u.email', $search)
+                    ->groupEnd();
+            }
+            if ($status !== '') {
+                $baseQuery->where('u.status', $status);
+            }
+            if ($barangay !== '') {
+                $baseQuery->where('p.barangay', $barangay);
+            }
+
+            $baseQuery->groupBy('u.user_id');
+
+            // Clone for total count
+            $countQuery = clone $baseQuery;
+            $total = $countQuery->select('COUNT(DISTINCT u.user_id) as total_count')->get()->getRow('total_count');
+
+            // Page data
+            $owners = $baseQuery
                 ->orderBy('u.lastname', 'ASC')
+                ->limit($limit, ($page - 1) * $limit)
                 ->get()->getResultArray();
 
             return $this->response->setJSON([
                 'success' => true,
-                'data' => $owners
+                'data' => $owners,
+                'pagination' => [
+                    'current_page' => $page,
+                    'total_pages' => max(1, (int) ceil(($total ?? 0) / max(1, $limit))),
+                    'total_items' => (int) ($total ?? 0),
+                    'items_per_page' => $limit,
+                    'has_next' => ($page * $limit) < (int) ($total ?? 0),
+                    'has_prev' => $page > 1
+                ]
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Error getting assigned property owners: ' . $e->getMessage());
@@ -351,6 +390,107 @@ class Assessor extends BaseController
                 'success' => false,
                 'message' => 'Failed to get property owners'
             ]);
+        }
+    }
+
+    /**
+     * Create a new property owner (user with role 'owner')
+     */
+    public function createPropertyOwner()
+    {
+        if (!$this->request->isAJAX() || !$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
+
+        $input = [
+            'firstname' => trim($this->request->getPost('firstname') ?? ''),
+            'lastname' => trim($this->request->getPost('lastname') ?? ''),
+            'email' => trim($this->request->getPost('email') ?? ''),
+            'phone' => trim($this->request->getPost('phone') ?? ''),
+            'status' => $this->request->getPost('status') ?: 'active',
+        ];
+
+        if ($input['firstname'] === '' || $input['lastname'] === '' || $input['email'] === '') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Firstname, lastname, and email are required.']);
+        }
+
+        $tempPassword = bin2hex(random_bytes(4)) . '!Aa1';
+        $data = array_merge($input, [
+            'username' => '',
+            'password' => $tempPassword,
+            'role' => 'owner',
+        ]);
+
+        try {
+            $id = $this->userModel->insert($data);
+            if (!$id) {
+                return $this->response->setJSON(['success' => false, 'message' => implode('; ', $this->userModel->errors() ?? [])]);
+            }
+            return $this->response->setJSON(['success' => true, 'id' => $id, 'temp_password' => $tempPassword]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Create owner error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Failed to create owner']);
+        }
+    }
+
+    /**
+     * Update an existing property owner
+     */
+    public function updatePropertyOwner($ownerId)
+    {
+        if (!$this->request->isAJAX() || !$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
+
+        $ownerId = (int) $ownerId;
+        if ($ownerId <= 0) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid owner ID']);
+        }
+
+        $data = [];
+        foreach (['firstname', 'lastname', 'email', 'phone', 'status'] as $field) {
+            if (null !== $this->request->getPost($field)) {
+                $data[$field] = trim((string) $this->request->getPost($field));
+            }
+        }
+
+        if (empty($data)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'No changes provided']);
+        }
+
+        try {
+            $ok = $this->userModel->update($ownerId, $data);
+            if (!$ok) {
+                return $this->response->setJSON(['success' => false, 'message' => implode('; ', $this->userModel->errors() ?? [])]);
+            }
+            return $this->response->setJSON(['success' => true]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Update owner error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Failed to update owner']);
+        }
+    }
+
+    /**
+     * Delete (archive) a property owner
+     */
+    public function deletePropertyOwner($ownerId)
+    {
+        if (!$this->request->isAJAX() || !$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
+
+        $ownerId = (int) $ownerId;
+        if ($ownerId <= 0) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid owner ID']);
+        }
+
+        // Soft delete to avoid cascading deletions
+        try {
+            $ok = $this->userModel->update($ownerId, ['status' => 'inactive']);
+            return $this->response->setJSON(['success' => (bool) $ok]);
+        } catch (\Throwable $e) {
+            log_message('error', 'Delete owner error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Failed to delete owner']);
         }
     }
 
@@ -433,13 +573,31 @@ class Assessor extends BaseController
         } catch (\Exception $e) {
             log_message('error', 'Get transactions error: ' . $e->getMessage());
             log_message('error', 'Stack trace: ' . $e->getTraceAsString());
+            log_message('error', 'Parameters: ' . json_encode([
+                'limit' => $limit ?? 'not set',
+                'page' => $page ?? 'not set',
+                'search' => $search ?? 'not set',
+                'status' => $status ?? 'not set',
+                'priority' => $priority ?? 'not set',
+                'transactionType' => $transactionType ?? 'not set',
+                'assignedTo' => $assignedTo ?? 'not set',
+                'assessorId' => $assessorId ?? 'not set'
+            ]));
+
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Database error: ' . $e->getMessage(),
                 'debug' => [
                     'assessor_id' => $assessorId ?? 'not set',
                     'file' => $e->getFile(),
-                    'line' => $e->getLine()
+                    'line' => $e->getLine(),
+                    'parameters' => [
+                        'transactionType' => $transactionType ?? 'not set',
+                        'search' => $search ?? 'not set',
+                        'status' => $status ?? 'not set',
+                        'priority' => $priority ?? 'not set',
+                        'assignedTo' => $assignedTo ?? 'not set'
+                    ]
                 ]
             ])->setStatusCode(500);
         }
@@ -451,150 +609,230 @@ class Assessor extends BaseController
     private function getCombinedTransactions($limit, $page, $search, $status, $priority, $transactionType, $assignedTo, $assessorId)
     {
         $offset = ($page - 1) * $limit;
-        $whereConditions = [];
-        $params = [];
+        $results = [];
+        $total = 0;
 
-        // Build WHERE conditions based on filters
-        if (!empty($search)) {
-            $whereConditions[] = "(owner_name LIKE ? OR transaction_code LIKE ? OR transaction_type LIKE ?)";
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
-        }
-
-        if (!empty($status)) {
-            $whereConditions[] = "status = ?";
-            $params[] = $status;
-        }
-
-        if (!empty($priority)) {
-            $whereConditions[] = "priority = ?";
-            $params[] = $priority;
-        }
-
-        // Handle assigned_to filter
-        if (!empty($assignedTo)) {
-            if ($assignedTo === 'mine') {
-                $whereConditions[] = "assigned_to = ?";
-                $params[] = $assessorId;
-            } elseif ($assignedTo === 'unassigned') {
-                $whereConditions[] = "(assigned_to IS NULL OR assigned_to = 0)";
-            } else {
-                $whereConditions[] = "assigned_to = ?";
-                $params[] = $assignedTo;
-            }
-        }
-
-        $whereClause = !empty($whereConditions) ? 'WHERE ' . implode(' AND ', $whereConditions) : '';
-
-        // Build union query for guest applications and user transactions
+        // Use CodeIgniter Query Builder instead of raw SQL for better compatibility
         if ($transactionType === 'guest') {
             // Only guest applications
-            $query = "
-                SELECT 
-                    a.id,
-                    a.transaction_code,
-                    a.transaction_type,
-                    a.sub_transaction,
-                    a.owner_name,
-                    a.requestor_name as owner_name,
-                    a.email_address as owner_email,
-                    a.contact_number as owner_phone,
-                    a.status,
-                    a.priority,
-                    a.assigned_to,
-                    a.created_at,
-                    a.processed_at,
-                    a.updated_at,
-                    'guest' as source,
-                    CONCAT(u_assessor.firstname, ' ', u_assessor.lastname) as assigned_to_name
-                FROM applications a
-                LEFT JOIN users u_assessor ON a.assigned_to = u_assessor.user_id
-                {$whereClause}
-            ";
+            $query = $this->db->table('applications a')
+                ->select("a.id, a.transaction_code, a.transaction_type, a.sub_transaction, 
+                         a.requestor_name as owner_name, a.email_address as owner_email, 
+                         a.contact_number as owner_phone, a.status, a.priority, a.assigned_to,
+                         a.created_at, a.processed_at, a.updated_at, 'guest' as source,
+                         a.owner_name as property_owner_name, a.tax_declaration_nos, a.title_number,
+                         a.unit_no, a.lot_no, a.block_no, a.street, a.location, a.barangay,
+                         a.cert_types, a.cert_copies, a.traceback_year, a.names_to_search,
+                         a.requestor_address, a.purpose, a.requirements, a.remarks,
+                         a.estimated_completion, a.actual_completion,
+                         COALESCE(CONCAT(u_assessor.firstname, ' ', u_assessor.lastname), NULL) as assigned_to_name", false)
+                ->join('users u_assessor', 'a.assigned_to = u_assessor.user_id', 'left');
+
+            // Apply filters using Query Builder
+            if (!empty($search)) {
+                $query->groupStart()
+                    ->like('a.requestor_name', $search)
+                    ->orLike('a.transaction_code', $search)
+                    ->orLike('a.transaction_type', $search)
+                    ->groupEnd();
+            }
+
+            if (!empty($status)) {
+                $query->where('a.status', $status);
+            }
+
+            if (!empty($priority)) {
+                $query->where('a.priority', $priority);
+            }
+
+            if (!empty($assignedTo)) {
+                if ($assignedTo === 'mine') {
+                    $query->where('a.assigned_to', $assessorId);
+                } elseif ($assignedTo === 'unassigned') {
+                    $query->groupStart()
+                        ->where('a.assigned_to IS NULL')
+                        ->orWhere('a.assigned_to', 0)
+                        ->groupEnd();
+                } else {
+                    $query->where('a.assigned_to', $assignedTo);
+                }
+            }
+
+            // Get total count
+            $total = $query->countAllResults(false);
+
+            // Get paginated results
+            $results = $query->orderBy('a.created_at', 'DESC')
+                ->limit($limit, $offset)
+                ->get()
+                ->getResultArray();
+
         } elseif ($transactionType === 'logged_in') {
             // Only logged-in user transactions
-            $query = "
-                SELECT 
-                    t.id,
-                    t.transaction_code,
-                    t.transaction_type,
-                    t.sub_transaction,
-                    CONCAT(u.firstname, ' ', u.lastname) as owner_name,
-                    u.email as owner_email,
-                    u.phone as owner_phone,
-                    t.status,
-                    t.priority,
-                    t.assigned_to,
-                    t.created_at,
-                    t.processed_at,
-                    t.updated_at,
-                    'logged_in' as source,
-                    CONCAT(u_assessor.firstname, ' ', u_assessor.lastname) as assigned_to_name
-                FROM transactions t
-                LEFT JOIN users u ON t.user_id = u.user_id
-                LEFT JOIN users u_assessor ON t.assigned_to = u_assessor.user_id
-                {$whereClause}
-            ";
+            $query = $this->db->table('transactions t')
+                ->select("t.id, t.transaction_code, t.transaction_type, t.sub_transaction,
+                         COALESCE(CONCAT(u.firstname, ' ', u.lastname), t.owner_name, 'Unknown User') as owner_name,
+                         COALESCE(u.email, t.email_address) as owner_email, 
+                         COALESCE(u.phone, t.contact_number) as owner_phone, 
+                         t.status, t.priority, t.assigned_to, t.created_at, t.processed_at, t.updated_at, 'logged_in' as source,
+                         t.owner_name as property_owner_name, t.tax_declaration_nos, t.title_number,
+                         t.unit_no, t.lot_no, t.block_no, t.street, t.location, t.barangay,
+                         t.cert_types, t.cert_copies, t.traceback_year, t.names_to_search,
+                         t.requestor_name, t.requestor_address, t.purpose, t.requirements,
+                         COALESCE(CONCAT(u_assessor.firstname, ' ', u_assessor.lastname), NULL) as assigned_to_name", false)
+                ->join('users u', 't.user_id = u.user_id', 'left')
+                ->join('users u_assessor', 't.assigned_to = u_assessor.user_id', 'left');
+
+            // Apply filters
+            if (!empty($search)) {
+                $query->groupStart()
+                    ->like("CONCAT(u.firstname, ' ', u.lastname)", $search)
+                    ->orLike('t.transaction_code', $search)
+                    ->orLike('t.transaction_type', $search)
+                    ->groupEnd();
+            }
+
+            if (!empty($status)) {
+                $query->where('t.status', $status);
+            }
+
+            if (!empty($priority)) {
+                $query->where('t.priority', $priority);
+            }
+
+            if (!empty($assignedTo)) {
+                if ($assignedTo === 'mine') {
+                    $query->where('t.assigned_to', $assessorId);
+                } elseif ($assignedTo === 'unassigned') {
+                    $query->groupStart()
+                        ->where('t.assigned_to IS NULL')
+                        ->orWhere('t.assigned_to', 0)
+                        ->groupEnd();
+                } else {
+                    $query->where('t.assigned_to', $assignedTo);
+                }
+            }
+
+            // Get total count
+            $total = $query->countAllResults(false);
+
+            // Get paginated results
+            $results = $query->orderBy('t.created_at', 'DESC')
+                ->limit($limit, $offset)
+                ->get()
+                ->getResultArray();
+
         } else {
-            // Both types (default)
-            $query = "
-                (SELECT 
-                    a.id,
-                    a.transaction_code,
-                    a.transaction_type,
-                    a.sub_transaction,
-                    a.requestor_name as owner_name,
-                    a.email_address as owner_email,
-                    a.contact_number as owner_phone,
-                    a.status,
-                    a.priority,
-                    a.assigned_to,
-                    a.created_at,
-                    a.processed_at,
-                    a.updated_at,
-                    'guest' as source,
-                    CONCAT(u_assessor.firstname, ' ', u_assessor.lastname) as assigned_to_name
-                FROM applications a
-                LEFT JOIN users u_assessor ON a.assigned_to = u_assessor.user_id
-                {$whereClause})
-                UNION ALL
-                (SELECT 
-                    t.id,
-                    t.transaction_code,
-                    t.transaction_type,
-                    t.sub_transaction,
-                    CONCAT(u.firstname, ' ', u.lastname) as owner_name,
-                    u.email as owner_email,
-                    u.phone as owner_phone,
-                    t.status,
-                    t.priority,
-                    t.assigned_to,
-                    t.created_at,
-                    t.processed_at,
-                    t.updated_at,
-                    'logged_in' as source,
-                    CONCAT(u_assessor.firstname, ' ', u_assessor.lastname) as assigned_to_name
-                FROM transactions t
-                LEFT JOIN users u ON t.user_id = u.user_id
-                LEFT JOIN users u_assessor ON t.assigned_to = u_assessor.user_id
-                {$whereClause})
-            ";
+            // Both types - get them separately and merge
+            // Get guest applications
+            $guestQuery = $this->db->table('applications a')
+                ->select("a.id, a.transaction_code, a.transaction_type, a.sub_transaction, 
+                         a.requestor_name as owner_name, a.email_address as owner_email, 
+                         a.contact_number as owner_phone, a.status, a.priority, a.assigned_to,
+                         a.created_at, a.processed_at, a.updated_at, 'guest' as source,
+                         a.owner_name as property_owner_name, a.tax_declaration_nos, a.title_number,
+                         a.unit_no, a.lot_no, a.block_no, a.street, a.location, a.barangay,
+                         a.cert_types, a.cert_copies, a.traceback_year, a.names_to_search,
+                         a.requestor_address, a.purpose, a.requirements, a.remarks,
+                         a.estimated_completion, a.actual_completion,
+                         COALESCE(CONCAT(u_assessor.firstname, ' ', u_assessor.lastname), NULL) as assigned_to_name", false)
+                ->join('users u_assessor', 'a.assigned_to = u_assessor.user_id', 'left');
+
+            // Get user transactions
+            $userQuery = $this->db->table('transactions t')
+                ->select("t.id, t.transaction_code, t.transaction_type, t.sub_transaction,
+                         COALESCE(CONCAT(u.firstname, ' ', u.lastname), t.owner_name, 'Unknown User') as owner_name,
+                         COALESCE(u.email, t.email_address) as owner_email, 
+                         COALESCE(u.phone, t.contact_number) as owner_phone, 
+                         t.status, t.priority, t.assigned_to, t.created_at, t.processed_at, t.updated_at, 'logged_in' as source,
+                         t.owner_name as property_owner_name, t.tax_declaration_nos, t.title_number,
+                         t.unit_no, t.lot_no, t.block_no, t.street, t.location, t.barangay,
+                         t.cert_types, t.cert_copies, t.traceback_year, t.names_to_search,
+                         t.requestor_name, t.requestor_address, t.purpose, t.requirements,
+                         COALESCE(CONCAT(u_assessor.firstname, ' ', u_assessor.lastname), NULL) as assigned_to_name", false)
+                ->join('users u', 't.user_id = u.user_id', 'left')
+                ->join('users u_assessor', 't.assigned_to = u_assessor.user_id', 'left');
+
+            // Apply filters to both queries
+            $this->applyFiltersToQuery($guestQuery, $search, $status, $priority, $assignedTo, $assessorId, 'a');
+            $this->applyFiltersToQuery($userQuery, $search, $status, $priority, $assignedTo, $assessorId, 't');
+
+            // Get all results and merge
+            $guestResults = $guestQuery->get()->getResultArray();
+            $userResults = $userQuery->get()->getResultArray();
+            $allResults = array_merge($guestResults, $userResults);
+
+            // Sort by created_at
+            usort($allResults, function ($a, $b) {
+                return strtotime($b['created_at']) - strtotime($a['created_at']);
+            });
+
+            // Apply pagination to merged results
+            $total = count($allResults);
+            $results = array_slice($allResults, $offset, $limit);
+
+            return [
+                'data' => $this->formatTransactionResults($results),
+                'total' => $total
+            ];
         }
 
-        // Get total count
-        $countQuery = "SELECT COUNT(*) as total FROM ({$query}) as combined";
-        $totalResult = $this->db->query($countQuery, $params)->getRowArray();
-        $total = $totalResult['total'] ?? 0;
+        return [
+            'data' => $this->formatTransactionResults($results),
+            'total' => $total
+        ];
+    }
 
-        // Get paginated results
-        $finalQuery = $query . " ORDER BY created_at DESC LIMIT ? OFFSET ?";
-        $params[] = $limit;
-        $params[] = $offset;
+    /**
+     * Apply filters to a query builder instance
+     */
+    private function applyFiltersToQuery($query, $search, $status, $priority, $assignedTo, $assessorId, $tableAlias)
+    {
+        // Apply search filter
+        if (!empty($search)) {
+            $query->groupStart();
+            if ($tableAlias === 'a') {
+                $query->like('a.requestor_name', $search)
+                    ->orLike('a.transaction_code', $search)
+                    ->orLike('a.transaction_type', $search);
+            } else {
+                $query->like("CONCAT(u.firstname, ' ', u.lastname)", $search)
+                    ->orLike('t.transaction_code', $search)
+                    ->orLike('t.transaction_type', $search);
+            }
+            $query->groupEnd();
+        }
 
-        $results = $this->db->query($finalQuery, $params)->getResultArray();
+        // Apply status filter
+        if (!empty($status)) {
+            $query->where($tableAlias . '.status', $status);
+        }
 
-        // Format the results
+        // Apply priority filter
+        if (!empty($priority)) {
+            $query->where($tableAlias . '.priority', $priority);
+        }
+
+        // Apply assigned_to filter
+        if (!empty($assignedTo)) {
+            if ($assignedTo === 'mine') {
+                $query->where($tableAlias . '.assigned_to', $assessorId);
+            } elseif ($assignedTo === 'unassigned') {
+                $query->groupStart()
+                    ->where($tableAlias . '.assigned_to IS NULL')
+                    ->orWhere($tableAlias . '.assigned_to', 0)
+                    ->groupEnd();
+            } else {
+                $query->where($tableAlias . '.assigned_to', $assignedTo);
+            }
+        }
+    }
+
+    /**
+     * Format transaction results to a consistent structure
+     */
+    private function formatTransactionResults($results)
+    {
         $formattedData = [];
         foreach ($results as $row) {
             $formattedData[] = [
@@ -611,17 +849,62 @@ class Assessor extends BaseController
                 'priority' => $row['priority'] ?? 'normal',
                 'assigned_to' => $row['assigned_to'] ?? null,
                 'assigned_to_name' => $row['assigned_to_name'] ?? null,
-                'source' => $row['source'],
+                'source' => $row['source'] ?? 'unknown',
                 'created_at' => $row['created_at'] ?? date('Y-m-d H:i:s'),
                 'processed_at' => $row['processed_at'] ?? null,
                 'updated_at' => $row['updated_at'] ?? date('Y-m-d H:i:s')
             ];
         }
+        return $formattedData;
+    }
 
-        return [
-            'data' => $formattedData,
-            'total' => $total
-        ];
+    /**
+     * Debug endpoint for testing queries
+     */
+    public function debugTransactions()
+    {
+        try {
+            // Test the guest applications query directly
+            $testQuery = "
+                SELECT 
+                    a.id,
+                    a.transaction_code,
+                    a.transaction_type,
+                    a.sub_transaction,
+                    a.requestor_name as owner_name,
+                    a.email_address as owner_email,
+                    a.contact_number as owner_phone,
+                    a.status,
+                    a.priority,
+                    a.assigned_to,
+                    a.created_at,
+                    a.processed_at,
+                    a.updated_at,
+                    'guest' as source,
+                    COALESCE(CONCAT(u_assessor.firstname, ' ', u_assessor.lastname), NULL) as assigned_to_name
+                FROM applications a
+                LEFT JOIN users u_assessor ON a.assigned_to = u_assessor.user_id
+                LIMIT 5
+            ";
+
+            $results = $this->db->query($testQuery)->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Debug query executed successfully',
+                'query' => $testQuery,
+                'results' => $results,
+                'count' => count($results)
+            ]);
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Debug query failed: ' . $e->getMessage(),
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
+            ]);
+        }
     }
 
     /**
@@ -763,41 +1046,6 @@ class Assessor extends BaseController
             'message' => 'Endpoint is working',
             'timestamp' => date('Y-m-d H:i:s')
         ]);
-    }
-
-    /**
-     * Debug transactions endpoint
-     */
-    public function debugTransactions()
-    {
-        try {
-            // Check if session is working
-            $sessionData = [
-                'logged_in' => $this->session->get('logged_in'),
-                'role' => $this->session->get('role'),
-                'user_id' => $this->session->get('user_id')
-            ];
-
-            // Check if database is working
-            $dbTest = $this->db->table('transactions')->countAllResults();
-
-            // Check if tables exist
-            $tables = $this->db->listTables();
-
-            return $this->response->setJSON([
-                'success' => true,
-                'session' => $sessionData,
-                'db_transaction_count' => $dbTest,
-                'available_tables' => $tables
-            ]);
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'error' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
-        }
     }
 
     /**
@@ -958,12 +1206,96 @@ class Assessor extends BaseController
         }
     }
 
-    // Appointments
+    // Appointments (paginated + filters)
     public function getAppointments()
     {
-        $assessorId = $this->session->get('user_id');
-        $appointments = $this->appointmentModel->getAssignedAppointments($assessorId);
-        return $this->response->setJSON(['success' => true, 'data' => $appointments]);
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        $assessorId = (int) $this->session->get('user_id');
+        $limit = (int) ($this->request->getGet('limit') ?? 10);
+        $page = (int) ($this->request->getGet('page') ?? 1);
+        $search = trim($this->request->getGet('search') ?? '');
+        $status = trim($this->request->getGet('status') ?? '');
+        $type = trim($this->request->getGet('type') ?? '');
+        $priority = trim($this->request->getGet('priority') ?? '');
+        $dateFrom = trim($this->request->getGet('date_from') ?? '');
+        $dateTo = trim($this->request->getGet('date_to') ?? '');
+
+        try {
+            $base = $this->db->table('appointments a')
+                ->select('a.*, u.firstname, u.lastname, u.email, u.phone, p.full_address')
+                ->join('users u', 'u.user_id = a.user_id', 'left')
+                ->join('properties p', 'p.id = a.property_id', 'left')
+                ->where('a.assigned_to', $assessorId);
+
+            if ($search !== '') {
+                $base->groupStart()
+                    ->like('a.title', $search)
+                    ->orLike("CONCAT(u.firstname, ' ', u.lastname)", $search)
+                    ->orLike('p.full_address', $search)
+                    ->groupEnd();
+            }
+            if ($status !== '') {
+                $base->where('a.status', $status);
+            }
+            if ($type !== '') {
+                $base->where('a.appointment_type', $type);
+            }
+            if ($priority !== '') {
+                $base->where('a.priority', $priority);
+            }
+            if ($dateFrom !== '') {
+                $base->where('a.appointment_date >=', $dateFrom);
+            }
+            if ($dateTo !== '') {
+                $base->where('a.appointment_date <=', $dateTo);
+            }
+
+            // Count total
+            $countQuery = clone $base;
+            $total = (int) ($countQuery->select('COUNT(*) as total_count')->get()->getRow('total_count') ?? 0);
+
+            // Page
+            $rows = $base->orderBy('a.appointment_date', 'ASC')
+                ->orderBy('a.appointment_time', 'ASC')
+                ->limit($limit, ($page - 1) * $limit)
+                ->get()->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'appointments' => array_map(function ($row) {
+                    return [
+                        'id' => $row['id'],
+                        'title' => $row['title'],
+                        'appointment_type' => $row['appointment_type'],
+                        'appointment_date' => $row['appointment_date'],
+                        'appointment_time' => $row['appointment_time'],
+                        'duration_minutes' => $row['duration_minutes'],
+                        'status' => $row['status'],
+                        'priority' => $row['priority'],
+                        'location' => $row['location'] ?? '',
+                        'owner_name' => trim(($row['firstname'] ?? '') . ' ' . ($row['lastname'] ?? '')),
+                        'owner_email' => $row['email'] ?? '',
+                        'owner_phone' => $row['phone'] ?? '',
+                        'full_address' => $row['full_address'] ?? '',
+                        'notes' => $row['notes'] ?? ''
+                    ];
+                }, $rows),
+                'pagination' => [
+                    'current_page' => $page,
+                    'total_pages' => max(1, (int) ceil($total / max(1, $limit))),
+                    'total_items' => $total,
+                    'items_per_page' => $limit,
+                    'has_next' => ($page * $limit) < $total,
+                    'has_prev' => $page > 1
+                ]
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'getAppointments error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Failed to load appointments'])->setStatusCode(500);
+        }
     }
 
     public function updateAppointmentStatus()

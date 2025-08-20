@@ -114,6 +114,9 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
 
     // Property Owners Management
     $routes->get('property-owners', 'Assessor::getAssignedPropertyOwners');
+    $routes->post('property-owner/create', 'Assessor::createPropertyOwner');
+    $routes->post('property-owner/update/(:num)', 'Assessor::updatePropertyOwner/$1');
+    $routes->post('property-owner/delete/(:num)', 'Assessor::deletePropertyOwner/$1');
     $routes->get('property-owner/(:num)', 'Assessor::getPropertyOwnerDetails/$1');
 
     // Transactions
