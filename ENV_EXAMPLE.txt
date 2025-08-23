@@ -1,0 +1,18 @@
+# Copy this content to a file named ".env" in your project root directory
+
+# Mapbox API Configuration
+MAPBOX_ACCESS_TOKEN=pk.your_actual_mapbox_token_here
+MAPBOX_STYLE_URL=mapbox://styles/mapbox/streets-v11
+
+# Application Environment
+CI_ENVIRONMENT=development
+
+# Base URL (adjust as needed)
+app.baseURL=http://localhost/iassess/
+
+# Database Configuration (if needed)
+# database.default.hostname=localhost
+# database.default.database=iassess
+# database.default.username=root
+# database.default.password=
+# database.default.DBDriver=MySQLi

@@ -218,7 +218,8 @@ class Admin extends BaseController
             $assessments = $this->assessmentModel
                 ->select('assessments.*, properties.tax_declaration_no, users.firstname, users.lastname')
                 ->join('properties', 'properties.id = assessments.property_id', 'left')
-                ->join('users', 'users.user_id = assessments.assessor_id', 'left')
+                ->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+                ->join('users', 'users.user_id = transactions.assigned_to', 'left')
                 ->where('assessments.status', 'pending_approval')
                 ->orderBy('assessments.created_at', 'ASC')
                 ->findAll();

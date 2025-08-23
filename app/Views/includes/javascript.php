@@ -16,11 +16,11 @@
     // Load Transactions List
     function loadTransactions() {
         fetch('<?= base_url('owner/transactions') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success && data.data) {
@@ -102,7 +102,7 @@
 
 
     // Close notification dropdown when clicking outside
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', function (event) {
         const dropdown = document.querySelector('.notification-dropdown');
         if (dropdown && !dropdown.contains(event.target)) {
             const notificationMenu = document.getElementById('notificationDropdownMenu');
@@ -138,7 +138,7 @@
     }
 
     // Initialize header clock on page load and update every second
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         updateHeaderClock();
         setInterval(updateHeaderClock, 1000);
     });
@@ -219,7 +219,7 @@
     }
 
     // Close dropdown when clicking outside
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', function (event) {
         const dropdown = document.querySelector('.profile-dropdown');
         if (dropdown && !dropdown.contains(event.target)) {
             dropdown.classList.remove('active');
@@ -302,7 +302,7 @@
     }
 
     // Simple modal close behavior - prevent closing when clicking outside
-    window.onclick = function(event) {
+    window.onclick = function (event) {
         if (event.target.classList.contains('modal')) {
             if (allowModalCloseOnOutsideClick) {
                 // Allow closing when clicking outside
@@ -334,11 +334,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/user-data') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -367,12 +367,12 @@
         showLoading();
 
         fetch('<?= base_url('owner/user-data') ?>', {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -687,12 +687,12 @@
     }
 
     // Initialize transaction filtering on page load
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Set up transaction search with debouncing
         const transactionSearch = document.getElementById('transactionSearch');
         if (transactionSearch) {
             let searchTimeout;
-            transactionSearch.addEventListener('input', function() {
+            transactionSearch.addEventListener('input', function () {
                 clearTimeout(searchTimeout);
                 searchTimeout = setTimeout(() => {
                     filterTransactions();
@@ -882,17 +882,17 @@
     }
 
     // Initialize enhanced features on page load
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Add click handlers to notification items
         document.querySelectorAll('.notification-item').forEach((item, index) => {
-            item.addEventListener('click', function() {
+            item.addEventListener('click', function () {
                 const id = this.getAttribute('data-id') || index + 1;
                 handleNotificationClick(id);
             });
         });
 
         // Close dropdowns when clicking outside
-        document.addEventListener('click', function(event) {
+        document.addEventListener('click', function (event) {
             const profileDropdown = document.querySelector('.profile-dropdown');
             const notificationPanel = document.getElementById('notificationPanel');
 
@@ -903,7 +903,7 @@
         });
 
         // Handle escape key to close panels
-        document.addEventListener('keydown', function(event) {
+        document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 closeProfileDropdown();
                 closeNotificationPanel();
@@ -958,12 +958,12 @@
         showLoading();
 
         fetch('<?= base_url('owner/documents/upload') ?>', {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: formData
-            })
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -993,12 +993,12 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/view/') ?>${documentId}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/json'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -1106,11 +1106,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/view/') ?>${documentId}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -1160,12 +1160,12 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/update/') ?>${documentId}`, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: formData
-            })
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -1194,11 +1194,11 @@
             showLoading();
 
             fetch(`<?= base_url('owner/documents/delete/') ?>${documentId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                })
+                method: 'DELETE',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -1226,11 +1226,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/download/') ?>${documentId}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => {
                 if (response.ok) return response.blob();
                 throw new Error('Download failed');
@@ -1351,14 +1351,14 @@
             `;
 
         fetch(`<?= base_url('owner/appointment/time-slots') ?>?date=${simpleSelectedDate}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'same-origin'
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        })
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`
@@ -1444,10 +1444,10 @@
                     <div class="alert alert-info">
                         <i class="fas fa-info-circle"></i>
                         <strong>Note:</strong> Appointments must be scheduled at least 4 hours in advance.
-                        ${selectedDate.toDateString() === now.toDateString() ? 
-                            'For today, only times after ' + new Date(now.getTime() + (4 * 60 * 60 * 1000)).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', hour12: true}) + ' are available.' :
-                            'Please select a different date or check available times.'
-                        }
+                        ${selectedDate.toDateString() === now.toDateString() ?
+                    'For today, only times after ' + new Date(now.getTime() + (4 * 60 * 60 * 1000)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) + ' are available.' :
+                    'Please select a different date or check available times.'
+                }
                     </div>
                 </div>
             `;
@@ -1518,40 +1518,40 @@
 
         // Add department-specific options based on actual City Assessor Office structure
         const assessorOptions = [{
-                value: 'dept_land',
-                text: 'Assessment & Appraisal Division - Land',
-                dept: 'Land Assessment & Property Transfer'
-            },
-            {
-                value: 'dept_building',
-                text: 'Assessment & Appraisal Division - Building',
-                dept: 'Building Assessment & Cancellation'
-            },
-            {
-                value: 'dept_machinery',
-                text: 'Assessment & Appraisal Division - Machinery',
-                dept: 'Machinery & Industrial Assessment'
-            },
-            {
-                value: 'property_transfer',
-                text: 'Property Transfer Services',
-                dept: 'Transfer of Ownership'
-            },
-            {
-                value: 'tax_declaration',
-                text: 'Tax Declaration Services',
-                dept: 'Tax Declarations & Certifications'
-            },
-            {
-                value: 'records_docs',
-                text: 'Records & Documentation',
-                dept: 'Certificates & History Trace'
-            },
-            {
-                value: 'frontliners',
-                text: 'Frontliners of the Office',
-                dept: 'General Services & Reception'
-            }
+            value: 'dept_land',
+            text: 'Assessment & Appraisal Division - Land',
+            dept: 'Land Assessment & Property Transfer'
+        },
+        {
+            value: 'dept_building',
+            text: 'Assessment & Appraisal Division - Building',
+            dept: 'Building Assessment & Cancellation'
+        },
+        {
+            value: 'dept_machinery',
+            text: 'Assessment & Appraisal Division - Machinery',
+            dept: 'Machinery & Industrial Assessment'
+        },
+        {
+            value: 'property_transfer',
+            text: 'Property Transfer Services',
+            dept: 'Transfer of Ownership'
+        },
+        {
+            value: 'tax_declaration',
+            text: 'Tax Declaration Services',
+            dept: 'Tax Declarations & Certifications'
+        },
+        {
+            value: 'records_docs',
+            text: 'Records & Documentation',
+            dept: 'Certificates & History Trace'
+        },
+        {
+            value: 'frontliners',
+            text: 'Frontliners of the Office',
+            dept: 'General Services & Reception'
+        }
         ];
 
         // Clear existing options except keep the default
@@ -1567,14 +1567,14 @@
 
         // Try to load dynamic assessors from server (this is optional and may not be available)
         fetch('<?= base_url('owner/assessors/list') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'same-origin'
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        })
             .then(response => {
                 if (response.status === 401) {
                     // Handle authentication error
@@ -1626,14 +1626,14 @@
 
         // Try to load user properties
         fetch('<?= base_url('owner/properties') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'same-origin'
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        })
             .then(response => {
                 if (!response.ok) {
                     return null;
@@ -1729,13 +1729,13 @@
         };
 
         fetch('<?= base_url('owner/appointment/create') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(formData)
-            })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(formData)
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -1869,13 +1869,13 @@
         showLoading();
 
         fetch('<?= base_url('owner/profile/update') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(profileData)
-            })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(profileData)
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -1921,7 +1921,7 @@
     }
 
     // Initialize event listeners when document loads
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Document upload form validation
         ['docType', 'docName', 'docFile', 'docConfirm'].forEach(id => {
             const element = document.getElementById(id);
@@ -1938,7 +1938,7 @@
         // File selection handler
         const docFileField = document.getElementById('docFile');
         if (docFileField) {
-            docFileField.addEventListener('change', function(e) {
+            docFileField.addEventListener('change', function (e) {
                 handleFileSelection(e.target.files[0]);
             });
         }
@@ -1996,103 +1996,147 @@
     // Add Property Modal JS
 
     function savePropertyModal() {
-        closeModal('propertyModal');
-    }
-
-    function savePropertyEdit() {
-        const form = document.getElementById('editPropertyForm');
-        const propertyId = document.getElementById('editPropertyId').value;
-
-        if (!form || !propertyId) {
-            showAdvancedNotification('Error', 'Invalid form data', 'error');
-            return;
-        }
-
-        // Create FormData object
-        const formData = new FormData(form);
-
-        // Convert FormData to object and validate
-        const updateData = {
-            id: propertyId
-        };
-
-        // Map form fields to updateData object
-        const requiredFields = ['tax_declaration_no', 'property_type', 'street', 'barangay'];
-        const missingFields = [];
-
-        for (const [key, value] of formData.entries()) {
-            // Convert field names from camelCase to snake_case and remove 'edit' prefix
-            const fieldName = key
-                .replace(/^edit/, '') // Remove 'edit' prefix
-                .replace(/([A-Z])/g, '_$1') // Convert camelCase to snake_case
-                .toLowerCase() // Convert to lowercase
-                .replace(/^_/, ''); // Remove leading underscore if present
-
-            // Only add non-empty values to prevent "no valid fields" error
-            if (value.trim()) {
-                updateData[fieldName] = value.trim();
-            }
-
-            // Check required fields
-            if (requiredFields.includes(fieldName) && !value.trim()) {
-                missingFields.push(fieldName.replace(/_/g, ' '));
-            }
-        }
+        // Get form data
+        const taxDeclarationNo = document.getElementById('newTaxDeclarationNo')?.value?.trim();
+        const titleNumber = document.getElementById('newTitleNumber')?.value?.trim();
+        const propertyType = document.getElementById('newPropertyType')?.value;
+        const propertyClassification = document.getElementById('newPropertyClassification')?.value?.trim();
+        const unitNo = document.getElementById('newUnitNo')?.value?.trim();
+        const lotNo = document.getElementById('newLotNo')?.value?.trim();
+        const blockNo = document.getElementById('newBlockNo')?.value?.trim();
+        const street = document.getElementById('newStreet')?.value?.trim();
+        const barangay = document.getElementById('newBarangay')?.value?.trim();
+        const cityMunicipality = document.getElementById('newCityMunicipality')?.value?.trim();
+        const province = document.getElementById('newProvince')?.value?.trim();
+        const zipCode = document.getElementById('newZipCode')?.value?.trim();
+        const landArea = document.getElementById('newLandArea')?.value;
+        const floorArea = document.getElementById('newFloorArea')?.value;
+        const yearConstructed = document.getElementById('newYearConstructed')?.value;
+        const boundariesNorth = document.getElementById('newBoundariesNorth')?.value?.trim();
+        const boundariesSouth = document.getElementById('newBoundariesSouth')?.value?.trim();
+        const boundariesEast = document.getElementById('newBoundariesEast')?.value?.trim();
+        const boundariesWest = document.getElementById('newBoundariesWest')?.value?.trim();
+        const notes = document.getElementById('newPropertyNotes')?.value?.trim();
 
         // Validate required fields
-        if (missingFields.length > 0) {
-            showAdvancedNotification(
-                'Validation Error',
-                `Please fill in the following required fields: ${missingFields.join(', ')}`,
-                'error'
-            );
+        /*
+        if (!taxDeclarationNo || !propertyType || !street || !barangay) {
+            showAdvancedNotification('Validation Error', 'Please fill in all required fields (Tax Declaration No, Property Type, Street, Barangay)', 'error');
             return;
         }
 
-        // Show loading indicator
+        // Validate year constructed
+        if (yearConstructed) {
+            const year = parseInt(yearConstructed);
+            if (isNaN(year) || year < 1900 || year > 2100) {
+                showAdvancedNotification('Validation Error', 'Year constructed must be between 1900 and 2100', 'error');
+                return;
+            }
+        }
+
+        // Validate land area and floor area
+        if (landArea && (isNaN(parseFloat(landArea)) || parseFloat(landArea) <= 0)) {
+            showAdvancedNotification('Validation Error', 'Land area must be a positive number', 'error');
+            return;
+        }
+
+        if (floorArea && (isNaN(parseFloat(floorArea)) || parseFloat(floorArea) <= 0)) {
+            showAdvancedNotification('Validation Error', 'Floor area must be a positive number', 'error');
+            return;
+        }
+        */
+
+        // Prepare property data
+        const propertyData = {
+            tax_declaration_no: taxDeclarationNo,
+            title_number: titleNumber,
+            property_type: propertyType,
+            property_classification: propertyClassification,
+            unit_no: unitNo,
+            lot_no: lotNo,
+            block_no: blockNo,
+            street: street,
+            barangay: barangay,
+            city_municipality: cityMunicipality,
+            province: province,
+            zip_code: zipCode,
+            land_area: landArea ? parseFloat(landArea) : null,
+            floor_area: floorArea ? parseFloat(floorArea) : null,
+            year_constructed: yearConstructed ? parseInt(yearConstructed) : null,
+            boundaries_north: boundariesNorth,
+            boundaries_south: boundariesSouth,
+            boundaries_east: boundariesEast,
+            boundaries_west: boundariesWest,
+            notes: notes
+        };
+
+        // Check if tax declaration number already exists
+        /*
+        checkTaxDeclarationExists(taxDeclarationNo).then(exists => {
+            if (exists) {
+                showAdvancedNotification('Validation Error', 'Tax declaration number already exists. Please use a different number.', 'error');
+                return;
+            }
+        */
+        // Show loading
         showLoading();
 
-        // Send update request
-        fetch(`<?= base_url('owner/property/update/') ?>${propertyId}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(updateData)
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                return response.json();
-            })
+        // Send request to create property
+        fetch('<?= base_url('owner/property/create') ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(propertyData)
+        })
+            .then(response => response.json())
             .then(data => {
                 hideLoading();
                 if (data.success) {
-                    showAdvancedNotification('Success', 'Property updated successfully', 'success');
+                    showAdvancedNotification('Success', 'Property added successfully!', 'success');
+                    closeModal('addPropertyModal');
 
-                    // Get modal instance and hide it
-                    const modalElement = document.getElementById('propertyEditModal');
-                    const modal = bootstrap.Modal.getInstance(modalElement);
-                    if (modal) {
-                        modal.hide();
-                    }
+                    // Clear form
+                    clearPropertyForm();
 
-                    // Reload the page after a short delay
-                    setTimeout(() => window.location.reload(), 1500);
+                    // Reload page after short delay to show new property
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
                 } else {
-                    throw new Error(data.message || 'Failed to update property');
+                    showAdvancedNotification('Error', data.message || 'Failed to add property', 'error');
                 }
             })
             .catch(error => {
                 hideLoading();
                 console.error('Error:', error);
-                showAdvancedNotification('Error', error.message || 'Failed to update property', 'error');
+                showAdvancedNotification('Error', 'Failed to add property. Please try again.', 'error');
             });
+        // });
     }
 
+    // Clear property form
+    function clearPropertyForm() {
+        const formFields = [
+            'newTaxDeclarationNo', 'newTitleNumber', 'newPropertyType', 'newPropertyClassification',
+            'newUnitNo', 'newLotNo', 'newBlockNo', 'newStreet', 'newBarangay', 'newCityMunicipality',
+            'newProvince', 'newZipCode', 'newLandArea', 'newFloorArea', 'newYearConstructed',
+            'newBoundariesNorth', 'newBoundariesSouth', 'newBoundariesEast', 'newBoundariesWest',
+            'newPropertyNotes'
+        ];
+
+        formFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                if (field.tagName === 'SELECT') {
+                    field.selectedIndex = 0;
+                } else {
+                    field.value = '';
+                }
+            }
+        });
+    }
 
     // Property Management Functions
     function viewProperty(id) {
@@ -2100,11 +2144,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/property/view/') ?>${id}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2166,12 +2210,12 @@
         }
 
         fetch(`<?= base_url('owner/property/view/') ?>${id}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -2230,7 +2274,7 @@
                         propertyModal.show();
 
                         // Add shown.bs.modal event listener
-                        modalElement.addEventListener('shown.bs.modal', function() {
+                        modalElement.addEventListener('shown.bs.modal', function () {
                             document.getElementById('editTaxDeclarationNo').focus();
                         });
                     } catch (error) {
@@ -2292,7 +2336,7 @@
         modal.show();
 
         // Add click event to the confirm delete button
-        document.getElementById('confirmDeleteBtn').onclick = function() {
+        document.getElementById('confirmDeleteBtn').onclick = function () {
             // Disable the button and show loading state
             this.disabled = true;
             this.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Deleting...';
@@ -2300,11 +2344,11 @@
             showLoading();
 
             fetch(`<?= base_url('owner/property/delete/') ?>${id}`, {
-                    method: 'GET',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -2347,27 +2391,27 @@
     function savePropertyModal() {
         // Get form data from modal
         const formData = {
-            tax_declaration_no: document.getElementById('newTaxDeclarationNo')?.value.trim(),
-            title_number: document.getElementById('newTitleNumber')?.value.trim(),
+            tax_declaration_no: document.getElementById('newTaxDeclarationNo')?.value?.trim(),
+            title_number: document.getElementById('newTitleNumber')?.value?.trim(),
             property_type: document.getElementById('newPropertyType')?.value,
-            property_classification: document.getElementById('newPropertyClassification')?.value.trim(),
-            unit_no: document.getElementById('newUnitNo')?.value.trim(),
-            lot_no: document.getElementById('newLotNo')?.value.trim(),
-            block_no: document.getElementById('newBlockNo')?.value.trim(),
-            street: document.getElementById('newStreet')?.value.trim(),
-            barangay: document.getElementById('newBarangay')?.value.trim(),
-            city_municipality: document.getElementById('newCityMunicipality')?.value.trim(),
-            province: document.getElementById('newProvince')?.value.trim(),
-            zip_code: document.getElementById('newZipCode')?.value.trim(),
-            land_area: document.getElementById('newLandArea')?.value.trim(),
-            floor_area: document.getElementById('newFloorArea')?.value.trim(),
+            property_classification: document.getElementById('newPropertyClassification')?.value?.trim(),
+            unit_no: document.getElementById('newUnitNo')?.value?.trim(),
+            lot_no: document.getElementById('newLotNo')?.value?.trim(),
+            block_no: document.getElementById('newBlockNo')?.value?.trim(),
+            street: document.getElementById('newStreet')?.value?.trim(),
+            barangay: document.getElementById('newBarangay')?.value?.trim(),
+            city_municipality: document.getElementById('newCityMunicipality')?.value?.trim(),
+            province: document.getElementById('newProvince')?.value?.trim(),
+            zip_code: document.getElementById('newZipCode')?.value?.trim(),
+            land_area: document.getElementById('newLandArea')?.value?.trim(),
+            floor_area: document.getElementById('newFloorArea')?.value?.trim(),
             // market_value removed
-            year_constructed: document.getElementById('newYearConstructed')?.value.trim(),
-            boundaries_north: document.getElementById('newBoundariesNorth')?.value.trim(),
-            boundaries_south: document.getElementById('newBoundariesSouth')?.value.trim(),
-            boundaries_east: document.getElementById('newBoundariesEast')?.value.trim(),
-            boundaries_west: document.getElementById('newBoundariesWest')?.value.trim(),
-            notes: document.getElementById('newPropertyNotes')?.value.trim()
+            year_constructed: document.getElementById('newYearConstructed')?.value?.trim(),
+            boundaries_north: document.getElementById('newBoundariesNorth')?.value?.trim(),
+            boundaries_south: document.getElementById('newBoundariesSouth')?.value?.trim(),
+            boundaries_east: document.getElementById('newBoundariesEast')?.value?.trim(),
+            boundaries_west: document.getElementById('newBoundariesWest')?.value?.trim(),
+            notes: document.getElementById('newPropertyNotes')?.value?.trim()
         };
 
         // Basic validation for required fields
@@ -2381,13 +2425,13 @@
 
         // Make API call to save property
         fetch('<?= base_url('owner/property/create') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(formData)
-            })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(formData)
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2411,18 +2455,21 @@
 
     function resetPropertyForm() {
         const formFields = [
-            'newTaxDeclarationNo', 'newTitleNumber', 'newPropertyType',
-            'newPropertyClassification', 'newUnitNo', 'newLotNo', 'newBlockNo',
-            'newStreet', 'newBarangay', 'newCityMunicipality', 'newProvince',
-            'newZipCode', 'newLandArea', 'newFloorArea',
-            'newYearConstructed', 'newBoundariesNorth', 'newBoundariesSouth',
-            'newBoundariesEast', 'newBoundariesWest', 'newPropertyNotes'
+            'newTaxDeclarationNo', 'newTitleNumber', 'newPropertyType', 'newPropertyClassification',
+            'newUnitNo', 'newLotNo', 'newBlockNo', 'newStreet', 'newBarangay', 'newCityMunicipality',
+            'newProvince', 'newZipCode', 'newLandArea', 'newFloorArea', 'newYearConstructed',
+            'newBoundariesNorth', 'newBoundariesSouth', 'newBoundariesEast', 'newBoundariesWest',
+            'newPropertyNotes'
         ];
 
         formFields.forEach(fieldId => {
             const field = document.getElementById(fieldId);
             if (field) {
-                field.value = '';
+                if (field.tagName === 'SELECT') {
+                    field.selectedIndex = 0;
+                } else {
+                    field.value = '';
+                }
             }
         });
     }
@@ -2458,7 +2505,7 @@
 
         selectedPropertyImages.forEach((file, index) => {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 const previewItem = document.createElement('div');
                 previewItem.className = 'image-preview-item';
                 previewItem.innerHTML = `
@@ -2507,12 +2554,12 @@
     }
 
     // Character counter for purpose field
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const purposeField = document.getElementById('modalPurpose');
         const charCount = document.getElementById('purposeCharCount');
 
         if (purposeField && charCount) {
-            purposeField.addEventListener('input', function() {
+            purposeField.addEventListener('input', function () {
                 const length = this.value.length;
                 charCount.textContent = `${length}/500 characters`;
 
@@ -2553,12 +2600,12 @@
         showLoading();
 
         fetch('<?= base_url('owner/profile/update') ?>', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2634,13 +2681,13 @@
         showLoading();
 
         fetch('<?= base_url('owner/settings/update') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(settings)
-            })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(settings)
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2679,7 +2726,7 @@
     }
 
     // Load saved theme on page load
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Check both localStorage keys for backwards compatibility
         const savedTheme = localStorage.getItem('preferred-theme') || localStorage.getItem('theme') || 'light';
         applyTheme(savedTheme);
@@ -2716,11 +2763,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/notifications') ?>?filter=${filter}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2808,15 +2855,15 @@
 
     function markNotificationAsRead(notificationId) {
         fetch('<?= base_url('owner/notification/mark-as-read') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    notification_id: notificationId
-                })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                notification_id: notificationId
             })
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2836,11 +2883,11 @@
 
     function markAllNotificationsAsRead() {
         fetch('<?= base_url('owner/notification/mark-all-as-read') ?>', {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2857,11 +2904,11 @@
         }
 
         fetch('<?= base_url('owner/notifications/clear-all') ?>', {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2874,15 +2921,15 @@
 
     function deleteNotification(notificationId) {
         fetch('<?= base_url('owner/notification/delete') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    notification_id: notificationId
-                })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                notification_id: notificationId
             })
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2926,7 +2973,7 @@
     }
 
     // Load saved view preferences
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const sections = ['properties', 'transactions', 'appointments', 'documents'];
         sections.forEach(section => {
             const savedView = localStorage.getItem(`${section}View`) || 'grid';
@@ -2973,11 +3020,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/data/export') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => {
                 if (response.ok) {
                     return response.blob();
@@ -3018,11 +3065,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/account/delete') ?>', {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -3164,11 +3211,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/properties/export') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => {
                 if (response.ok) {
                     return response.blob();
@@ -3239,4 +3286,21 @@
             loadingSpinner.style.display = 'block';
         }
     }
+
+    // Check if tax declaration number already exists
+    function checkTaxDeclarationExists(taxDeclarationNo) {
+        if (!taxDeclarationNo) return Promise.resolve(false);
+
+        return fetch(`<?= base_url('owner/property/check-tax-declaration/') ?>${encodeURIComponent(taxDeclarationNo)}`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(response => response.json())
+            .then(data => data.exists || false)
+            .catch(() => false);
+    }
+
+    // Add Property Modal JS
 </script>

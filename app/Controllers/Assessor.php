@@ -10,6 +10,7 @@ use App\Models\AssessmentModel;
 use App\Models\DocumentModel;
 use App\Models\NotificationModel;
 use App\Models\PropertyModel;
+use App\Models\PropertyImagesModel;
 
 class Assessor extends BaseController
 {
@@ -20,6 +21,7 @@ class Assessor extends BaseController
     protected $documentModel;
     protected $notificationModel;
     protected $propertyModel;
+    protected $propertyImagesModel;
     protected $session;
     protected $db;
 
@@ -32,6 +34,7 @@ class Assessor extends BaseController
         $this->documentModel = new DocumentModel();
         $this->notificationModel = new NotificationModel();
         $this->propertyModel = new PropertyModel();
+        $this->propertyImagesModel = new PropertyImagesModel();
         $this->session = \Config\Services::session();
         $this->db = \Config\Database::connect();
     }
@@ -82,11 +85,12 @@ class Assessor extends BaseController
                 ->groupBy('status')
                 ->get()->getResultArray();
 
-            // Get assessment stats
-            $assessmentStats = $this->db->table('assessments')
-                ->where('assessor_id', $assessorId)
-                ->select('status, COUNT(*) as count, DATE(created_at) as date')
-                ->groupBy('status, DATE(created_at)')
+            // Get assessment stats (join transactions to map to assigned assessor)
+            $assessmentStats = $this->db->table('assessments a')
+                ->join('transactions t', 't.id = a.transaction_id', 'left')
+                ->where('t.assigned_to', $assessorId)
+                ->select('a.status, COUNT(*) as count, DATE(a.created_at) as date')
+                ->groupBy('a.status, DATE(a.created_at)')
                 ->get()->getResultArray();
 
             // Get document stats
@@ -183,7 +187,7 @@ class Assessor extends BaseController
         try {
             return $this->db->table('documents d')
                 ->select('d.*, u.firstname, u.lastname, t.transaction_code')
-                ->join('users u', 'u.id = d.user_id')
+                ->join('users u', 'u.user_id = d.user_id')
                 ->join('transactions t', 't.id = d.transaction_id', 'left')
                 ->where('d.verification_status', 'pending')
                 ->where('t.assigned_to', $assessorId)
@@ -207,7 +211,7 @@ class Assessor extends BaseController
             // Upcoming appointments
             $appointments = $this->db->table('appointments a')
                 ->select('a.id, a.appointment_date, a.appointment_time, a.title, u.firstname, u.lastname, "appointment" as type')
-                ->join('users u', 'u.id = a.user_id')
+                ->join('users u', 'u.user_id = a.user_id')
                 ->where('a.assigned_to', $assessorId)
                 ->where('a.appointment_date >=', date('Y-m-d'))
                 ->where('a.status', 'confirmed')
@@ -218,7 +222,7 @@ class Assessor extends BaseController
             // Transaction deadlines
             $transactions = $this->db->table('transactions t')
                 ->select('t.id, t.estimated_completion as deadline, t.transaction_code as title, u.firstname, u.lastname, "transaction" as type')
-                ->join('users u', 'u.id = t.user_id')
+                ->join('users u', 'u.user_id = t.user_id')
                 ->where('t.assigned_to', $assessorId)
                 ->where('t.estimated_completion >=', date('Y-m-d'))
                 ->where('t.status', 'in_progress')
@@ -568,7 +572,8 @@ class Assessor extends BaseController
             return $this->response->setJSON([
                 'success' => true,
                 'transactions' => $combinedData['data'],
-                'pagination' => $pagination
+                'pagination' => $pagination,
+                'stats' => $combinedData['stats'] ?? null
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Get transactions error: ' . $e->getMessage());
@@ -611,6 +616,7 @@ class Assessor extends BaseController
         $offset = ($page - 1) * $limit;
         $results = [];
         $total = 0;
+        $stats = ['total' => 0, 'pending' => 0, 'in_progress' => 0, 'processing' => 0, 'completed' => 0];
 
         // Use CodeIgniter Query Builder instead of raw SQL for better compatibility
         if ($transactionType === 'guest') {
@@ -660,6 +666,19 @@ class Assessor extends BaseController
 
             // Get total count
             $total = $query->countAllResults(false);
+
+            // Compute status counts
+            $countQ = $this->db->table('applications a')
+                ->select('a.status, COUNT(*) as cnt', false)
+                ->join('users u_assessor', 'a.assigned_to = u_assessor.user_id', 'left');
+            $this->applyFiltersToQuery($countQ, $search, $status, $priority, $assignedTo, $assessorId, 'a');
+            $rowsCount = $countQ->groupBy('a.status')->get()->getResultArray();
+            foreach ($rowsCount as $rc) {
+                $key = strtolower($rc['status'] ?? '');
+                if ($key !== '')
+                    $stats[$key] = (int) $rc['cnt'];
+            }
+            $stats['total'] = (int) $total;
 
             // Get paginated results
             $results = $query->orderBy('a.created_at', 'DESC')
@@ -716,6 +735,20 @@ class Assessor extends BaseController
             // Get total count
             $total = $query->countAllResults(false);
 
+            // Compute status counts
+            $countQ = $this->db->table('transactions t')
+                ->select('t.status, COUNT(*) as cnt', false)
+                ->join('users u', 't.user_id = u.user_id', 'left')
+                ->join('users u_assessor', 't.assigned_to = u_assessor.user_id', 'left');
+            $this->applyFiltersToQuery($countQ, $search, $status, $priority, $assignedTo, $assessorId, 't');
+            $rowsCount = $countQ->groupBy('t.status')->get()->getResultArray();
+            foreach ($rowsCount as $rc) {
+                $key = strtolower($rc['status'] ?? '');
+                if ($key !== '')
+                    $stats[$key] = (int) $rc['cnt'];
+            }
+            $stats['total'] = (int) $total;
+
             // Get paginated results
             $results = $query->orderBy('t.created_at', 'DESC')
                 ->limit($limit, $offset)
@@ -771,16 +804,73 @@ class Assessor extends BaseController
             $total = count($allResults);
             $results = array_slice($allResults, $offset, $limit);
 
+            // Compute stats from full set (for accurate dashboard totals across all pages)
+            $stats['total'] = (int) $total;
+            foreach ($allResults as $r) {
+                $k = strtolower($r['status'] ?? '');
+                if ($k !== '') {
+                    $stats[$k] = ($stats[$k] ?? 0) + 1;
+                }
+            }
+
             return [
                 'data' => $this->formatTransactionResults($results),
-                'total' => $total
+                'total' => $total,
+                'stats' => $stats,
             ];
         }
 
         return [
             'data' => $this->formatTransactionResults($results),
-            'total' => $total
+            'total' => $total,
+            'stats' => $stats
         ];
+    }
+
+    /**
+     * Export transactions as CSV based on current filters
+     */
+    public function exportTransactions()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setStatusCode(401)->setBody('Unauthorized');
+        }
+
+        $assessorId = $this->session->get('user_id');
+        $search = $this->request->getGet('search') ?? '';
+        $status = $this->request->getGet('status') ?? '';
+        $priority = $this->request->getGet('priority') ?? '';
+        $transactionType = $this->request->getGet('transaction_type') ?? '';
+        $assignedTo = $this->request->getGet('assigned_to') ?? '';
+
+        // Get ALL matching rows by using a high limit
+        $combined = $this->getCombinedTransactions(100000, 1, $search, $status, $priority, $transactionType, $assignedTo, $assessorId);
+        $rows = $combined['data'] ?? [];
+
+        $filename = 'active-transactions-' . date('Ymd_His') . '.csv';
+        $this->response->setHeader('Content-Type', 'text/csv');
+        $this->response->setHeader('Content-Disposition', 'attachment; filename=' . $filename);
+
+        $out = fopen('php://temp', 'w+');
+        // Header
+        fputcsv($out, ['Transaction ID', 'Owner Name', 'Type', 'Sub Type', 'Status', 'Priority', 'Assigned To', 'Source', 'Created At']);
+        foreach ($rows as $r) {
+            fputcsv($out, [
+                $r['transaction_code'] ?: $r['transaction_id'] ?: $r['id'],
+                $r['owner_name'] ?? '',
+                $r['transaction_type'] ?? '',
+                $r['sub_transaction'] ?? $r['sub_type'] ?? '',
+                $r['status'] ?? '',
+                $r['priority'] ?? '',
+                $r['assigned_to_name'] ?? '',
+                $r['source'] ?? '',
+                $r['created_at'] ?? ''
+            ]);
+        }
+        rewind($out);
+        $csv = stream_get_contents($out);
+        fclose($out);
+        return $this->response->setBody($csv);
     }
 
     /**
@@ -1159,7 +1249,7 @@ class Assessor extends BaseController
                 ->select('t.*, u.firstname, u.lastname, u.email as owner_email, u.phone as owner_phone,
                          p.address as property_address, p.lot_number, p.block_number, 
                          tt.name as transaction_type, tt.description as type_description')
-                ->join('users u', 'u.id = t.user_id')
+                ->join('users u', 'u.user_id = t.user_id')
                 ->join('properties p', 'p.id = t.property_id', 'left')
                 ->join('transaction_types tt', 'tt.id = t.transaction_type_id', 'left')
                 ->where('t.id', $transactionId)
@@ -1298,6 +1388,69 @@ class Assessor extends BaseController
         }
     }
 
+    /**
+     * Calendar-friendly events feed
+     */
+    public function getAppointmentEvents()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        $assessorId = (int) $this->session->get('user_id');
+        $start = $this->request->getGet('start');
+        $end = $this->request->getGet('end');
+
+        $builder = $this->db->table('appointments a')
+            ->select('a.id, a.title, a.appointment_date, a.appointment_time, a.duration_minutes, a.appointment_type, a.status, u.firstname, u.lastname, p.full_address')
+            ->join('users u', 'u.user_id = a.user_id', 'left')
+            ->join('properties p', 'p.id = a.property_id', 'left')
+            ->where('a.assigned_to', $assessorId);
+
+        if (!empty($start))
+            $builder->where('a.appointment_date >=', $start);
+        if (!empty($end))
+            $builder->where('a.appointment_date <=', $end);
+
+        $rows = $builder->orderBy('a.appointment_date', 'ASC')->orderBy('a.appointment_time', 'ASC')->get()->getResultArray();
+
+        $colorFor = function (string $status): string {
+            switch (strtolower($status)) {
+                case 'confirmed':
+                    return '#0d6efd';
+                case 'pending':
+                    return '#ffc107';
+                case 'rescheduled':
+                    return '#6f42c1';
+                case 'completed':
+                    return '#198754';
+                case 'cancelled':
+                    return '#dc3545';
+                default:
+                    return '#6c757d';
+            }
+        };
+
+        $events = array_map(function ($r) use ($colorFor) {
+            $startDT = $r['appointment_date'] . 'T' . $r['appointment_time'];
+            $endDT = date('Y-m-d\TH:i:s', strtotime($startDT . ' +' . ((int) ($r['duration_minutes'] ?? 60)) . ' minutes'));
+            return [
+                'id' => $r['id'],
+                'title' => trim(($r['title'] ?: 'Appointment') . ' — ' . ($r['firstname'] ?? '') . ' ' . ($r['lastname'] ?? '')),
+                'start' => $startDT,
+                'end' => $endDT,
+                'color' => $colorFor($r['status'] ?? ''),
+                'extendedProps' => [
+                    'type' => $r['appointment_type'] ?? '',
+                    'status' => $r['status'] ?? '',
+                    'address' => $r['full_address'] ?? '',
+                ]
+            ];
+        }, $rows);
+
+        return $this->response->setJSON($events);
+    }
+
     public function updateAppointmentStatus()
     {
         $id = $this->request->getPost('appointment_id');
@@ -1307,11 +1460,64 @@ class Assessor extends BaseController
         return $this->response->setJSON(['success' => $result]);
     }
 
-    // Documents
-    public function getDocumentsToVerify()
+    // Documents (paginated + filters)
+    public function getDocuments()
     {
-        $documents = $this->documentModel->getDocumentsByStatus('pending');
-        return $this->response->setJSON(['success' => true, 'data' => $documents]);
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        $limit = (int) ($this->request->getGet('limit') ?? 12);
+        $page = (int) ($this->request->getGet('page') ?? 1);
+        $status = trim($this->request->getGet('status') ?? '');
+        $type = trim($this->request->getGet('type') ?? '');
+        $search = trim($this->request->getGet('search') ?? '');
+        $dateFrom = trim($this->request->getGet('date_from') ?? '');
+        $dateTo = trim($this->request->getGet('date_to') ?? '');
+
+        try {
+            $base = $this->db->table('documents d')
+                ->select('d.*, u.firstname, u.lastname, t.transaction_code')
+                ->join('users u', 'u.user_id = d.user_id', 'left')
+                ->join('transactions t', 't.id = d.transaction_id', 'left');
+
+            if ($status !== '')
+                $base->where('d.verification_status', $status);
+            if ($type !== '')
+                $base->where('d.document_type', $type);
+            if ($search !== '') {
+                $base->groupStart()
+                    ->like('d.document_name', $search)
+                    ->orLike('d.original_filename', $search)
+                    ->orLike('t.transaction_code', $search)
+                    ->groupEnd();
+            }
+            if ($dateFrom !== '')
+                $base->where('d.created_at >=', $dateFrom);
+            if ($dateTo !== '')
+                $base->where('d.created_at <=', $dateTo);
+
+            $countQuery = clone $base;
+            $total = (int) ($countQuery->select('COUNT(*) as total_count')->get()->getRow('total_count') ?? 0);
+
+            $rows = $base->orderBy('d.created_at', 'DESC')
+                ->limit($limit, ($page - 1) * $limit)
+                ->get()->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => $rows,
+                'pagination' => [
+                    'current_page' => $page,
+                    'total_pages' => max(1, (int) ceil($total / max(1, $limit))),
+                    'total_items' => $total,
+                    'items_per_page' => $limit,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'getDocuments error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Failed to load documents'])->setStatusCode(500);
+        }
     }
 
     public function verifyDocument()
@@ -1335,9 +1541,106 @@ class Assessor extends BaseController
     // Assessments
     public function getAssessments()
     {
-        $assessorId = $this->session->get('user_id');
-        $assessments = $this->assessmentModel->getAssessorAssessments($assessorId);
-        return $this->response->setJSON(['success' => true, 'data' => $assessments]);
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        $userId = (int) $this->session->get('user_id');
+        $userRole = $this->session->get('role');
+
+        // Allow both assessors and owners to view assessments
+        if ($userRole === 'assessor') {
+            $assessorId = $userId;
+        } elseif ($userRole === 'owner') {
+            // For owners, get assessments for properties they own
+            $assessorId = null;
+        } else {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized role'])->setStatusCode(401);
+        }
+        $limit = (int) ($this->request->getGet('limit') ?? 10);
+        $page = (int) ($this->request->getGet('page') ?? 1);
+        $search = trim($this->request->getGet('search') ?? '');
+        $status = trim($this->request->getGet('status') ?? '');
+        $type = trim($this->request->getGet('type') ?? '');
+        $dateFrom = trim($this->request->getGet('date_from') ?? '');
+        $dateTo = trim($this->request->getGet('date_to') ?? '');
+
+        try {
+            $base = $this->db->table('assessments a')
+                ->select('a.*, p.tax_declaration_no, p.title_number, p.property_type, p.barangay, p.full_address, u.firstname, u.lastname')
+                ->join('properties p', 'p.id = a.property_id', 'left')
+                ->join('transactions t', 't.id = a.transaction_id', 'left')
+                ->join('users u', 'u.user_id = t.assigned_to', 'left');
+
+            // Apply different filters based on user role
+            if ($userRole === 'assessor') {
+                $base->where('t.assigned_to', $assessorId);
+            } elseif ($userRole === 'owner') {
+                // For owners, get assessments for properties they own
+                $base->where('p.user_id', $userId);
+            }
+
+            if ($search !== '') {
+                $base->groupStart()
+                    ->like('p.tax_declaration_no', $search)
+                    ->orLike('p.title_number', $search)
+                    ->orLike('p.full_address', $search)
+                    ->orLike('a.assessment_type', $search)
+                    ->groupEnd();
+            }
+            if ($status !== '') {
+                $base->where('a.status', $status);
+            }
+            if ($type !== '') {
+                $base->where('a.assessment_type', $type);
+            }
+            if ($dateFrom !== '') {
+                $base->where('a.assessment_date >=', $dateFrom);
+            }
+            if ($dateTo !== '') {
+                $base->where('a.assessment_date <=', $dateTo);
+            }
+
+            // Count total
+            $countQuery = clone $base;
+            $total = (int) ($countQuery->select('COUNT(*) as total_count')->get()->getRow('total_count') ?? 0);
+
+            $rows = $base->orderBy('a.assessment_date', 'DESC')
+                ->limit($limit, ($page - 1) * $limit)
+                ->get()->getResultArray();
+
+            $data = array_map(function ($row) {
+                return [
+                    'id' => $row['id'],
+                    'assessment_type' => $row['assessment_type'],
+                    'assessment_date' => $row['assessment_date'],
+                    'status' => $row['status'],
+                    'market_value' => $row['market_value'],
+                    'assessed_value' => $row['assessed_value'],
+                    'property_type' => $row['property_type'],
+                    'barangay' => $row['barangay'],
+                    'full_address' => $row['full_address'],
+                    'tax_declaration_no' => $row['tax_declaration_no'],
+                    'title_number' => $row['title_number']
+                ];
+            }, $rows);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'assessments' => $data,
+                'pagination' => [
+                    'current_page' => $page,
+                    'total_pages' => max(1, (int) ceil($total / max(1, $limit))),
+                    'total_items' => $total,
+                    'items_per_page' => $limit,
+                    'has_next' => ($page * $limit) < $total,
+                    'has_prev' => $page > 1
+                ]
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'getAssessments error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Failed to load assessments'])->setStatusCode(500);
+        }
     }
 
     public function createAssessment()
@@ -1633,6 +1936,1492 @@ class Assessor extends BaseController
         } catch (\Exception $e) {
             log_message('error', 'Error downloading transaction: ' . $e->getMessage());
             return redirect()->to('/assessor')->with('error', 'Failed to generate transaction report');
+        }
+    }
+
+    // ================= Property Assessment Management =================
+
+    /**
+     * Get property assessment form data
+     */
+    public function getAssessmentForm($propertyId = null)
+    {
+        try {
+            $userId = session()->get('user_id');
+            $userRole = session()->get('role');
+
+            if (!$propertyId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property ID is required'
+                ])->setStatusCode(400);
+            }
+
+            // Get property details with owner information, filtered by owner when role is owner
+            $propertyQuery = $this->db->table('properties p')
+                ->select('p.*, u.firstname, u.lastname, u.email, u.phone AS contact_number')
+                ->join('users u', 'u.user_id = p.user_id', 'left')
+                ->where('p.id', $propertyId);
+
+            if ($userRole === 'owner') {
+                $propertyQuery->where('p.user_id', $userId);
+            }
+
+            $property = $propertyQuery->get()->getRowArray();
+
+            if (!$property) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property not found'
+                ])->setStatusCode(404);
+            }
+
+            // Check if user has access to this property
+            if ($userRole === 'owner' && $property['user_id'] != $userId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'You can only access assessments for your own properties'
+                ])->setStatusCode(403);
+            }
+
+            // Get existing assessments for this property
+            $assessments = $this->assessmentModel->getAssessmentsByProperty($propertyId);
+
+            // Get property images (approved first, ordered), for this property
+            $images = $this->propertyImagesModel
+                ->where('property_id', $propertyId)
+                ->orderBy('is_approved', 'DESC')
+                ->orderBy('image_order', 'ASC')
+                ->orderBy('created_at', 'ASC')
+                ->findAll();
+
+            // Get assessment types and statuses
+            $assessmentTypes = ['initial', 'revaluation', 'appeal'];
+            $assessmentStatuses = ['draft', 'pending_approval', 'approved', 'rejected', 'revised'];
+
+            // Get property classification options
+            $propertyTypes = ['residential', 'commercial', 'industrial', 'agricultural', 'institutional', 'other'];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => [
+                    'property' => $property,
+                    'assessments' => $assessments,
+                    'images' => $images,
+                    'assessmentTypes' => $assessmentTypes,
+                    'assessmentStatuses' => $assessmentStatuses,
+                    'propertyTypes' => $propertyTypes
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'getAssessmentForm error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load assessment form data'
+            ])->setStatusCode(500);
+        }
+    }
+
+    // getPropertiesToAssess removed; will be rebuilt in the new design
+
+    /**
+     * Create new property assessment
+     */
+    public function createPropertyAssessmentOLD()
+    {
+        try {
+            $assessorId = session()->get('user_id');
+
+            // Validate required fields
+            $rules = [
+                'property_id' => 'required|integer|is_not_unique[properties.id]',
+                'assessment_type' => 'required|in_list[initial,revaluation,appeal]',
+                'market_value' => 'required|decimal|greater_than[0]',
+                'assessment_date' => 'required|valid_date',
+                'effectivity_year' => 'required|integer|greater_than[2000]'
+            ];
+
+            if (!$this->validate($rules)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $this->validator->getErrors()
+                ])->setStatusCode(400);
+            }
+
+            $data = $this->request->getPost();
+
+            // Calculate values
+            $landValue = $data['land_value'] ?? ($data['market_value'] * 0.6);
+            $improvementValue = $data['improvement_value'] ?? ($data['market_value'] * 0.4);
+            $assessedValue = $data['assessed_value'] ?? ($data['market_value'] * 0.8);
+            $totalValue = $landValue + $improvementValue;
+
+            $assessmentData = [
+                'property_id' => $data['property_id'],
+                'transaction_id' => $data['transaction_id'] ?? null,
+                'assessment_type' => $data['assessment_type'],
+                'market_value' => $data['market_value'],
+                'assessed_value' => $assessedValue,
+                'improvement_value' => $improvementValue,
+                'land_value' => $landValue,
+                'total_value' => $totalValue,
+                'assessment_date' => $data['assessment_date'],
+                'effectivity_year' => $data['effectivity_year'],
+                'status' => 'draft',
+                'assessor_notes' => $data['assessor_notes'] ?? null,
+                'admin_comments' => $data['admin_comments'] ?? null
+            ];
+
+            // Insert assessment
+            $assessmentId = $this->assessmentModel->insert($assessmentData);
+
+            if (!$assessmentId) {
+                throw new \Exception('Failed to create assessment');
+            }
+
+            // Insert assessment items if provided
+            if (isset($data['assessment_items']) && is_array($data['assessment_items'])) {
+                $this->insertAssessmentItems($assessmentId, $data['assessment_items']);
+            }
+
+            // Update property with new values
+            $this->updatePropertyValues($data['property_id'], $assessmentData);
+
+            // Log the assessment creation
+            $this->logAssessmentAction($assessmentId, 'created', $assessorId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Assessment created successfully',
+                'assessment_id' => $assessmentId
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'createPropertyAssessment error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to create assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Update existing assessment
+     */
+    public function updatePropertyAssessment($assessmentId)
+    {
+        try {
+            $assessorId = session()->get('user_id');
+
+            // Check if assessment exists and belongs to assessor
+            $assessment = $this->assessmentModel->find($assessmentId);
+            if (!$assessment) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Assessment not found'
+                ])->setStatusCode(404);
+            }
+
+            // If assessment belongs to a transaction, ensure this assessor is assigned to that transaction
+            $transaction = null;
+            if (!empty($assessment['transaction_id'])) {
+                $transaction = $this->db->table('transactions')->where('id', $assessment['transaction_id'])->get()->getRowArray();
+            }
+            $assignedTo = $transaction['assigned_to'] ?? null;
+            if ($assignedTo !== null && $assignedTo != $assessorId && session()->get('role') !== 'admin') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Unauthorized to update this assessment'
+                ])->setStatusCode(403);
+            }
+
+            $data = $this->request->getPost();
+
+            // Calculate values
+            $landValue = $data['land_value'] ?? ($data['market_value'] * 0.6);
+            $improvementValue = $data['improvement_value'] ?? ($data['market_value'] * 0.4);
+            $assessedValue = $data['assessed_value'] ?? ($data['market_value'] * 0.8);
+            $totalValue = $landValue + $improvementValue;
+
+            $updateData = [
+                'market_value' => $data['market_value'],
+                'assessed_value' => $assessedValue,
+                'improvement_value' => $improvementValue,
+                'land_value' => $landValue,
+                'total_value' => $totalValue,
+                'assessment_date' => $data['assessment_date'],
+                'effectivity_year' => $data['effectivity_year'],
+                'assessor_notes' => $data['assessor_notes'] ?? null,
+                'revision_reason' => $data['revision_reason'] ?? null
+            ];
+
+            // Update assessment
+            $result = $this->assessmentModel->update($assessmentId, $updateData);
+
+            if (!$result) {
+                throw new \Exception('Failed to update assessment');
+            }
+
+            // Update assessment items if provided
+            if (isset($data['assessment_items']) && is_array($data['assessment_items'])) {
+                $this->updateAssessmentItems($assessmentId, $data['assessment_items']);
+            }
+
+            // Update property values
+            $this->updatePropertyValues($assessment['property_id'], $updateData);
+
+            // Log the assessment update
+            $this->logAssessmentAction($assessmentId, 'updated', $assessorId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Assessment updated successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'updatePropertyAssessment error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to update assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get assessment details with items (OLD VERSION)
+     */
+    public function getAssessmentDetailsOLD($assessmentId)
+    {
+        try {
+            $userId = session()->get('user_id');
+            $userRole = session()->get('role');
+
+            // Get assessment with property and owner details
+            $assessment = $this->db->table('assessments a')
+                ->select('a.*, p.tax_declaration_no, p.title_number, p.property_type, p.full_address, 
+                         p.land_area, p.floor_area, u.firstname, u.lastname, u.email, u.phone AS contact_number')
+                ->join('properties p', 'p.id = a.property_id')
+                ->join('users u', 'u.user_id = p.user_id', 'left')
+                ->where('a.id', $assessmentId)
+                ->get()
+                ->getRowArray();
+
+            if (!$assessment) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Assessment not found'
+                ])->setStatusCode(404);
+            }
+
+            // Check if user has access to this assessment
+            if ($userRole === 'owner' && $assessment['user_id'] != $userId) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'You can only access assessments for your own properties'
+                ])->setStatusCode(403);
+            }
+
+            // Get assessment items
+            $items = $this->db->table('assessment_items')
+                ->where('assessment_id', $assessmentId)
+                ->get()
+                ->getResultArray();
+
+            // Get assessment history
+            $history = $this->getAssessmentHistory($assessmentId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => [
+                    'assessment' => $assessment,
+                    'items' => $items,
+                    'history' => $history
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'getAssessmentDetails error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load assessment details'
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Submit assessment for approval
+     */
+    public function submitAssessmentForApproval($assessmentId)
+    {
+        try {
+            $assessorId = session()->get('user_id');
+
+            // Check if assessment exists and belongs to assessor
+            $assessment = $this->assessmentModel->find($assessmentId);
+            if (!$assessment) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Assessment not found'
+                ])->setStatusCode(404);
+            }
+
+            // Ensure the requesting assessor is assigned to the transaction
+            $assignedTo = null;
+            if (!empty($assessment['transaction_id'])) {
+                $txn = $this->db->table('transactions')->select('assigned_to')->where('id', $assessment['transaction_id'])->get()->getRowArray();
+                $assignedTo = $txn['assigned_to'] ?? null;
+            }
+            if ($assignedTo !== null && $assignedTo != $assessorId && $this->session->get('role') !== 'admin') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Unauthorized to submit this assessment'
+                ])->setStatusCode(403);
+            }
+
+            if ($assessment['status'] !== 'draft') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Assessment must be in draft status to submit'
+                ])->setStatusCode(400);
+            }
+
+            // Update status to pending approval
+            $result = $this->assessmentModel->update($assessmentId, [
+                'status' => 'pending_approval'
+            ]);
+
+            if (!$result) {
+                throw new \Exception('Failed to submit assessment');
+            }
+
+            // Log the submission
+            $this->logAssessmentAction($assessmentId, 'submitted_for_approval', $assessorId);
+
+            // Create notification for admin
+            $this->createAssessmentNotification($assessmentId, 'pending_approval');
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Assessment submitted for approval successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'submitAssessmentForApproval error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to submit assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get assessment statistics
+     */
+    public function getAssessmentStatistics()
+    {
+        try {
+            $assessorId = session()->get('user_id');
+            $role = session()->get('role');
+
+            $builder = $this->db->table('assessments a')
+                ->join('transactions t', 't.id = a.transaction_id', 'left');
+
+            // Filter by assessor if not admin (via assigned_to)
+            if ($role !== 'admin') {
+                $builder->where('t.assigned_to', $assessorId);
+            }
+
+            // Get status counts
+            $statusStats = $builder->select('a.status, COUNT(*) as count')
+                ->groupBy('a.status')
+                ->get()
+                ->getResultArray();
+
+            // Get type counts
+            $typeStats = $builder->select('a.assessment_type, COUNT(*) as count')
+                ->groupBy('a.assessment_type')
+                ->get()
+                ->getResultArray();
+
+            // Get monthly counts for current year
+            $currentYear = date('Y');
+            $monthlyStats = $builder->select('MONTH(a.assessment_date) as month, COUNT(*) as count')
+                ->where('YEAR(a.assessment_date)', $currentYear)
+                ->groupBy('MONTH(a.assessment_date)')
+                ->orderBy('month')
+                ->get()
+                ->getResultArray();
+
+            // Get total values
+            $totalValues = $builder->select('SUM(a.total_value) as total_assessed_value, 
+                                          SUM(a.market_value) as total_market_value,
+                                          AVG(a.assessed_value) as avg_assessed_value')
+                ->get()
+                ->getRowArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => [
+                    'status_stats' => $statusStats,
+                    'type_stats' => $typeStats,
+                    'monthly_stats' => $monthlyStats,
+                    'total_values' => $totalValues
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'getAssessmentStatistics error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load assessment statistics'
+            ])->setStatusCode(500);
+        }
+    }
+
+    // ================= Helper Methods =================
+
+    /**
+     * Insert assessment items
+     */
+    private function insertAssessmentItems($assessmentId, $items)
+    {
+        foreach ($items as $item) {
+            $itemData = [
+                'assessment_id' => $assessmentId,
+                'item_type' => $item['item_type'],
+                'description' => $item['description'],
+                'quantity' => $item['quantity'] ?? null,
+                'unit' => $item['unit'] ?? null,
+                'unit_value' => $item['unit_value'] ?? null,
+                'total_value' => $item['total_value'] ?? null,
+                'depreciation_rate' => $item['depreciation_rate'] ?? null,
+                'depreciated_value' => $item['depreciated_value'] ?? null,
+                'remarks' => $item['remarks'] ?? null
+            ];
+
+            $this->db->table('assessment_items')->insert($itemData);
+        }
+    }
+
+    /**
+     * Update assessment items
+     */
+    private function updateAssessmentItems($assessmentId, $items)
+    {
+        // Delete existing items
+        $this->db->table('assessment_items')->where('assessment_id', $assessmentId)->delete();
+
+        // Insert new items
+        $this->insertAssessmentItems($assessmentId, $items);
+    }
+
+    /**
+     * Update property values
+     */
+    private function updatePropertyValues($propertyId, $assessmentData)
+    {
+        $updateData = [
+            'market_value' => $assessmentData['market_value'],
+            'assessed_value' => $assessmentData['assessed_value'],
+            'assessment_level' => ($assessmentData['assessed_value'] / $assessmentData['market_value']) * 100
+        ];
+
+        $this->db->table('properties')->where('id', $propertyId)->update($updateData);
+    }
+
+    /**
+     * Get assessment history
+     */
+    private function getAssessmentHistory($assessmentId)
+    {
+        return $this->db->table('audit_logs')
+            ->where('table_name', 'assessments')
+            ->where('record_id', $assessmentId)
+            ->orderBy('created_at', 'DESC')
+            ->get()
+            ->getResultArray();
+    }
+
+    /**
+     * Log assessment action
+     */
+    private function logAssessmentAction($assessmentId, $action, $userId)
+    {
+        $logData = [
+            'user_id' => $userId,
+            'action' => $action,
+            'table_name' => 'assessments',
+            'record_id' => $assessmentId,
+            'description' => "Assessment {$action}",
+            'ip_address' => $this->request->getIPAddress(),
+            'user_agent' => $this->request->getUserAgent()->getAgentString()
+        ];
+
+        $this->db->table('audit_logs')->insert($logData);
+    }
+
+    /**
+     * Create assessment notification
+     */
+    private function createAssessmentNotification($assessmentId, $status)
+    {
+        $notificationData = [
+            'user_id' => 1, // Admin user ID
+            'title' => 'Assessment Update',
+            'message' => "Assessment #{$assessmentId} status changed to {$status}",
+            'type' => 'info',
+            'is_read' => 0
+        ];
+
+        $this->db->table('notifications')->insert($notificationData);
+    }
+
+    /**
+     * Assess properties based on user_id and property images
+     * This method provides automated assessment suggestions based on property characteristics
+     */
+    public function assessPropertiesByUser($userId = null)
+    {
+        try {
+            if (!$userId) {
+                $userId = session()->get('user_id');
+            }
+
+            // Get all properties for the user
+            $properties = $this->propertyModel->where('user_id', $userId)->findAll();
+
+            if (empty($properties)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No properties found for this user'
+                ])->setStatusCode(404);
+            }
+
+            $assessmentResults = [];
+
+            foreach ($properties as $property) {
+                // Get property images for assessment
+                $images = $this->propertyImagesModel
+                    ->where('property_id', $property['id'])
+                    ->where('is_approved', 1)
+                    ->orderBy('image_order', 'ASC')
+                    ->findAll();
+
+                // Calculate assessment based on property characteristics and images
+                $assessment = $this->calculatePropertyAssessment($property, $images);
+
+                $assessmentResults[] = [
+                    'property_id' => $property['id'],
+                    'tax_declaration_no' => $property['tax_declaration_no'],
+                    'property_type' => $property['property_type'],
+                    'full_address' => $property['full_address'],
+                    'land_area' => $property['land_area'],
+                    'floor_area' => $property['floor_area'],
+                    'current_market_value' => $property['market_value'],
+                    'current_assessed_value' => $property['assessed_value'],
+                    'image_count' => count($images),
+                    'assessment_suggestion' => $assessment
+                ];
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'data' => [
+                    'user_id' => $userId,
+                    'total_properties' => count($properties),
+                    'assessments' => $assessmentResults
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'assessPropertiesByUser error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to assess properties: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Calculate property assessment based on characteristics and images
+     */
+    private function calculatePropertyAssessment($property, $images)
+    {
+        // Base assessment factors
+        $baseFactors = [
+            'residential' => ['land_rate' => 5000, 'building_rate' => 15000, 'multiplier' => 1.0],
+            'commercial' => ['land_rate' => 12000, 'building_rate' => 25000, 'multiplier' => 1.2],
+            'industrial' => ['land_rate' => 8000, 'building_rate' => 20000, 'multiplier' => 1.1],
+            'agricultural' => ['land_rate' => 2000, 'building_rate' => 8000, 'multiplier' => 0.8],
+            'institutional' => ['land_rate' => 6000, 'building_rate' => 18000, 'multiplier' => 1.0]
+        ];
+
+        $propertyType = $property['property_type'] ?? 'residential';
+        $factors = $baseFactors[$propertyType] ?? $baseFactors['residential'];
+
+        // Calculate land value
+        $landArea = (float) ($property['land_area'] ?? 0);
+        $landValue = $landArea * $factors['land_rate'];
+
+        // Calculate building value
+        $floorArea = (float) ($property['floor_area'] ?? 0);
+        $buildingValue = $floorArea * $factors['building_rate'];
+
+        // Image quality factor (more approved images = better condition)
+        $imageQualityFactor = $this->calculateImageQualityFactor($images, $property);
+
+        // Property condition factor
+        $conditionFactor = $this->getConditionFactor($property['property_condition'] ?? 'good');
+
+        // Construction quality factor
+        $constructionFactor = $this->getConstructionFactor($property['construction_quality'] ?? 'medium');
+
+        // Calculate total market value
+        $totalMarketValue = ($landValue + $buildingValue) *
+            $factors['multiplier'] *
+            $imageQualityFactor *
+            $conditionFactor *
+            $constructionFactor;
+
+        // Calculate assessed value (80% of market value)
+        $assessedValue = $totalMarketValue * 0.8;
+
+        // Calculate tax amount (2% of assessed value)
+        $taxAmount = $assessedValue * 0.02;
+
+        // Assessment recommendation
+        $recommendation = $this->generateAssessmentRecommendation($property, $images, $totalMarketValue);
+
+        return [
+            'land_value' => round($landValue, 2),
+            'building_value' => round($buildingValue, 2),
+            'total_market_value' => round($totalMarketValue, 2),
+            'suggested_assessed_value' => round($assessedValue, 2),
+            'suggested_tax_amount' => round($taxAmount, 2),
+            'assessment_level' => 80.0,
+            'image_quality_factor' => round($imageQualityFactor, 3),
+            'condition_factor' => round($conditionFactor, 3),
+            'construction_factor' => round($constructionFactor, 3),
+            'recommendation' => $recommendation,
+            'assessment_type' => $this->determineAssessmentType($property),
+            'priority' => $this->determineAssessmentPriority($property, $totalMarketValue)
+        ];
+    }
+
+    /**
+     * Calculate image quality factor based on approved images
+     */
+    private function calculateImageQualityFactor($images, $property)
+    {
+        if (empty($images)) {
+            return 0.9; // Default factor if no images
+        }
+
+        $totalImages = count($images);
+        $approvedImages = count(array_filter($images, fn($img) => $img['is_approved'] == 1));
+
+        // Base factor starts at 1.0
+        $factor = 1.0;
+
+        // Bonus for having multiple approved images
+        if ($totalImages >= 3) {
+            $factor += 0.1;
+        }
+        if ($totalImages >= 5) {
+            $factor += 0.1;
+        }
+
+        // Bonus for approved images
+        $approvalRatio = $approvedImages / $totalImages;
+        $factor += ($approvalRatio * 0.1);
+
+        // Category bonus (exterior images are more valuable for assessment)
+        $exteriorImages = count(array_filter($images, fn($img) => $img['image_category'] == 'exterior'));
+        if ($exteriorImages > 0) {
+            $factor += 0.05;
+        }
+
+        return min($factor, 1.3); // Cap at 1.3
+    }
+
+    /**
+     * Get condition factor based on property condition
+     */
+    private function getConditionFactor($condition)
+    {
+        $factors = [
+            'excellent' => 1.3,
+            'good' => 1.0,
+            'fair' => 0.8,
+            'poor' => 0.6
+        ];
+
+        return $factors[$condition] ?? 1.0;
+    }
+
+    /**
+     * Get construction quality factor
+     */
+    private function getConstructionFactor($quality)
+    {
+        $factors = [
+            'high' => 1.2,
+            'medium' => 1.0,
+            'low' => 0.8
+        ];
+
+        return $factors[$quality] ?? 1.0;
+    }
+
+    /**
+     * Generate assessment recommendation
+     */
+    private function generateAssessmentRecommendation($property, $images, $suggestedValue)
+    {
+        $currentValue = (float) ($property['market_value'] ?? 0);
+        $difference = $suggestedValue - $currentValue;
+        $percentageChange = $currentValue > 0 ? (($difference / $currentValue) * 100) : 0;
+
+        $recommendations = [];
+
+        if ($currentValue == 0) {
+            $recommendations[] = "Initial assessment required - no previous value found";
+        } elseif (abs($percentageChange) > 20) {
+            if ($percentageChange > 0) {
+                $recommendations[] = "Significant value increase detected - revaluation recommended";
+            } else {
+                $recommendations[] = "Significant value decrease detected - review required";
+            }
+        }
+
+        if (empty($images)) {
+            $recommendations[] = "Property images needed for accurate assessment";
+        } elseif (count($images) < 3) {
+            $recommendations[] = "Additional property images recommended for better assessment";
+        }
+
+        if ($property['last_assessment_date'] === null) {
+            $recommendations[] = "First assessment - establish baseline values";
+        } else {
+            $lastAssessment = new \DateTime($property['last_assessment_date']);
+            $yearsSince = (new \DateTime())->diff($lastAssessment)->y;
+            if ($yearsSince >= 3) {
+                $recommendations[] = "Regular reassessment due - {$yearsSince} years since last assessment";
+            }
+        }
+
+        return empty($recommendations) ? "Assessment up to date" : implode("; ", $recommendations);
+    }
+
+    /**
+     * Determine assessment type
+     */
+    private function determineAssessmentType($property)
+    {
+        if ($property['market_value'] === null || $property['market_value'] == 0) {
+            return 'initial';
+        }
+
+        if ($property['last_assessment_date'] !== null) {
+            $lastAssessment = new \DateTime($property['last_assessment_date']);
+            $yearsSince = (new \DateTime())->diff($lastAssessment)->y;
+            if ($yearsSince >= 3) {
+                return 'revaluation';
+            }
+        }
+
+        return 'review';
+    }
+
+    /**
+     * Determine assessment priority
+     */
+    private function determineAssessmentPriority($property, $suggestedValue)
+    {
+        $currentValue = (float) ($property['market_value'] ?? 0);
+
+        if ($currentValue == 0) {
+            return 'high'; // No previous assessment
+        }
+
+        $difference = abs($suggestedValue - $currentValue);
+        $percentageChange = ($difference / $currentValue) * 100;
+
+        if ($percentageChange > 30) {
+            return 'high';
+        } elseif ($percentageChange > 15) {
+            return 'medium';
+        } else {
+            return 'low';
+        }
+    }
+
+    /**
+     * Create assessment from suggestion
+     */
+    public function createAssessmentFromSuggestion()
+    {
+        try {
+            $data = $this->request->getPost();
+
+            if (empty($data['property_id'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property ID is required'
+                ])->setStatusCode(400);
+            }
+
+            $propertyId = $data['property_id'];
+            $property = $this->propertyModel->find($propertyId);
+
+            if (!$property) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property not found'
+                ])->setStatusCode(404);
+            }
+
+            // Get assessment suggestion
+            $images = $this->propertyImagesModel
+                ->where('property_id', $propertyId)
+                ->where('is_approved', 1)
+                ->findAll();
+
+            $assessment = $this->calculatePropertyAssessment($property, $images);
+
+            // Create assessment record
+            $assessmentData = [
+                'property_id' => $propertyId,
+                'transaction_id' => $data['transaction_id'] ?? null,
+                'assessment_type' => $data['assessment_type'] ?? $assessment['assessment_type'],
+                'market_value' => $assessment['total_market_value'],
+                'assessed_value' => $assessment['suggested_assessed_value'],
+                'improvement_value' => $assessment['building_value'],
+                'land_value' => $assessment['land_value'],
+                'total_value' => $assessment['total_market_value'],
+                'assessment_date' => date('Y-m-d'),
+                'effectivity_year' => date('Y'),
+                'status' => 'draft',
+                'assessor_notes' => $data['assessor_notes'] ?? $assessment['recommendation']
+            ];
+
+            $assessmentId = $this->assessmentModel->insert($assessmentData);
+
+            if (!$assessmentId) {
+                throw new \Exception('Failed to create assessment');
+            }
+
+            // Update property with new values
+            $this->updatePropertyValues($propertyId, $assessmentData);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Assessment created successfully from suggestion',
+                'assessment_id' => $assessmentId,
+                'assessment_data' => $assessmentData
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'createAssessmentFromSuggestion error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to create assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Bulk-create assessments for all properties owned by a specific user (user_id)
+     */
+    public function bulkCreateAssessmentsByUser(int $userId)
+    {
+        try {
+            // Fetch properties by user_id (or owner_id fallback to support older schema)
+            $properties = $this->propertyModel
+                ->groupStart()
+                ->where('user_id', $userId)
+                ->orWhere('owner_id', $userId)
+                ->groupEnd()
+                ->findAll();
+
+            if (empty($properties)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No properties found for this user/owner',
+                    'user_id' => $userId
+                ])->setStatusCode(404);
+            }
+
+            $created = 0;
+            $failed = 0;
+            $results = [];
+
+            foreach ($properties as $property) {
+                try {
+                    $images = $this->propertyImagesModel
+                        ->where('property_id', $property['id'])
+                        ->where('is_approved', 1)
+                        ->findAll();
+
+                    $suggestion = $this->calculatePropertyAssessment($property, $images);
+
+                    $assessmentData = [
+                        'property_id' => $property['id'],
+                        'transaction_id' => null,
+                        'assessment_type' => $suggestion['assessment_type'],
+                        'market_value' => $suggestion['total_market_value'],
+                        'assessed_value' => $suggestion['suggested_assessed_value'],
+                        'improvement_value' => $suggestion['building_value'],
+                        'land_value' => $suggestion['land_value'],
+                        'total_value' => $suggestion['total_market_value'],
+                        'assessment_date' => date('Y-m-d'),
+                        'effectivity_year' => date('Y'),
+                        'status' => 'draft',
+                        'assessor_notes' => $suggestion['recommendation']
+                    ];
+
+                    $assessmentId = $this->assessmentModel->insert($assessmentData);
+                    if (!$assessmentId) {
+                        throw new \Exception('Insert failed');
+                    }
+
+                    $this->updatePropertyValues($property['id'], $assessmentData);
+
+                    $created++;
+                    $results[] = [
+                        'property_id' => $property['id'],
+                        'assessment_id' => $assessmentId,
+                        'status' => 'created'
+                    ];
+                } catch (\Throwable $e) {
+                    $failed++;
+                    $results[] = [
+                        'property_id' => $property['id'],
+                        'error' => $e->getMessage(),
+                        'status' => 'failed'
+                    ];
+                }
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Bulk assessment completed',
+                'user_id' => $userId,
+                'summary' => [
+                    'total' => count($properties),
+                    'created' => $created,
+                    'failed' => $failed
+                ],
+                'results' => $results
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'bulkCreateAssessmentsByUser error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to create assessments: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Bulk-create assessments using an owner identifier.
+     * If schema uses owner_id (property_owners.id) it will match that;
+     * otherwise it will fallback to user_id.
+     */
+    public function bulkCreateAssessmentsByOwner(int $ownerId)
+    {
+        // Reuse logic, matching either owner_id or user_id
+        return $this->bulkCreateAssessmentsByUser($ownerId);
+    }
+
+    // ================== PROPERTY ASSESSMENT METHODS ==================
+
+    /**
+     * Create PropertyAssessmentService instance
+     */
+    private function getPropertyAssessmentService()
+    {
+        return new \App\Services\PropertyAssessmentService(
+            $this->db,
+            $this->assessmentModel,
+            $this->propertyModel,
+            $this->propertyImagesModel,
+            $this->transactionModel,
+            $this->notificationModel
+        );
+    }
+
+    /**
+     * Get properties that are pending assessment
+     */
+    public function getPropertiesPendingAssessment()
+    {
+        try {
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->getPropertiesPendingAssessment();
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(500);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'getPropertiesPendingAssessment error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load properties: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get assessment form data for a specific property
+     */
+    public function getPropertyAssessmentForm($propertyId)
+    {
+        try {
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->getPropertyAssessmentFormData($propertyId);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(404);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'getPropertyAssessmentForm error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load assessment form: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Create a new property assessment
+     */
+    public function createPropertyAssessment($propertyId)
+    {
+        try {
+            $input = $this->request->getJSON(true) ?: $this->request->getPost();
+
+            // Validation rules
+            $rules = [
+                'assessment_type' => 'required|in_list[initial,revaluation,appeal]',
+                'market_value' => 'required|decimal|greater_than_equal_to[0]',
+                'land_value' => 'required|decimal|greater_than_equal_to[0]',
+                'improvement_value' => 'required|decimal|greater_than_equal_to[0]',
+                'assessment_method' => 'required|in_list[cost,income,sales_comparison,hybrid]',
+                'assessment_date' => 'required|valid_date',
+                'effectivity_year' => 'required|integer|greater_than[1900]',
+                'assessor_notes' => 'permit_empty|string'
+            ];
+
+            if (!$this->validate($rules)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $this->validator->getErrors()
+                ])->setStatusCode(400);
+            }
+
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->createAssessment($propertyId, $input);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(500);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'createPropertyAssessment error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to create assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get all assessments for a specific property
+     */
+    public function getPropertyAssessments($propertyId)
+    {
+        try {
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->getPropertyAssessments($propertyId);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(500);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'getPropertyAssessments error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load assessments: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get assessment details
+     */
+    public function getAssessmentDetails($assessmentId)
+    {
+        try {
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->getAssessmentDetails($assessmentId);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(404);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'getAssessmentDetails error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Update an existing assessment
+     */
+    public function updateAssessment($assessmentId)
+    {
+        try {
+            $input = $this->request->getJSON(true) ?: $this->request->getPost();
+
+            // Validation rules (same as create)
+            $rules = [
+                'market_value' => 'permit_empty|decimal|greater_than[0]',
+                'land_value' => 'permit_empty|decimal|greater_than_equal_to[0]',
+                'improvement_value' => 'permit_empty|decimal|greater_than_equal_to[0]',
+                'assessment_method' => 'permit_empty|in_list[cost,income,sales_comparison,hybrid]',
+                'assessment_date' => 'permit_empty|valid_date',
+                'effectivity_year' => 'permit_empty|integer|greater_than[1900]',
+                'assessor_notes' => 'permit_empty|string'
+            ];
+
+            if (!$this->validate($rules)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $this->validator->getErrors()
+                ])->setStatusCode(400);
+            }
+
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->updateAssessment($assessmentId, $input);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(500);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'updateAssessment error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to update assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Approve an assessment
+     */
+    public function approveAssessment($assessmentId)
+    {
+        try {
+            $input = $this->request->getJSON(true) ?: $this->request->getPost();
+            $input['assessor_id'] = $this->session->get('user')['id'];
+
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->approveAssessment($assessmentId, $input);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(500);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'approveAssessment error: ' . $e->getMessage());
+                return $this->response->setJSON([
+                    'success' => false,
+                'message' => 'Failed to approve assessment: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Reject an assessment
+     */
+    public function rejectAssessment($assessmentId)
+    {
+        try {
+            $input = $this->request->getJSON(true) ?: $this->request->getPost();
+
+            // Require rejection reason
+            if (empty($input['revision_reason'])) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Rejection reason is required'
+                ])->setStatusCode(400);
+            }
+
+            $input['assessor_id'] = $this->session->get('user')['id'];
+
+            $service = $this->getPropertyAssessmentService();
+            $result = $service->rejectAssessment($assessmentId, $input);
+
+            if ($result['success']) {
+                return $this->response->setJSON($result);
+            } else {
+                return $this->response->setJSON($result)->setStatusCode(500);
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'rejectAssessment error: ' . $e->getMessage());
+                return $this->response->setJSON([
+                    'success' => false,
+                'message' => 'Failed to reject assessment: ' . $e->getMessage()
+                ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get properties for mapping/plotting
+     */
+    public function getPropertiesForMapping()
+    {
+        try {
+            if (!$this->request->isAJAX()) {
+                return $this->response->setStatusCode(403);
+            }
+
+            // Apply filters
+            $propertyType = $this->request->getGet('property_type');
+            $status = $this->request->getGet('status');
+            $areaMin = $this->request->getGet('area_min');
+            $areaMax = $this->request->getGet('area_max');
+
+            $query = $this->db->table('properties p')
+                ->select('
+                    p.id,
+                    p.title_number,
+                    p.lot_no,
+                    p.block_no,
+                    p.property_type,
+                    p.full_address,
+                    p.land_area,
+                    p.status,
+                    p.boundaries_north,
+                    p.boundaries_south,
+                    p.boundaries_east,
+                    p.boundaries_west,
+                    p.street,
+                    p.barangay,
+                    p.city_municipality,
+                    p.province,
+                    p.coordinates,
+                    u.first_name,
+                    u.last_name
+                ')
+                ->join('users u', 'u.id = p.user_id', 'left')
+                ->where('p.status !=', 'inactive');
+
+            if ($propertyType) {
+                $query->where('p.property_type', $propertyType);
+            }
+
+            if ($status) {
+                $query->where('p.status', $status);
+            }
+
+            if ($areaMin && is_numeric($areaMin)) {
+                $query->where('p.land_area >=', $areaMin);
+            }
+
+            if ($areaMax && is_numeric($areaMax)) {
+                $query->where('p.land_area <=', $areaMax);
+            }
+
+            $properties = $query->orderBy('p.title_number', 'ASC')
+                ->get()
+                ->getResultArray();
+
+            // Process properties to add owner name
+            foreach ($properties as &$property) {
+                $property['owner_name'] = trim(($property['first_name'] ?? '') . ' ' . ($property['last_name'] ?? ''));
+                unset($property['first_name'], $property['last_name']);
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'properties' => $properties
+            ]);
+
+        } catch (\Throwable $e) {
+            log_message('error', 'getPropertiesForMapping error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load properties: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Search properties for mapping
+     */
+    public function searchProperties()
+    {
+        try {
+            if (!$this->request->isAJAX()) {
+                return $this->response->setStatusCode(403);
+            }
+
+            $searchTerm = $this->request->getGet('q');
+            if (empty($searchTerm)) {
+                return $this->getPropertiesForMapping();
+            }
+
+            $properties = $this->db->table('properties p')
+                ->select('
+                    p.id,
+                    p.title_number,
+                    p.lot_no,
+                    p.block_no,
+                    p.property_type,
+                    p.full_address,
+                    p.land_area,
+                    p.status,
+                    p.boundaries_north,
+                    p.boundaries_south,
+                    p.boundaries_east,
+                    p.boundaries_west,
+                    p.street,
+                    p.barangay,
+                    p.city_municipality,
+                    p.province,
+                    u.first_name,
+                    u.last_name
+                ')
+                ->join('users u', 'u.id = p.user_id', 'left')
+                ->where('p.status !=', 'inactive')
+                ->groupStart()
+                ->like('p.title_number', $searchTerm)
+                ->orLike('p.lot_no', $searchTerm)
+                ->orLike('p.block_no', $searchTerm)
+                ->orLike('p.full_address', $searchTerm)
+                ->orLike('p.street', $searchTerm)
+                ->orLike('p.barangay', $searchTerm)
+                ->orLike('p.city_municipality', $searchTerm)
+                ->orLike('p.province', $searchTerm)
+                ->orLike('u.first_name', $searchTerm)
+                ->orLike('u.last_name', $searchTerm)
+                ->groupEnd()
+                ->orderBy('p.title_number', 'ASC')
+                ->get()
+                ->getResultArray();
+
+            // Process properties to add owner name
+            foreach ($properties as &$property) {
+                $property['owner_name'] = trim(($property['first_name'] ?? '') . ' ' . ($property['last_name'] ?? ''));
+                unset($property['first_name'], $property['last_name']);
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'properties' => $properties
+            ]);
+
+        } catch (\Throwable $e) {
+            log_message('error', 'searchProperties error: ' . $e->getMessage());
+                return $this->response->setJSON([
+                    'success' => false,
+                'message' => 'Search failed: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Save lot plotting data
+     */
+    public function saveLotPlotting()
+    {
+        try {
+            if (!$this->request->isAJAX()) {
+                return $this->response->setStatusCode(403);
+            }
+
+            $input = $this->request->getJSON(true) ?: $this->request->getPost();
+
+            // Validation rules
+            $rules = [
+                'title_number' => 'required|max_length[100]',
+                'lot_number' => 'required|max_length[50]',
+                'block_number' => 'required|max_length[50]',
+                'property_type' => 'required|in_list[residential,commercial,industrial,agricultural,institutional,other]',
+                'coordinates' => 'permit_empty|string'
+            ];
+
+            if (!$this->validate($rules)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $this->validator->getErrors()
+                ])->setStatusCode(400);
+            }
+
+            // Check if property already exists
+            $existingProperty = $this->propertyModel->where('title_number', $input['title_number'])->first();
+            if ($existingProperty) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property with this title number already exists'
+                ])->setStatusCode(400);
+            }
+
+            // Create new property
+            $propertyData = [
+                'user_id' => $this->session->get('user_id'),
+                'title_number' => $input['title_number'],
+                'lot_no' => $input['lot_number'],
+                'block_no' => $input['block_number'],
+                'property_type' => $input['property_type'],
+                'status' => 'active',
+                'full_address' => $input['address'] ?? '',
+                'land_area' => $input['land_area'] ?? 0,
+                'coordinates' => $input['coordinates'] ?? null
+            ];
+
+            $propertyId = $this->propertyModel->insert($propertyData);
+
+            if ($propertyId) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Lot plotted successfully',
+                    'property_id' => $propertyId
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to save lot'
+                ])->setStatusCode(500);
+            }
+
+        } catch (\Throwable $e) {
+            log_message('error', 'saveLotPlotting error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to save lot: ' . $e->getMessage()
+            ])->setStatusCode(500);
         }
     }
 }

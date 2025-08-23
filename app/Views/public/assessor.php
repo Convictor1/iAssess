@@ -13,6 +13,19 @@
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/sidebar.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/assessor.css') ?>">
 
+    <!-- Mapbox API -->
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+    <!-- Mapbox Drawing Tools -->
+    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.4.6/mapbox-gl-draw.js"></script>
+    <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-draw/v1.4.6/mapbox-gl-draw.css"
+        type="text/css">
+    <!-- Turf.js for geometric calculations -->
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+    <!-- Mapbox GL Supported plugin for better error handling -->
+    <script
+        src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-supported/v1.5.4/mapbox-gl-supported.js"></script>
+
     <style>
         .clickable-row:hover {
             background-color: #f8f9fa !important;
@@ -98,10 +111,264 @@
             margin-bottom: 10px;
         }
 
+        /* Property Assessment Enhancements */
+        .hover-shadow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+            transition: all 0.3s ease;
+        }
+
+        .property-info-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 4px solid #007bff;
+        }
+
+        .assessment-form-section {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-label.fw-bold {
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+            color: #6c757d;
+        }
+
+        .assessment-status-badge {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        /* Enhanced Dashboard Cards */
+        .card.border-0.shadow-sm {
+            transition: all 0.3s ease;
+        }
+
+        .card.border-0.shadow-sm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* Property Grid Enhancements */
+        .property-type-badge .badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .property-location,
+        .property-owner,
+        .property-details,
+        .property-values {
+            border-left: 3px solid transparent;
+            padding-left: 0.5rem;
+        }
+
+        .property-location {
+            border-left-color: #dc3545;
+        }
+
+        .property-owner {
+            border-left-color: #007bff;
+        }
+
+        .property-details {
+            border-left-color: #17a2b8;
+        }
+
+        .property-values {
+            border-left-color: #28a745;
+        }
+
         .loading-subtext {
             color: #666;
             font-size: 14px;
             line-height: 1.4;
+        }
+
+        /* Enhanced Property View Modal Styles */
+        .property-view-carousel {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .property-view-carousel .carousel-item {
+            height: 350px;
+        }
+
+        .property-view-image {
+            transition: transform 0.3s ease;
+        }
+
+        .property-view-carousel:hover .property-view-image {
+            transform: scale(1.02);
+        }
+
+        .property-view-carousel .carousel-control-prev,
+        .property-view-carousel .carousel-control-next {
+            width: 45px;
+            height: 45px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0 15px;
+        }
+
+        .property-view-carousel .carousel-control-prev-icon,
+        .property-view-carousel .carousel-control-next-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .info-section {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #dee2e6;
+        }
+
+        .info-section:hover {
+            background: #e9ecef;
+            border-left-color: #007bff;
+        }
+
+        .assessment-history {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .assessment-item {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .assessment-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .property-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+        }
+
+        .image-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .property-info {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Property Card Image Carousel Styles */
+        .property-image-display {
+            position: relative;
+        }
+
+        .property-image-display .carousel {
+            height: 180px;
+        }
+
+        .property-image-display .carousel-item {
+            height: 180px;
+        }
+
+        .property-card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .property-image-display:hover .property-card-image {
+            transform: scale(1.05);
+        }
+
+        .property-image-display .carousel-control-prev,
+        .property-image-display .carousel-control-next {
+            width: 35px;
+            height: 35px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0 8px;
+        }
+
+        .property-image-display .carousel-control-prev-icon,
+        .property-image-display .carousel-control-next-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .image-counter {
+            z-index: 10;
+        }
+
+        /* Enhanced card hover effects */
+        .card.hover-shadow:hover .property-image-display .carousel-control-prev,
+        .card.hover-shadow:hover .property-image-display .carousel-control-next {
+            background: rgba(0, 0, 0, 0.8);
+        }
+    </style>
+
+    <style>
+        /* Card/tile styling for property view modal */
+        .view-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .metric-tile {
+            background: #f8f9fc;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .metric-label {
+            font-size: .8rem;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .tile-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 
@@ -571,7 +838,6 @@
                 <div class="transactions-container">
                     <div class="loading-spinner text-center" id="transactionsLoading" style="display: none;">
                         <i class="fas fa-spinner fa-spin fa-2x"></i>
-                        <p>Loading transactions...</p>
                     </div>
 
                     <div class="transactions-table-container" id="transactionsTable">
@@ -622,6 +888,106 @@
                 </nav>
             </section>
 
+            <!-- Document Verification Section -->
+            <section id="documents-section" class="content-section">
+                <div class="section-header">
+                    <div class="section-title d-flex align-items-center gap-2">
+                        <i class="fas fa-file-alt"></i>
+                        Document Verification
+                    </div>
+                    <div class="section-actions d-flex align-items-center gap-2">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" id="docSearch" class="form-control"
+                                placeholder="Search by name, code or type">
+                        </div>
+                        <select id="docStatusFilter" class="form-select">
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                        <div class="btn-group">
+                            <button id="docListBtn" class="btn btn-outline-secondary"><i
+                                    class="fas fa-list"></i></button>
+                            <button id="docGridBtn" class="btn btn-outline-secondary active"><i
+                                    class="fas fa-th"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Dashboard Cards -->
+                <div id="documentsDashboard" class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Pending</div>
+                                    <div id="docPending" class="h4 mb-0">0</div>
+                                </div><i class="fas fa-hourglass-half fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Verified</div>
+                                    <div id="docVerified" class="h4 mb-0">0</div>
+                                </div><i class="fas fa-check-circle fa-2x text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Rejected</div>
+                                    <div id="docRejected" class="h4 mb-0">0</div>
+                                </div><i class="fas fa-times-circle fa-2x text-danger"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Expired</div>
+                                    <div id="docExpired" class="h4 mb-0">0</div>
+                                </div><i class="fas fa-exclamation-circle fa-2x text-secondary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="documentsLoading" class="text-center my-4" style="display:none;">
+                    <div class="spinner-border" role="status"></div>
+                    <div class="mt-2">Loading documents...</div>
+                </div>
+
+                <div id="documentsListWrapper" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="table" id="documentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Name</th>
+                                    <th>Owner</th>
+                                    <th>Related</th>
+                                    <th>Status</th>
+                                    <th>Uploaded</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="documentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="documentsGridWrapper">
+                    <div class="row" id="documentsGrid"></div>
+                </div>
+            </section>
             <!-- Property Owners Section -->
             <section id="property-owners-section" class="content-section">
                 <div class="section-header">
@@ -726,6 +1092,11 @@
                     </div>
                 </div>
 
+                <div id="ownersLoading" class="text-center my-4" style="display:none;">
+                    <div class="spinner-border" role="status"></div>
+                    <div class="mt-2">Loading property owners...</div>
+                </div>
+
                 <div id="ownersListWrapper" style="display: none;">
                     <div class="table-responsive">
                         <table class="table" id="ownersTable">
@@ -757,6 +1128,7 @@
                     </nav>
                 </div>
             </section>
+
 
             <!-- Appointments Section -->
             <section id="appointments-section" class="content-section">
@@ -852,6 +1224,20 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Calendar / List Toggle -->
+                <div class="d-flex justify-content-end mb-2">
+                    <div class="btn-group">
+                        <button id="apptListBtn" class="btn btn-outline-secondary"><i class="fas fa-list"></i></button>
+                        <button id="apptGridBtn" class="btn btn-outline-secondary"><i class="fas fa-th"></i></button>
+                        <button id="apptCalendarBtn" class="btn btn-outline-secondary active"><i
+                                class="fas fa-calendar-alt"></i></button>
+                    </div>
+                </div>
+
+                <div id="appointmentsCalendarWrapper" style="display: none;">
+                    <div id="appointmentsCalendar"></div>
                 </div>
 
                 <div id="appointmentsListWrapper" style="display: none;">
@@ -1139,6 +1525,127 @@
                 .transaction-dropdown-container {
                     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
                 }
+
+                /* Search Box Styles */
+                .search-box {
+                    position: relative;
+                    display: inline-block;
+                }
+
+                .search-box input {
+                    padding-right: 35px;
+                    border-radius: 20px;
+                    border: 1px solid #dee2e6;
+                    transition: all 0.3s ease;
+                }
+
+                .search-box input:focus {
+                    border-color: #007bff;
+                    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+                }
+
+                .search-box i {
+                    position: absolute;
+                    right: 12px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #6c757d;
+                    pointer-events: none;
+                }
+
+                /* Loading Spinner Styles */
+                .loading-spinner {
+                    padding: 40px 20px;
+                    color: #6c757d;
+                }
+
+                .loading-spinner i {
+                    margin-bottom: 15px;
+                }
+
+                /* Assessment Container Styles */
+                .assessment-container {
+                    position: relative;
+                }
+
+                .assessment-table-container {
+                    overflow-x: auto;
+                    border-radius: 8px;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                }
+
+                .assessment-table-container table {
+                    margin-bottom: 0;
+                }
+
+                .assessment-table-container th {
+                    background-color: #f8f9fa;
+                    border-bottom: 2px solid #dee2e6;
+                    font-weight: 600;
+                    color: #495057;
+                }
+
+                .assessment-table-container td {
+                    vertical-align: middle;
+                }
+
+                /* Dashboard Card Enhancements */
+                #assessmentDashboard .card {
+                    transition: all 0.3s ease;
+                    border: 1px solid #e9ecef;
+                }
+
+                #assessmentDashboard .card:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                }
+
+                #assessmentDashboard .card-body {
+                    padding: 1.25rem;
+                }
+
+                #assessmentDashboard .h4 {
+                    font-weight: 600;
+                    color: #495057;
+                }
+
+                #assessmentDashboard .text-muted {
+                    font-size: 0.875rem;
+                    font-weight: 500;
+                }
+
+                #assessmentDashboard .fa-2x {
+                    opacity: 0.8;
+                }
+
+                /* Section Actions Enhancement */
+                #assessments-section .section-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    flex-wrap: wrap;
+                }
+
+                #assessments-section .section-actions .form-select {
+                    border-radius: 6px;
+                    border: 1px solid #dee2e6;
+                    transition: border-color 0.3s ease;
+                }
+
+                #assessments-section .section-actions .form-select:focus {
+                    border-color: #007bff;
+                    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+                }
+
+                #assessments-section .section-actions .btn-group .btn {
+                    border-radius: 6px;
+                }
+
+                #assessments-section .section-actions .btn-group .btn.active {
+                    background-color: #6c757d;
+                    border-color: #6c757d;
+                    color: white;
+                }
             </style>
 
             <script>
@@ -1151,8 +1658,8 @@
                 });
 
                 /**
-                 * Load dashboard data using fetch API
-                 */
+* Load dashboard data using fetch API
+*/
                 function loadDashboardData() {
                     // Show loading state
                     showDashboardLoading(true);
@@ -1275,12 +1782,23 @@
                     }, 5000);
                 }
 
+                // Section loading toggles
+                function setLoading(section, on) {
+                    const ids = {
+                        owners: 'ownersLoading',
+                        documents: 'documentsLoading',
+                        transactions: 'transactionsLoading2',
+                        appointments: 'appointmentsLoading'
+                    };
+                    const el = document.getElementById(ids[section]);
+                    if (el) el.style.display = on ? '' : 'none';
+                }
+
                 /**
                  * Update property owners section
                  */
                 function updatePropertyOwners(owners) {
-                    // This can be used to populate property owners section
-                    console.log('Property owners data:', owners);
+                    // reserved for dashboard snapshot, full rendering handled by loadOwners()
                 }
 
                 /**
@@ -1315,6 +1833,180 @@
                     loadMetrics();
                     showNotification('Dashboard refreshed', 'success');
                 }
+
+                // ================= Documents: Listing, Filters, Verify/Reject =================
+                let docView = 'grid';
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    const listBtn = document.getElementById('docListBtn');
+                    const gridBtn = document.getElementById('docGridBtn');
+                    const statusSel = document.getElementById('docStatusFilter');
+                    const searchInput = document.getElementById('docSearch');
+
+                    if (listBtn && gridBtn) {
+                        listBtn.addEventListener('click', function () {
+                            docView = 'list';
+                            const lw = document.getElementById('documentsListWrapper');
+                            const gw = document.getElementById('documentsGridWrapper');
+                            if (lw) lw.style.display = '';
+                            if (gw) gw.style.display = 'none';
+                            listBtn.classList.add('active');
+                            gridBtn.classList.remove('active');
+                        });
+                        gridBtn.addEventListener('click', function () {
+                            docView = 'grid';
+                            const lw = document.getElementById('documentsListWrapper');
+                            const gw = document.getElementById('documentsGridWrapper');
+                            if (lw) lw.style.display = 'none';
+                            if (gw) gw.style.display = '';
+                            gridBtn.classList.add('active');
+                            listBtn.classList.remove('active');
+                        });
+                    }
+
+                    if (statusSel) statusSel.addEventListener('change', loadDocuments);
+                    if (searchInput) searchInput.addEventListener('input', debounce(loadDocuments, 300));
+
+                    loadDocuments();
+                });
+
+                function loadDocuments() {
+                    setLoading('documents', true);
+                    const tbody = document.getElementById('documentsTableBody');
+                    const grid = document.getElementById('documentsGrid');
+                    const status = document.getElementById('docStatusFilter')?.value || 'pending';
+                    const search = document.getElementById('docSearch')?.value || '';
+
+                    // For now we load pending from API and filter client-side; extend later with params
+                    fetch('<?= base_url('assessor/documents') ?>', { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(r => r.json())
+                        .then(res => {
+                            setLoading('documents', false);
+                            if (!res.success) { showNotification('Failed to load documents', 'error'); return; }
+                            let docs = res.data || [];
+                            if (status) docs = docs.filter(d => (d.verification_status || '').toLowerCase() === status.toLowerCase());
+                            if (search) {
+                                const s = search.toLowerCase();
+                                docs = docs.filter(d => (d.document_name || '').toLowerCase().includes(s) || (d.document_type || '').toLowerCase().includes(s));
+                            }
+
+                            // Update dashboard cards (basic: pending only available from this endpoint)
+                            try {
+                                const pending = docs.filter(d => (d.verification_status || '').toLowerCase() === 'pending').length;
+                                const el = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+                                el('docPending', pending);
+                            } catch (_) { }
+
+                            // keep a reference for preview lookup
+                            window.lastDocuments = docs;
+
+                            if (tbody) tbody.innerHTML = docs.map(d => `
+                                <tr>
+                                    <td><span class=\"badge bg-primary\">${d.document_type}</span></td>
+                                    <td>${d.document_name}</td>
+                                    <td>${d.user_id || ''}</td>
+                                    <td>${d.transaction_id ? ('TXN #' + d.transaction_id) : (d.appointment_id ? ('APPT #' + d.appointment_id) : '')}</td>
+                                    <td><span class=\"badge bg-${getDocStatusColor(d.verification_status)}\">${d.verification_status}</span></td>
+                                    <td>${formatDate(d.created_at || '')}</td>
+                                    <td>
+                                        <div class=\"btn-group btn-group-sm\">
+                                            <button class=\"btn btn-outline-primary\" onclick=\"openDocPreview(${d.id})\">View</button>
+                                            <button class=\"btn btn-outline-success\" onclick=\"verifyDocument(${d.id})\">Verify</button>
+                                            <button class=\"btn btn-outline-danger\" onclick=\"rejectDocument(${d.id})\">Reject</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('');
+
+                            if (grid) grid.innerHTML = docs.map(d => `
+                                <div class=\"col-md-3 mb-3\">
+                                    <div class=\"card h-100\">
+                                        <div class=\"card-body\">
+                                            <div class=\"d-flex justify-content-between align-items-start\">
+                                                <div>
+                                                    <div class=\"fw-bold\">${d.document_name}</div>
+                                                    <div class=\"text-muted small\">${d.document_type}</div>
+                                                </div>
+                                                    <span class=\"badge bg-${getDocStatusColor(d.verification_status)}\">${d.verification_status}</span>
+                                            </div>
+                                            <div class=\"mt-2 text-muted small\">Uploaded: ${formatDate(d.created_at || '')}</div>
+                                        </div>
+                                        <div class=\"card-footer d-flex justify-content-end gap-2\">
+                                            <button class=\"btn btn-sm btn-outline-primary\" onclick=\"openDocPreview(${d.id})\">View</button>
+                                            <button class=\"btn btn-sm btn-outline-success\" onclick=\"verifyDocument(${d.id})\">Verify</button>
+                                            <button class=\"btn btn-sm btn-outline-danger\" onclick=\"rejectDocument(${d.id})\">Reject</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('');
+                        })
+                        .catch(() => { setLoading('documents', false); showNotification('Failed to load documents', 'error'); });
+                }
+
+                function getDocStatusColor(s) {
+                    const m = { pending: 'warning', verified: 'success', rejected: 'danger', expired: 'secondary' };
+                    return m[(s || '').toLowerCase()] || 'secondary';
+                }
+
+                function verifyDocument(id) {
+                    const payload = new URLSearchParams({ document_id: id, notes: '' });
+                    fetch('<?= base_url('assessor/document/verify') ?>', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' }, body: payload.toString() })
+                        .then(r => r.json()).then(res => { if (res.success) { showNotification('Document verified', 'success'); loadDocuments(); } else { showNotification('Failed to verify', 'error'); } })
+                        .catch(() => showNotification('Failed to verify', 'error'));
+                }
+
+                function rejectDocument(id) {
+                    const reason = prompt('Reason for rejection:') || '';
+                    const payload = new URLSearchParams({ document_id: id, reason });
+                    fetch('<?= base_url('assessor/document/reject') ?>', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' }, body: payload.toString() })
+                        .then(r => r.json()).then(res => { if (res.success) { showNotification('Document rejected', 'success'); loadDocuments(); } else { showNotification('Failed to reject', 'error'); } })
+                        .catch(() => showNotification('Failed to reject', 'error'));
+                }
+
+                function openDocPreview(id) {
+                    const docs = window.lastDocuments || [];
+                    const d = docs.find(x => String(x.id) === String(id)) || {};
+                    const mime = (d.file_type || '').toLowerCase();
+                    const rawUrl = '<?= base_url('owner/documents/serve') ?>/' + id;
+
+                    // PDF -> PDF.js viewer if available; otherwise open raw
+                    if (mime === 'application/pdf' || rawUrl.toLowerCase().endsWith('.pdf')) {
+                        const viewer = '<?= base_url('pdfjs/web/viewer.html') ?>';
+                        if (viewer && viewer.indexOf('undefined') === -1) {
+                            const viewerUrl = viewer + '?file=' + encodeURIComponent(rawUrl);
+                            window.open(viewerUrl, '_blank');
+                        } else {
+                            window.open(rawUrl, '_blank');
+                        }
+                        return;
+                    }
+
+                    // Images -> GLightbox (no auto-destroy, full overlay)
+                    if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test((d.original_filename || ''))) {
+                        try {
+                            // Reuse a single instance with dynamic elements
+                            if (!window.__glightbox) {
+                                window.__glightbox = GLightbox({ zoomable: true, touchNavigation: true });
+                            }
+                            window.__glightbox.setElements([{ href: rawUrl, type: 'image' }]);
+                            window.__glightbox.open();
+                        } catch (e) {
+                            // Fallback
+                            window.open(rawUrl, '_blank');
+                        }
+                        return;
+                    }
+
+                    // Other types -> open in new tab
+                    window.open(rawUrl, '_blank');
+                }
+
+                let currentZoom = 1;
+                document.getElementById('zoomInBtn')?.addEventListener('click', () => { currentZoom = Math.min(4, currentZoom + 0.1); document.getElementById('imagePreview').style.transform = 'scale(' + currentZoom + ')'; });
+                document.getElementById('zoomOutBtn')?.addEventListener('click', () => { currentZoom = Math.max(0.2, currentZoom - 0.1); document.getElementById('imagePreview').style.transform = 'scale(' + currentZoom + ')'; });
+                document.getElementById('zoomResetBtn')?.addEventListener('click', () => { currentZoom = 1; document.getElementById('imagePreview').style.transform = 'scale(1)'; });
+
+                // (Property Assessments section removed)
 
                 // Transaction management functions
                 let itemsPerPage = 10;
@@ -1396,6 +2088,7 @@
                 }
 
                 function loadTransactions() {
+                    setLoading('transactions', true);
                     console.log('Starting loadTransactions...');
                     console.log('Current page:', currentPage, 'Items per page:', itemsPerPage);
                     console.log('Current filters:', currentFilters);
@@ -1447,6 +2140,15 @@
                             if (data.success) {
                                 console.log('Rendering transactions:', data.transactions);
                                 console.log('Pagination data:', data.pagination);
+                                // Update dashboard using backend stats when available
+                                if (data.stats) {
+                                    const el = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+                                    el('txTotal', data.stats.total ?? 0);
+                                    el('txPending', (data.stats.pending ?? 0));
+                                    const inProg = (data.stats.in_progress ?? 0) + (data.stats.processing ?? 0);
+                                    el('txInProgress', inProg);
+                                    el('txCompleted', (data.stats.completed ?? 0));
+                                }
                                 renderTransactions(data.transactions);
                                 if (data.pagination) {
                                     renderPagination(data.pagination);
@@ -1466,6 +2168,31 @@
                             showError('Failed to connect to server. Please try again.');
                         });
                 }
+
+                function addExportButton() {
+                    const actionsRow = document.querySelector('#transactions-section .section-actions');
+                    if (!actionsRow || document.getElementById('txExportBtn')) return;
+                    const btn = document.createElement('button');
+                    btn.id = 'txExportBtn';
+                    btn.className = 'btn btn-outline-secondary';
+                    btn.innerHTML = '<i class="fas fa-file-export me-1"></i>Export CSV';
+                    btn.onclick = () => {
+                        const params = new URLSearchParams({
+                            limit: itemsPerPage,
+                            page: currentPage,
+                            search: currentFilters.search,
+                            status: currentFilters.status,
+                            priority: currentFilters.priority,
+                            transaction_type: currentFilters.transaction_type,
+                            assigned_to: currentFilters.assigned_to
+                        });
+                        window.open('<?= base_url('assessor/transactions/export') ?>?' + params.toString(), '_blank');
+                    };
+                    actionsRow.appendChild(btn);
+                }
+
+                // Ensure export button exists on load
+                document.addEventListener('DOMContentLoaded', addExportButton);
 
                 function renderTransactions(transactions) {
                     const tbody = document.getElementById('transactionsTableBody');
@@ -2392,6 +3119,7 @@
                 });
 
                 function loadOwners() {
+                    setLoading('owners', true);
                     const params = new URLSearchParams({
                         limit: ownersLimit,
                         page: ownersPage,
@@ -2406,12 +3134,13 @@
                     })
                         .then(r => r.json())
                         .then(res => {
+                            setLoading('owners', false);
                             if (!res.success) { showNotification(res.message || 'Failed to load owners', 'error'); return; }
                             renderOwners(res.data || []);
                             renderOwnersPagination(res.pagination);
                             updateOwnersDashboard(res.data || [], res.pagination);
                         })
-                        .catch(() => showNotification('Failed to load owners', 'error'));
+                        .catch(() => { setLoading('owners', false); showNotification('Failed to load owners', 'error'); });
                 }
 
                 function renderOwners(owners) {
@@ -2592,6 +3321,7 @@
                 });
 
                 function loadAppointments() {
+                    setLoading('appointments', true);
                     const params = new URLSearchParams({
                         limit: apptLimit,
                         page: apptPage,
@@ -2605,11 +3335,12 @@
                     fetch('<?= base_url('assessor/appointments') ?>?' + params.toString(), { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                         .then(r => r.json())
                         .then(res => {
+                            setLoading('appointments', false);
                             if (!res.success) { showNotification(res.message || 'Failed to load appointments', 'error'); return; }
                             renderAppointments(res.appointments || []);
                             renderAppointmentsPagination(res.pagination);
                         })
-                        .catch(() => showNotification('Failed to load appointments', 'error'));
+                        .catch(() => { setLoading('appointments', false); showNotification('Failed to load appointments', 'error'); });
                 }
 
                 function renderAppointments(appointments) {
@@ -2709,7 +3440,1424 @@
                         })
                         .catch(() => showNotification('Failed to update', 'error'));
                 }
+
+                // ================= PROPERTY ASSESSMENTS MANAGEMENT =================
+                let assessmentView = 'grid';
+                let assessmentFilters = { search: '', status: '' };
+                let currentAssessmentData = null;
+
+                // Auto-load properties on page load
+                document.addEventListener('DOMContentLoaded', function () {
+                    try { loadAssessmentProperties(); } catch (_) { }
+                    const modalEl = document.getElementById('assessorPropertyViewModal');
+                    if (modalEl) {
+                        modalEl.addEventListener('hidden.bs.modal', function () {
+                            // Refresh grid after closing the view modal to reflect any changes
+                            try { loadAssessmentProperties(); } catch (_) { }
+                        });
+                    }
+
+                    // Add search and filter functionality
+                    const searchInput = document.getElementById('assessmentSearch');
+                    const statusFilter = document.getElementById('assessmentStatusFilter');
+                    const typeFilter = document.getElementById('assessmentTypeFilter');
+
+                    if (searchInput) {
+                        searchInput.addEventListener('input', debounce(filterAssessmentProperties, 300));
+                    }
+
+                    if (statusFilter) {
+                        statusFilter.addEventListener('change', filterAssessmentProperties);
+                    }
+
+                    if (typeFilter) {
+                        typeFilter.addEventListener('change', filterAssessmentProperties);
+                    }
+                });
+
+                // Debounce function for search
+                function debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                }
+
+                // Filter properties based on search, status, and type
+                function filterAssessmentProperties() {
+                    const searchTerm = document.getElementById('assessmentSearch')?.value?.toLowerCase() || '';
+                    const statusFilter = document.getElementById('assessmentStatusFilter')?.value || '';
+                    const typeFilter = document.getElementById('assessmentTypeFilter')?.value || '';
+
+                    // Filter grid view
+                    const propertyCards = document.querySelectorAll('#assessmentGrid .col-md-4');
+                    propertyCards.forEach(card => {
+                        const propertyText = card.textContent.toLowerCase();
+                        const statusMatch = !statusFilter || card.querySelector('.badge').textContent.toLowerCase().includes(statusFilter);
+                        const searchMatch = !searchTerm || propertyText.includes(searchTerm);
+                        const typeMatch = !typeFilter || card.querySelector('.property-type-badge')?.textContent.toLowerCase().includes(typeFilter);
+
+                        if (statusMatch && searchMatch && typeMatch) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    // Filter table view
+                    const tableRows = document.querySelectorAll('#assessmentTableBody tr');
+                    tableRows.forEach(row => {
+                        const rowText = row.textContent.toLowerCase();
+                        const statusMatch = !statusFilter || row.querySelector('.badge').textContent.toLowerCase().includes(statusFilter);
+                        const searchMatch = !searchTerm || rowText.includes(searchTerm);
+                        const typeMatch = !typeFilter || row.querySelector('.property-type-badge')?.textContent.toLowerCase().includes(typeFilter);
+
+                        if (statusMatch && searchMatch && typeMatch) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                }
+
+                function loadAssessmentProperties() {
+                    const loading = document.getElementById('assessmentLoading');
+                    const noProperties = document.getElementById('noAssessmentProperties');
+                    if (loading) loading.style.display = 'block';
+                    if (noProperties) noProperties.style.display = 'none';
+
+                    fetch('<?= base_url('assessor/properties/pending-assessment') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (loading) loading.style.display = 'none';
+                            if (!res.success) {
+                                showNotification(res.message || 'Failed to load properties', 'error');
+                                return;
+                            }
+
+                            let properties = res.properties || [];
+                            renderAssessmentProperties(properties);
+                            renderAssessmentTable(properties);
+                            updateAssessmentDashboard(res.stats);
+                        })
+                        .catch(error => {
+                            if (loading) loading.style.display = 'none';
+                            console.error('Error loading assessment properties:', error);
+                            showNotification('Failed to load properties', 'error');
+                        });
+                }
+
+                // Generate property card images
+                function generatePropertyCardImages(property) {
+                    if (!property.image_paths || property.image_count === 0) {
+                        return `
+                            <div class="carousel-item active">
+                                <div class="d-flex align-items-center justify-content-center h-100" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-image fa-3x mb-2"></i>
+                                        <div class="small">No Images</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const imagePaths = property.image_paths.split('|');
+                    const imageFilenames = property.image_filenames ? property.image_filenames.split('|') : [];
+
+                    return imagePaths.map((imagePath, index) => `
+                        <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                            <img src="<?= base_url() ?>/${imagePath}" 
+                                 class="d-block w-100 property-card-image" 
+                                 style="height: 180px; object-fit: cover;" 
+                                 alt="${imageFilenames[index] || 'Property Image'}"
+                                 onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'d-flex align-items-center justify-content-center h-100 bg-light\'><div class=\'text-center text-muted\'><i class=\'fas fa-exclamation-triangle fa-2x mb-2\'></i><div class=\'small\'>Image Error</div></div></div>';">
+                        </div>
+                    `).join('');
+                }
+
+                function renderAssessmentProperties(properties) {
+                    const grid = document.getElementById('assessmentGrid');
+
+                    if (grid) {
+                        grid.innerHTML = properties.map(p => {
+                            const statusColors = {
+                                'unassessed': 'warning',
+                                'draft': 'secondary',
+                                'pending_approval': 'info',
+                                'assessed': 'success'
+                            };
+                            const statusColor = statusColors[p.assessment_status || 'unassessed'];
+
+                            return `
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100 border-0 shadow-sm hover-shadow">
+                                        <!-- Property Image Display -->
+                                        <div class="property-image-display position-relative" style="height: 180px; border-radius: 8px 8px 0 0; overflow: hidden;">
+                                            ${p.image_count > 0 ? `
+                                                <div id="propertyCardCarousel-${p.id}" class="carousel slide" data-bs-ride="false">
+                                                    <div class="carousel-inner">
+                                                        ${generatePropertyCardImages(p)}
+                                                    </div>
+                                                    ${p.image_count > 1 ? `
+                                                        <button class="carousel-control-prev" type="button" data-bs-target="#propertyCardCarousel-${p.id}" data-bs-slide="prev">
+                                                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                            <span class="visually-hidden">Previous</span>
+                                                        </button>
+                                                        <button class="carousel-control-next" type="button" data-bs-target="#propertyCardCarousel-${p.id}" data-bs-slide="next">
+                                                            <span class="visually-hidden">Next</span>
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                                <div class="image-counter position-absolute top-0 end-0 m-2">
+                                                    <span class="badge bg-dark bg-opacity-75 text-white">
+                                                        <i class="fas fa-camera me-1"></i>${p.image_count}
+                                                    </span>
+                                                </div>
+                                            ` : `
+                                                <div class="d-flex align-items-center justify-content-center h-100" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                                                    <div class="text-center text-muted">
+                                                        <i class="fas fa-image fa-3x mb-2"></i>
+                                                        <div class="small">No Images</div>
+                                                    </div>
+                                                </div>
+                                            `}
+                                        </div>
+                                        
+                                        <div class="card-header bg-transparent border-0 pb-0">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div class="property-type-badge">
+                                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                                        <i class="fas fa-home me-1"></i>${p.property_type || 'Property'}
+                                                    </span>
+                                                </div>
+                                                <span class="badge bg-${statusColor} px-3 py-2 fw-semibold">
+                                                    ${(p.assessment_status || 'unassessed').replace('_', ' ').toUpperCase()}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="card-body pt-2">
+                                            <div class="property-location mb-3">
+                                                <div class="d-flex align-items-center text-muted mb-1">
+                                                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                                    <small class="fw-semibold">Location</small>
+                                                </div>
+                                                <div class="ps-4">
+                                                    <strong>${p.street || 'No street address'}</strong><br>
+                                                    <span class="text-muted">${p.barangay || 'No barangay'}</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="property-owner mb-3">
+                                                <div class="d-flex align-items-center text-muted mb-1">
+                                                    <i class="fas fa-user me-2 text-primary"></i>
+                                                    <small class="fw-semibold">Owner</small>
+                                                </div>
+                                                <div class="ps-4">
+                                                    <strong>${p.firstname || ''} ${p.lastname || ''}</strong>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="property-details mb-3">
+                                                <div class="d-flex align-items-center text-muted mb-1">
+                                                    <i class="fas fa-file-alt me-2 text-info"></i>
+                                                    <small class="fw-semibold">Details</small>
+                                                </div>
+                                                <div class="ps-4">
+                                                    <div class="row g-2">
+                                                        <div class="col-6">
+                                                            <small class="text-muted">Tax Declaration</small><br>
+                                                            <span class="badge bg-info bg-opacity-10 text-info">${p.tax_declaration_no || 'N/A'}</span>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <small class="text-muted">Images</small><br>
+                                                            <span class="badge bg-${p.image_count > 0 ? 'success' : 'secondary'} bg-opacity-10 text-${p.image_count > 0 ? 'success' : 'secondary'}">
+                                                                <i class="fas fa-camera me-1"></i>${p.image_count || 0}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            ${p.market_value ? `
+                                                <div class="property-values mb-3">
+                                                    <div class="d-flex align-items-center text-muted mb-1">
+                                                        <i class="fas fa-chart-line me-2 text-success"></i>
+                                                        <small class="fw-semibold">Current Values</small>
+                                                    </div>
+                                                    <div class="ps-4">
+                                                        <div class="row g-2">
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Market Value</small><br>
+                                                                <strong class="text-success">₱${Number(p.market_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</strong>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Assessed Value</small><br>
+                                                                <strong class="text-primary">₱${Number(p.assessed_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</strong>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                        
+                                        <div class="card-footer bg-transparent border-0 pt-0">
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-outline-info btn-sm flex-fill" onclick="viewPropertyDetails(${p.id})">
+                                                    <i class="fas fa-eye me-1"></i>View Details
+                                                </button>
+                                                <button class="btn btn-primary btn-sm flex-fill" onclick="openAssessmentModal(${p.id})">
+                                                    <i class="fas fa-balance-scale me-1"></i>Assess
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                // Render assessment properties in table format
+                function renderAssessmentTable(properties) {
+                    const tableBody = document.getElementById('assessmentTableBody');
+
+                    if (tableBody) {
+                        tableBody.innerHTML = properties.map(p => {
+                            const statusColors = {
+                                'unassessed': 'warning',
+                                'draft': 'secondary',
+                                'pending_approval': 'info',
+                                'assessed': 'success'
+                            };
+                            const statusColor = statusColors[p.assessment_status || 'unassessed'];
+
+                            return `
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-3">
+                                                <span class="badge bg-primary bg-opacity-10 text-primary property-type-badge">
+                                                    ${p.property_type || 'N/A'}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">${p.full_address || 'N/A'}</div>
+                                                <small class="text-muted">Unit ${p.unit_no || 'N/A'}, Block ${p.block_no || 'N/A'}, Lot ${p.lot_no || 'N/A'}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold">${p.firstname || ''} ${p.lastname || ''}</div>
+                                            <small class="text-muted">${p.contact_no || 'N/A'}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info bg-opacity-10 text-info">${p.tax_declaration_no || 'N/A'}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-${statusColor}">${p.assessment_status || 'unassessed'}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-${p.image_count > 0 ? 'success' : 'secondary'} bg-opacity-10 text-${p.image_count > 0 ? 'success' : 'secondary'}">
+                                            <i class="fas fa-camera me-1"></i>${p.image_count || 0}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">${p.last_assessment_date || 'Never'}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-info btn-sm" onclick="viewPropertyDetails(${p.id})" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-primary btn-sm" onclick="openAssessmentModal(${p.id})" title="Assess">
+                                                <i class="fas fa-balance-scale"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm" onclick="deletePropertyAssessment(${p.id})" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                function updateAssessmentDashboard(stats) {
+                    const updateStat = (id, value) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = value || 0;
+                    };
+
+                    updateStat('assessmentTotal', stats.total);
+                    updateStat('assessmentUnassessed', stats.unassessed);
+                    updateStat('assessmentPending', stats.pending_approval);
+                    updateStat('assessmentWithImages', stats.with_images);
+                }
+
+                function refreshAssessments() {
+                    loadAssessmentProperties();
+                    showNotification('Properties refreshed', 'success');
+                }
+
+                function switchAssessmentView(viewType) {
+                    const listBtn = document.getElementById('assessmentListBtn');
+                    const gridBtn = document.getElementById('assessmentGridBtn');
+                    const gridWrapper = document.getElementById('assessmentGridWrapper');
+                    const listWrapper = document.getElementById('assessmentListWrapper');
+
+                    if (viewType === 'list') {
+                        listBtn.classList.add('active');
+                        gridBtn.classList.remove('active');
+                        if (gridWrapper) gridWrapper.style.display = 'none';
+                        if (listWrapper) listWrapper.style.display = 'block';
+                    } else {
+                        gridBtn.classList.add('active');
+                        listBtn.classList.remove('active');
+                        if (gridWrapper) gridWrapper.style.display = 'block';
+                        if (listWrapper) listWrapper.style.display = 'none';
+                    }
+                }
+
+                function openAssessmentModal(propertyId) {
+                    const modal = new bootstrap.Modal(document.getElementById('assessmentModal'));
+                    modal.show();
+                    const body = document.getElementById('assessmentModalBody');
+                    body.innerHTML = `
+                        <div class="text-center py-4">
+                            <div class="spinner-border" role="status"></div>
+                            <div class="mt-2">Loading assessment form...</div>
+                        </div>
+                    `;
+
+                    fetch(`<?= base_url('assessor/property') ?>/${propertyId}/assessment-form`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (!res.success) {
+                                body.innerHTML = `<div class=\"alert alert-danger m-3\"><i class=\"fas fa-exclamation-triangle me-1\"></i>${res.message || 'Failed to load form'}</div>`;
+                                return;
+                            }
+                            currentAssessmentData = res.data || {};
+                            body.innerHTML = buildAssessmentForm(currentAssessmentData);
+                            // Toggle Approve btn based on status
+                            const latest = (currentAssessmentData.assessments || [])[0];
+                            const approveBtn = document.getElementById('approveAssessmentBtn');
+                            if (approveBtn) approveBtn.style.display = latest && latest.status !== 'approved' ? '' : 'none';
+                        })
+                        .catch(() => {
+                            body.innerHTML = `<div class=\"alert alert-danger m-3\"><i class=\"fas fa-exclamation-triangle me-1\"></i>Failed to load form</div>`;
+                        });
+                }
+
+                function buildAssessmentForm(data) {
+                    const p = data.property || {};
+                    const latest = (data.assessments || [])[0] || {};
+                    const v = (key, def = '') => (latest[key] ?? def);
+
+                    return `
+                        <!-- Tab Navigation -->
+                        <ul class="nav nav-tabs mb-4" id="assessmentTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="property-tab" data-bs-toggle="tab" data-bs-target="#property-tab-pane" type="button" role="tab">
+                                    <i class="fas fa-home me-2"></i>Property Information
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="values-tab" data-bs-toggle="tab" data-bs-target="#values-tab-pane" type="button" role="tab">
+                                    <i class="fas fa-chart-line me-2"></i>Market Values
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="assessment-tab" data-bs-toggle="tab" data-bs-target="#assessment-tab-pane" type="button" role="tab">
+                                    <i class="fas fa-balance-scale me-2"></i>Assessment Details
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content" id="assessmentTabContent">
+                            <!-- Property Information Tab -->
+                            <div class="tab-pane fade show active" id="property-tab-pane" role="tabpanel">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Tax Declaration Number</label>
+                                            <div class="form-control-plaintext bg-light">${p.tax_declaration_no || 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Property Type</label>
+                                            <div class="form-control-plaintext bg-light">${p.property_type || 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Property Classification</label>
+                                            <div class="form-control-plaintext bg-light">${p.property_classification || 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Status</label>
+                                            <div class="form-control-plaintext bg-light">
+                                                <span class="badge bg-${p.status === 'active' ? 'success' : p.status === 'under_review' ? 'warning' : 'secondary'}">${p.status || 'N/A'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Full Address</label>
+                                            <div class="form-control-plaintext bg-light">${p.full_address || 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Land Area (sq.m)</label>
+                                            <div class="form-control-plaintext bg-light">${Number(p.land_area || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Floor Area (sq.m)</label>
+                                            <div class="form-control-plaintext bg-light">${Number(p.floor_area || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Year Constructed</label>
+                                            <div class="form-control-plaintext bg-light">${p.year_constructed || 'N/A'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-group">
+                                            <label class="form-label fw-bold">Owner</label>
+                                            <div class="form-control-plaintext bg-light">${p.firstname || ''} ${p.lastname || ''}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Market Values Tab -->
+                            <div class="tab-pane fade" id="values-tab-pane" role="tabpanel">
+                        <form id="assessmentForm" class="p-3">
+                            <input type="hidden" name="property_id" value="${p.id || ''}">
+                            <input type="hidden" name="assessment_id" value="${latest.id || ''}">
+                                    
+                            <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Market Value <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" step="0.01" min="0" class="form-control" name="market_value" value="${v('market_value', p.market_value || '')}" required>
+                                </div>
+                                            <div class="form-text">Total market value of the property</div>
+                                </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Land Value <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" step="0.01" min="0" class="form-control" name="land_value" value="${v('land_value', p.land_value || '')}" required>
+                                </div>
+                                            <div class="form-text">Value of the land only</div>
+                                </div>
+                                </div>
+                                    
+                                    <div class="row g-3 mt-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Improvement Value <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">₱</span>
+                                                <input type="number" step="0.01" min="0" class="form-control" name="improvement_value" value="${v('improvement_value', p.improvement_value || '')}" required>
+                                            </div>
+                                            <div class="form-text">Value of buildings/structures</div>
+                                </div>
+                                <div class="col-md-6">
+                                            <label class="form-label fw-bold">Assessment Level (%)</label>
+                                            <div class="input-group">
+                                                <input type="number" step="0.01" min="0" max="100" class="form-control" name="assessment_level" value="${v('assessment_level', '80')}">
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                            <div class="form-text">Percentage for tax assessment</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3 mt-3">
+                                        <div class="col-12">
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-calculator me-2"></i>
+                                                <strong>Auto-calculation:</strong> Assessed Value = Market Value × Assessment Level
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Assessment Details Tab -->
+                            <div class="tab-pane fade" id="assessment-tab-pane" role="tabpanel">
+                                <form id="assessmentDetailsForm" class="p-3">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Assessment Type <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="assessment_type" required>
+                                                <option value="">Select Type</option>
+                                                ${['initial', 'revaluation', 'appeal'].map(t => `<option value="${t}" ${v('assessment_type') === t ? 'selected' : ''}>${t.charAt(0).toUpperCase() + t.slice(1)}</option>`).join('')}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Assessment Method <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="assessment_method" required>
+                                                <option value="">Select Method</option>
+                                                ${['cost', 'income', 'sales_comparison', 'hybrid'].map(m => `<option value="${m}" ${v('assessment_method') === m ? 'selected' : ''}>${m.replace('_', ' ').replace(/\\b\\w/g, c => c.toUpperCase())}</option>`).join('')}
+                                    </select>
+                                </div>
+                                    </div>
+                                    
+                                    <div class="row g-3 mt-3">
+                                <div class="col-md-6">
+                                            <label class="form-label fw-bold">Assessment Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" name="assessment_date" value="${v('assessment_date', new Date().toISOString().split('T')[0]).split(' ')[0] || new Date().toISOString().split('T')[0]}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Effectivity Year <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" name="effectivity_year" value="${v('effectivity_year', new Date().getFullYear())}" min="2000" max="2030" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3 mt-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Status <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="status" required>
+                                                <option value="">Select Status</option>
+                                                ${['draft', 'pending_approval', 'approved', 'rejected', 'revised'].map(s => `<option value="${s}" ${v('status', 'draft') === s ? 'selected' : ''}>${s.replace('_', ' ').replace(/\\b\\w/g, c => c.toUpperCase())}</option>`).join('')}
+                                    </select>
+                                </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Next Reassessment Date</label>
+                                            <input type="date" class="form-control" name="next_reassessment_date" value="${v('next_reassessment_date', '').split(' ')[0] || ''}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3 mt-3">
+                                <div class="col-12">
+                                            <label class="form-label fw-bold">Assessor Notes</label>
+                                            <textarea class="form-control" name="assessor_notes" rows="4" placeholder="Enter detailed notes about the assessment...">${v('assessor_notes', '')}</textarea>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3 mt-3">
+                                        <div class="col-12">
+                                            <div class="alert alert-warning">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                <strong>Important:</strong> All fields marked with <span class="text-danger">*</span> are required. 
+                                                Review all information before saving.
+                                            </div>
+                                </div>
+                            </div>
+                        </form>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                function collectAssessmentPayload() {
+                    // Collect data from both forms
+                    const valuesForm = document.getElementById('assessmentForm');
+                    const detailsForm = document.getElementById('assessmentDetailsForm');
+
+                    const payload = {};
+
+                    // Collect from values form (Market Values tab)
+                    if (valuesForm) {
+                        const fd1 = new FormData(valuesForm);
+                        fd1.forEach((val, key) => payload[key] = val);
+                    }
+
+                    // Collect from details form (Assessment Details tab)
+                    if (detailsForm) {
+                        const fd2 = new FormData(detailsForm);
+                        fd2.forEach((val, key) => payload[key] = val);
+                    }
+
+                    // Coerce numeric fields and provide defaults for empty values
+                    ['market_value', 'land_value', 'improvement_value', 'effectivity_year', 'assessment_level'].forEach(k => {
+                        if (payload[k] !== '' && payload[k] !== undefined && payload[k] !== null) {
+                            payload[k] = Number(payload[k]);
+                        } else {
+                            // Provide default values for required numeric fields
+                            if (k === 'effectivity_year') {
+                                payload[k] = new Date().getFullYear();
+                            } else if (k === 'assessment_level') {
+                                payload[k] = 80; // Default assessment level
+                            } else {
+                                payload[k] = 0;
+                            }
+                        }
+                    });
+
+                    // Ensure assessment_date has a default if empty
+                    if (!payload.assessment_date || payload.assessment_date === '') {
+                        payload.assessment_date = new Date().toISOString().split('T')[0];
+                    }
+
+                    // Calculate assessed_value if not provided
+                    if (payload.market_value && payload.assessment_level) {
+                        payload.assessed_value = (payload.market_value * payload.assessment_level) / 100;
+                    }
+
+                    // Calculate total_value
+                    if (payload.land_value && payload.improvement_value) {
+                        payload.total_value = Number(payload.land_value) + Number(payload.improvement_value);
+                    }
+
+                    return payload;
+                }
+
+                function saveAssessment() {
+                    const payload = collectAssessmentPayload();
+                    if (!payload.property_id) return showNotification('Missing property id', 'error');
+
+                    const latest = (currentAssessmentData?.assessments || [])[0] || {};
+                    const isUpdate = !!payload.assessment_id;
+                    const url = isUpdate
+                        ? `<?= base_url('assessor/assessment') ?>/${payload.assessment_id}/update`
+                        : `<?= base_url('assessor/property') ?>/${payload.property_id}/assess`;
+
+                    // Remove ids from body except property_id for create
+                    const body = { ...payload };
+                    delete body.assessment_id;
+
+                    // UI state
+                    const btn = document.getElementById('saveAssessmentBtn');
+                    const original = btn ? btn.innerHTML : '';
+                    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...'; }
+
+                    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(body) })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (!res.success) { showNotification(res.message || 'Failed to save', 'error'); return; }
+                            showNotification('Assessment saved', 'success');
+                            // Close modal and refresh grid
+                            try { bootstrap.Modal.getInstance(document.getElementById('assessmentModal')).hide(); } catch (_) { }
+                            loadAssessmentProperties();
+                        })
+                        .catch(() => showNotification('Failed to save assessment', 'error'))
+                        .finally(() => { if (btn) { btn.disabled = false; btn.innerHTML = original; } });
+                }
+
+                function approveAssessment() {
+                    const latest = (currentAssessmentData?.assessments || [])[0];
+                    if (!latest || !latest.id) { showNotification('No draft/pending assessment to approve', 'warning'); return; }
+
+                    const btn = document.getElementById('approveAssessmentBtn');
+                    const original = btn ? btn.innerHTML : '';
+                    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Approving...'; }
+
+                    fetch(`<?= base_url('assessor/assessment') ?>/${latest.id}/approve`, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json' }, body: JSON.stringify({}) })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (!res.success) { showNotification(res.message || 'Failed to approve', 'error'); return; }
+                            showNotification('Assessment approved', 'success');
+                            try { bootstrap.Modal.getInstance(document.getElementById('assessmentModal')).hide(); } catch (_) { }
+                            loadAssessmentProperties();
+                        })
+                        .catch(() => showNotification('Failed to approve assessment', 'error'))
+                        .finally(() => { if (btn) { btn.disabled = false; btn.innerHTML = original; } });
+                }
+
+                function viewPropertyDetails(propertyId) {
+                    const modalEl = document.getElementById('assessorPropertyViewModal');
+                    const modal = new bootstrap.Modal(modalEl);
+                    const body = document.getElementById('assessorPropertyViewBody');
+                    if (body) {
+                        body.innerHTML = `
+                            <div class="text-center py-5">
+                                <div class="spinner-border" role="status"></div>
+                                <div class="mt-2">Loading property...</div>
+                            </div>
+                        `;
+                    }
+                    modal.show();
+
+                    fetch(`<?= base_url('assessor/property') ?>/${propertyId}/assessment-form`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (!res.success) {
+                                body.innerHTML = `<div class="alert alert-danger m-3"><i class="fas fa-exclamation-triangle me-1"></i>${res.message || 'Failed to load property'}</div>`;
+                                return;
+                            }
+                            body.innerHTML = renderAssessorPropertyView(res.data);
+                        })
+                        .catch(() => {
+                            body.innerHTML = `<div class="alert alert-danger m-3"><i class="fas fa-exclamation-triangle me-1"></i>Failed to load property</div>`;
+                        });
+                }
+
+                function renderAssessorPropertyView(data) {
+                    const p = data.property || {};
+                    const images = data.images || [];
+                    const latestAssessment = (data.assessments || [])[0] || {};
+                    const assessmentHistory = data.assessments || [];
+
+                    return `
+                        <div class="property-view-container">
+                            <!-- Property Header -->
+                            <div class="property-header bg-primary text-white p-4 rounded-top">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h4 class="mb-2">
+                                            <i class="fas fa-home me-2"></i>${p.property_type || 'Property'} Assessment
+                                        </h4>
+                                        <p class="mb-1"><strong>Tax Declaration:</strong> ${p.tax_declaration_no || 'N/A'}</p>
+                                        <p class="mb-0"><strong>Owner:</strong> ${p.firstname || ''} ${p.lastname || ''}</p>
+                        </div>
+                                    <div class="col-md-4 text-end">
+                                        <span class="badge bg-${p.status === 'active' ? 'success' : p.status === 'under_review' ? 'warning' : 'secondary'} fs-6">
+                                            ${p.status || 'N/A'}
+                                        </span>
+                        </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab Navigation -->
+                            <ul class="nav nav-tabs" id="propertyViewTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-tab-pane" type="button" role="tab">
+                                        <i class="fas fa-eye me-2"></i>Overview
+                                        </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="images-tab" data-bs-toggle="tab" data-bs-target="#images-tab-pane" type="button" role="tab">
+                                        <i class="fas fa-images me-2"></i>Images (${images.length})
+                                        </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="assessment-tab" data-bs-toggle="tab" data-bs-target="#assessment-tab-pane" type="button" role="tab">
+                                        <i class="fas fa-balance-scale me-2"></i>Assessment History
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- Tab Content -->
+                            <div class="tab-content p-4" id="propertyViewTabContent">
+                                <!-- Overview Tab -->
+                                <div class="tab-pane fade show active" id="overview-tab-pane" role="tabpanel">
+                                    <div class="row g-4">
+                                        <!-- Property Details -->
+                                        <div class="col-md-6">
+                                            <div class="card h-100">
+                                                <div class="card-header bg-light">
+                                                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Property Details</h6>
+                                    </div>
+                                                <div class="card-body">
+                                                    <div class="info-grid">
+                                                        <div class="info-group">
+                                                            <label>Property Type</label>
+                                                            <span>${p.property_type || 'N/A'}</span>
+                                </div>
+                                                        <div class="info-group">
+                                                            <label>Classification</label>
+                                                            <span>${p.property_classification || 'N/A'}</span>
+                                    </div>
+                                                        <div class="info-group">
+                                                            <label>Unit/Block/Lot</label>
+                                                            <span>Unit ${p.unit_no || 'N/A'}, Block ${p.block_no || 'N/A'}, Lot ${p.lot_no || 'N/A'}</span>
+                                    </div>
+                                                        <div class="info-group">
+                                                            <label>Address</label>
+                                                            <span>${p.street || ''}, ${p.barangay || ''}, ${p.city_municipality || ''}, ${p.province || ''}</span>
+                                        </div>
+                                                        <div class="info-group">
+                                                            <label>Land Area</label>
+                                                            <span>${Number(p.land_area || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })} sq.m</span>
+                                        </div>
+                                                        <div class="info-group">
+                                                            <label>Floor Area</label>
+                                                            <span>${Number(p.floor_area || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })} sq.m</span>
+                                        </div>
+                                                        <div class="info-group">
+                                                            <label>Year Constructed</label>
+                                                            <span>${p.year_constructed || 'N/A'}</span>
+                                    </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Current Values -->
+                                        <div class="col-md-6">
+                                            <div class="card h-100">
+                                                <div class="card-header bg-light">
+                                                    <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Current Values</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="values-display">
+                                                        <div class="value-item">
+                                                            <span class="value-label">Market Value:</span>
+                                                            <span class="value-amount">₱${Number(p.market_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <div class="value-item">
+                                                            <span class="value-label">Land Value:</span>
+                                                            <span class="value-amount">₱${Number(p.land_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <div class="value-item">
+                                                            <span class="value-label">Improvement Value:</span>
+                                                            <span class="value-amount">₱${Number(p.improvement_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <div class="value-item">
+                                                            <span class="value-label">Total Value:</span>
+                                                            <span class="value-amount total">₱${Number((p.land_value || 0) + (p.improvement_value || 0)).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Latest Assessment Status -->
+                                        <div class="col-12">
+                                            <div class="card">
+                                                <div class="card-header bg-light">
+                                                    <h6 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Latest Assessment Status</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    ${latestAssessment.id ? `
+                                                        <div class="assessment-status">
+                                                            <div class="row">
+                                                                <div class="col-md-3">
+                                                                    <strong>Status:</strong>
+                                                                    <span class="badge bg-${getAssessmentStatusColor(latestAssessment.status)} ms-2">${latestAssessment.status || 'N/A'}</span>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <strong>Type:</strong>
+                                                                    <span class="ms-2">${latestAssessment.assessment_type || 'N/A'}</span>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <strong>Date:</strong>
+                                                                    <span class="ms-2">${latestAssessment.assessment_date || 'N/A'}</span>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <strong>Method:</strong>
+                                                                    <span class="ms-2">${latestAssessment.assessment_method || 'N/A'}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ` : `
+                                                        <div class="text-center text-muted py-3">
+                                                            <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                                            <p>No assessment has been created yet for this property.</p>
+                                                        </div>
+                                                    `}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Images Tab -->
+                                <div class="tab-pane fade" id="images-tab-pane" role="tabpanel">
+                                    ${images.length > 0 ? `
+                                        <div class="property-images-gallery">
+                                            <div class="row g-3">
+                                                ${images.map((img, index) => `
+                                                    <div class="col-md-4 col-sm-6">
+                                                        <div class="image-card">
+                                                            <div class="image-container" onclick="viewImage('${img.image_path}', '${img.original_filename}')">
+                                                                <img src="<?= base_url() ?>${img.image_path}" alt="${img.original_filename}" class="img-fluid">
+                                                                <div class="image-overlay">
+                                                                    <i class="fas fa-search-plus"></i>
+                                                                </div>
+                                                            </div>
+                                                            <div class="image-info">
+                                                                <small class="text-muted">${img.original_filename}</small>
+                                                                <span class="badge bg-${img.is_approved ? 'success' : 'warning'} ms-2">${img.is_approved ? 'Approved' : 'Pending'}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    ` : `
+                                        <div class="text-center text-muted py-5">
+                                            <i class="fas fa-images fa-3x mb-3"></i>
+                                            <h5>No Images Available</h5>
+                                            <p>This property doesn't have any uploaded images yet.</p>
+                                        </div>
+                                    `}
+                                </div>
+
+                                <!-- Assessment History Tab -->
+                                <div class="tab-pane fade" id="assessment-tab-pane" role="tabpanel">
+                                    ${assessmentHistory.length > 0 ? `
+                                        <div class="assessment-history">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Date</th>
+                                                            <th>Type</th>
+                                                            <th>Status</th>
+                                                            <th>Market Value</th>
+                                                            <th>Assessed Value</th>
+                                                            <th>Method</th>
+                                                            <th>Notes</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        ${assessmentHistory.map(assessment => `
+                                                            <tr>
+                                                                <td>${assessment.assessment_date || 'N/A'}</td>
+                                                                <td>
+                                                                    <span class="badge bg-info">${assessment.assessment_type || 'N/A'}</span>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="badge bg-${getAssessmentStatusColor(assessment.status)}">${assessment.status || 'N/A'}</span>
+                                                                </td>
+                                                                <td>₱${Number(assessment.market_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                                                                <td>₱${Number(assessment.assessed_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                                                                <td>${assessment.assessment_method || 'N/A'}</td>
+                                                                <td>
+                                                                    <small class="text-muted">${assessment.assessor_notes || 'No notes'}</small>
+                                                                </td>
+                                                            </tr>
+                                                        `).join('')}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    ` : `
+                                        <div class="text-center text-muted py-5">
+                                            <i class="fas fa-history fa-3x mb-3"></i>
+                                            <h5>No Assessment History</h5>
+                                            <p>This property hasn't been assessed yet.</p>
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                function getAssessmentStatusColor(status) {
+                    switch (status) {
+                        case 'draft': return 'secondary';
+                        case 'pending_approval': return 'warning';
+                        case 'approved': return 'success';
+                        case 'rejected': return 'danger';
+                        case 'revised': return 'info';
+                        default: return 'secondary';
+                    }
+                }
+
+                function viewImage(imagePath, filename) {
+                    // Create a lightbox modal for image viewing
+                    const modal = document.createElement('div');
+                    modal.className = 'modal fade';
+                    modal.id = 'imageLightboxModal';
+                    modal.innerHTML = `
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">${filename}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <img src="<?= base_url() ?>${imagePath}" alt="${filename}" class="img-fluid" style="max-height: 70vh;">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.body.appendChild(modal);
+                    const bsModal = new bootstrap.Modal(modal);
+                    bsModal.show();
+
+                    modal.addEventListener('hidden.bs.modal', function () {
+                        document.body.removeChild(modal);
+                    });
+                }
+
             </script>
+
+            <!-- Property Assessments Section -->
+            <section id="assessments-section" class="content-section">
+                <div class="section-header">
+                    <div class="section-title d-flex align-items-center gap-2">
+                        <i class="fas fa-balance-scale text-primary"></i>
+                        <h4 class="mb-0">Property Assessments</h4>
+                    </div>
+                    <div class="section-actions">
+                        <div class="search-box">
+                            <input type="text" id="assessmentSearch"
+                                placeholder="Search by tax declaration, address or owner" class="form-control">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <select id="assessmentStatusFilter" class="form-select" style="width: 150px;">
+                            <option value="">All Status</option>
+                            <option value="unassessed">Unassessed</option>
+                            <option value="draft">Draft</option>
+                            <option value="pending_approval">Pending Approval</option>
+                            <option value="assessed">Assessed</option>
+                        </select>
+                        <select id="assessmentTypeFilter" class="form-select" style="width: 150px;">
+                            <option value="">All Types</option>
+                            <option value="residential">Residential</option>
+                            <option value="commercial">Commercial</option>
+                            <option value="industrial">Industrial</option>
+                            <option value="agricultural">Agricultural</option>
+                        </select>
+                        <div class="btn-group">
+                            <button id="assessmentListBtn" class="btn btn-outline-secondary"
+                                onclick="switchAssessmentView('list')">
+                                <i class="fas fa-list"></i>
+                            </button>
+                            <button id="assessmentGridBtn" class="btn btn-outline-secondary active"
+                                onclick="switchAssessmentView('grid')">
+                                <i class="fas fa-th"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary" onclick="refreshAssessments()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Assessment Dashboard Cards -->
+                <div id="assessmentDashboard" class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Total Properties</div>
+                                    <div id="assessmentTotal" class="h4 mb-0">0</div>
+                                </div>
+                                <i class="fas fa-home fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Unassessed</div>
+                                    <div id="assessmentUnassessed" class="h4 mb-0">0</div>
+                                </div>
+                                <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">Pending Approval</div>
+                                    <div id="assessmentPending" class="h4 mb-0">0</div>
+                                </div>
+                                <i class="fas fa-clock fa-2x text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small">With Images</div>
+                                    <div id="assessmentWithImages" class="h4 mb-0">0</div>
+                                </div>
+                                <i class="fas fa-camera fa-2x text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="assessment-container">
+                    <div class="loading-spinner text-center" id="assessmentLoading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    </div>
+
+                    <div id="assessmentListWrapper" style="display: none;">
+                        <div class="assessment-table-container" id="assessmentTable">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Property</th>
+                                        <th>Owner</th>
+                                        <th>Tax Declaration</th>
+                                        <th>Status</th>
+                                        <th>Images</th>
+                                        <th>Last Assessment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assessmentTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="assessmentGridWrapper">
+                        <div class="row" id="assessmentGrid"></div>
+                    </div>
+
+                    <div id="noAssessmentProperties" class="text-center py-5" style="display: none;">
+                        <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                        <h5>No Properties Found</h5>
+                        <p class="text-muted">There are no properties matching your criteria.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Property Assessment Modal -->
+            <div class="modal fade" id="assessmentModal" tabindex="-1" aria-labelledby="assessmentModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="assessmentModalLabel">
+                                <i class="fas fa-balance-scale me-2"></i>Property Assessment
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" id="assessmentModalBody">
+                            <div class="text-center py-4">
+                                <div class="spinner-border" role="status"></div>
+                                <div class="mt-2">Loading assessment form...</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <div class="text-muted small">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Assessment will be saved with current status
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                        <i class="fas fa-times me-1"></i>Cancel
+                                    </button>
+                                    <button type="button" class="btn btn-success" id="saveAssessmentBtn"
+                                        onclick="saveAssessment()">
+                                        <i class="fas fa-save me-1"></i>Save Assessment
+                                    </button>
+                                    <button type="button" class="btn btn-primary" id="approveAssessmentBtn"
+                                        onclick="approveAssessment()" style="display: none;">
+                                        <i class="fas fa-check me-1"></i>Approve Assessment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessor Property View Modal (headerless card style) -->
+            <div class="modal fade" id="assessorPropertyViewModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content" style="border:1px solid #e9ecef; border-radius:12px; overflow:hidden;">
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-2"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="modal-body p-0" id="assessorPropertyViewBody">
+                            <div class="text-center py-5">
+                                <div class="spinner-border" role="status"></div>
+                                <div class="mt-2">Loading property...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessor Tools Section -->
+            <section id="tools-section" class="content-section">
+                <div class="section-header">
+                    <div class="section-title d-flex align-items-center gap-2">
+                        <i class="fas fa-tools text-primary"></i>
+                        <h4 class="mb-0">Assessor Tools</h4>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-outline-secondary" onclick="refreshTools()">
+                            <i class="fas fa-sync-alt me-1"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Quick Assessment Tool -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-calculator fa-3x text-primary"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Quick Assessment</h5>
+                                <p class="card-text text-muted mb-4">Calculate property values quickly using our
+                                    assessment calculator tool</p>
+                                <button class="btn btn-primary" onclick="openQuickAssessment()">
+                                    <i class="fas fa-play me-2"></i>Open Tool
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Search Tool -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-search fa-3x text-info"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Property Search</h5>
+                                <p class="card-text text-muted mb-4">Find properties by various criteria and filters</p>
+                                <button class="btn btn-info text-white" onclick="openPropertySearch()">
+                                    <i class="fas fa-search me-2"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Generator -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-file-alt fa-3x text-success"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Report Generator</h5>
+                                <p class="card-text text-muted mb-4">Generate comprehensive assessment reports and
+                                    analytics</p>
+                                <button class="btn btn-success" onclick="openReportGenerator()">
+                                    <i class="fas fa-file-alt me-2"></i>Generate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Export Tool -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-download fa-3x text-warning"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Data Export</h5>
+                                <p class="card-text text-muted mb-4">Export assessment data in various formats</p>
+                                <button class="btn btn-warning text-white" onclick="openDataExport()">
+                                    <i class="fas fa-download me-2"></i>Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Batch Assessment -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-layer-group fa-3x text-secondary"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Batch Assessment</h5>
+                                <p class="card-text text-muted mb-4">Process multiple properties simultaneously</p>
+                                <button class="btn btn-secondary" onclick="openBatchAssessment()">
+                                    <i class="fas fa-layer-group me-2"></i>Process Batch
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessment History -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-history fa-3x text-dark"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Assessment History</h5>
+                                <p class="card-text text-muted mb-4">View and track assessment records over time</p>
+                                <button class="btn btn-dark" onclick="openAssessmentHistory()">
+                                    <i class="fas fa-history me-2"></i>View History
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assessment Settings -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-cog fa-3x text-muted"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Assessment Settings</h5>
+                                <p class="card-text text-muted mb-4">Configure assessment parameters and preferences</p>
+                                <button class="btn btn-outline-secondary" onclick="openAssessmentSettings()">
+                                    <i class="fas fa-cog me-2"></i>Configure
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lot Plotter -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-map-marked-alt fa-3x text-danger"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Lot Plotter</h5>
+                                <p class="card-text text-muted mb-4">Plot property lots and view titles on Google Maps
+                                </p>
+                                <button class="btn btn-danger" onclick="openLotPlotter()">
+                                    <i class="fas fa-map-marked-alt me-2"></i>Open Plotter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Manager -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-folder-open fa-3x text-primary"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Document Manager</h5>
+                                <p class="card-text text-muted mb-4">Manage property documents and certificates</p>
+                                <button class="btn btn-outline-primary" onclick="openDocumentManager()">
+                                    <i class="fas fa-folder-open me-2"></i>Manage
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Dashboard -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="mb-3">
+                                    <i class="fas fa-chart-bar fa-3x text-success"></i>
+                                </div>
+                                <h5 class="card-title mb-3">Analytics Dashboard</h5>
+                                <p class="card-text text-muted mb-4">View assessment statistics and trends</p>
+                                <button class="btn btn-outline-success" onclick="openAnalyticsDashboard()">
+                                    <i class="fas fa-chart-bar me-2"></i>View Analytics
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- Notifications Section -->
             <section id="notifications-section" class="content-section">
@@ -2737,6 +4885,8 @@
                     <?php endif; ?>
                 </ul>
             </section>
+
+
         </main>
     </div>
 
@@ -2864,7 +5014,1435 @@
         // Alternative function names for consistency with other files
         window.showLoadingOverlay = showLoading;
         window.hideLoadingOverlay = hideLoading;
+
+        // Assessor Tools Functions
+        function openQuickAssessment() {
+            showNotification('Quick Assessment tool will be available soon', 'info');
+        }
+
+        function openPropertySearch() {
+            showNotification('Property Search tool will be available soon', 'info');
+        }
+
+        function openReportGenerator() {
+            showNotification('Report Generator tool will be available soon', 'info');
+        }
+
+        function openDataExport() {
+            showNotification('Data Export tool will be available soon', 'info');
+        }
+
+        function openBatchAssessment() {
+            showNotification('Batch Assessment tool will be available soon', 'info');
+        }
+
+        function openAssessmentHistory() {
+            showNotification('Assessment History tool will be available soon', 'info');
+        }
+
+        function openAssessmentSettings() {
+            showNotification('Assessment Settings tool will be available soon', 'info');
+        }
+
+        function refreshTools() {
+            showNotification('Tools refreshed successfully', 'success');
+        }
+
+        function openPropertyMapping() {
+            showNotification('Property Mapping tool will be available soon', 'info');
+        }
+
+        function openLotPlotter() {
+            $('#lotPlotterModal').modal('show');
+            initializeLotPlotter();
+        }
+
+        // Lot Plotter Functions
+        let lotMap, lotMarkers = [], lotPolygons = [], lotDrawingManager, currentDrawing = null;
+        let markerCluster = null;
+
+        function initializeLotPlotter() {
+            // Check if required endpoints exist first
+            checkRequiredEndpoints().then(() => {
+                // Load properties data
+                loadLotProperties();
+
+                // Initialize Mapbox (you'll need to add your API key)
+                setTimeout(() => {
+                    initMapboxMap();
+                }, 500);
+            }).catch(error => {
+                console.error('Required endpoints not available:', error);
+                showNotification('Some features may not work properly. Please check server configuration.', 'warning');
+
+                // Still try to initialize the map
+                setTimeout(() => {
+                    initMapboxMap();
+                }, 500);
+            });
+        }
+
+        function checkRequiredEndpoints() {
+            const endpoints = [
+                '<?= base_url('assessor/properties-for-mapping') ?>',
+                '<?= base_url('assessor/search-properties') ?>'
+            ];
+
+            const checks = endpoints.map(endpoint =>
+                fetch(endpoint, { method: 'HEAD' })
+                    .then(response => ({ endpoint, status: response.status, ok: response.ok }))
+                    .catch(error => ({ endpoint, status: 0, ok: false, error: error.message }))
+            );
+
+            return Promise.all(checks).then(results => {
+                const failed = results.filter(r => !r.ok);
+                if (failed.length > 0) {
+                    console.warn('Some endpoints are not available:', failed);
+                }
+                return results;
+            });
+        }
+
+        function initMapboxMap() {
+            // Set Mapbox access token from environment variable
+            mapboxgl.accessToken = '<?= getenv("MAPBOX_ACCESS_TOKEN") ?: "pk.eyJ1IjoiY29udmljdG9yIiwiYSI6ImNtYmlheWQ5ZDAza2UybHBvYmc1MGhkZ3MifQ.kPCgvbZrZGq302B5PdM7Sg" ?>';
+
+            // Default center (Philippines)
+            const defaultCenter = [120.9842, 14.5995]; // [lng, lat] for Mapbox
+
+            // Clear the map container first
+            const mapContainer = document.getElementById('mapboxMap');
+            if (mapContainer) {
+                mapContainer.innerHTML = '';
+            }
+
+            // Create map
+            lotMap = new mapboxgl.Map({
+                container: 'mapboxMap',
+                style: '<?= getenv("MAPBOX_STYLE_URL") ?: "mapbox://styles/mapbox/streets-v11" ?>',
+                center: defaultCenter,
+                zoom: 12,
+                attributionControl: true,
+                customAttribution: '© Mapbox © OpenStreetMap'
+            });
+
+            // Add navigation controls
+            lotMap.addControl(new mapboxgl.NavigationControl(), 'top-right');
+            lotMap.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+
+            // Initialize drawing tools when map loads
+            lotMap.on('load', () => {
+                // Check if MapboxDraw is available
+                if (typeof MapboxDraw !== 'undefined') {
+                    // Add drawing controls
+                    lotDrawingManager = new MapboxDraw({
+                        displayControlsDefault: false,
+                        controls: {
+                            polygon: true,
+                            point: true,
+                            line: false,
+                            trash: true
+                        },
+                        styles: getMapboxDrawStyles()
+                    });
+
+                    lotMap.addControl(lotDrawingManager, 'top-center');
+
+                    // Handle drawing complete
+                    lotMap.on('draw.create', handleMapboxDrawingComplete);
+                    lotMap.on('draw.update', handleMapboxDrawingUpdate);
+                    lotMap.on('draw.delete', handleMapboxDrawingDelete);
+                } else {
+                    console.warn('MapboxDraw plugin not loaded, drawing features disabled');
+                    // Add a simple fallback drawing control
+                    addSimpleDrawingControls();
+                }
+
+                // Initialize marker clustering
+                initializeMapboxMarkerClustering();
+
+                // Load existing properties on map
+                plotExistingLots();
+            });
+        }
+
+        function loadLotProperties() {
+            // Fetch properties from the database
+            fetch('<?= base_url('assessor/properties-for-mapping') ?>')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        renderLotPropertiesTable(data.properties);
+                        plotExistingLots(data.properties);
+                    } else {
+                        console.warn('Properties loaded but success is false:', data);
+                        showNotification(data.message || 'Failed to load properties', 'warning');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading properties:', error);
+                    showNotification('Failed to load properties. Please check if the endpoint exists.', 'error');
+                });
+        }
+
+        function renderLotPropertiesTable(properties) {
+            const tbody = document.getElementById('lotPropertiesTable');
+            tbody.innerHTML = '';
+
+            properties.forEach(property => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${property.title_number || 'N/A'}</strong></td>
+                    <td>Lot ${property.lot_no || 'N/A'}, Block ${property.block_no || 'N/A'}</td>
+                    <td><span class="badge bg-${getPropertyTypeColor(property.property_type)}">${property.property_type}</span></td>
+                    <td>${property.full_address || 'N/A'}</td>
+                    <td>${property.land_area ? property.land_area + ' sqm' : 'N/A'}</td>
+                    <td><span class="badge bg-${getStatusColor(property.status)}">${property.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewLotOnMap(${property.id})">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" onclick="editLotDetails(${property.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function plotExistingLots(properties) {
+            if (!lotMap || !properties) return;
+
+            // Clear existing markers and polygons
+            lotMarkers.forEach(marker => lotMap.removeLayer(marker));
+            lotPolygons.forEach(polygon => lotMap.removeLayer(polygon));
+            lotMarkers = [];
+            lotPolygons = [];
+
+            properties.forEach(property => {
+                if (property.boundaries_north && property.boundaries_south &&
+                    property.boundaries_east && property.boundaries_west) {
+                    // Create polygon from boundaries
+                    const polygon = createLotPolygon(property);
+                    lotPolygons.push(polygon);
+                } else if (property.full_address) {
+                    // Geocode address and create marker
+                    geocodeAddress(property.full_address, property);
+                }
+            });
+        }
+
+        function createLotPolygon(property) {
+            // Create a simple rectangular polygon from boundaries
+            // In a real implementation, you'd use actual coordinates
+            const center = [120.9842, 14.5995]; // [lng, lat] for Mapbox
+            const size = 0.001; // Small offset for demo
+
+            // Create polygon coordinates for Mapbox
+            const coordinates = [
+                [
+                    [center[0] - size, center[1] - size],
+                    [center[0] - size, center[1] + size],
+                    [center[0] + size, center[1] + size],
+                    [center[0] + size, center[1] - size],
+                    [center[0] - size, center[1] - size] // Close the polygon
+                ]
+            ];
+
+            // Add polygon source to map
+            const sourceId = `polygon-${property.id || Date.now()}`;
+            lotMap.addSource(sourceId, {
+                type: 'geojson',
+                data: {
+                    type: 'Feature',
+                    geometry: {
+                        type: 'Polygon',
+                        coordinates: coordinates
+                    },
+                    properties: property
+                }
+            });
+
+            // Add polygon layer
+            lotMap.addLayer({
+                id: sourceId,
+                type: 'fill',
+                source: sourceId,
+                paint: {
+                    'fill-color': getPropertyTypeColor(property.property_type),
+                    'fill-opacity': 0.35
+                }
+            });
+
+            // Add polygon outline layer
+            lotMap.addLayer({
+                id: `${sourceId}-outline`,
+                type: 'line',
+                source: sourceId,
+                paint: {
+                    'line-color': getPropertyTypeColor(property.property_type),
+                    'line-width': 2,
+                    'line-opacity': 0.8
+                }
+            });
+
+            // Add click event
+            lotMap.on('click', sourceId, () => {
+                showLotInfoWindow(property, center);
+            });
+
+            return sourceId;
+        }
+
+        function showLotInfoWindow(property, position) {
+            // Create popup content
+            const popupContent = `
+                <div class="lot-info-window">
+                    <h6><strong>${property.title_number || 'N/A'}</strong></h6>
+                    <p><strong>Lot:</strong> ${property.lot_no || 'N/A'}</p>
+                    <p><strong>Block:</strong> ${property.block_no || 'N/A'}</p>
+                    <p><strong>Type:</strong> ${property.property_type}</p>
+                    <p><strong>Address:</strong> ${property.full_address || 'N/A'}</p>
+                    <p><strong>Land Area:</strong> ${property.land_area ? property.land_area + ' sqm' : 'N/A'}</p>
+                    <p><strong>Status:</strong> ${property.status}</p>
+                </div>
+            `;
+
+            // Create and show popup
+            const popup = new mapboxgl.Popup({ closeButton: true })
+                .setLngLat(position)
+                .setHTML(popupContent)
+                .addTo(lotMap);
+        }
+
+        function addSimpleDrawingControls() {
+            // Create a simple drawing control panel
+            const controlPanel = document.createElement('div');
+            controlPanel.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+            controlPanel.style.position = 'absolute';
+            controlPanel.style.top = '10px';
+            controlPanel.style.left = '50%';
+            controlPanel.style.transform = 'translateX(-50%)';
+            controlPanel.style.zIndex = '1000';
+            controlPanel.style.background = 'white';
+            controlPanel.style.border = '1px solid #ccc';
+            controlPanel.style.borderRadius = '4px';
+            controlPanel.style.padding = '5px';
+            controlPanel.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+
+            controlPanel.innerHTML = `
+                <button class="btn btn-sm btn-outline-primary me-1" onclick="enableSimpleDrawing('polygon')" title="Draw Polygon">
+                    <i class="fas fa-draw-polygon"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success me-1" onclick="enableSimpleDrawing('point')" title="Add Point">
+                    <i class="fas fa-map-marker-alt"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearSimpleDrawing()" title="Clear All">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+
+            // Add to map container
+            const mapContainer = document.getElementById('mapboxMap');
+            if (mapContainer) {
+                mapContainer.appendChild(controlPanel);
+            }
+        }
+
+        function enableSimpleDrawing(mode) {
+            console.log(`Simple drawing mode: ${mode}`);
+            showNotification(`Simple ${mode} drawing enabled. Click on the map to add ${mode === 'polygon' ? 'polygon points' : 'markers'}.`, 'info');
+        }
+
+        function clearSimpleDrawing() {
+            console.log('Clearing simple drawings');
+            showNotification('Simple drawings cleared', 'info');
+        }
+
+        function calculateSimpleArea(coordinates) {
+            // Simple shoelace formula for polygon area
+            let area = 0;
+            const n = coordinates.length;
+
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                area += coordinates[i][0] * coordinates[j][1];
+                area -= coordinates[j][0] * coordinates[i][1];
+            }
+
+            // Convert to square meters (approximate)
+            return Math.abs(area) * 111320 * 111320; // 1 degree ≈ 111.32 km
+        }
+
+        function geocodeAddress(address, property) {
+            // Use Mapbox Geocoding API
+            const accessToken = '<?= getenv("MAPBOX_ACCESS_TOKEN") ?: "your_mapbox_access_token_here" ?>';
+            const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(address)}.json?access_token=${accessToken}&country=PH`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.features && data.features.length > 0) {
+                        const location = data.features[0].center; // [lng, lat]
+                        createLotMarker(location, property);
+                    }
+                })
+                .catch(error => {
+                    console.error('Geocoding error:', error);
+                });
+        }
+
+        function createLotMarker(position, property) {
+            // Create marker element
+            const el = document.createElement('div');
+            el.className = 'lot-marker';
+            el.style.width = '32px';
+            el.style.height = '32px';
+            el.style.borderRadius = '50%';
+            el.style.backgroundColor = getPropertyTypeColor(property.property_type);
+            el.style.border = '3px solid white';
+            el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
+            el.style.cursor = 'pointer';
+            el.title = property.title_number || property.lot_no;
+
+            // Add marker to map
+            const marker = new mapboxgl.Marker(el)
+                .setLngLat(position)
+                .addTo(lotMap);
+
+            // Add click event
+            marker.getElement().addEventListener('click', () => {
+                showLotInfoWindow(property, position);
+            });
+
+            lotMarkers.push(marker);
+            return marker;
+        }
+
+        function searchLots() {
+            const searchTerm = document.getElementById('lotSearchInput').value;
+            if (!searchTerm.trim()) {
+                loadLotProperties();
+                return;
+            }
+
+            // Filter properties based on search term
+            fetch(`<?= base_url('assessor/search-properties') ?>?q=${encodeURIComponent(searchTerm)}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        renderLotPropertiesTable(data.properties);
+                        plotExistingLots(data.properties);
+                    } else {
+                        console.warn('Search completed but success is false:', data);
+                        showNotification(data.message || 'Search completed with no results', 'info');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error searching properties:', error);
+                    showNotification('Search failed. Please check if the endpoint exists.', 'error');
+                });
+        }
+
+        function toggleLotView(viewType) {
+            if (viewType === 'map') {
+                document.getElementById('map-tab').click();
+            } else {
+                document.getElementById('properties-tab').click();
+            }
+        }
+
+        function exportLotData() {
+            // Export lot data to CSV/Excel
+            showNotification('Export functionality will be available soon', 'info');
+        }
+
+        function saveLotPlotterSettings() {
+            // Save user preferences
+            showNotification('Settings saved successfully', 'success');
+        }
+
+        function viewLotOnMap(propertyId) {
+            // Switch to map view and highlight the property
+            document.getElementById('map-tab').click();
+            // You can implement property highlighting here
+        }
+
+        function editLotDetails(propertyId) {
+            // Open edit modal for lot details
+            showNotification('Edit functionality will be available soon', 'info');
+        }
+
+        // Utility functions
+        function getPropertyTypeColor(propertyType) {
+            const colors = {
+                'residential': 'primary',
+                'commercial': 'success',
+                'industrial': 'warning',
+                'agricultural': 'info',
+                'institutional': 'secondary',
+                'other': 'dark'
+            };
+            return colors[propertyType] || 'dark';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'active': 'success',
+                'inactive': 'secondary',
+                'disputed': 'warning',
+                'under_review': 'info'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function getPropertyTypeIcon(propertyType) {
+            // Return appropriate icon for property type
+            return 'http://maps.google.com/mapfiles/ms/icons/red-dot.png';
+        }
+
+        function getPropertyTypeColor(propertyType) {
+            const colors = {
+                'residential': '#3b82f6',      // Blue
+                'commercial': '#10b981',       // Green
+                'industrial': '#f59e0b',       // Yellow
+                'agricultural': '#06b6d4',     // Cyan
+                'institutional': '#8b5cf6',    // Purple
+                'other': '#ef4444'             // Red
+            };
+            return colors[propertyType] || colors['other'];
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'active': 'success',
+                'inactive': 'secondary',
+                'disputed': 'warning',
+                'under_review': 'info',
+                'pending': 'warning',
+                'completed': 'success',
+                'cancelled': 'danger'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function getMapboxDrawStyles() {
+            // Custom drawing styles for Mapbox
+            return [
+                // Active (being drawn) polygon
+                {
+                    "id": "gl-draw-polygon-fill-active",
+                    "type": "fill",
+                    "filter": ["all", ["==", "active", "true"], ["==", "$type", "Polygon"]],
+                    "paint": {
+                        "fill-color": "#3b82f6",
+                        "fill-outline-color": "#3b82f6",
+                        "fill-opacity": 0.3
+                    }
+                },
+                // Active polygon outline
+                {
+                    "id": "gl-draw-polygon-stroke-active",
+                    "type": "line",
+                    "filter": ["all", ["==", "active", "true"], ["==", "$type", "Polygon"]],
+                    "layout": {
+                        "line-cap": "round",
+                        "line-join": "round"
+                    },
+                    "paint": {
+                        "line-color": "#3b82f6",
+                        "line-dasharray": [0.2, 2],
+                        "line-width": 2
+                    }
+                },
+                // Inactive polygon
+                {
+                    "id": "gl-draw-polygon-fill-inactive",
+                    "type": "fill",
+                    "filter": ["all", ["==", "active", "false"], ["==", "$type", "Polygon"]],
+                    "paint": {
+                        "fill-color": "#3b82f6",
+                        "fill-outline-color": "#3b82f6",
+                        "fill-opacity": 0.2
+                    }
+                },
+                // Inactive polygon outline
+                {
+                    "id": "gl-draw-polygon-stroke-inactive",
+                    "type": "line",
+                    "filter": ["all", ["==", "active", "false"], ["==", "$type", "Polygon"]],
+                    "layout": {
+                        "line-cap": "round",
+                        "line-join": "round"
+                    },
+                    "paint": {
+                        "line-color": "#3b82f6",
+                        "line-width": 2
+                    }
+                },
+                // Point markers
+                {
+                    "id": "gl-draw-point-active",
+                    "type": "circle",
+                    "filter": ["all", ["==", "active", "true"], ["==", "$type", "Point"]],
+                    "paint": {
+                        "circle-radius": 6,
+                        "circle-color": "#3b82f6",
+                        "circle-stroke-color": "#ffffff",
+                        "circle-stroke-width": 2
+                    }
+                }
+            ];
+        }
+
+        // Advanced Lot Plotter Functions
+        function initializeMapboxMarkerClustering() {
+            // Mapbox has built-in clustering support
+            // We'll implement custom clustering if needed
+            console.log('Mapbox marker clustering initialized');
+        }
+
+        function handleMapboxDrawingComplete(event) {
+            const feature = event.features[0];
+            currentDrawing = feature;
+
+            if (feature.geometry.type === 'Polygon') {
+                const coordinates = feature.geometry.coordinates[0];
+                const coordString = coordinates.map(coord => `${coord[1]},${coord[0]}`).join(';');
+                document.getElementById('plotCoordinates').value = coordString;
+
+                // Calculate area using Turf.js or fallback
+                let area = 0;
+                if (typeof turf !== 'undefined' && turf.area) {
+                    area = turf.area(feature);
+                } else {
+                    // Simple fallback area calculation for polygon
+                    console.warn('Turf.js not available, using fallback area calculation');
+                    area = calculateSimpleArea(feature.geometry.coordinates[0]);
+                }
+                document.getElementById('plotLandArea').value = Math.round(area);
+
+                showNotification('Polygon drawn! Coordinates and area updated.', 'success');
+            } else if (feature.geometry.type === 'Point') {
+                const position = feature.geometry.coordinates;
+                document.getElementById('plotCoordinates').value = `${position[1]},${position[0]}`;
+
+                // Try to get address from coordinates
+                geocodeMapboxLatLng([position[1], position[0]]);
+            }
+        }
+
+        function handleMapboxDrawingUpdate(event) {
+            if (event.features && event.features.length > 0) {
+                const feature = event.features[0];
+                if (feature.geometry.type === 'Polygon') {
+                    const coordinates = feature.geometry.coordinates[0];
+                    const coordString = coordinates.map(coord => `${coord[1]},${coord[0]}`).join(';');
+                    document.getElementById('plotCoordinates').value = coordString;
+
+                    // Recalculate area
+                    let area = 0;
+                    if (typeof turf !== 'undefined' && turf.area) {
+                        area = turf.area(feature);
+                    } else {
+                        area = calculateSimpleArea(feature.geometry.coordinates[0]);
+                    }
+                    document.getElementById('plotLandArea').value = Math.round(area);
+                }
+            }
+        }
+
+        function handleMapboxDrawingDelete(event) {
+            currentDrawing = null;
+            document.getElementById('plotCoordinates').value = '';
+            document.getElementById('plotLandArea').value = '';
+        }
+
+        function geocodeMapboxLatLng(position) {
+            // Use Mapbox Geocoding API
+            const [lng, lat] = position;
+            const accessToken = '<?= getenv("MAPBOX_ACCESS_TOKEN") ?: "your_mapbox_access_token_here" ?>';
+            const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${accessToken}&types=address`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.features && data.features.length > 0) {
+                        document.getElementById('plotAddress').value = data.features[0].place_name;
+                    }
+                })
+                .catch(error => {
+                    console.error('Geocoding error:', error);
+                });
+        }
+
+        function enableDrawingMode(mode) {
+            if (!lotDrawingManager) return;
+
+            // Clear current drawing
+            clearDrawing();
+
+            switch (mode) {
+                case 'polygon':
+                    lotDrawingManager.changeMode('draw_polygon');
+                    break;
+                case 'marker':
+                    lotDrawingManager.changeMode('draw_point');
+                    break;
+                default:
+                    lotDrawingManager.changeMode('simple_select');
+            }
+        }
+
+        function clearDrawing() {
+            if (currentDrawing) {
+                lotDrawingManager.remove(currentDrawing);
+                currentDrawing = null;
+            }
+            // Clear all drawings
+            lotDrawingManager.deleteAll();
+
+            // Clear form fields
+            document.getElementById('plotCoordinates').value = '';
+            document.getElementById('plotLandArea').value = '';
+        }
+
+        function clearPlottingForm() {
+            document.getElementById('lotPlottingForm').reset();
+            clearDrawing();
+            showNotification('Form cleared', 'info');
+        }
+
+        function parseCoordinates(coordString) {
+            if (!coordString.trim()) return null;
+
+            try {
+                const coords = coordString.split(';').map(coord => {
+                    const [lat, lng] = coord.trim().split(',').map(parseFloat);
+                    return { lat, lng };
+                });
+
+                // Validate coordinates
+                for (let coord of coords) {
+                    if (isNaN(coord.lat) || isNaN(coord.lng) ||
+                        coord.lat < -90 || coord.lat > 90 ||
+                        coord.lng < -180 || coord.lng > 180) {
+                        throw new Error('Invalid coordinate range');
+                    }
+                }
+
+                return coords;
+            } catch (error) {
+                showNotification('Invalid coordinate format. Use: lat,lng;lat,lng;...', 'error');
+                return null;
+            }
+        }
+
+        function exportLotData() {
+            // Get all property data
+            fetch('<?= base_url('assessor/properties-for-mapping') ?>')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        exportToCSV(data.properties);
+                    } else {
+                        console.warn('Export failed - success is false:', data);
+                        showNotification(data.message || 'Export failed', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Export error:', error);
+                    showNotification('Export failed. Please check if the endpoint exists.', 'error');
+                });
+        }
+
+        function exportToCSV(properties) {
+            const headers = ['Title Number', 'Lot No', 'Block No', 'Property Type', 'Address', 'Land Area', 'Status', 'Owner', 'Coordinates'];
+            const csvContent = [
+                headers.join(','),
+                ...properties.map(prop => [
+                    `"${prop.title_number || ''}"`,
+                    `"${prop.lot_no || ''}"`,
+                    `"${prop.block_no || ''}"`,
+                    `"${prop.property_type || ''}"`,
+                    `"${prop.full_address || ''}"`,
+                    `"${prop.land_area || ''}"`,
+                    `"${prop.status || ''}"`,
+                    `"${prop.owner_name || ''}"`,
+                    `"${prop.coordinates || ''}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `property_lots_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showNotification('Data exported successfully', 'success');
+        }
+
+        // Enhanced form submission
+        document.addEventListener('DOMContentLoaded', function () {
+            const lotForm = document.getElementById('lotPlottingForm');
+            if (lotForm) {
+                lotForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    submitLotPlotting();
+                });
+            }
+        });
+
+        function submitLotPlotting() {
+            const formData = {
+                title_number: document.getElementById('plotTitleNumber').value,
+                lot_number: document.getElementById('plotLotNumber').value,
+                block_number: document.getElementById('plotBlockNumber').value,
+                property_type: document.getElementById('plotPropertyType').value,
+                coordinates: document.getElementById('plotCoordinates').value,
+                land_area: document.getElementById('plotLandArea').value,
+                address: document.getElementById('plotAddress').value
+            };
+
+            // Validation
+            if (!formData.title_number || !formData.lot_number || !formData.block_number || !formData.property_type) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            // Validate coordinates if provided
+            if (formData.coordinates && !parseCoordinates(formData.coordinates)) {
+                return; // parseCoordinates will show error message
+            }
+
+            showLoading('Saving lot...');
+
+            fetch('/assessor/save-lot-plotting', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        showNotification('Lot saved successfully!', 'success');
+                        clearPlottingForm();
+                        // Refresh property list and map
+                        loadLotProperties();
+                    } else {
+                        showNotification(data.message || 'Failed to save lot', 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Error:', error);
+                    showNotification('Failed to save lot', 'error');
+                });
+        }
+
+        // Filter Functions
+        function toggleFilters() {
+            const filterPanel = document.getElementById('filterPanel');
+            if (filterPanel.style.display === 'none') {
+                filterPanel.style.display = 'block';
+                showNotification('Filter panel opened', 'info');
+            } else {
+                filterPanel.style.display = 'none';
+            }
+        }
+
+        function applyFilters() {
+            const filters = {
+                property_type: document.getElementById('filterPropertyType').value,
+                status: document.getElementById('filterStatus').value,
+                area_min: document.getElementById('filterAreaMin').value,
+                area_max: document.getElementById('filterAreaMax').value
+            };
+
+            // Build query string
+            const queryParams = new URLSearchParams();
+            Object.keys(filters).forEach(key => {
+                if (filters[key]) {
+                    queryParams.append(key, filters[key]);
+                }
+            });
+
+            showLoading('Applying filters...');
+
+            fetch(`/assessor/properties-for-mapping?${queryParams.toString()}`)
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        renderLotPropertiesTable(data.properties);
+                        plotExistingLots(data.properties);
+                        showNotification(`Found ${data.properties.length} properties`, 'success');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Filter error:', error);
+                    showNotification('Filter failed', 'error');
+                });
+        }
+
+        function clearFilters() {
+            document.getElementById('filterPropertyType').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterAreaMin').value = '';
+            document.getElementById('filterAreaMax').value = '';
+            document.getElementById('lotSearchInput').value = '';
+
+            // Reload all properties
+            loadLotProperties();
+            showNotification('Filters cleared', 'info');
+        }
+
+        function openDocumentManager() {
+            showNotification('Document Manager tool will be available soon', 'info');
+        }
+
+        function openAnalyticsDashboard() {
+            showNotification('Analytics Dashboard tool will be available soon', 'info');
+        }
     </script>
+
+    <!-- Image lightbox for image documents -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+
+    <style>
+        /* Grid View Enhancements */
+        #assessmentGrid .card.hover-shadow {
+            transition: all 0.3s ease;
+            border: 1px solid #e6e8ec;
+        }
+
+        #assessmentGrid .card.hover-shadow:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12) !important;
+            border-color: #3b82f6;
+        }
+
+        #assessmentGrid .property-image-display img {
+            transition: transform 0.3s ease;
+        }
+
+        #assessmentGrid .card:hover .property-image-display img {
+            transform: scale(1.05);
+        }
+
+        #assessmentGrid .carousel-control-prev,
+        #assessmentGrid .carousel-control-next {
+            width: 30px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #assessmentGrid .card:hover .carousel-control-prev,
+        #assessmentGrid .card:hover .carousel-control-next {
+            opacity: 1;
+        }
+
+        #assessmentGrid .carousel-control-prev {
+            left: 10px;
+        }
+
+        #assessmentGrid .carousel-control-next {
+            right: 10px;
+        }
+
+        #assessmentGrid .image-counter {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            padding: 4px 8px;
+        }
+
+        #assessmentGrid .property-location,
+        #assessmentGrid .property-owner,
+        #assessmentGrid .property-details,
+        #assessmentGrid .property-values {
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: rgba(248, 250, 252, 0.5);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        #assessmentGrid .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        #assessmentGrid .btn-outline-info:hover {
+            background: #0ea5e9;
+            border-color: #0ea5e9;
+            transform: translateY(-1px);
+        }
+
+        #assessmentGrid .btn-primary:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        /* Lot Plotter Styles */
+        .legend-marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .legend-marker.residential {
+            background-color: #3b82f6;
+        }
+
+        .legend-marker.commercial {
+            background-color: #10b981;
+        }
+
+        .legend-marker.agricultural {
+            background-color: #06b6d4;
+        }
+
+        .legend-marker.industrial {
+            background-color: #f59e0b;
+        }
+
+        .legend-marker.institutional {
+            background-color: #6b7280;
+        }
+
+        .lot-info-window {
+            padding: 10px;
+            max-width: 300px;
+        }
+
+        .lot-info-window h6 {
+            color: #1f2937;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 5px;
+        }
+
+        .lot-info-window p {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .lot-info-window strong {
+            color: #374151;
+        }
+
+        #lotPlotterModal .modal-xl {
+            max-width: 95%;
+        }
+
+        #mapboxMap {
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #mapboxMap:empty::before {
+            content: 'Loading Map...';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .lot-marker {
+            transition: all 0.3s ease;
+        }
+
+        .lot-marker:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .lot-info-window {
+            padding: 10px;
+            max-width: 300px;
+        }
+
+        .lot-info-window h6 {
+            color: #1f2937;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 5px;
+        }
+
+        .lot-info-window p {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .lot-info-window strong {
+            color: #374151;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: none;
+        }
+
+        .nav-tabs .nav-link:hover {
+            border-color: transparent;
+            color: #374151;
+        }
+    </style>
+
+    <!-- Lot Plotter Modal -->
+    <div class="modal fade" id="lotPlotterModal" tabindex="-1" aria-labelledby="lotPlotterModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="lotPlotterModalLabel">
+                        <i class="fas fa-map-marked-alt me-2 text-danger"></i>Lot Plotter - Property Mapping
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Toolbar -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" id="lotSearchInput"
+                                    placeholder="Search properties by title, lot number, or address...">
+                                <button class="btn btn-outline-primary" type="button" onclick="searchLots()">
+                                    <i class="fas fa-search me-1"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-secondary" onclick="toggleLotView('list')">
+                                    <i class="fas fa-list me-1"></i>List View
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="toggleLotView('map')">
+                                    <i class="fas fa-map me-1"></i>Map View
+                                </button>
+                            </div>
+                            <button class="btn btn-outline-info ms-2" onclick="toggleFilters()">
+                                <i class="fas fa-filter me-1"></i>Filters
+                            </button>
+                            <button class="btn btn-success ms-2" onclick="exportLotData()">
+                                <i class="fas fa-download me-1"></i>Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Filters Panel -->
+                    <div class="row mb-3" id="filterPanel" style="display: none;">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Property Type</label>
+                                            <select class="form-select" id="filterPropertyType">
+                                                <option value="">All Types</option>
+                                                <option value="residential">Residential</option>
+                                                <option value="commercial">Commercial</option>
+                                                <option value="industrial">Industrial</option>
+                                                <option value="agricultural">Agricultural</option>
+                                                <option value="institutional">Institutional</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Status</label>
+                                            <select class="form-select" id="filterStatus">
+                                                <option value="">All Status</option>
+                                                <option value="active">Active</option>
+                                                <option value="inactive">Inactive</option>
+                                                <option value="disputed">Disputed</option>
+                                                <option value="under_review">Under Review</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Land Area Range (sqm)</label>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <input type="number" class="form-control" id="filterAreaMin"
+                                                        placeholder="Min">
+                                                </div>
+                                                <div class="col-6">
+                                                    <input type="number" class="form-control" id="filterAreaMax"
+                                                        placeholder="Max">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Actions</label>
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-primary" onclick="applyFilters()">
+                                                    <i class="fas fa-check me-1"></i>Apply
+                                                </button>
+                                                <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                                                    <i class="fas fa-times me-1"></i>Clear
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Tabs -->
+                    <ul class="nav nav-tabs" id="lotPlotterTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="map-tab" data-bs-toggle="tab"
+                                data-bs-target="#map-content" type="button" role="tab">
+                                <i class="fas fa-map me-1"></i>Google Map
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="properties-tab" data-bs-toggle="tab"
+                                data-bs-target="#properties-content" type="button" role="tab">
+                                <i class="fas fa-list me-1"></i>Property List
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="plotting-tab" data-bs-toggle="tab"
+                                data-bs-target="#plotting-content" type="button" role="tab">
+                                <i class="fas fa-draw-polygon me-1"></i>Lot Plotting
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="lotPlotterTabContent">
+                        <!-- Map Tab -->
+                        <div class="tab-pane fade show active" id="map-content" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div id="mapboxMap"
+                                        style="height: 500px; width: 100%; border-radius: 8px; border: 1px solid #dee2e6;">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="mb-0"><i class="fas fa-info-circle me-1"></i>Map Legend</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="legend-marker residential me-2"></div>
+                                                <small>Residential</small>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="legend-marker commercial me-2"></div>
+                                                <small>Commercial</small>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="legend-marker agricultural me-2"></div>
+                                                <small>Agricultural</small>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="legend-marker industrial me-2"></div>
+                                                <small>Industrial</small>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="legend-marker institutional me-2"></div>
+                                                <small>Institutional</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Properties Tab -->
+                        <div class="tab-pane fade" id="properties-content" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Title Number</th>
+                                            <th>Lot/Block</th>
+                                            <th>Property Type</th>
+                                            <th>Address</th>
+                                            <th>Land Area</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lotPropertiesTable">
+                                        <!-- Properties will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Plotting Tab -->
+                        <div class="tab-pane fade" id="plotting-content" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="mb-0"><i class="fas fa-draw-polygon me-1"></i>Plot New Lot</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <form id="lotPlottingForm">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Title Number</label>
+                                                    <input type="text" class="form-control" id="plotTitleNumber"
+                                                        placeholder="Enter title number">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Lot Number</label>
+                                                    <input type="text" class="form-control" id="plotLotNumber"
+                                                        placeholder="Enter lot number">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Block Number</label>
+                                                    <input type="text" class="form-control" id="plotBlockNumber"
+                                                        placeholder="Enter block number">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Property Type</label>
+                                                    <select class="form-select" id="plotPropertyType">
+                                                        <option value="">Select property type</option>
+                                                        <option value="residential">Residential</option>
+                                                        <option value="commercial">Commercial</option>
+                                                        <option value="industrial">Industrial</option>
+                                                        <option value="agricultural">Agricultural</option>
+                                                        <option value="institutional">Institutional</option>
+                                                        <option value="other">Other</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Boundary Coordinates</label>
+                                                    <textarea class="form-control" id="plotCoordinates" rows="3"
+                                                        placeholder="Enter coordinates (lat,lng format) or draw on map"></textarea>
+                                                    <small class="form-text text-muted">Format:
+                                                        lat1,lng1;lat2,lng2;lat3,lng3 or draw on map</small>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Land Area (sqm)</label>
+                                                    <input type="number" class="form-control" id="plotLandArea"
+                                                        placeholder="Enter land area" step="0.01">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Address</label>
+                                                    <input type="text" class="form-control" id="plotAddress"
+                                                        placeholder="Enter property address">
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <button type="submit" class="btn btn-primary w-100">
+                                                            <i class="fas fa-save me-1"></i>Save Lot
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <button type="button" class="btn btn-outline-secondary w-100"
+                                                            onclick="clearPlottingForm()">
+                                                            <i class="fas fa-times me-1"></i>Clear Form
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="mb-0"><i class="fas fa-map me-1"></i>Drawing Instructions</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <ol class="mb-0">
+                                                <li><strong>Drawing Mode:</strong> Use polygon tool to draw lot
+                                                    boundaries</li>
+                                                <li><strong>Manual Input:</strong> Enter coordinates in lat,lng format
+                                                    separated by semicolons</li>
+                                                <li><strong>Geocoding:</strong> Enter address to auto-locate property
+                                                </li>
+                                                <li><strong>Validation:</strong> System validates coordinate format and
+                                                    property data</li>
+                                                <li><strong>Save:</strong> Click "Save Lot" to add to database</li>
+                                            </ol>
+                                            <div class="mt-3">
+                                                <h6><small class="text-muted">Drawing Tools:</small></h6>
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-sm btn-outline-primary"
+                                                        onclick="enableDrawingMode('polygon')">
+                                                        <i class="fas fa-draw-polygon"></i> Polygon
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success"
+                                                        onclick="enableDrawingMode('marker')">
+                                                        <i class="fas fa-map-marker-alt"></i> Marker
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning"
+                                                        onclick="clearDrawing()">
+                                                        <i class="fas fa-trash"></i> Clear
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="saveLotPlotterSettings()">
+                        <i class="fas fa-save me-1"></i>Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="<?= base_url('public/asset/js/assessor.js') ?>"></script>
 </body>

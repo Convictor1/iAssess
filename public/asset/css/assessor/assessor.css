@@ -1,3 +1,57 @@
+/* Assessment Dashboard Tiles */
+.asm-tile {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e6e8ec;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.asm-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+.asm-tile .asm-label { color: #6b7280; font-size: .85rem; }
+.asm-tile .asm-value { font-size: 1.5rem; font-weight: 700; }
+.asm-tile .asm-icon { font-size: 28px; opacity: .9; }
+
+/* Section card with subtle header border like the reference */
+.asm-section {
+  background: linear-gradient(90deg,#f8f9fc 0%, #ffffff 100%);
+  border: 1px solid #e6e8ec;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  margin-bottom: 16px;
+}
+.asm-section .asm-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef0f4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #4b5563;
+}
+.asm-section .asm-body { padding: 16px; }
+
+/* Bordered property cards like the reference panels */
+.property-assess-card {
+  border: 1px solid #e6e8ec;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.property-assess-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.property-assess-card .card-body { padding: 14px 16px; }
+.property-assess-card .meta { color: #6b7280; font-size: .85rem; }
+.property-assess-card .pill { border: 1px solid #e6e8ec; border-radius: 999px; padding: 2px 10px; font-size: .75rem; }
+
+/* Subtle caption style under values */
+.asm-caption { color: #9ca3af; font-size: .8rem; }
 /* ===================================================================
    ASSESSOR INTERFACE - MAIN CONTENT STYLES
    =================================================================== */
@@ -532,6 +586,108 @@
     color: var(--text-white);
 }
 
+/* Assessment Section - Standard Design */
+
+.stat-card-primary .stat-icon { background: var(--assessor-primary); }
+.stat-card-warning .stat-icon { background: var(--warning); }
+.stat-card-success .stat-icon { background: var(--success); }
+.stat-card-info .stat-icon { background: var(--info); }
+
+.stat-card .stat-content h3 {
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+    margin: 0 0 var(--space-sm);
+    color: var(--text-primary);
+}
+
+.stat-card .stat-content p {
+    color: var(--text-secondary);
+    margin: 0 0 var(--space-sm);
+    font-weight: 500;
+}
+
+.stat-card .stat-trend {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+
+
+/* Enhanced Form Sections */
+.form-section {
+    background: white;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.form-section .section-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-md);
+    border-bottom: 2px solid var(--border-primary);
+}
+
+.form-section .section-title h6 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.form-section .section-title i {
+    color: var(--assessor-primary);
+    font-size: 18px;
+}
+
+
+
+.pagination-lg .page-link {
+    padding: var(--space-md) var(--space-lg);
+    font-size: var(--font-size-lg);
+    border-radius: var(--radius-md);
+    margin: 0 var(--space-xs);
+    border: 2px solid var(--border-primary);
+    color: var(--text-primary);
+    transition: all var(--transition-normal);
+}
+
+.pagination-lg .page-link:hover {
+    background: var(--assessor-primary);
+    border-color: var(--assessor-primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.pagination-lg .page-item.active .page-link {
+    background: var(--assessor-primary);
+    border-color: var(--assessor-primary);
+    color: white;
+}
+
+/* Enhanced Modal */
+.modal-xl .modal-content {
+    border-radius: var(--radius-lg);
+    border: none;
+    box-shadow: var(--shadow-xl);
+}
+
+.modal-header.bg-primary {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.modal-header .modal-title {
+    font-weight: 600;
+}
+
+.modal-footer {
+    border-top: 2px solid var(--border-primary);
+    padding: var(--space-lg);
+}
+
 /* Mobile Responsive */
 @media (max-width: 1024px) {
     .assessor-main {
@@ -587,6 +743,22 @@
     .visitor-charts {
         flex-direction: row;
         justify-content: space-around;
+    }
+
+
+    
+    .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .date-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .stat-card {
+        margin-bottom: var(--space-lg);
     }
 }
 
@@ -751,6 +923,350 @@
         transform: translateY(30px);
     }
     to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+} 
+
+/* Additional Assessment Section Enhancements */
+.empty-state {
+    text-align: center;
+    padding: var(--space-2xl);
+}
+
+.empty-state i {
+    color: var(--text-muted);
+    margin-bottom: var(--space-lg);
+}
+
+.empty-state h5 {
+    color: var(--text-muted);
+    margin-bottom: var(--space-md);
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-lg);
+}
+
+/* Enhanced Assessment Items */
+
+
+
+/* Enhanced Search and Filter Elements */
+.search-box-enhanced .search-input:focus {
+    border-color: var(--assessor-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--assessor-primary-rgb), 0.25);
+}
+
+.filter-select:focus {
+    border-color: var(--assessor-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--assessor-primary-rgb), 0.25);
+}
+
+.date-input:focus {
+    border-color: var(--assessor-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--assessor-primary-rgb), 0.25);
+}
+
+/* Enhanced Statistics Cards */
+.stat-card .stat-icon {
+    transition: all var(--transition-normal);
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.1);
+}
+
+.stat-card .stat-trend {
+    opacity: 0.8;
+    transition: opacity var(--transition-normal);
+}
+
+.stat-card:hover .stat-trend {
+    opacity: 1;
+}
+
+/* Enhanced Modal Elements */
+.modal-xl .modal-content {
+    border: none;
+    box-shadow: var(--shadow-xl);
+}
+
+.modal-header.bg-primary {
+    background: linear-gradient(135deg, var(--assessor-primary) 0%, var(--assessor-primary-light) 100%) !important;
+}
+
+.modal-header .btn-close-white {
+    filter: brightness(0) invert(1);
+}
+
+/* Enhanced Pagination */
+.pagination-lg .page-link {
+    transition: all var(--transition-normal);
+}
+
+.pagination-lg .page-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.pagination-lg .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--assessor-primary) 0%, var(--assessor-primary-light) 100%);
+    border-color: var(--assessor-primary);
+}
+
+/* Responsive Enhancements */
+@media (max-width: 768px) {
+    /* Mobile-specific styles */
+}
+
+.invalid-feedback {
+    color: var(--danger);
+    font-size: var(--font-size-sm);
+    margin-top: var(--space-xs);
+}
+
+.valid-feedback {
+    color: var(--success);
+    font-size: var(--font-size-sm);
+    margin-top: var(--space-xs);
+} 
+
+/* Assessment Modal Tabs */
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    padding: 12px 20px;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--assessor-primary);
+    background: rgba(52, 152, 219, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--assessor-primary);
+    border-bottom-color: var(--assessor-primary);
+    background: var(--bg-card);
+    font-weight: 600;
+}
+
+.tab-content {
+    padding: 20px 0;
+}
+
+.tab-pane {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Property View Modal Styles */
+.property-view-container {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.property-header {
+    background: linear-gradient(135deg, var(--assessor-primary) 0%, var(--assessor-primary-light) 100%);
+}
+
+.property-header h4 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.property-header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Info Grid Styles */
+.info-grid {
+    display: grid;
+    gap: 15px;
+}
+
+.info-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-group label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-group span {
+    color: var(--text-primary);
+    font-size: 14px;
+    padding: 8px 12px;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+    border: 1px solid var(--border-primary);
+}
+
+/* Values Display */
+.values-display {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.value-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+    border: 1px solid var(--border-primary);
+}
+
+.value-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.value-amount {
+    font-weight: 600;
+    color: var(--assessor-primary);
+    font-size: 16px;
+}
+
+.value-amount.total {
+    color: var(--success);
+    font-size: 18px;
+}
+
+/* Assessment Status */
+.assessment-status {
+    padding: 15px;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+    border: 1px solid var(--border-primary);
+}
+
+/* Property Images Gallery */
+.property-images-gallery {
+    padding: 20px 0;
+}
+
+.image-card {
+    background: white;
+    border: 1px solid var(--border-primary);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.image-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.image-container {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.image-container img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.image-container:hover img {
+    transform: scale(1.05);
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.image-overlay i {
+    color: white;
+    font-size: 24px;
+}
+
+.image-container:hover .image-overlay {
+    opacity: 1;
+}
+
+.image-info {
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Assessment History Table */
+.assessment-history {
+    padding: 20px 0;
+}
+
+.table th {
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-primary);
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 12px 8px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nav-tabs .nav-link {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .property-header {
+        padding: 20px !important;
+    }
+    
+    .property-header h4 {
+        font-size: 18px;
+    }
+    
+    .tab-content {
+        padding: 15px !important;
+    }
+    
+    .image-card {
+        margin-bottom: 15px;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
         opacity: 1;
         transform: translateY(0);
     }

@@ -14,7 +14,6 @@ class AssessmentModel extends Model
     protected $protectFields = true;
     protected $allowedFields = [
         'property_id',
-        'assessor_id',
         'transaction_id',
         'assessment_type',
         'market_value',
@@ -43,7 +42,6 @@ class AssessmentModel extends Model
     // Validation
     protected $validationRules = [
         'property_id' => 'required|integer|is_not_unique[properties.id]',
-        'assessor_id' => 'required|integer|is_not_unique[users.user_id]',
         'assessment_type' => 'required|in_list[initial,revaluation,appeal]',
         'market_value' => 'permit_empty|decimal|greater_than_equal_to[0]',
         'assessed_value' => 'permit_empty|decimal|greater_than_equal_to[0]',
@@ -61,11 +59,7 @@ class AssessmentModel extends Model
             'integer' => 'Property ID must be a valid number',
             'is_not_unique' => 'Property does not exist'
         ],
-        'assessor_id' => [
-            'required' => 'Assessor ID is required',
-            'integer' => 'Assessor ID must be a valid number',
-            'is_not_unique' => 'Assessor does not exist'
-        ],
+
         'assessment_type' => [
             'required' => 'Assessment type is required',
             'in_list' => 'Invalid assessment type selected'
@@ -136,7 +130,8 @@ class AssessmentModel extends Model
     public function getAssessmentsByProperty($propertyId, $limit = null)
     {
         $builder = $this->select('assessments.*, users.firstname, users.lastname')
-            ->join('users', 'users.id = assessments.assessor_id')
+            ->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->join('users', 'users.user_id = transactions.assigned_to', 'left')
             ->where('assessments.property_id', $propertyId)
             ->orderBy('assessments.assessment_date', 'DESC');
 
@@ -154,7 +149,8 @@ class AssessmentModel extends Model
     {
         $builder = $this->select('assessments.*, properties.tax_declaration_no, properties.street, properties.barangay')
             ->join('properties', 'properties.id = assessments.property_id')
-            ->where('assessments.assessor_id', $assessorId)
+            ->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId)
             ->orderBy('assessments.assessment_date', 'DESC');
 
         if ($limit) {
@@ -169,10 +165,11 @@ class AssessmentModel extends Model
      */
     public function getAssessmentStats($assessorId = null, $startDate = null, $endDate = null)
     {
-        $builder = $this->db->table('assessments');
+        $builder = $this->db->table('assessments')
+            ->join('transactions', 'transactions.id = assessments.transaction_id', 'left');
 
         if ($assessorId) {
-            $builder->where('assessor_id', $assessorId);
+            $builder->where('transactions.assigned_to', $assessorId);
         }
 
         if ($startDate) {
@@ -196,8 +193,9 @@ class AssessmentModel extends Model
      */
     public function getLatestAssessment($propertyId)
     {
-        return $this->select('assessments.*, users.firstname, users.lastname')
-            ->join('users', 'users.id = assessments.assessor_id')
+        return $this->select('assessments.*, users.firstname, users.lastname, users.role, users.department, users.position')
+            ->join('transactions', 'transactions.id = assessments.transaction_id')
+            ->join('users', 'users.user_id = transactions.assigned_to')
             ->where('assessments.property_id', $propertyId)
             ->where('assessments.status', 'approved')
             ->orderBy('assessments.assessment_date', 'DESC')
@@ -211,7 +209,8 @@ class AssessmentModel extends Model
     {
         $builder = $this->select('assessments.*, properties.tax_declaration_no, properties.street, properties.barangay, users.firstname, users.lastname')
             ->join('properties', 'properties.id = assessments.property_id')
-            ->join('users', 'users.id = assessments.assessor_id')
+            ->join('transactions', 'transactions.id = assessments.transaction_id')
+            ->join('users', 'users.user_id = transactions.assigned_to')
             ->where('assessments.status', 'completed')
             ->orderBy('assessments.created_at', 'ASC');
 
@@ -255,8 +254,9 @@ class AssessmentModel extends Model
      */
     public function getAssessmentHistory($propertyId)
     {
-        return $this->select('assessments.*, users.firstname, users.lastname')
-            ->join('users', 'users.id = assessments.assessor_id')
+        return $this->select('assessments.*, users.firstname, users.lastname, users.role, users.department, users.position')
+            ->join('transactions', 'transactions.id = assessments.transaction_id')
+            ->join('users', 'users.user_id = transactions.assigned_to')
             ->where('assessments.property_id', $propertyId)
             ->orderBy('assessments.assessment_date', 'DESC')
             ->findAll();
@@ -310,7 +310,8 @@ class AssessmentModel extends Model
      */
     public function getAssessorAssessments(int $assessorId, string $status = null, int $limit = null): array
     {
-        $builder = $this->where('assessor_id', $assessorId);
+        $builder = $this->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId);
 
         if ($status) {
             $builder->where('status', $status);
@@ -320,7 +321,7 @@ class AssessmentModel extends Model
             $builder->limit($limit);
         }
 
-        return $builder->orderBy('created_at', 'DESC')->findAll();
+        return $builder->orderBy('assessments.created_at', 'DESC')->findAll();
     }
 
     /**
@@ -329,22 +330,27 @@ class AssessmentModel extends Model
     public function getAssessorAssessmentStats(int $assessorId): array
     {
         // Total assessments
-        $total = $this->where('assessor_id', $assessorId)->countAllResults(false);
+        $total = $this->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId)
+            ->countAllResults(false);
 
         // Completed assessments
-        $completed = $this->where('assessor_id', $assessorId)
+        $completed = $this->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId)
             ->where('status', 'completed')
             ->countAllResults(false);
 
         // Pending assessments
-        $pending = $this->where('assessor_id', $assessorId)
+        $pending = $this->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId)
             ->whereIn('status', ['draft', 'in_progress'])
             ->countAllResults(false);
 
         // This month's assessments
-        $thisMonth = $this->where('assessor_id', $assessorId)
-            ->where('MONTH(created_at)', date('n'))
-            ->where('YEAR(created_at)', date('Y'))
+        $thisMonth = $this->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId)
+            ->where('MONTH(assessments.created_at)', date('n'))
+            ->where('YEAR(assessments.created_at)', date('Y'))
             ->countAllResults(false);
 
         return [
@@ -362,7 +368,6 @@ class AssessmentModel extends Model
     {
         $data = array_merge($assessmentData, [
             'transaction_id' => $transactionId,
-            'assessor_id' => $assessorId,
             'assessment_date' => date('Y-m-d'),
             'status' => 'draft'
         ]);
@@ -390,8 +395,9 @@ class AssessmentModel extends Model
      */
     public function getRecentAssessments(int $assessorId, int $limit = 5): array
     {
-        return $this->where('assessor_id', $assessorId)
-            ->orderBy('created_at', 'DESC')
+        return $this->join('transactions', 'transactions.id = assessments.transaction_id', 'left')
+            ->where('transactions.assigned_to', $assessorId)
+            ->orderBy('assessments.created_at', 'DESC')
             ->limit($limit)
             ->findAll();
     }

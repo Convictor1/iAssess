@@ -30,10 +30,6 @@ class PropertyModel extends Model
         'full_address',
         'land_area',
         'floor_area',
-        'market_value',
-        'assessed_value',
-        'assessment_level',
-        'tax_amount',
         'year_constructed',
         'occupancy_date',
         'boundaries_north',
@@ -55,7 +51,12 @@ class PropertyModel extends Model
         'property_type' => 'required|in_list[residential,commercial,industrial,agricultural,institutional,other]',
         'tax_declaration_no' => 'permit_empty|max_length[100]|is_unique[properties.tax_declaration_no,id,{id}]',
         'title_number' => 'permit_empty|max_length[100]',
-        'status' => 'permit_empty|in_list[active,inactive,disputed,under_review]'
+        'street' => 'required|max_length[100]',
+        'barangay' => 'required|max_length[100]',
+        'status' => 'permit_empty|in_list[active,inactive,disputed,under_review]',
+        'land_area' => 'permit_empty|decimal',
+        'floor_area' => 'permit_empty|decimal',
+        'year_constructed' => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]'
     ];
 
     protected $validationMessages = [

@@ -222,7 +222,7 @@ class Documents extends BaseController
     public function serve($documentId = null)
     {
         if (!$documentId) {
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Document not found');
+            return $this->response->setStatusCode(404)->setBody('Document not found');
         }
 
         try {
@@ -233,27 +233,173 @@ class Documents extends BaseController
                 throw new \CodeIgniter\Exceptions\PageNotFoundException('Document not found');
             }
 
-            $filePath = WRITEPATH . 'uploads/documents/' . $document['file_name'];
-            // Or wherever your files are stored
-            // $filePath = FCPATH . 'uploads/documents/' . $document['file_name'];
+            // Build file path from stored relative path
+            $filePath = $this->resolveAbsolutePathFromDocument($document);
 
-            if (!file_exists($filePath)) {
-                throw new \CodeIgniter\Exceptions\PageNotFoundException('File not found');
+            if (!$filePath || !file_exists($filePath)) {
+                return $this->response->setStatusCode(404)->setBody('File not found');
             }
 
             // Set appropriate headers
-            $mimeType = mime_content_type($filePath) ?: 'application/octet-stream';
+            // Harmonize file_path if we found a better canonical location
+            try {
+                $relativePath = ltrim($document['file_path'] ?? '', '/');
+                $basename = basename($relativePath);
+                $canonicalRel = null;
+                $publicDocs = FCPATH . 'documents/' . $basename;
+                $writableDocs = WRITEPATH . 'uploads/documents/' . $basename;
+                if (is_file($writableDocs)) {
+                    $canonicalRel = 'documents/' . $basename; // relative to writable/uploads
+                } elseif (is_file($publicDocs)) {
+                    $canonicalRel = 'documents/' . $basename; // keep same rel
+                }
+                if ($canonicalRel && ($document['file_path'] ?? '') !== $canonicalRel) {
+                    $this->documentModel->update($documentId, ['file_path' => $canonicalRel]);
+                }
+            } catch (\Throwable $e) {
+                // ignore
+            }
+
+            $mimeType = function_exists('mime_content_type') ? (mime_content_type($filePath) ?: 'application/octet-stream') : 'application/octet-stream';
 
             return $this->response
                 ->setHeader('Content-Type', $mimeType)
                 ->setHeader('Content-Length', filesize($filePath))
-                ->setHeader('Content-Disposition', 'inline; filename="' . $document['document_name'] . '"')
+                ->setHeader('Content-Disposition', 'inline; filename="' . ($document['original_filename'] ?? $document['document_name'] ?? basename($filePath)) . '"')
                 ->setBody(file_get_contents($filePath));
 
         } catch (\Exception $e) {
             log_message('error', 'Document serve error: ' . $e->getMessage());
-            throw new \CodeIgniter\Exceptions\PageNotFoundException('Document not found');
+            return $this->response->setStatusCode(404)->setBody('Document not found');
         }
+    }
+
+    private function resolveAbsolutePathFromDocument(array $document): ?string
+    {
+        $relativePath = ltrim($document['file_path'] ?? '', '/');
+        $basename = basename($relativePath);
+        $candidates = [
+            WRITEPATH . 'uploads/' . $relativePath,
+            WRITEPATH . $relativePath,
+            WRITEPATH . 'uploads/documents/' . $basename,
+            FCPATH . $relativePath,
+            FCPATH . 'uploads/' . $relativePath,
+            FCPATH . 'documents/' . $basename,
+            FCPATH . 'asset/documents/' . $basename,
+            ROOTPATH . $relativePath,
+            ROOTPATH . 'documents/' . $basename,
+            ROOTPATH . 'public/documents/' . $basename,
+        ];
+        foreach ($candidates as $c) {
+            if (is_file($c))
+                return $c;
+        }
+        return null;
+    }
+
+    public function convertToPdf($id)
+    {
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setStatusCode(401)->setBody('Unauthorized');
+        }
+        $doc = $this->documentModel->find($id);
+        if (!$doc)
+            return $this->response->setStatusCode(404)->setBody('Document not found');
+        $src = $this->resolveAbsolutePathFromDocument($doc);
+        if (!$src)
+            return $this->response->setStatusCode(404)->setBody('Source file not found');
+
+        $ext = strtolower(pathinfo($src, PATHINFO_EXTENSION));
+        $officeExts = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf'];
+        if (!in_array($ext, $officeExts, true)) {
+            // Not an office file; just open raw
+            return redirect()->to(base_url('owner/documents/serve/' . $id));
+        }
+
+        $outDir = WRITEPATH . 'converted/';
+        if (!is_dir($outDir))
+            @mkdir($outDir, 0777, true);
+        $pdfPath = $outDir . pathinfo($src, PATHINFO_FILENAME) . '.pdf';
+
+        if (!is_file($pdfPath)) {
+            // Attempt conversion
+            $cmd = 'soffice --headless --convert-to pdf --outdir ' . escapeshellarg($outDir) . ' ' . escapeshellarg($src);
+            @exec($cmd, $o, $rc);
+            // Fallback
+            if (!is_file($pdfPath)) {
+                $cmd2 = 'lowriter --headless --convert-to pdf --outdir ' . escapeshellarg($outDir) . ' ' . escapeshellarg($src);
+                @exec($cmd2, $o2, $rc2);
+            }
+            if (!is_file($pdfPath)) {
+                return $this->response->setStatusCode(500)->setBody('Conversion failed. Please ensure LibreOffice is installed and in PATH.');
+            }
+        }
+
+        // Open in PDF.js viewer if available
+        $convertedUrl = base_url('owner/documents/converted/' . $id);
+        $viewer = base_url('pdfjs/web/viewer.html');
+        if ($viewer && strpos($viewer, 'undefined') === false) {
+            $viewerUrl = $viewer . '?file=' . rawurlencode($convertedUrl);
+            return redirect()->to($viewerUrl);
+        }
+        // Fallback: direct download/inline
+        return redirect()->to($convertedUrl);
+    }
+
+    public function converted($id)
+    {
+        $doc = $this->documentModel->find($id);
+        if (!$doc)
+            return $this->response->setStatusCode(404)->setBody('Document not found');
+        $src = $this->resolveAbsolutePathFromDocument($doc);
+        if (!$src)
+            return $this->response->setStatusCode(404)->setBody('Source file not found');
+        $outDir = WRITEPATH . 'converted/';
+        $pdfPath = $outDir . pathinfo($src, PATHINFO_FILENAME) . '.pdf';
+        if (!is_file($pdfPath))
+            return $this->response->setStatusCode(404)->setBody('Converted file not found');
+        return $this->response->setHeader('Content-Type', 'application/pdf')->setBody(file_get_contents($pdfPath));
+    }
+
+    /**
+     * Diagnostic endpoint to list candidate paths and existence for a document
+     */
+    public function debug($id)
+    {
+        if (!$this->session->get('logged_in')) {
+            return $this->response->setStatusCode(401)->setJSON(['success' => false, 'message' => 'Unauthorized']);
+        }
+        $doc = $this->documentModel->find($id);
+        if (!$doc) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Document record not found']);
+        }
+        $rel = ltrim($doc['file_path'] ?? '', '/');
+        $base = basename($rel);
+        $candidates = [
+            'WRITE/uploads/rel' => WRITEPATH . 'uploads/' . $rel,
+            'WRITE/rel' => WRITEPATH . $rel,
+            'WRITE/uploads/documents/base' => WRITEPATH . 'uploads/documents/' . $base,
+            'PUBLIC/rel' => FCPATH . $rel,
+            'PUBLIC/uploads/rel' => FCPATH . 'uploads/' . $rel,
+            'PUBLIC/documents/base' => FCPATH . 'documents/' . $base,
+            'PUBLIC/asset/documents/base' => FCPATH . 'asset/documents/' . $base,
+            'ROOT/rel' => ROOTPATH . $rel,
+            'ROOT/documents/base' => ROOTPATH . 'documents/' . $base,
+            'ROOT/public/documents/base' => ROOTPATH . 'public/documents/' . $base,
+        ];
+        $results = [];
+        foreach ($candidates as $key => $path) {
+            $results[$key] = [
+                'path' => $path,
+                'exists' => is_file($path),
+                'size' => is_file($path) ? filesize($path) : 0
+            ];
+        }
+        return $this->response->setJSON([
+            'success' => true,
+            'document' => $doc,
+            'candidates' => $results
+        ]);
     }
     /**
      * Delete a document

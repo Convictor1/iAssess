@@ -1,0 +1,14 @@
+Field,Label,Value
+created,Created,2020-06-03T12:01:02.077228
+description,Description,Philippines administrative level 0-4 shapefiles
+format,File Format,SHP
+download_url,Download URL,https://data.humdata.org/dataset/caf116df-f984-4deb-85ca-41b349d3f313/resource/12457689-6a86-4474-8032-5ca9464d38a8/download/phl_adm_psa_namria_20231106_shp.zip
+id,Resource ID,12457689-6a86-4474-8032-5ca9464d38a8
+last_modified,Updated,2023-11-09T18:00:52.493559
+metadata_modified,Metadata Updated,2025-02-25T20:17:45.587364
+microdata,Microdata,False
+dataset_id,Dataset ID,caf116df-f984-4deb-85ca-41b349d3f313
+resource_type,Resource Type,file.upload
+name,Resource Name,phl_adm_psa_namria_20231106_SHP.zip
+mimetype,MIME Type,application/x-zip-compressed
+size,Size,882.7M

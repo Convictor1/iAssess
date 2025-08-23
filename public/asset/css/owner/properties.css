@@ -345,6 +345,12 @@
     overflow-y: auto;
 }
 
+/* Property carousel main image */
+.property-main-image {
+    height: 350px;
+    object-fit: cover;
+}
+
 .property-form {
     display: flex;
     flex-direction: column;

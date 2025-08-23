@@ -1,883 +1,1238 @@
 <!-- Properties Section -->
 <section id="properties" class="content-section">
-    <div class="properties-header">
-        <div class="section-title">
-            <h2><i class="fas fa-home"></i> My Properties</h2>
-            <p>Manage and monitor your property portfolio</p>
-        </div>
-        <div class="properties-actions">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="d-flex align-items-center gap-2 mb-3 flex-wrap properties-header">
+            <div class="section-title me-auto">
+                <h2 class="h4 mb-1"><i class="fas fa-home me-2"></i>My Properties</h2>
+                <p class="text-muted mb-0">Manage and monitor your property portfolio</p>
+            </div>
+            <div class="btn-group view-toggle" role="group" aria-label="View toggle">
+                <button class="btn btn-outline-secondary view-btn" data-view="list"
+                    onclick="togglePropertiesView('list')">
+                    <i class="fas fa-list me-1"></i> List
+                </button>
+                <button class="btn btn-outline-secondary active view-btn" data-view="grid"
+                    onclick="togglePropertiesView('grid')">
+                    <i class="fas fa-th-large me-1"></i> Grid
+                </button>
+            </div>
             <button class="btn btn-primary" onclick="showAddPropertyModal()">
-                <i class="fas fa-plus"></i> <span>Add Property</span>
+                <i class="fas fa-plus me-1"></i> <span>Add Property</span>
             </button>
-            <div class="view-toggle-group">
-                <button class="view-toggle-btn active" onclick="toggleView('properties', 'grid')" title="Grid View">
-                    <i class="fas fa-th-large"></i>
-                </button>
-                <button class="view-toggle-btn" onclick="toggleView('properties', 'list')" title="List View">
-                    <i class="fas fa-list"></i>
-                </button>
-            </div>
         </div>
-    </div>
 
-    <!-- Properties Stats Bar -->
-    <div class="properties-stats-bar">
-        <div class="stat-item">
-            <div class="stat-icon bg-primary">
-                <i class="fas fa-home"></i>
-            </div>
-            <div class="stat-content">
-                <h4><?= count($properties ?? []) ?: 0 ?></h4>
-                <span>Total Properties</span>
-            </div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-icon bg-success">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <div class="stat-content">
-                <h4><?= array_filter($properties ?? [], function ($p) {
-                        return $p['status'] === 'active';
-                    }) ? count(array_filter($properties, function ($p) {
-                        return $p['status'] === 'active';
-                    })) : 0 ?>
-                </h4>
-                <span>Active</span>
-            </div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-icon bg-warning">
-                <i class="fas fa-clock"></i>
-            </div>
-            <div class="stat-content">
-                <h4><?= !empty($properties) ? count(array_filter($properties, function ($p) {
-                        return in_array($p['status'], ['pending', 'under_review']);
-                    })) : 0 ?>
-                </h4>
-                <span>Pending</span>
-            </div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-icon bg-info">
-                <i class="fas fa-dollar-sign"></i>
-            </div>
-            <div class="stat-content">
-                <h4>₱<?= !empty($properties) ? number_format(array_sum(array_column($properties, 'assessed_value'))) : '0' ?>
-                </h4>
-                <span>Total Assessed Value</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Properties Filters -->
-    <div class="properties-filters">
-        <div class="filter-row">
-            <div class="filter-group">
-                <label>Search Properties</label>
-                <div class="search-input-group">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="propertySearch" placeholder="Search by address, type, or title number..."
-                        onkeyup="filterProperties()">
+        <!-- Stats -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
+                            style="width:44px;height:44px">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div>
+                            <div class="h4 mb-0"><?= count($properties ?? []) ?: 0 ?></div>
+                            <small class="text-muted">Total Properties</small>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="filter-group">
-                <label>Property Type</label>
-                <select id="propertyTypeFilter" onchange="filterProperties()">
-                    <option value="">All Types</option>
-                    <option value="residential">Residential</option>
-                    <option value="commercial">Commercial</option>
-                    <option value="industrial">Industrial</option>
-                    <option value="agricultural">Agricultural</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label>Status</label>
-                <select id="propertyStatusFilter" onchange="filterProperties()">
-                    <option value="">All Status</option>
-                    <option value="active">Active</option>
-                    <option value="pending">Pending</option>
-                    <option value="under_review">Under Review</option>
-                    <option value="disputed">Disputed</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label>Sort By</label>
-                <select id="propertySortFilter" onchange="sortProperties()">
-                    <option value="date_desc">Newest First</option>
-                    <option value="date_asc">Oldest First</option>
-                    <option value="value_desc">Highest Value</option>
-                    <option value="value_asc">Lowest Value</option>
-                    <option value="name_asc">Name A-Z</option>
-                    <option value="name_desc">Name Z-A</option>
-                </select>
-            </div>
-        </div>
-        <div class="filter-actions">
-            <button class="btn btn-outline-secondary" onclick="clearPropertyFilters()">
-                <i class="fas fa-times"></i> Clear Filters
-            </button>
-            <button class="btn btn-outline-info" onclick="showPropertyMap()">
-                <i class="fas fa-map-marker-alt"></i> Map View
-            </button>
-            <button class="btn btn-outline-success" onclick="exportProperties()">
-                <i class="fas fa-download"></i> Export
-            </button>
-        </div>
-    </div>
-
-    <!-- Filter Results Display -->
-    <div class="filter-results-bar">
-        <span id="filterResults">Showing all properties</span>
-    </div>
-
-    <div class="properties-container view-grid" id="propertiesContainer">
-        <div class="properties-grid" id="propertiesGrid">
-            <?php if (!empty($properties)): ?>
-                <?php foreach ($properties as $property): ?>
-                    <div class="property-card" data-type="<?= strtolower($property['property_type']) ?>"
-                        data-status="<?= $property['status'] ?>" data-value="<?= $property['assessed_value'] ?? 0 ?>"
-                        data-created="<?= $property['created_at'] ?>"
-                        data-name="<?= esc($property['tax_declaration_no'] . ' - ' . $property['street']) ?>">
-                        <div class="property-image">
-                            <?php
-                            $imageUrl = !empty($property['property_image']) ?
-                                base_url('uploads/properties/' . $property['property_image']) :
-                                base_url('public/asset/img/property-default.jpg');
-                            ?>
-                            <img src="<?= $imageUrl ?>" alt="Property"
-                                onerror="this.src='<?= base_url('public/asset/img/property-default.jpg') ?>'"
-                                onload="this.style.opacity=1">
-                            <div class="property-status <?= $property['status'] ?>">
-                                <i class="fas <?= $property['status'] === 'active' ? 'fa-check-circle' : 'fa-clock' ?>"></i>
-                                <?= ucfirst($property['status']) ?>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3"
+                            style="width:44px;height:44px">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <div class="h4 mb-0">
+                                <?= array_filter($properties ?? [], function ($p) {
+                                    return $p['status'] === 'active';
+                                }) ? count(array_filter($properties, function ($p) {
+                                                                    return $p['status'] === 'active';
+                                                                })) : 0 ?>
                             </div>
-                            <div class="property-actions">
-                                <button class="action-btn" data-bs-toggle="modal" data-bs-target="#viewPropertyModal-<?= $property['id'] ?>"
-                                    title="View Details">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <button class="action-btn" type="button" onclick="editProperty('<?= $property['id'] ?>')"
-                                    title="Edit Property">
-                                    <i class="fas fa-edit"></i>
-                                </button>
+                            <small class="text-muted">Active</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center me-3"
+                            style="width:44px;height:44px">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <div class="h4 mb-0">
+                                <?= !empty($properties) ? count(array_filter($properties, function ($p) {
+                                    return in_array($p['status'], ['pending', 'under_review']);
+                                })) : 0 ?>
+                            </div>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center me-3"
+                            style="width:44px;height:44px">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div>
+                            <div class="h4 mb-0">
+                                ₱<?= !empty($properties) ? number_format(array_sum(array_column($properties, 'assessed_value'))) : '0' ?>
+                            </div>
+                            <small class="text-muted">Total Assessed Value</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label class="form-label">Search Properties</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" id="propertySearch" class="form-control"
+                                placeholder="Search by address, type, or title number..." onkeyup="filterProperties()">
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label">Property Type</label>
+                        <select id="propertyTypeFilter" class="form-select" onchange="filterProperties()">
+                            <option value="">All Types</option>
+                            <option value="residential">Residential</option>
+                            <option value="commercial">Commercial</option>
+                            <option value="industrial">Industrial</option>
+                            <option value="agricultural">Agricultural</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label">Status</label>
+                        <select id="propertyStatusFilter" class="form-select" onchange="filterProperties()">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="under_review">Under Review</option>
+                            <option value="disputed">Disputed</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label">Sort By</label>
+                        <select id="propertySortFilter" class="form-select" onchange="sortProperties()">
+                            <option value="date_desc">Newest First</option>
+                            <option value="date_asc">Oldest First</option>
+                            <option value="value_desc">Highest Value</option>
+                            <option value="value_asc">Lowest Value</option>
+                            <option value="name_asc">Name A-Z</option>
+                            <option value="name_desc">Name Z-A</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-lg-2 d-flex gap-2 justify-content-lg-end">
+                        <button class="btn btn-outline-secondary w-100 w-lg-auto" onclick="clearPropertyFilters()">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </button>
+                        <button class="btn btn-outline-info w-100 w-lg-auto" onclick="showPropertyMap()">
+                            <i class="fas fa-map-marker-alt me-1"></i>Map
+                        </button>
+                        <button class="btn btn-outline-success w-100 w-lg-auto" onclick="exportProperties()">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Results -->
+        <div class="alert alert-secondary py-2 px-3 mb-3" role="alert">
+            <span id="filterResults">Showing all properties</span>
+        </div>
+
+        <!-- Properties -->
+
+        <div class="properties-container view-grid" id="propertiesContainer">
+            <div class="properties-grid" id="propertiesGrid">
+                <?php if (!empty($properties)): ?>
+                    <?php foreach ($properties as $property): ?>
+                        <div class="property-card" data-type="<?= strtolower($property['property_type']) ?>"
+                            data-status="<?= $property['status'] ?>" data-value="<?= $property['assessed_value'] ?? 0 ?>"
+                            data-created="<?= $property['created_at'] ?>"
+                            data-name="<?= esc($property['tax_declaration_no'] . ' - ' . $property['street']) ?>">
+                            <div class="property-image">
+                                <?php
+                                $imageUrl = !empty($property['property_image']) ?
+                                    base_url('uploads/properties/' . $property['property_image']) :
+                                    base_url('public/asset/img/property-default.jpg');
+                                ?>
+                                <img src="<?= $imageUrl ?>" alt="Property"
+                                    onerror="this.src='<?= base_url('public/asset/img/property-default.jpg') ?>'"
+                                    onload="this.style.opacity=1">
+                                <div class="property-status <?= $property['status'] ?>">
+                                    <i class="fas <?= $property['status'] === 'active' ? 'fa-check-circle' : 'fa-clock' ?>"></i>
+                                    <?= ucfirst($property['status']) ?>
+                                </div>
+                                <div class="property-actions">
+                                    <button class="action-btn" data-bs-toggle="modal"
+                                        data-bs-target="#viewPropertyModal-<?= $property['id'] ?>" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn" type="button" onclick="editProperty('<?= $property['id'] ?>')"
+                                        title="Edit Property">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="property-content">
+                                <div class="property-header">
+                                    <h4><?= esc($property['tax_declaration_no']) ?> -
+                                        <?= esc($property['street']) ?>
+                                    </h4>
+                                    <div class="property-type">
+                                        <i
+                                            class="fas <?= $property['property_type'] === 'residential' ? 'fa-home' : ($property['property_type'] === 'commercial' ? 'fa-building' : ($property['property_type'] === 'agricultural' ? 'fa-seedling' : 'fa-industry')) ?>"></i>
+                                        <?= ucfirst($property['property_type']) ?>
+                                    </div>
+                                </div>
+                                <div class="property-details">
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span><?= esc($property['full_address'] ?? ($property['street'] . ', ' . $property['barangay'])) ?></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-certificate"></i>
+                                        <span>Title No:
+                                            <?= esc($property['title_number'] ?? 'N/A') ?></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <i class="fas fa-ruler-combined"></i>
+                                        <span>Area:
+                                            <?= number_format($property['land_area'] ?? $property['floor_area'] ?? 0, 2) ?>
+                                            sq.m</span>
+                                    </div>
+                                </div>
+                                <div class="property-value">
+                                    <span class="value-label">Assessed Value</span>
+                                    <span class="value-amount">₱<?= number_format($property['assessed_value'] ?? 0, 2) ?></span>
+                                </div>
+                                <div class="property-footer">
+                                    <div class="last-updated">
+                                        <i class="fas fa-clock"></i>
+                                        <span>Updated
+                                            <?= timeago($property['updated_at'] ?? $property['created_at']) ?></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="property-content">
-                            <div class="property-header">
-                                <h4><?= esc($property['tax_declaration_no']) ?> -
-                                    <?= esc($property['street']) ?>
-                                </h4>
-                                <div class="property-type">
-                                    <i
-                                        class="fas <?= $property['property_type'] === 'residential' ? 'fa-home' : ($property['property_type'] === 'commercial' ? 'fa-building' : ($property['property_type'] === 'agricultural' ? 'fa-seedling' : 'fa-industry')) ?>"></i>
-                                    <?= ucfirst($property['property_type']) ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+        <!-- Edit Property Modal -->
+        <div class="modal fade" id="propertyEditModal" tabindex="-1" aria-labelledby="propertyEditModalLabel"
+            aria-hidden="true" data-bs-backdrop="static">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title" id="propertyEditModalLabel">
+                            <i class="fas fa-edit me-2"></i>Edit Property
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editPropertyForm">
+                            <input type="hidden" id="editPropertyId" name="id">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Tax Declaration No.</label>
+                                    <input type="text" class="form-control" id="editTaxDeclarationNo"
+                                        name="tax_declaration_no" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Title Number</label>
+                                    <input type="text" class="form-control" id="editTitleNumber" name="title_number">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Property Type</label>
+                                    <select class="form-select" id="editPropertyType" name="property_type" required>
+                                        <option value="">Select Type</option>
+                                        <option value="residential">Residential</option>
+                                        <option value="commercial">Commercial</option>
+                                        <option value="industrial">Industrial</option>
+                                        <option value="agricultural">Agricultural</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Classification</label>
+                                    <input type="text" class="form-control" id="editPropertyClassification"
+                                        name="property_classification">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Unit No.</label>
+                                    <input type="text" class="form-control" id="editUnitNo" name="unit_no">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Lot No.</label>
+                                    <input type="text" class="form-control" id="editLotNo" name="lot_no">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Block No.</label>
+                                    <input type="text" class="form-control" id="editBlockNo" name="block_no">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Street</label>
+                                    <input type="text" class="form-control" id="editStreet" name="street" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Barangay</label>
+                                    <input type="text" class="form-control" id="editBarangay" name="barangay" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">City/Municipality</label>
+                                    <input type="text" class="form-control" id="editCityMunicipality"
+                                        name="city_municipality" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Province</label>
+                                    <input type="text" class="form-control" id="editProvince" name="province" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Zip Code</label>
+                                    <input type="text" class="form-control" id="editZipCode" name="zip_code">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Land Area (sq.m)</label>
+                                    <input type="number" class="form-control" id="editLandArea" name="land_area"
+                                        step="0.01" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Floor Area (sq.m)</label>
+                                    <input type="number" class="form-control" id="editFloorArea" name="floor_area"
+                                        step="0.01">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Market Value</label>
+                                    <input type="number" class="form-control" id="editMarketValue" name="market_value"
+                                        step="0.01" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Year Constructed</label>
+                                    <input type="number" class="form-control" id="editYearConstructed"
+                                        name="year_constructed">
+                                </div>
+                                <div class="col-12">
+                                    <h6 class="mb-2">Property Boundaries</h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">North</label>
+                                            <input type="text" class="form-control" id="editBoundariesNorth"
+                                                name="boundaries_north">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">South</label>
+                                            <input type="text" class="form-control" id="editBoundariesSouth"
+                                                name="boundaries_south">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">East</label>
+                                            <input type="text" class="form-control" id="editBoundariesEast"
+                                                name="boundaries_east">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">West</label>
+                                            <input type="text" class="form-control" id="editBoundariesWest"
+                                                name="boundaries_west">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Notes</label>
+                                    <textarea class="form-control" id="editPropertyNotes" name="notes"
+                                        rows="3"></textarea>
                                 </div>
                             </div>
-                            <div class="property-details">
-                                <div class="detail-item">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    <span><?= esc($property['full_address'] ?? ($property['street'] . ', ' . $property['barangay'])) ?></span>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-warning" onclick="savePropertyEdit()"
+                            id="savePropertyEditBtn">Save Changes</button>
+                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const propertyEditModal = document.getElementById('propertyEditModal');
+                            if (propertyEditModal) {
+                                new bootstrap.Modal(propertyEditModal);
+                            }
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="text-center py-5 d-none" id="propertiesEmptyState">
+            <div class="display-6 text-muted mb-2"><i class="fas fa-home"></i></div>
+            <h4 class="mb-1">No Properties Found</h4>
+            <p class="text-muted">No properties match your current filters. Try adjusting your search criteria or add a
+                new property.</p>
+            <button class="btn btn-primary" onclick="clearPropertyFilters()">
+                <i class="fas fa-refresh me-1"></i>Clear Filters
+            </button>
+        </div>
+
+        <!-- View Property Modals -->
+        <?php if (!empty($properties)): ?>
+            <?php foreach ($properties as $property): ?>
+                <div class="modal fade" id="viewPropertyModal-<?= $property['id'] ?>" tabindex="-1"
+                    aria-labelledby="viewPropertyModalLabel-<?= $property['id'] ?>" aria-hidden="true">
+                    <div class="modal-dialog modal-fullscreen modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary text-white">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="fas fa-home fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="modal-title mb-1"><?= esc($property['tax_declaration_no']) ?></h5>
+                                        <p class="mb-0 small opacity-75">
+                                            <?= esc($property['street'] . ', ' . $property['barangay'] . ', ' . $property['city_municipality'] . ', ' . $property['province']) ?>
+                                        </p>
+                                    </div>
                                 </div>
-                                <div class="detail-item">
-                                    <i class="fas fa-certificate"></i>
-                                    <span>Title No:
-                                        <?= esc($property['title_number'] ?? 'N/A') ?></span>
-                                </div>
-                                <div class="detail-item">
-                                    <i class="fas fa-ruler-combined"></i>
-                                    <span>Area: <?= number_format($property['land_area'] ?? $property['floor_area'] ?? 0, 2) ?> sq.m</span>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body p-3">
+                                <div class="row g-2">
+                                    <!-- Gallery -->
+                                    <div class="col-lg-8 mb-2">
+                                        <div class="card border-0 shadow-sm">
+                                            <div class="card-body p-0">
+                                                <div id="propertyCarousel-<?= $property['id'] ?>" class="carousel slide"
+                                                    data-bs-ride="carousel">
+                                                    <div class="carousel-indicators">
+                                                        <button type="button"
+                                                            data-bs-target="#propertyCarousel-<?= $property['id'] ?>"
+                                                            data-bs-slide-to="0" class="active" aria-current="true"
+                                                            aria-label="Slide 1"></button>
+                                                    </div>
+                                                    <div class="carousel-inner"
+                                                        id="property-carousel-inner-<?= $property['id'] ?>">
+                                                        <div class="carousel-item active">
+                                                            <img src="<?= base_url('public/asset/img/property-default.jpg') ?>"
+                                                                class="d-block w-100" style="height: 350px; object-fit: cover;"
+                                                                alt="Property image">
+                                                        </div>
+                                                    </div>
+                                                    <button class="carousel-control-prev" type="button"
+                                                        data-bs-target="#propertyCarousel-<?= $property['id'] ?>"
+                                                        data-bs-slide="prev">
+                                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                        <span class="visually-hidden">Previous</span>
+                                                    </button>
+                                                    <button class="carousel-control-next" type="button"
+                                                        data-bs-target="#propertyCarousel-<?= $property['id'] ?>"
+                                                        data-bs-slide="next">
+                                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                        <span class="visually-hidden">Next</span>
+                                                    </button>
+                                                </div>
+
+                                                <div class="p-2 border-top d-flex gap-2">
+                                                    <button class="btn btn-primary btn-sm"
+                                                        onclick="showImageUploadModal(<?= $property['id'] ?>)">
+                                                        <i class="fas fa-plus me-1"></i>Add Images
+                                                    </button>
+                                                    <button class="btn btn-outline-secondary btn-sm"
+                                                        onclick="loadPropertyImages(<?= $property['id'] ?>)">
+                                                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Details -->
+                                    <div class="col-lg-4">
+                                        <div class="card border-0 shadow-sm mb-2">
+                                            <div class="card-body py-2">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span
+                                                        class="badge bg-<?= $property['status'] === 'active' ? 'success' : 'warning' ?> fs-6"><?= ucfirst($property['status']) ?></span>
+                                                    <span
+                                                        class="badge bg-info fs-6"><?= ucfirst($property['property_type']) ?></span>
+                                                </div>
+                                                <h6 class="card-title text-muted mb-1 small">Title Number</h6>
+                                                <p class="card-text fw-bold mb-0">
+                                                    <?= esc($property['title_number'] ?? 'No Title Number') ?>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="card border-0 shadow-sm mb-2">
+                                            <div class="card-header bg-light py-2">
+                                                <h6 class="mb-0 small"><i
+                                                        class="fas fa-info-circle text-primary me-2"></i>Property Details</h6>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div class="row g-2">
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block">Tax Declaration</small>
+                                                        <strong
+                                                            class="small"><?= esc($property['tax_declaration_no'] ?? 'N/A') ?></strong>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block">Land Area</small>
+                                                        <strong
+                                                            class="small"><?= number_format($property['land_area'] ?? 0, 2) ?>
+                                                            sq.m</strong>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block">Floor Area</small>
+                                                        <strong
+                                                            class="small"><?= number_format($property['floor_area'] ?? 0, 2) ?>
+                                                            sq.m</strong>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block">Year Built</small>
+                                                        <strong
+                                                            class="small"><?= $property['year_constructed'] ?? 'N/A' ?></strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card border-0 shadow-sm mb-2">
+                                            <div class="card-header bg-light py-2">
+                                                <h6 class="mb-0 small"><i
+                                                        class="fas fa-chart-line text-success me-2"></i>Assessment Values</h6>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div class="vstack gap-2">
+                                                    <div class="d-flex align-items-center p-2 bg-light rounded">
+                                                        <div class="bg-primary text-white rounded-circle p-1 me-2"><i
+                                                                class="fas fa-dollar-sign fa-sm"></i></div>
+                                                        <div>
+                                                            <small class="text-muted d-block">Market Value</small>
+                                                            <strong class="small"
+                                                                id="market-value-<?= $property['id'] ?>">₱<?= number_format($property['market_value'] ?? 0, 2) ?></strong>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex align-items-center p-2 bg-light rounded">
+                                                        <div class="bg-success text-white rounded-circle p-1 me-2"><i
+                                                                class="fas fa-chart-bar fa-sm"></i></div>
+                                                        <div>
+                                                            <small class="text-muted d-block">Assessed Value</small>
+                                                            <strong class="small"
+                                                                id="assessed-value-<?= $property['id'] ?>">₱<?= number_format($property['assessed_value'] ?? 0, 2) ?></strong>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card border-0 shadow-sm mb-2">
+                                            <div class="card-header bg-light py-2">
+                                                <h6 class="mb-0 small"><i
+                                                        class="fas fa-map-marker-alt text-warning me-2"></i>Location</h6>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div class="d-flex align-items-start">
+                                                    <i class="fas fa-map-pin text-muted me-2 mt-1"></i>
+                                                    <p class="mb-0 small">
+                                                        <?= esc($property['full_address'] ?? ($property['street'] . ', ' . $property['barangay'] . ', ' . $property['city_municipality'] . ', ' . $property['province'])) ?>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <?php if (!empty($property['notes'])): ?>
+                                            <div class="card border-0 shadow-sm mb-2">
+                                                <div class="card-header bg-light py-2">
+                                                    <h6 class="mb-0 small"><i class="fas fa-sticky-note text-info me-2"></i>Notes
+                                                    </h6>
+                                                </div>
+                                                <div class="card-body py-2">
+                                                    <p class="mb-0 small"><?= esc($property['notes']) ?></p>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+
+                                        <div class="card border-0 shadow-sm">
+                                            <div class="card-header bg-light py-2">
+                                                <h6 class="mb-0 small"><i
+                                                        class="fas fa-history text-secondary me-2"></i>Assessment History</h6>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div id="assessment-history-<?= $property['id'] ?>"
+                                                    class="assessment-history-content">
+                                                    <div class="text-center text-muted py-2">
+                                                        <i class="fas fa-history fa-sm mb-1"></i>
+                                                        <p class="small mb-0">Loading assessment history...</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div><!-- /col -->
                                 </div>
                             </div>
-                            <div class="property-value">
-                                <span class="value-label">Assessed Value</span>
-                                <span class="value-amount">₱<?= number_format($property['assessed_value'] ?? 0, 2) ?></span>
-                            </div>
-                            <div class="property-footer">
-                                <div class="last-updated">
-                                    <i class="fas fa-clock"></i>
-                                    <span>Updated
-                                        <?= timeago($property['updated_at'] ?? $property['created_at']) ?></span>
+
+                            <div class="modal-footer bg-light">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-primary"
+                                        onclick="editProperty(<?= $property['id'] ?>)">
+                                        <i class="fas fa-edit me-1"></i>Edit Property
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger"
+                                        onclick="deleteProperty(<?= $property['id'] ?>)">
+                                        <i class="fas fa-trash me-1"></i>Delete Property
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                                 </div>
                             </div>
                         </div>
                     </div>
-                <?php endforeach; ?>
-            <?php endif; ?>
-        </div>
-    </div>
-    <!--  EDIT Property Modal -->
-    <div class="modal fade" id="propertyEditModal" tabindex="-1" aria-labelledby="propertyEditModalLabel" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-warning text-dark">
-                    <h5 class="modal-title" id="propertyEditModalLabel">
-                        <i class="fas fa-edit"></i> Edit Property
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <form id="editPropertyForm">
-                        <input type="hidden" id="editPropertyId" name="id">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Tax Declaration No.</label>
-                                <input type="text" class="form-control" id="editTaxDeclarationNo" name="tax_declaration_no" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Title Number</label>
-                                <input type="text" class="form-control" id="editTitleNumber" name="title_number">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Property Type</label>
-                                <select class="form-select" id="editPropertyType" name="property_type" required>
-                                    <option value="">Select Type</option>
-                                    <option value="residential">Residential</option>
-                                    <option value="commercial">Commercial</option>
-                                    <option value="industrial">Industrial</option>
-                                    <option value="agricultural">Agricultural</option>
+            <?php endforeach; ?>
+        <?php endif; ?>
+
+        <?php if (empty($properties)): ?>
+            <div class="text-center py-5" id="propertiesEmptyStateInitial">
+                <div class="display-6 text-muted mb-2"><i class="fas fa-home"></i></div>
+                <h4 class="mb-1">No Properties Found</h4>
+                <p class="text-muted">You don't have any properties yet. Add your first property to get started.</p>
+                <button class="btn btn-primary" onclick="showAddPropertyModal()">
+                    <i class="fas fa-plus me-1"></i>Add Property
+                </button>
+            </div>
+        <?php endif; ?>
+
+        <!-- Image Upload Modal -->
+        <div class="modal fade" id="imageUploadModal" tabindex="-1" aria-labelledby="imageUploadModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="imageUploadModalLabel"><i class="fas fa-upload me-2"></i>Upload
+                            Property Images</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="imageUploadForm" enctype="multipart/form-data">
+                            <input type="hidden" id="uploadPropertyId" name="property_id">
+                            <div class="mb-3">
+                                <label for="imageCategory" class="form-label">Image Category</label>
+                                <select class="form-select" id="imageCategory" name="image_category" required>
+                                    <option value="exterior">Exterior View</option>
+                                    <option value="interior">Interior View</option>
+                                    <option value="documents">Documents</option>
+                                    <option value="aerial">Aerial View</option>
+                                    <option value="other">Other</option>
                                 </select>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Classification</label>
-                                <input type="text" class="form-control" id="editPropertyClassification" name="property_classification">
+                            <div class="mb-3">
+                                <label for="propertyImages" class="form-label">Select Images (Max 10, Max 5MB
+                                    each)</label>
+                                <input type="file" class="form-control" id="propertyImages" name="images[]" multiple
+                                    accept="image/*" required>
+                                <div class="form-text">Supported formats: JPG, PNG, GIF. Maximum file size: 5MB per
+                                    image.</div>
                             </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Unit No.</label>
-                                <input type="text" class="form-control" id="editUnitNo" name="unit_no">
+                            <div class="upload-preview mb-3 d-none" id="uploadPreview">
+                                <h6>Preview:</h6>
+                                <div class="row" id="previewImages"></div>
                             </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Lot No.</label>
-                                <input type="text" class="form-control" id="editLotNo" name="lot_no">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Block No.</label>
-                                <input type="text" class="form-control" id="editBlockNo" name="block_no">
-                            </div>
-                            <div class="col-md-12">
-                                <label class="form-label">Street</label>
-                                <input type="text" class="form-control" id="editStreet" name="street" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Barangay</label>
-                                <input type="text" class="form-control" id="editBarangay" name="barangay" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">City/Municipality</label>
-                                <input type="text" class="form-control" id="editCityMunicipality" name="city_municipality" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Province</label>
-                                <input type="text" class="form-control" id="editProvince" name="province" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Zip Code</label>
-                                <input type="text" class="form-control" id="editZipCode" name="zip_code">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Land Area (sq.m)</label>
-                                <input type="number" class="form-control" id="editLandArea" name="land_area" step="0.01" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Floor Area (sq.m)</label>
-                                <input type="number" class="form-control" id="editFloorArea" name="floor_area" step="0.01">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Market Value</label>
-                                <input type="number" class="form-control" id="editMarketValue" name="market_value" step="0.01" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Year Constructed</label>
-                                <input type="number" class="form-control" id="editYearConstructed" name="year_constructed">
-                            </div>
-                            <div class="col-12">
-                                <h6 class="mb-3">Property Boundaries</h6>
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label">North</label>
-                                        <input type="text" class="form-control" id="editBoundariesNorth" name="boundaries_north">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">South</label>
-                                        <input type="text" class="form-control" id="editBoundariesSouth" name="boundaries_south">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">East</label>
-                                        <input type="text" class="form-control" id="editBoundariesEast" name="boundaries_east">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">West</label>
-                                        <input type="text" class="form-control" id="editBoundariesWest" name="boundaries_west">
-                                    </div>
+                            <div class="upload-progress mb-3 d-none" id="uploadProgress">
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
                                 </div>
+                                <small class="text-muted">Uploading images...</small>
                             </div>
-                            <div class="col-12">
-                                <label class="form-label">Notes</label>
-                                <textarea class="form-control" id="editPropertyNotes" name="notes" rows="3"></textarea>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-warning" onclick="savePropertyEdit()" id="savePropertyEditBtn">Save Changes</button>
-                </div>
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        // Initialize the modal with Bootstrap
-                        const propertyEditModal = document.getElementById('propertyEditModal');
-                        if (propertyEditModal) {
-                            new bootstrap.Modal(propertyEditModal);
-                        }
-                    });
-                </script>
-            </div>
-        </div>
-    </div>
-    <!-- Empty State -->
-    <div class="empty-state" id="propertiesEmptyState" style="display: none;">
-        <div class="empty-icon">
-            <i class="fas fa-home"></i>
-        </div>
-        <h4>No Properties Found</h4>
-        <p>No properties match your current filters. Try adjusting your search criteria or add a new property.</p>
-        <button class="btn btn-primary" onclick="clearPropertyFilters()">
-            <i class="fas fa-refresh"></i> Clear Filters
-        </button>
-    </div>
-
-
-    <!-- View Property Modals -->
-    <?php if (!empty($properties)): ?>
-        <?php foreach ($properties as $property): ?>
-            <div class="modal fade" id="viewPropertyModal-<?= $property['id'] ?>" tabindex="-1" aria-labelledby="viewPropertyModalLabel-<?= $property['id'] ?>" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content property-modal-content">
-                        <div class="modal-header bg-primary text-white">
-                            <h5 class="modal-title d-flex align-items-center gap-2" id="viewPropertyModalLabel-<?= $property['id'] ?>">
-                                <i class="fas fa-home"></i> Property Details
-                            </h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body p-4">
-                            <div class="row g-4 align-items-center">
-                                <div class="col-md-5">
-                                    <div class="property-modal-image-wrapper mb-3">
-                                        <img src="<?= !empty($property['property_image']) ? base_url('uploads/properties/' . $property['property_image']) : base_url('public/asset/img/property-default.jpg') ?>" alt="Property Image" class="img-fluid rounded shadow-sm property-modal-image">
-                                        <span class="property-modal-status badge bg-<?= $property['status'] === 'active' ? 'primary' : ($property['status'] === 'pending' ? 'warning' : 'secondary') ?> position-absolute top-0 end-0 m-2 px-3 py-2 fs-6">
-                                            <i class="fas <?= $property['status'] === 'active' ? 'fa-check-circle' : ($property['status'] === 'pending' ? 'fa-clock' : 'fa-info-circle') ?> me-1"></i>
-                                            <?= ucfirst($property['status']) ?>
-                                        </span>
-                                    </div>
-                                    <div class="text-center mt-2">
-                                        <span class="badge bg-info text-dark fs-6"><i class="fas fa-ruler-combined me-1"></i> <?= number_format($property['land_area'] ?? $property['floor_area'] ?? 0, 2) ?> sq.m</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-7">
-                                    <h4 class="mb-2 text-primary fw-bold d-flex align-items-center gap-2">
-                                        <i class="fas <?= $property['property_type'] === 'residential' ? 'fa-home' : ($property['property_type'] === 'commercial' ? 'fa-building' : ($property['property_type'] === 'agricultural' ? 'fa-seedling' : 'fa-industry')) ?>"></i>
-                                        <?= esc($property['tax_declaration_no']) ?> - <?= esc($property['street']) ?>
-                                    </h4>
-                                    <ul class="list-group list-group-flush mb-3">
-                                        <li class="list-group-item"><strong>Title Number:</strong> <?= esc($property['title_number'] ?? 'N/A') ?></li>
-                                        <li class="list-group-item"><strong>Property Type:</strong> <?= ucfirst($property['property_type']) ?></li>
-                                        <li class="list-group-item"><strong>Assessed Value:</strong> <span class="text-success">₱<?= number_format($property['assessed_value'] ?? 0, 2) ?></span></li>
-                                        <li class="list-group-item"><strong>Address:</strong> <?= esc($property['full_address'] ?? ($property['street'] . ', ' . $property['barangay'])) ?></li>
-                                        <li class="list-group-item"><strong>Notes:</strong> <?= esc($property['notes'] ?? 'N/A') ?></li>
-                                    </ul>
-                                    <div class="d-flex justify-content-between align-items-center mt-3">
-                                        <span class="text-muted small"><i class="fas fa-clock me-1"></i> Last Updated: <?= timeago($property['updated_at'] ?? $property['created_at']) ?></span>
-                                        <span class="badge bg-secondary"><i class="fas fa-certificate me-1"></i> <?= esc($property['title_number'] ?? 'N/A') ?></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-danger" onclick="deleteProperty(<?= $property['id'] ?>)">
-                                <i class="fas fa-trash-alt me-1"></i> Delete Property
-                            </button>
-                        </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="uploadPropertyImages()">
+                            <i class="fas fa-upload me-1"></i>Upload Images
+                        </button>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
 </section>
 
-<style>
-    .property-modal-content {
-        border-radius: 1rem;
-        overflow: hidden;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+<script>
+    function uploadPropertyImages() {
+        const form = document.getElementById('imageUploadForm');
+        const propertyId = document.getElementById('uploadPropertyId').value;
+        const imageCategoryEl = document.getElementById('imageCategory');
+        const imageCategory = imageCategoryEl ? imageCategoryEl.value : '';
+        const fileInput = document.getElementById('propertyImages');
+        const files = fileInput && fileInput.files ? fileInput.files : [];
+
+        if (!propertyId) {
+            showAdvancedNotification('Upload Error', 'Missing property ID. Please reopen the upload modal.', 'error');
+            return;
+        }
+        if (!files || files.length === 0) {
+            showAdvancedNotification('Upload Error', 'Please select at least one image to upload.', 'error');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('property_id', propertyId);
+        formData.append('image_category', imageCategory);
+        for (let i = 0; i < files.length; i++) {
+            formData.append('images[]', files[i]);
+        }
+
+        document.getElementById('uploadProgress').classList.remove('d-none');
+        document.getElementById('uploadProgress').querySelector('.progress-bar').style.width = '0%';
+
+        fetch('<?= base_url('owner/property-images/upload') ?>', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('uploadProgress').classList.add('d-none');
+                if (data.success) {
+                    showAdvancedNotification('Success', 'Images uploaded successfully!', 'success');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('imageUploadModal'));
+                    if (modal) modal.hide();
+                    loadPropertyImages(propertyId);
+                    form.reset();
+                    if (fileInput) fileInput.value = '';
+                } else {
+                    showAdvancedNotification('Upload Failed', (data.message || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                showAdvancedNotification('Upload Failed', 'Please try again.', 'error');
+                document.getElementById('uploadProgress').classList.add('d-none');
+            });
     }
 
-    .property-modal-image-wrapper {
-        position: relative;
-        width: 100%;
-        min-height: 200px;
-        background: #f8f9fa;
-        border-radius: 0.75rem;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    function deletePropertyImage(imageId) {
+        if (confirm('Are you sure you want to delete this image?')) {
+            fetch(`<?= base_url('owner/property-images/image') ?>/${imageId}`, {
+                method: 'DELETE',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        showAdvancedNotification('Deleted', 'Image deleted successfully!', 'success');
+                        const modalShown = document.querySelector('.modal.show [id^="property-images-"]');
+                        const propertyId = modalShown ? modalShown.id.replace('property-images-', '') : null;
+                        if (propertyId) loadPropertyImages(propertyId);
+                    } else {
+                        showAdvancedNotification('Delete Failed', 'Failed to delete image: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Delete error:', error);
+                    showAdvancedNotification('Delete Failed', 'Please try again.', 'error');
+                });
+        }
     }
-
-    .property-modal-image {
-        width: 100%;
-        height: 220px;
-        object-fit: cover;
-        border-radius: 0.75rem;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    .property-modal-status {
-        font-size: 1rem;
-        border-radius: 2rem;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        z-index: 2;
-    }
-
-    .upload-drop-zone {
-        border: 2px dashed #dee2e6;
-        border-radius: 8px;
-        padding: 40px 20px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        background-color: #f8f9fa;
-    }
-
-    .upload-drop-zone:hover {
-        border-color: #007bff;
-        background-color: #e3f2fd;
-    }
-
-    .upload-drop-zone.dragover {
-        border-color: #28a745;
-        background-color: #d4edda;
-    }
-
-    .image-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 15px;
-        max-height: 400px;
-        overflow-y: auto;
-    }
-
-    .image-item {
-        position: relative;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        transition: transform 0.2s ease;
-    }
-
-    .image-item:hover {
-        transform: scale(1.02);
-    }
-
-    .image-item img {
-        width: 100%;
-        height: 120px;
-        object-fit: cover;
-    }
-
-    .image-controls {
-        position: absolute;
-        top: 5px;
-        right: 5px;
-        display: flex;
-        gap: 5px;
-    }
-
-    .image-controls button {
-        width: 25px;
-        height: 25px;
-        border: none;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        opacity: 0.8;
-        transition: opacity 0.2s ease;
-    }
-
-    .image-controls button:hover {
-        opacity: 1;
-    }
-
-    .image-status {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-        color: white;
-        padding: 8px 5px 5px;
-        font-size: 11px;
-        text-align: center;
-    }
-
-    .property-info-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid #f0f0f0;
-    }
-
-    .property-info-item:last-child {
-        border-bottom: none;
-    }
-
-    .property-info-label {
-        font-weight: 600;
-        color: #666;
-        font-size: 13px;
-    }
-
-    .property-info-value {
-        font-size: 13px;
-        color: #333;
-    }
-
-    .upload-progress {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: rgba(0, 0, 0, 0.1);
-    }
-
-    .upload-progress .progress-bar {
-        height: 100%;
-        background: linear-gradient(90deg, #007bff, #28a745);
-        transition: width 0.3s ease;
-    }
-
-    /* Filter Results Bar */
-    .filter-results-bar {
-        background: #f8f9fa;
-        padding: 8px 15px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        font-size: 14px;
-        color: #666;
-        border: 1px solid #e9ecef;
-    }
-
-    /* List View Styles */
-    .view-list .properties-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .view-list .property-card {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        padding: 20px;
-        background: white;
-        border: 1px solid #e9ecef;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s ease;
-        max-width: none;
-        width: 100%;
-    }
-
-    .view-list .property-card:hover {
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        transform: translateY(-2px);
-    }
-
-    .view-list .property-image {
-        width: 120px;
-        height: 90px;
-        border-radius: 8px;
-        overflow: hidden;
-        flex-shrink: 0;
-        margin-right: 20px;
-    }
-
-    .view-list .property-content {
-        flex: 1;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .view-list .property-details {
-        display: flex;
-        gap: 20px;
-        align-items: center;
-    }
-
-    .view-list .property-value {
-        margin-left: auto;
-        text-align: right;
-    }
-
-    .view-list .property-footer {
-        margin-top: 5px;
-    }
-
-    /* View Toggle Buttons */
-    .view-toggle-group {
-        display: flex;
-        border: 1px solid #e9ecef;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    .view-toggle-btn {
-        background: white;
-        border: none;
-        padding: 8px 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        color: #6c757d;
-    }
-
-    .view-toggle-btn:hover {
-        background: #f8f9fa;
-        color: #495057;
-    }
-
-    .view-toggle-btn.active {
-        background: #007bff;
-        color: white;
-    }
-
-    .view-toggle-btn+.view-toggle-btn {
-        border: 1px solid #e9ecef;
-    }
-
-    /* Properties grid */
-    .properties-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 20px;
-    }
-
-    /* Property card */
-    .property-card {
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-        overflow: hidden;
-        transition: transform .2s ease, box-shadow .2s ease;
-        border: 1px solid #eef2f7;
-    }
-
-    .property-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-    }
-
-    .property-image {
-        position: relative;
-        height: 160px;
-        background: #f8f9fa;
-    }
-
-    .property-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    .property-status {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        padding: 6px 10px;
-        border-radius: 14px;
-        font-size: 12px;
-        color: #fff;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .property-status.active {
-        background: #28a745;
-    }
-
-    .property-status.pending,
-    .property-status.under_review {
-        background: #ffc107;
-        color: #1f2d3d;
-    }
-
-    .property-status.disputed {
-        background: #dc3545;
-    }
-
-    .property-actions {
-        position: absolute;
-        right: 10px;
-        top: 10px;
-        display: flex;
-        gap: 8px;
-    }
-
-    .property-actions .action-btn {
-        width: 36px;
-        height: 36px;
-        /* border-radius removed */
-        border: none;
-        background: rgba(255, 255, 255, 0.9);
-        display: grid;
-        place-items: center;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        cursor: pointer;
-    }
-
-    .property-actions .action-btn:hover {
-        background: #fff;
-    }
-
-    .property-content {
-        padding: 14px 16px 16px;
-    }
-
-    .property-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 8px;
-    }
-
-    .property-header h4 {
-        font-size: 16px;
-        margin: 0;
-        line-height: 1.2;
-    }
-
-    .property-type {
-        font-size: 12px;
-        color: #6c757d;
-        display: inline-flex;
-        gap: 6px;
-        align-items: center;
-    }
-
-    .property-details {
-        display: grid;
-        gap: 6px;
-        font-size: 13px;
-        color: #495057;
-        margin-bottom: 8px;
-    }
-
-    .detail-item {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-    }
-
-    .detail-item i {
-        color: #6c757d;
-    }
-
-    .property-value {
-        background: #f8fafc;
-        border: 1px dashed #dee2e6;
-        border-radius: 10px;
-        padding: 10px 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-    }
-
-    .value-label {
-        color: #6c757d;
-        font-size: 12px;
-    }
-
-    .value-amount {
-        font-weight: 700;
-        color: #198754;
-    }
-
-    .property-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 12px;
-        color: #6c757d;
-        margin-top: 8px;
-    }
-
-    /* Empty state */
-    .empty-state {
-        text-align: center;
-        padding: 40px 20px;
-        background: #fff;
-        border: 1px dashed #e9ecef;
-        border-radius: 12px;
-    }
-
-    .empty-state .empty-icon {
-        width: 72px;
-        height: 72px;
-        border-radius: 50%;
-        background: #f1f5ff;
-        display: grid;
-        place-items: center;
-        margin: 0 auto 12px;
-        color: #0d6efd;
-        font-size: 28px;
-    }
-</style>
+</script>
 
 <script>
-    // Initialize properties section when loaded
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize filter results on page load
+    document.addEventListener('DOMContentLoaded', function () {
         if (typeof updateFilterResults === 'function') {
             const totalProperties = document.querySelectorAll('.property-card').length;
             updateFilterResults(totalProperties);
         }
 
-        // Add keyboard shortcuts for property actions
-        document.addEventListener('keydown', function(e) {
-            // Ctrl+F to focus search
+        document.addEventListener('keydown', function (e) {
             if (e.ctrlKey && e.key === 'f') {
                 e.preventDefault();
                 const searchInput = document.getElementById('propertySearch');
-                if (searchInput) {
-                    searchInput.focus();
-                }
+                if (searchInput) searchInput.focus();
             }
-
-            // Escape to clear filters
             if (e.key === 'Escape') {
-                if (typeof clearPropertyFilters === 'function') {
-                    clearPropertyFilters();
-                }
+                if (typeof clearPropertyFilters === 'function') clearPropertyFilters();
             }
         });
+
+        document.querySelectorAll('[id^="viewPropertyModal-"]').forEach(modal => {
+            modal.addEventListener('shown.bs.modal', function () {
+                const propertyId = this.id.replace('viewPropertyModal-', '');
+                loadPropertyImages(propertyId);
+                loadAssessmentData(propertyId);
+            });
+        });
+    });
+
+    function showImageUploadModal(propertyId) {
+        document.getElementById('uploadPropertyId').value = propertyId;
+        const modal = new bootstrap.Modal(document.getElementById('imageUploadModal'));
+        modal.show();
+    }
+
+    function loadPropertyImages(propertyId) {
+        fetch(`<?= base_url('owner/property-images/property') ?>/${propertyId}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    renderPropertyImages(propertyId, data.images, data.stats);
+                } else {
+                    console.error('Failed to load property images:', data.message);
+                    showImagePlaceholder(propertyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading property images:', error);
+                showImagePlaceholder(propertyId);
+            });
+    }
+
+    function showImagePlaceholder(propertyId) {
+        const inner = document.getElementById(`property-carousel-inner-${propertyId}`);
+        const indicators = document.querySelector(`#propertyCarousel-${propertyId} .carousel-indicators`);
+        if (inner) {
+            inner.innerHTML = `
+                <div class="carousel-item active">
+                    <img src="<?= base_url('public/asset/img/property-default.jpg') ?>" class="d-block w-100 property-main-image" alt="Property image">
+                    <div class="carousel-caption d-none d-md-block">
+                        <div class="badge bg-secondary">
+                            <i class="fas fa-image me-1"></i>
+                            <span>Property Image</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        if (indicators) {
+            indicators.innerHTML = `
+                <button type="button" data-bs-target="#propertyCarousel-${propertyId}" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            `;
+        }
+    }
+
+    function renderPropertyImages(propertyId, images) {
+        const inner = document.getElementById(`property-carousel-inner-${propertyId}`);
+        const indicators = document.querySelector(`#propertyCarousel-${propertyId} .carousel-indicators`);
+        if (!inner) return;
+
+        if (!images || images.length === 0) {
+            showImagePlaceholder(propertyId);
+            return;
+        }
+
+        if (indicators) {
+            indicators.innerHTML = images.map((_, idx) => `
+                <button type="button" data-bs-target="#propertyCarousel-${propertyId}" data-bs-slide-to="${idx}" class="${idx === 0 ? 'active' : ''}" aria-current="${idx === 0 ? 'true' : 'false'}" aria-label="Slide ${idx + 1}"></button>
+            `).join('');
+        }
+
+        inner.innerHTML = images.map((image, idx) => `
+            <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+                <img src="<?= base_url() ?>/${image.image_path}" class="d-block w-100 property-main-image" alt="${image.original_filename}"
+                     onerror="this.onerror=null;this.src='<?= base_url('public/asset/img/property-default.jpg') ?>';">
+                <div class="carousel-caption d-none d-md-block">
+                    <div class="badge bg-dark bg-opacity-75"><i class="fas fa-image me-1"></i>${image.image_category || 'Property Image'}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function loadAssessmentDetails(propertyId) {
+        fetch(`<?= base_url('owner/assessor/assessment/form') ?>/${propertyId}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    renderAssessmentDetails(propertyId, data.data);
+                } else {
+                    console.error('Failed to load assessment details:', data.message);
+                    showAssessmentPlaceholder(propertyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading assessment details:', error);
+                showAssessmentPlaceholder(propertyId);
+            });
+    }
+
+    function showAssessmentPlaceholder(propertyId) {
+        const container = document.getElementById(`assessment-details-${propertyId}`);
+        if (container) {
+            container.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <p>Assessment details not available</p>
+                    <small>Contact an assessor for property valuation</small>
+                </div>
+            `;
+        }
+    }
+
+    function renderAssessmentDetails(propertyId, data) {
+        const container = document.getElementById(`assessment-details-${propertyId}`);
+        const property = data.property;
+        const assessments = data.assessments || [];
+
+        let html = `
+            <div class="assessment-item">
+                <h6><i class="fas fa-chart-line me-2"></i>Current Values</h6>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="fw-bold">₱${numberFormat(property.market_value || 0)}</div>
+                        <small class="text-muted">Market Value</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="fw-bold">₱${numberFormat(property.assessed_value || 0)}</div>
+                        <small class="text-muted">Assessed Value</small>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (assessments.length > 0) {
+            const latestAssessment = assessments[0];
+            html += `
+                <div class="assessment-item mt-2">
+                    <h6><i class="fas fa-history me-2"></i>Latest Assessment</h6>
+                    <div class="row">
+                        <div class="col-6">
+                            <div>${latestAssessment.assessment_type}</div>
+                            <small class="text-muted">Type</small>
+                        </div>
+                        <div class="col-6">
+                            <div>${latestAssessment.status}</div>
+                            <small class="text-muted">Status</small>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">Date: ${latestAssessment.assessment_date}</small>
+                    </div>
+                </div>
+            `;
+        } else {
+            html += `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <p>No assessments yet</p>
+                    <small>Contact an assessor for property valuation</small>
+                </div>
+            `;
+        }
+
+        if (container) container.innerHTML = html;
+    }
+
+    function viewImage(imagePath, filename) {
+        const modalHtml = `
+            <div class="modal fade" id="imageViewModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">${filename}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img src="${imagePath}" alt="${filename}" class="img-fluid" style="max-height: 70vh;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        const existingModal = document.getElementById('imageViewModal');
+        if (existingModal) existingModal.remove();
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        const modal = new bootstrap.Modal(document.getElementById('imageViewModal'));
+        modal.show();
+        document.getElementById('imageViewModal').addEventListener('hidden.bs.modal', function () { this.remove(); });
+    }
+
+    function numberFormat(number) {
+        return new Intl.NumberFormat('en-PH').format(number);
+    }
+
+    function showAlert(message, type) {
+        alert(message);
+    }
+
+    function editProperty(propertyId) {
+        alert('Property editing functionality not yet implemented. Please contact the administrator.');
+        console.log('Edit property:', propertyId);
+    }
+
+    function deleteProperty(propertyId) {
+        if (confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
+            alert('Property deletion functionality not yet implemented. Please contact the administrator.');
+            console.log('Delete property:', propertyId);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const propertyImagesInput = document.getElementById('propertyImages');
+        if (propertyImagesInput) {
+            propertyImagesInput.addEventListener('change', function (e) {
+                const files = e.target.files;
+                const preview = document.getElementById('uploadPreview');
+                const previewImages = document.getElementById('previewImages');
+
+                if (files.length > 0) {
+                    preview.classList.remove('d-none');
+                    previewImages.innerHTML = '';
+                    Array.from(files).forEach(file => {
+                        if (file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const col = document.createElement('div');
+                                col.className = 'col-6 col-md-3';
+                                col.innerHTML = `
+                                    <img src="${e.target.result}" alt="Preview" class="img-fluid rounded border">
+                                    <small class="d-block text-center mt-1">${file.name}</small>
+                                `;
+                                previewImages.appendChild(col);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                } else {
+                    preview.classList.add('d-none');
+                }
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            const closeEl = e.target.closest('.btn-close[data-bs-dismiss="modal"], .btn[data-bs-dismiss="modal"]');
+            if (!closeEl) return;
+            const modalEl = closeEl.closest('.modal');
+            if (!modalEl || !modalEl.id || !modalEl.id.startsWith('viewPropertyModal-')) return;
+            const instance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            instance.hide();
+        });
+    });
+
+    function loadAssessmentData(propertyId) {
+        loadCurrentAssessment(propertyId);
+        loadAssessmentHistory(propertyId);
+    }
+
+    function loadCurrentAssessment(propertyId) {
+        fetch(`<?= base_url('owner/api/properties') ?>/${propertyId}/assessment`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success && data.assessment) {
+                    updateAssessmentValues(propertyId, data.assessment);
+                } else {
+                    showDefaultAssessmentValues(propertyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading assessment:', error);
+                showDefaultAssessmentValues(propertyId);
+            });
+    }
+
+    function loadAssessmentHistory(propertyId) {
+        fetch(`<?= base_url('owner/api/properties') ?>/${propertyId}/assessments`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success && data.assessments) {
+                    renderAssessmentHistory(propertyId, data.assessments);
+                } else {
+                    showNoAssessmentHistory(propertyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading assessment history:', error);
+                showNoAssessmentHistory(propertyId);
+            });
+    }
+
+    function updateAssessmentValues(propertyId, assessment) {
+        const marketValueEl = document.getElementById(`market-value-${propertyId}`);
+        if (marketValueEl) marketValueEl.innerHTML = `₱${numberFormat(assessment.market_value || 0)}`;
+
+        const assessedValueEl = document.getElementById(`assessed-value-${propertyId}`);
+        if (assessedValueEl) assessedValueEl.innerHTML = `₱${numberFormat(assessment.assessed_value || 0)}`;
+
+        const landValueEl = document.getElementById(`land-value-${propertyId}`);
+        if (landValueEl) landValueEl.innerHTML = `₱${numberFormat(assessment.land_value || 0)}`;
+
+        const improvementValueEl = document.getElementById(`improvement-value-${propertyId}`);
+        if (improvementValueEl) improvementValueEl.innerHTML = `₱${numberFormat(assessment.improvement_value || 0)}`;
+
+        const assessmentLevelEl = document.getElementById(`assessment-level-${propertyId}`);
+        if (assessmentLevelEl) assessmentLevelEl.innerHTML = `${numberFormat(assessment.assessment_level || 0)}%`;
+
+        updateAssessmentDetails(propertyId, assessment);
+    }
+
+    function updateAssessmentDetails(propertyId, assessment) {
+        const detailsContainer = document.getElementById(`assessment-details-${propertyId}`);
+        if (detailsContainer) {
+            detailsContainer.innerHTML = `
+                <div class="assessment-info">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Assessment Type</small>
+                            <span class="badge bg-info">${assessment.assessment_type || 'N/A'}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Assessment Date</small>
+                            <span class="fw-bold">${assessment.assessment_date || 'N/A'}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Effectivity Year</small>
+                            <span class="fw-bold">${assessment.effectivity_year || 'N/A'}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Status</small>
+                            <span class="badge bg-${getAssessmentStatusColor(assessment.status)}">${assessment.status || 'N/A'}</span>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Assessment Method</small>
+                            <span class="fw-bold">${assessment.assessment_method || 'N/A'}</span>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Next Reassessment</small>
+                            <span class="fw-bold">${assessment.next_reassessment_date || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    function renderAssessmentHistory(propertyId, assessments) {
+        const historyContainer = document.getElementById(`assessment-history-${propertyId}`);
+        if (!historyContainer) return;
+
+        if (assessments.length === 0) {
+            historyContainer.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-history fa-2x mb-2"></i>
+                    <p>No assessment history available</p>
+                </div>
+            `;
+            return;
+        }
+
+        let historyHtml = '<div class="assessment-timeline">';
+        assessments.forEach((assessment, index) => {
+            historyHtml += `
+                <div class="timeline-item ${index === 0 ? 'current' : ''}">
+                    <div class="timeline-marker ${index === 0 ? 'bg-primary' : 'bg-secondary'}"></div>
+                    <div class="timeline-content">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${assessment.assessment_type || 'Assessment'}</h6>
+                                <p class="text-muted mb-1">${assessment.assessment_date || 'N/A'}</p>
+                                <small class="text-muted">${assessment.firstname || 'N/A'} ${assessment.lastname || 'N/A'}</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-primary">₱${numberFormat(assessment.assessed_value || 0)}</div>
+                                <small class="text-muted">${assessment.status || 'N/A'}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        historyHtml += '</div>';
+        historyContainer.innerHTML = historyHtml;
+    }
+
+    function showDefaultAssessmentValues(propertyId) {
+        const detailsContainer = document.getElementById(`assessment-details-${propertyId}`);
+        if (detailsContainer) {
+            detailsContainer.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2 text-warning"></i>
+                    <p>No approved assessment data available</p>
+                    <small>Contact an assessor for property valuation</small>
+                </div>
+            `;
+        }
+    }
+
+    function showNoAssessmentHistory(propertyId) {
+        const historyContainer = document.getElementById(`assessment-history-${propertyId}`);
+        if (historyContainer) {
+            historyContainer.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-info-circle fa-2x mb-2 text-info"></i>
+                    <p>No assessment history available</p>
+                    <small>This property hasn't been assessed yet</small>
+                </div>
+            `;
+        }
+    }
+
+    function getAssessmentStatusColor(status) {
+        const colors = {
+            'draft': 'secondary',
+            'pending_approval': 'warning',
+            'approved': 'success',
+            'rejected': 'danger',
+            'revised': 'info'
+        };
+        return colors[status] || 'secondary';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const saved = localStorage.getItem('propertiesView') || 'grid';
+        if (typeof togglePropertiesView === 'function') {
+            togglePropertiesView(saved);
+        }
     });
 </script>
-<?php endforeach; ?>
-<?php else: ?>
-    <div class="empty-state" id="propertiesEmptyStateInitial">
-        <div class="empty-icon">
-            <i class="fas fa-home"></i>
-        </div>
-        <h4>No Properties Found</h4>
-        <p>You don't have any properties yet. Add your first property to get started.</p>
-        <button class="btn btn-primary" onclick="showAddPropertyModal()">
-            <i class="fas fa-plus"></i> Add Property
-        </button>
-    </div>
-<?php endif; ?>
 
-</section>
+<script>
+    function togglePropertiesView(viewType) {
+        const container = document.getElementById('propertiesContainer');
+        const gridBtn = document.querySelector('#properties .view-btn[data-view="grid"]');
+        const listBtn = document.querySelector('#properties .view-btn[data-view="list"]');
+        if (!container || !gridBtn || !listBtn) return;
+
+        container.classList.remove('view-grid', 'view-list');
+        container.classList.add(viewType === 'list' ? 'view-list' : 'view-grid');
+
+        gridBtn.classList.toggle('active', viewType === 'grid');
+        listBtn.classList.toggle('active', viewType === 'list');
+
+        localStorage.setItem('propertiesView', viewType);
+    }
+</script>

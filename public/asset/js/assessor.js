@@ -26,11 +26,15 @@ function showSection(sectionId) {
     // Hide all sections
     document.querySelectorAll('.content-section').forEach(function (section) {
         section.classList.remove('active');
+        section.style.display = 'none';
     });
     
     // Show selected section
     const target = document.getElementById(sectionId);
-    if (target) target.classList.add('active');
+    if (target) {
+        target.classList.add('active');
+        target.style.display = 'block';
+    }
     
     // Update navigation active states
     document.querySelectorAll('.nav-link').forEach(function (link) {

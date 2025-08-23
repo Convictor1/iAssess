@@ -32,6 +32,12 @@ $routes->get('download/untagging_form', 'Application::downloadForm/untagging_for
 // API routes for public tracking
 $routes->group('api', ['namespace' => 'App\Controllers'], function ($routes) {
     $routes->get('application/(:segment)', 'Application::trackAPI/$1');
+
+    // Property Assessment API Routes
+    $routes->group('properties', ['filter' => 'auth'], function ($routes) {
+        $routes->get('(:num)/assessment', 'Owner::getPropertyAssessment/$1');
+        $routes->get('(:num)/assessments', 'Owner::getPropertyAssessments/$1');
+    });
 });
 
 // Authentication routes
@@ -56,6 +62,16 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->post('property/create', 'Owner::createProperty');
     $routes->get('property/delete/(:num)', 'Owner::deleteProperty/$1');
 
+    // Property Images
+    $routes->get('property-images/property/(:num)', 'Owner::getPropertyImages/$1');
+    $routes->post('property-images/upload', 'Owner::uploadPropertyImages');
+    $routes->delete('property-images/image/(:num)', 'Owner::deletePropertyImage/$1');
+
+
+    // Assessment Form and Property Assessment APIs
+    $routes->get('assessor/assessment/form/(:num)', 'Owner::getAssessmentForm/$1');
+    $routes->get('api/properties/(:num)/assessment', 'Owner::getPropertyAssessment/$1');
+    $routes->get('api/properties/(:num)/assessments', 'Owner::getPropertyAssessments/$1');
 
     //transactions
     $routes->get('transactions', 'Owner::getTransactionsData');
@@ -67,6 +83,7 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
 
     // Notifications and Transactions
     $routes->get('notifications', 'Owner::getNotifications');
+    $routes->get('notifications/count', 'Owner::getNotificationsCount');
     $routes->get('notifications/unread', 'Owner::getUnreadNotifications');
     $routes->get('notifications/read', 'Owner::getReadNotifications');
     $routes->post('notification/mark-as-read', 'Owner::markNotificationAsRead');
@@ -90,6 +107,9 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->group('documents', function ($routes) {
         $routes->get('view/(:num)', 'Documents::view/$1');
         $routes->get('serve/(:num)', 'Documents::serve/$1');
+        $routes->get('debug/(:num)', 'Documents::debug/$1');
+        $routes->get('convert-to-pdf/(:num)', 'Documents::convertToPdf/$1');
+        $routes->get('converted/(:num)', 'Documents::converted/$1');
         $routes->get('edit/(:num)', 'Documents::edit/$1');
         $routes->get('list', 'Documents::list');
         $routes->get('filter', 'Documents::filter');
@@ -123,21 +143,41 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('transactions', 'Assessor::getTransactions');
     $routes->get('transaction/(:num)', 'Assessor::getTransactionDetails/$1');
     $routes->get('transactions/(:num)/download', 'Assessor::downloadTransaction/$1');
+    $routes->get('transactions/export', 'Assessor::exportTransactions');
     $routes->post('transaction/update-status', 'Assessor::updateTransactionStatus');
 
     // Appointments
     $routes->get('appointments', 'Assessor::getAppointments');
+    $routes->get('appointments/events', 'Assessor::getAppointmentEvents');
     $routes->post('appointment/update-status', 'Assessor::updateAppointmentStatus');
 
     // Documents
-    $routes->get('documents', 'Assessor::getDocumentsToVerify');
+    $routes->get('documents', 'Assessor::getDocuments');
     $routes->post('document/verify', 'Assessor::verifyDocument');
     $routes->post('document/reject', 'Assessor::rejectDocument');
+
+    // Property Assessments
+    $routes->get('properties/pending-assessment', 'Assessor::getPropertiesPendingAssessment');
+    $routes->get('property/(:num)/assessment-form', 'Assessor::getPropertyAssessmentForm/$1');
+    $routes->get('property/(:num)/view-details', 'Assessor::getPropertyViewDetails/$1');
+    $routes->post('property/(:num)/assess', 'Assessor::createPropertyAssessment/$1');
+    $routes->get('property/(:num)/assessments', 'Assessor::getPropertyAssessments/$1');
+    $routes->get('assessment/(:num)', 'Assessor::getAssessmentDetails/$1');
+    $routes->post('assessment/(:num)/update', 'Assessor::updateAssessment/$1');
+    $routes->post('assessment/(:num)/approve', 'Assessor::approveAssessment/$1');
+    $routes->post('assessment/(:num)/reject', 'Assessor::rejectAssessment/$1');
+
+    // Lot Plotter & Mapping
+    $routes->get('properties-for-mapping', 'Assessor::getPropertiesForMapping');
+    $routes->get('search-properties', 'Assessor::searchProperties');
+    $routes->post('save-lot-plotting', 'Assessor::saveLotPlotting');
 
     // Assessments
     $routes->get('assessments', 'Assessor::getAssessments');
     $routes->post('assessment/create', 'Assessor::createAssessment');
     $routes->post('assessment/update-status', 'Assessor::updateAssessmentStatus');
+
+    // Property Assessment Management (removed; rebuilding later)
 
     // Notifications
     $routes->get('notifications', 'Assessor::getNotifications');
@@ -167,6 +207,16 @@ $routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
     $routes->post('export', 'TaxMapping::exportData');
 });
 
+
+// Property Images Management - Moved to owner group to avoid conflicts
+// $routes->group('property-images', ['filter' => 'auth'], function ($routes) {
+//     $routes->post('upload', 'PropertyImages::uploadImages');
+//     $routes->get('property/(:num)', 'PropertyImages::getPropertyImages/$1');
+//     $routes->delete('image/(:num)', 'PropertyImages::deleteImage/$1');
+//     $routes->post('image/order', 'PropertyImages::updateImageOrder');
+//     $routes->post('image/(:num)/approve', 'PropertyImages::approveImage/$1');
+//     $routes->get('pending-approval', 'PropertyImages::getPendingApprovalImages');
+// });
 
 // Enhanced Tax Mapping Views
 $routes->get('tax-mapping', 'TaxMapping::index');
