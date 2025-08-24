@@ -25,6 +25,8 @@
     <!-- Mapbox GL Supported plugin for better error handling -->
     <script
         src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-supported/v1.5.4/mapbox-gl-supported.js"></script>
+    <!-- Chart.js for dashboard charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         .clickable-row:hover {
@@ -84,15 +86,6 @@
             width: 90%;
         }
 
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #003366;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px auto;
-        }
 
         @keyframes spin {
             0% {
@@ -119,8 +112,9 @@
         }
 
         .property-info-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background: #f8f9fa;
             border-left: 4px solid #007bff;
+            transition: background-color 0.3s ease;
         }
 
         .assessment-form-section {
@@ -196,6 +190,600 @@
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+
+
+        /* Dashboard Tab Styles */
+        .dashboard-tab-content {
+            display: none;
+        }
+
+        .dashboard-tab-content.active {
+            display: block;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            color: #495057;
+            background-color: #f8f9fa;
+        }
+
+        .nav-tab.active {
+            color: #007bff;
+            background-color: #fff;
+            border-bottom: 3px solid #007bff;
+        }
+
+        /* Tab Content Styles */
+        .tab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .tab-header h3 {
+            margin: 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .tab-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Assessment, Document, Transaction, and Appointment Stats Grid */
+        .assessment-stats-grid,
+        .document-stats-grid,
+        .transaction-stats-grid,
+        .appointment-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Detail Cards */
+        .detail-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .detail-card h4 {
+            margin: 0 0 20px 0;
+            color: #495057;
+            font-weight: 600;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        /* Document Types Grid */
+        .document-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .document-type-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .document-type-card:hover {
+            border-color: #007bff;
+            background: #fff;
+        }
+
+        .document-type-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+
+        .document-type-name {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .document-type-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #007bff;
+        }
+
+        /* KPI Grid - Multi-channel Style */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Chart and Data Table Row */
+        .chart-data-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .chart-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #495057;
+            margin: 0 0 8px 0;
+        }
+
+        .chart-header p {
+            color: #6c757d;
+            margin: 0 0 25px 0;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .data-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .data-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #495057;
+            margin: 0 0 8px 0;
+        }
+
+        .data-header p {
+            color: #6c757d;
+            margin: 0 0 25px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-table {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .data-table .table {
+            margin: 0;
+        }
+
+        .data-table .table th {
+            border: none;
+            padding: 12px 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table .table td {
+            border: none;
+            padding: 12px 8px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .data-table .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header h3 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .chart-header p {
+            color: #6c757d;
+            margin: 0 0 20px 0;
+            font-size: 14px;
+        }
+
+        .market-value {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .market-value .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #007bff;
+            margin-right: 10px;
+        }
+
+        .market-value .change {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Bottom Row */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 25px;
+        }
+
+        .status-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .status-header h3 {
+            margin: 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .status-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #007bff;
+            margin-bottom: 20px;
+        }
+
+        .visitor-charts {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .visitor-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .visitor-card h4 {
+            margin: 0 0 15px 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .donut-chart {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+
+        .chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .percentage,
+        .visits {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #007bff;
+        }
+
+        .todo-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .todo-header h3 {
+            margin: 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #dee2e6;
+        }
+
+        .todo-item.completed {
+            border-left-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .todo-item.pending {
+            border-left-color: #ffc107;
+            background: #fffdf8;
+        }
+
+        .todo-item input[type="checkbox"] {
+            margin: 0;
+        }
+
+        .todo-text {
+            flex: 1;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .todo-date {
+            color: #6c757d;
+            font-size: 14px;
+            min-width: 80px;
+        }
+
+        .todo-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .todo-status.done {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .todo-status.due {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Reports Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .report-header h4 {
+            margin: 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .report-header i {
+            font-size: 1.5rem;
+        }
+
+        .report-content p {
+            color: #6c757d;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Report Charts */
+        .report-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .report-charts .chart-container {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-charts .chart-container h4 {
+            margin: 0 0 20px 0;
+            color: #495057;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Loading States */
+        .loading-item {
+            text-align: center;
+            color: #6c757d;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-data-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .kpi-card {
+                padding: 20px 16px;
+            }
+
+            .kpi-value {
+                font-size: 2rem;
+            }
+
+            .chart-panel,
+            .data-panel {
+                padding: 20px;
+            }
+
+            .assessment-stats-grid,
+            .document-stats-grid,
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-tab {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+
+            .tab-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
         }
 
         .property-view-carousel .carousel-item {
@@ -571,174 +1159,544 @@
         <main class="main-content assessor-main">
             <!-- Dashboard Section -->
             <section id="dashboard-section" class="content-section active">
-                <!-- Header with Greeting and Controls -->
-                <div class="dashboard-header">
-                    <div class="header-content">
-                        <h2>Good Morning, <?= esc($user['firstname'] . ' ' . $user['lastname']) ?></h2>
-                        <p>Your assessment performance summary this week</p>
-                    </div>
-                    <div class="header-controls">
-                        <select class="form-select" style="width: 150px;">
-                            <option>All Assessments</option>
-                            <option>Property Assessments</option>
-                            <option>Document Verification</option>
-                            <option>Appointments</option>
-                        </select>
-                        <input type="text" class="form-control" value="01 Jan 2024 - 30 Mar 2024" style="width: 200px;">
-                        <button class="btn btn-primary" onclick="refreshDashboard()" title="Refresh Dashboard">
-                            <i class="fas fa-sync-alt"></i> Refresh
-                        </button>
-                    </div>
-                </div>
+
+
+
 
                 <!-- Navigation Tabs -->
                 <div class="nav-tabs">
-                    <button class="nav-tab active">Overview</button>
-                    <button class="nav-tab">Assessments</button>
-                    <button class="nav-tab">Documents</button>
-                    <button class="nav-tab">Reports</button>
+                    <button class="nav-tab active" onclick="showDashboardTab('overview')">Overview</button>
+                    <button class="nav-tab" onclick="showDashboardTab('assessments')">Assessments</button>
+                    <button class="nav-tab" onclick="showDashboardTab('transactions')">Transactions</button>
+                    <button class="nav-tab" onclick="showDashboardTab('appointments')">Appointments</button>
+                    <button class="nav-tab" onclick="showDashboardTab('documents')">Documents</button>
+                    <button class="nav-tab" onclick="showDashboardTab('reports')">Reports</button>
                 </div>
 
-                <!-- Key Metrics Cards -->
-                <div class="metrics-grid">
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <h3>Pending Assessments</h3>
-                            <i class="fas fa-clock text-warning"></i>
+                <!-- Overview Tab Content -->
+                <div id="overview-tab" class="dashboard-tab-content active">
+                    <!-- Key Performance Indicators (KPIs) -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="pendingAssessments">Loading...</div>
+                            <div class="kpi-label">Pending Assessments</div>
                         </div>
-                        <div class="metric-value" id="pendingAssessments">
-                            <?= esc($stats['pending_assessments'] ?? 32) ?>
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="activeTransactions">Loading...</div>
+                            <div class="kpi-label">Active Transactions</div>
                         </div>
-                        <div class="metric-change text-warning" id="pendingChange">+5.3%</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <h3>Completed Today</h3>
-                            <i class="fas fa-check-circle text-success"></i>
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="pendingAppointments">Loading...</div>
+                            <div class="kpi-label">Pending Appointments</div>
                         </div>
-                        <div class="metric-value" id="completedToday"><?= esc($stats['completed_today'] ?? 7) ?></div>
-                        <div class="metric-change text-success" id="completedChange">+12.1%</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <h3>Document Reviews</h3>
-                            <i class="fas fa-file-alt text-info"></i>
-                        </div>
-                        <div class="metric-value" id="documentReviews"><?= esc($stats['document_reviews'] ?? 15) ?>
-                        </div>
-                        <div class="metric-change text-info" id="documentsChange">+2.8%</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-header">
-                            <h3>Avg. Processing Time</h3>
-                            <i class="fas fa-stopwatch text-primary"></i>
-                        </div>
-                        <div class="metric-value" id="processingTime">2d:15h</div>
-                        <div class="metric-change text-success" id="processingChange">-8.5%</div>
-                    </div>
-                </div>
-
-                <!-- Charts and Analytics Row -->
-                <div class="charts-row">
-                    <!-- Assessment Performance Chart -->
-                    <div class="chart-card">
-                        <div class="chart-header">
-                            <h3>Assessment Performance</h3>
-                            <p>Weekly Assessment Processing for City Assessor Team</p>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="assessmentChart" width="400" height="200"></canvas>
+                        <div class="kpi-card">
+                            <div class="kpi-value" id="totalUsers">Loading...</div>
+                            <div class="kpi-label">Total Users</div>
                         </div>
                     </div>
 
-                    <!-- Property Overview -->
-                    <div class="chart-card">
-                        <div class="chart-header">
-                            <h3>Property Overview</h3>
-                            <p>Assessment Trends by Property Type</p>
-                        </div>
-                        <div class="market-value">
-                            <span class="value">₱2,456,789.00</span>
-                            <span class="change text-success">+3.7%</span>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="propertyChart" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Status Summary and Todo Row -->
-                <div class="bottom-row">
-                    <!-- Assessment Summary -->
-                    <div class="status-card">
-                        <div class="status-header">
-                            <h3>Total Assessments</h3>
-                            <div class="status-actions">
-                                <button class="btn btn-sm btn-outline-secondary">Export</button>
-                                <button class="btn btn-sm btn-outline-secondary">Print</button>
+                    <!-- Main Chart and Data Table Row -->
+                    <div class="chart-data-row">
+                        <!-- Main Chart (Left Panel) -->
+                        <div class="chart-panel">
+                            <div class="chart-header">
+                                <h3>Assessment Performance Overview</h3>
+                                <p>Daily assessment processing and completion rates</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="assessmentChart" width="400" height="200"></canvas>
                             </div>
                         </div>
-                        <div class="status-value"><?= esc($stats['total_assessments'] ?? 357) ?></div>
-                        <div class="status-chart">
-                            <canvas id="summaryChart" width="300" height="100"></canvas>
+
+                        <!-- Data Table (Right Panel) -->
+                        <div class="data-panel">
+                            <div class="data-header">
+                                <h3>Recent Activity</h3>
+                                <p>Latest assessments and transactions</p>
+                            </div>
+                            <div class="data-table">
+                                <table class="table table-hover" id="recentActivityTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Activity</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentActivityTableBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center">Loading recent activity...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Assessment Types -->
-                    <div class="visitor-charts">
-                        <div class="visitor-card">
-                            <h4>Residential</h4>
-                            <div class="donut-chart">
-                                <canvas id="residentialChart" width="150" height="150"></canvas>
-                                <div class="chart-center">
-                                    <span class="percentage">45.2%</span>
+                    <!-- Charts and Analytics Row -->
+                    <div class="charts-row">
+                        <!-- Assessment Performance Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Assessment Performance</h3>
+                                <p>Weekly Assessment Processing for City Assessor Team</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="assessmentChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Property Overview -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Property Overview</h3>
+                                <p>Assessment Trends by Property Type</p>
+                            </div>
+                            <div class="market-value">
+                                <span class="value" id="totalMarketValue">₱0.00</span>
+                                <span class="change text-success" id="marketValueChange">--</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="propertyChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Summary and Todo Row -->
+                    <div class="bottom-row">
+                        <!-- Assessment Summary -->
+                        <div class="status-card">
+                            <div class="status-header">
+                                <h3>Total Assessments</h3>
+                                <div class="status-actions">
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                        onclick="exportDashboardData('assessments')">Export</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                        onclick="printDashboardData('assessments')">Print</button>
+                                </div>
+                            </div>
+                            <div class="status-value" id="totalAssessments">Loading...</div>
+                            <div class="status-chart">
+                                <canvas id="summaryChart" width="300" height="100"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Assessment Types -->
+                        <div class="visitor-charts">
+                            <div class="visitor-card">
+                                <h4>Residential</h4>
+                                <div class="donut-chart">
+                                    <canvas id="residentialChart" width="150" height="150"></canvas>
+                                    <div class="chart-center">
+                                        <span class="percentage" id="residentialPercentage">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="visitor-card">
+                                <h4>Commercial</h4>
+                                <div class="donut-chart">
+                                    <canvas id="commercialChart" width="150" height="150"></canvas>
+                                    <div class="chart-center">
+                                        <span class="visits" id="commercialPercentage">--</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="visitor-card">
-                            <h4>Commercial</h4>
-                            <div class="donut-chart">
-                                <canvas id="commercialChart" width="150" height="150"></canvas>
-                                <div class="chart-center">
-                                    <span class="visits">28.7%</span>
-                                </div>
+
+                        <!-- Recent Activity -->
+                        <div class="todo-card">
+                            <div class="todo-header">
+                                <h3>Recent Activity</h3>
+                                <button class="btn btn-sm btn-primary" onclick="refreshRecentActivity()">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <div class="todo-list" id="recentActivityList">
+                                <div class="loading-item">Loading recent activity...</div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Assessment Tasks -->
-                    <div class="todo-card">
-                        <div class="todo-header">
-                            <h3>Assessment Tasks</h3>
-                            <button class="btn btn-sm btn-primary">
-                                <i class="fas fa-plus"></i>
+                <!-- Assessments Tab Content -->
+                <div id="assessments-tab" class="dashboard-tab-content">
+                    <div class="tab-header">
+                        <h3>Assessment Overview</h3>
+                        <div class="tab-actions">
+                            <button class="btn btn-primary" onclick="exportAssessmentData()">
+                                <i class="fas fa-download"></i> Export Data
                             </button>
                         </div>
-                        <div class="todo-list">
-                            <div class="todo-item completed">
-                                <input type="checkbox" checked>
-                                <span class="todo-text">Property Assessment - Brgy. San Francisco</span>
-                                <span class="todo-date">Today</span>
-                                <span class="todo-status done">Completed</span>
+                    </div>
+
+                    <div class="assessment-stats-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Pending Approval</h3>
+                                <i class="fas fa-clock text-warning"></i>
                             </div>
-                            <div class="todo-item completed">
-                                <input type="checkbox" checked>
-                                <span class="todo-text">Document Verification - Lot 123</span>
-                                <span class="todo-date">Today</span>
-                                <span class="todo-status done">Verified</span>
+                            <div class="metric-value" id="pendingApprovalCount">--</div>
+                            <div class="metric-change text-warning">Awaiting approval</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Approved</h3>
+                                <i class="fas fa-check-circle text-success"></i>
                             </div>
-                            <div class="todo-item pending">
-                                <input type="checkbox">
-                                <span class="todo-text">Site Inspection - Commercial Building</span>
-                                <span class="todo-date">Tomorrow</span>
-                                <span class="todo-status due">Pending</span>
+                            <div class="metric-value" id="approvedCount">--</div>
+                            <div class="metric-change text-success">Successfully completed</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Rejected</h3>
+                                <i class="fas fa-exclamation-triangle text-danger"></i>
                             </div>
-                            <div class="todo-item">
-                                <input type="checkbox">
-                                <span class="todo-text">Assessment Report Review</span>
-                                <span class="todo-date">This Week</span>
-                                <span class="todo-status"></span>
+                            <div class="metric-value" id="rejectedCount">--</div>
+                            <div class="metric-change text-danger">Requires revision</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>This Month</h3>
+                                <i class="fas fa-calendar-alt text-info"></i>
                             </div>
+                            <div class="metric-value" id="monthlyCount">--</div>
+                            <div class="metric-change text-info">New assessments</div>
+                        </div>
+                    </div>
+
+                    <div class="assessment-details">
+                        <div class="detail-card">
+                            <h4>Recent Assessments</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="recentAssessmentsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Property</th>
+                                            <th>Owner</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentAssessmentsBody">
+                                        <tr>
+                                            <td colspan="5" class="text-center">Loading assessments...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Tab Content -->
+                <div id="transactions-tab" class="dashboard-tab-content">
+                    <div class="tab-header">
+                        <h3>Transaction Overview</h3>
+                        <div class="tab-actions">
+                            <button class="btn btn-primary" onclick="exportTransactionData()">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="transaction-stats-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Active Transactions</h3>
+                                <i class="fas fa-exchange-alt text-primary"></i>
+                            </div>
+                            <div class="metric-value" id="activeTransactionsCount">--</div>
+                            <div class="metric-change text-primary">Currently processing</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Pending</h3>
+                                <i class="fas fa-clock text-warning"></i>
+                            </div>
+                            <div class="metric-value" id="pendingTransactionsCount">--</div>
+                            <div class="metric-change text-warning">Awaiting action</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Completed</h3>
+                                <i class="fas fa-check-circle text-success"></i>
+                            </div>
+                            <div class="metric-value" id="completedTransactionsCount">--</div>
+                            <div class="metric-change text-success">Successfully finished</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Total</h3>
+                                <i class="fas fa-list-alt text-info"></i>
+                            </div>
+                            <div class="metric-value" id="totalTransactionsCount">--</div>
+                            <div class="metric-change text-info">All transactions</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-details">
+                        <div class="detail-card">
+                            <h4>Recent Transactions</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="recentTransactionsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Transaction ID</th>
+                                            <th>User</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentTransactionsBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center">Loading transactions...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Tab Content -->
+                <div id="appointments-tab" class="dashboard-tab-content">
+                    <div class="tab-header">
+                        <h3>Appointment Overview</h3>
+                        <div class="tab-actions">
+                            <button class="btn btn-primary" onclick="exportAppointmentData()">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="appointment-stats-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Pending</h3>
+                                <i class="fas fa-clock text-warning"></i>
+                            </div>
+                            <div class="metric-value" id="pendingAppointmentsCount">--</div>
+                            <div class="metric-change text-warning">Awaiting confirmation</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Confirmed</h3>
+                                <i class="fas fa-calendar-check text-success"></i>
+                            </div>
+                            <div class="metric-value" id="confirmedAppointmentsCount">--</div>
+                            <div class="metric-change text-success">Scheduled</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Completed</h3>
+                                <i class="fas fa-check-circle text-primary"></i>
+                            </div>
+                            <div class="metric-value" id="completedAppointmentsCount">--</div>
+                            <div class="metric-change text-primary">Finished</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Total</h3>
+                                <i class="fas fa-calendar-alt text-info"></i>
+                            </div>
+                            <div class="metric-value" id="totalAppointmentsCount">--</div>
+                            <div class="metric-change text-info">All appointments</div>
+                        </div>
+                    </div>
+
+                    <div class="appointment-details">
+                        <div class="detail-card">
+                            <h4>Recent Appointments</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="recentAppointmentsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Appointment ID</th>
+                                            <th>User</th>
+                                            <th>Purpose</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentAppointmentsBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center">Loading appointments...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Tab Content -->
+                <div id="documents-tab" class="dashboard-tab-content">
+                    <div class="tab-header">
+                        <h3>Document Management</h3>
+                        <div class="tab-actions">
+                            <button class="btn btn-primary" onclick="exportDocumentData()">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="document-stats-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Pending Review</h3>
+                                <i class="fas fa-clock text-warning"></i>
+                            </div>
+                            <div class="metric-value" id="pendingReviewCount">--</div>
+                            <div class="metric-change text-warning">Awaiting verification</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Verified</h3>
+                                <i class="fas fa-check-circle text-success"></i>
+                            </div>
+                            <div class="metric-value" id="verifiedCount">--</div>
+                            <div class="metric-change text-success">Successfully verified</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Rejected</h3>
+                                <i class="fas fa-times-circle text-danger"></i>
+                            </div>
+                            <div class="metric-value" id="rejectedDocCount">--</div>
+                            <div class="metric-change text-danger">Requires resubmission</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3>Total Documents</h3>
+                                <i class="fas fa-file-alt text-info"></i>
+                            </div>
+                            <div class="metric-value" id="totalDocumentsCount">--</div>
+                            <div class="metric-change text-info">All document types</div>
+                        </div>
+                    </div>
+
+                    <div class="document-details">
+                        <div class="detail-card">
+                            <h4>Document Types Overview</h4>
+                            <div class="document-types-grid" id="documentTypesGrid">
+                                <div class="loading-item">Loading document types...</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-card">
+                            <h4>Recent Document Activity</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="recentDocumentsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Document</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentDocumentsBody">
+                                        <tr>
+                                            <td colspan="5" class="text-center">Loading documents...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Tab Content -->
+                <div id="reports-tab" class="dashboard-tab-content">
+                    <div class="tab-header">
+                        <h3>Reports & Analytics</h3>
+                        <div class="tab-actions">
+                            <button class="btn btn-primary" onclick="generateReport()">
+                                <i class="fas fa-chart-bar"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h4>Assessment Summary Report</h4>
+                                <i class="fas fa-chart-pie text-primary"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>Comprehensive overview of all property assessments</p>
+                                <div class="report-actions">
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        onclick="generateAssessmentReport()">Generate</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                        onclick="downloadReport('assessment')">Download</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h4>Document Verification Report</h4>
+                                <i class="fas fa-file-check text-success"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>Status of all document verifications</p>
+                                <div class="report-actions">
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        onclick="generateDocumentReport()">Generate</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                        onclick="downloadReport('document')">Download</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h4>Performance Analytics</h4>
+                                <i class="fas fa-tachometer-alt text-info"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>Assessor performance metrics and trends</p>
+                                <div class="report-actions">
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        onclick="generatePerformanceReport()">Generate</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                        onclick="downloadReport('performance')">Download</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h4>Property Valuation Report</h4>
+                                <i class="fas fa-home text-warning"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>Property values and market analysis</p>
+                                <div class="report-actions">
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        onclick="generateValuationReport()">Generate</button>
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                        onclick="downloadReport('valuation')">Download</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-charts">
+                        <div class="chart-container">
+                            <h4>Monthly Assessment Trends</h4>
+                            <canvas id="monthlyTrendsChart" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h4>Document Processing Time</h4>
+                            <canvas id="processingTimeChart" width="400" height="200"></canvas>
                         </div>
                     </div>
                 </div>
@@ -840,26 +1798,29 @@
                         <i class="fas fa-spinner fa-spin fa-2x"></i>
                     </div>
 
+                    <!-- Enhanced Transactions Table with Tabbed View -->
                     <div class="transactions-table-container" id="transactionsTable">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Transaction ID</th>
-                                    <th>Property Owner</th>
-                                    <th>Transaction Type</th>
-                                    <th>Sub Transaction</th>
-                                    <th>Source</th>
-                                    <th>Assigned To</th>
-                                    <th>Status</th>
-                                    <th>Priority</th>
-                                    <th>Created Date</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="transactionsTableBody">
-                                <!-- Transactions will be loaded here via JavaScript -->
-                            </tbody>
-                        </table>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th width="12%">Transaction ID</th>
+                                        <th width="15%">Property Owner</th>
+                                        <th width="12%">Transaction Type</th>
+                                        <th width="12%">Sub Transaction</th>
+                                        <th width="8%">Source</th>
+                                        <th width="12%">Assigned To</th>
+                                        <th width="10%">Status</th>
+                                        <th width="8%">Priority</th>
+                                        <th width="11%">Created Date</th>
+                                        <th width="10%">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsTableBody">
+                                    <!-- Transactions will be loaded here via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <div class="no-transactions" id="noTransactions" style="display: none;">
@@ -1275,12 +2236,40 @@
             <style>
                 /* Modern Transaction Dropdown Styles */
                 .transaction-dropdown-container {
-                    background: linear-gradient(135deg, #f8f9fc 0%, #f1f3f4 100%);
+                    background: #ffffff;
                     border-radius: 12px;
                     padding: 24px;
                     margin: 12px 0;
                     border: 1px solid #e3e6f0;
                     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+                    transition: all 0.3s ease;
+                }
+
+                /* Smooth dropdown transitions */
+                .transaction-details-row {
+                    display: none;
+                    background-color: #f8f9fa;
+                }
+
+                .transaction-details-row.show {
+                    display: table-row;
+                    background-color: #f8f9fa;
+                }
+
+                /* Smooth chevron rotation */
+                .fas.fa-chevron-down,
+                .fas.fa-chevron-up {
+                    transition: transform 0.3s ease;
+                    cursor: pointer;
+                    padding: 8px;
+                    border-radius: 4px;
+                    transition: all 0.3s ease;
+                }
+
+                .fas.fa-chevron-down:hover,
+                .fas.fa-chevron-up:hover {
+                    background-color: #f8f9fa;
+                    color: #495057 !important;
                 }
 
                 .dropdown-header {
@@ -1311,7 +2300,6 @@
                 }
 
                 .action-buttons .btn:hover {
-                    transform: translateY(-1px);
                     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
                 }
 
@@ -1325,9 +2313,10 @@
                 }
 
                 .section-header {
-                    background: linear-gradient(90deg, #f8f9fc 0%, #ffffff 100%);
+                    background: #f8f9fc;
                     padding: 12px 18px;
                     border-bottom: 1px solid #e9ecef;
+                    transition: background-color 0.3s ease;
                 }
 
                 .section-title {
@@ -1368,10 +2357,98 @@
                 .info-value {
                     color: #212529;
                     font-weight: 500;
-                    font-size: 0.9rem;
-                    flex: 1;
-                    text-align: right;
-                    word-break: break-word;
+                }
+
+                /* Enhanced Transaction Table Styles */
+                .transactions-table-container .table {
+                    border-radius: 8px;
+                    overflow: hidden;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                }
+
+                .transactions-table-container .table-dark th {
+                    background: #495057;
+                    border: none;
+                    color: white;
+                    font-weight: 600;
+                    padding: 15px 12px;
+                    transition: background-color 0.3s ease;
+                }
+
+                .transactions-table-container .table-hover tbody tr:hover {
+                    background-color: #f8f9fa;
+                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                    transition: all 0.3s ease;
+                }
+
+
+
+                /* Timeline Styles */
+                .timeline {
+                    position: relative;
+                    padding-left: 30px;
+                }
+
+                .timeline::before {
+                    content: '';
+                    position: absolute;
+                    left: 15px;
+                    top: 0;
+                    bottom: 0;
+                    width: 2px;
+                    background: #e9ecef;
+                }
+
+                .timeline-item {
+                    position: relative;
+                    margin-bottom: 25px;
+                }
+
+                .timeline-marker {
+                    position: absolute;
+                    left: -22px;
+                    top: 5px;
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 50%;
+                    border: 3px solid #fff;
+                    box-shadow: 0 0 0 3px #e9ecef;
+                }
+
+                .timeline-content {
+                    background: #f8f9fa;
+                    padding: 15px;
+                    border-radius: 8px;
+                    border-left: 4px solid #667eea;
+                }
+
+                .timeline-title {
+                    margin: 0 0 8px 0;
+                    color: #495057;
+                    font-weight: 600;
+                }
+
+                .timeline-text {
+                    margin: 0 0 8px 0;
+                    color: #6c757d;
+                }
+
+                /* Enhanced Action Buttons */
+                .btn-group .btn {
+                    border-radius: 6px;
+                    margin-right: 5px;
+                    font-size: 0.875rem;
+                    padding: 6px 12px;
+                }
+
+                .btn-group .btn:last-child {
+                    margin-right: 0;
+                }
+
+                font-size: 0.9rem;
+                flex: 1;
+                text-align: right;
+                word-break: break-word;
                 }
 
                 .info-value a {
@@ -1385,7 +2462,7 @@
                 }
 
                 .transaction-code {
-                    background: linear-gradient(45deg, #e9ecef, #f8f9fa);
+                    background: #f8f9fa;
                     color: #495057 !important;
                     padding: 6px 12px;
                     border-radius: 6px;
@@ -1393,6 +2470,7 @@
                     font-weight: 600;
                     border: 1px solid #dee2e6;
                     letter-spacing: 0.5px;
+                    transition: background-color 0.3s ease;
                 }
 
                 .info-value.amount {
@@ -1516,9 +2594,12 @@
                 }
 
                 /* Hover effects */
+                .info-section {
+                    transition: box-shadow 0.3s ease;
+                }
+
                 .info-section:hover {
                     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-                    transition: box-shadow 0.3s ease;
                 }
 
                 /* Enhanced typography */
@@ -1831,13 +2912,965 @@
                 function refreshDashboard() {
                     loadDashboardData();
                     loadMetrics();
+                    loadRecentActivity();
                     showNotification('Dashboard refreshed', 'success');
                 }
+
+                /**
+                 * Show dashboard tab content
+                 */
+                function showDashboardTab(tabName) {
+                    // Hide all tab contents
+                    const tabContents = document.querySelectorAll('.dashboard-tab-content');
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    // Remove active class from all tabs
+                    const tabs = document.querySelectorAll('.nav-tab');
+                    tabs.forEach(tab => tab.classList.remove('active'));
+
+                    // Show selected tab content
+                    const selectedContent = document.getElementById(tabName + '-tab');
+                    if (selectedContent) {
+                        selectedContent.classList.add('active');
+                    }
+
+                    // Add active class to clicked tab
+                    const clickedTab = event.target;
+                    clickedTab.classList.add('active');
+
+                    // Load specific tab data
+                    switch (tabName) {
+                        case 'overview':
+                            loadDashboardData();
+                            loadMetrics();
+                            loadRecentActivity();
+                            break;
+                        case 'assessments':
+                            loadAssessmentData();
+                            break;
+                        case 'transactions':
+                            loadTransactionData();
+                            break;
+                        case 'appointments':
+                            loadAppointmentData();
+                            break;
+                        case 'documents':
+                            loadDocumentData();
+                            break;
+                        case 'reports':
+                            loadReportData();
+                            break;
+                    }
+                }
+
+                /**
+                 * Load dashboard data from API
+                 */
+                function loadDashboardData() {
+                    fetch('<?= base_url('assessor/dashboard-data') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Dashboard data error:', data.error);
+                                return;
+                            }
+
+                            // Update metrics
+                            updateDashboardMetrics(data.stats);
+
+                            // Update charts
+                            updateDashboardCharts(data);
+                        })
+                        .catch(error => {
+                            console.error('Error loading dashboard data:', error);
+                            showNotification('Failed to load dashboard data', 'error');
+                        });
+                }
+
+                /**
+                 * Load metrics data
+                 */
+                function loadMetrics() {
+                    fetch('<?= base_url('assessor/metrics') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Metrics error:', data.error);
+                                return;
+                            }
+
+                            updateMetricsDisplay(data);
+                        })
+                        .catch(error => {
+                            console.error('Error loading metrics:', error);
+                        });
+                }
+
+                /**
+ * Load assessment data for assessments tab
+ */
+                function loadAssessmentData() {
+                    // Load assessment statistics
+                    fetch('<?= base_url('assessor/assessment-stats') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Assessment data error:', data.error);
+                                return;
+                            }
+
+                            updateAssessmentStats(data);
+                            updateRecentAssessmentsTable(data.recent || []);
+                        })
+                        .catch(error => {
+                            console.error('Error loading assessment data:', error);
+                        });
+                }
+
+                /**
+ * Load document data for documents tab
+ */
+                function loadDocumentData() {
+                    fetch('<?= base_url('assessor/document-stats') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Document data error:', data.error);
+                                return;
+                            }
+
+                            updateDocumentStats(data);
+                            updateDocumentTypesGrid(data);
+                            updateRecentDocumentsTable(data.recent || []);
+                        })
+                        .catch(error => {
+                            console.error('Error loading document data:', error);
+                        });
+                }
+
+                /**
+ * Load transaction data for transactions tab
+ */
+                function loadTransactionData() {
+                    // Load transaction statistics from dashboard data
+                    fetch('<?= base_url('assessor/dashboard-data') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Transaction data error:', data.error);
+                                return;
+                            }
+
+                            updateTransactionStats(data.stats);
+                        })
+                        .catch(error => {
+                            console.error('Error loading transaction data:', error);
+                        });
+
+                    // Load recent transactions from dedicated endpoint
+                    fetch('<?= base_url('assessor/recent-transactions') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Recent transactions error:', data.error);
+                                return;
+                            }
+
+                            updateRecentTransactionsTable(data.transactions || []);
+                        })
+                        .catch(error => {
+                            console.error('Error loading recent transactions:', error);
+                        });
+                }
+
+                /**
+ * Load appointment data for appointments tab
+ */
+                function loadAppointmentData() {
+                    // Load appointment statistics from dashboard data
+                    fetch('<?= base_url('assessor/dashboard-data') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Appointment data error:', data.error);
+                                return;
+                            }
+
+                            updateAppointmentStats(data.stats);
+                        })
+                        .catch(error => {
+                            console.error('Error loading appointment data:', error);
+                        });
+
+                    // Load recent appointments from dedicated endpoint
+                    fetch('<?= base_url('assessor/recent-appointments') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Recent appointments error:', data.error);
+                                return;
+                            }
+
+                            updateRecentAppointmentsTable(data.appointments || []);
+                        })
+                        .catch(error => {
+                            console.error('Error loading recent appointments:', error);
+                        });
+                }
+
+                /**
+                 * Load report data for reports tab
+                 */
+                function loadReportData() {
+                    // Initialize report charts
+                    initializeReportCharts();
+                }
+
+                /**
+                 * Load recent activity
+                 */
+                function loadRecentActivity() {
+                    fetch('<?= base_url('assessor/recent-activity') ?>', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.error) {
+                                console.error('Recent activity error:', data.error);
+                                return;
+                            }
+
+                            updateRecentActivityList(data);
+                        })
+                        .catch(error => {
+                            console.error('Error loading recent activity:', error);
+                        });
+                }
+
+                /**
+ * Update dashboard metrics display
+ */
+                function updateDashboardMetrics(stats) {
+                    const elements = {
+                        'pendingAssessments': stats.assessments?.pending || 0,
+                        'activeTransactions': stats.transactions?.active || 0,
+                        'pendingAppointments': stats.appointments?.pending || 0,
+                        'totalUsers': stats.users?.total || 0,
+                        'documentReviews': stats.documents?.pending_review || 0,
+                        'totalProperties': stats.properties?.total || 0,
+                        'completedToday': stats.assessments?.completed_today || 0,
+                        'totalAssessments': stats.assessments?.total || 0
+                    };
+
+                    Object.keys(elements).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = elements[id];
+                        }
+                    });
+                }
+
+                /**
+                 * Update metrics display
+                 */
+                function updateMetricsDisplay(metrics) {
+                    const elements = {
+                        'pendingChange': metrics.performance_change?.pending || '--',
+                        'completedChange': metrics.performance_change?.completed || '--',
+                        'documentsChange': metrics.performance_change?.documents || '--',
+                        'propertiesChange': metrics.performance_change?.properties || '--'
+                    };
+
+                    Object.keys(elements).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = elements[id];
+                        }
+                    });
+                }
+
+                /**
+                 * Update assessment statistics
+                 */
+                function updateAssessmentStats(data) {
+                    const stats = data.stats || {};
+                    const elements = {
+                        'pendingApprovalCount': stats.pending_approval || 0,
+                        'approvedCount': stats.approved || 0,
+                        'rejectedCount': stats.rejected || 0,
+                        'monthlyCount': stats.this_month || 0
+                    };
+
+                    Object.keys(elements).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = elements[id];
+                        }
+                    });
+                }
+
+                /**
+ * Update document statistics
+ */
+                function updateDocumentStats(data) {
+                    const stats = data.stats || {};
+                    const elements = {
+                        'pendingReviewCount': stats.pending_review || 0,
+                        'verifiedCount': stats.verified || 0,
+                        'rejectedDocCount': stats.rejected || 0,
+                        'totalDocumentsCount': stats.total || 0
+                    };
+
+                    Object.keys(elements).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = elements[id];
+                        }
+                    });
+                }
+
+                /**
+                 * Update transaction statistics
+                 */
+                function updateTransactionStats(stats) {
+                    const elements = {
+                        'activeTransactionsCount': stats.transactions?.active || 0,
+                        'pendingTransactionsCount': stats.transactions?.pending || 0,
+                        'completedTransactionsCount': stats.transactions?.completed || 0,
+                        'totalTransactionsCount': stats.transactions?.total || 0
+                    };
+
+                    Object.keys(elements).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = elements[id];
+                        }
+                    });
+                }
+
+                /**
+                 * Update appointment statistics
+                 */
+                function updateAppointmentStats(stats) {
+                    const elements = {
+                        'pendingAppointmentsCount': stats.appointments?.pending || 0,
+                        'confirmedAppointmentsCount': stats.appointments?.confirmed || 0,
+                        'completedAppointmentsCount': stats.appointments?.completed || 0,
+                        'totalAppointmentsCount': stats.appointments?.total || 0
+                    };
+
+                    Object.keys(elements).forEach(id => {
+                        const element = document.getElementById(id);
+                        if (element) {
+                            element.textContent = elements[id];
+                        }
+                    });
+                }
+
+                /**
+                 * Update document types grid
+                 */
+                function updateDocumentTypesGrid(data) {
+                    const grid = document.getElementById('documentTypesGrid');
+                    if (!grid) return;
+
+                    const documentTypes = data.document_types || [];
+                    if (documentTypes.length === 0) {
+                        grid.innerHTML = '<div class="loading-item">No document types found</div>';
+                        return;
+                    }
+
+                    grid.innerHTML = documentTypes.map(type => `
+                        <div class="document-type-card">
+                            <div class="document-type-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="document-type-name">${type.name}</div>
+                            <div class="document-type-count">${type.count}</div>
+                        </div>
+                    `).join('');
+                }
+
+                /**
+                 * Update recent assessments table
+                 */
+                function updateRecentAssessmentsTable(assessments) {
+                    const tbody = document.getElementById('recentAssessmentsBody');
+                    if (!tbody) return;
+
+                    if (assessments.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No recent assessments found</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = assessments.map(assessment => `
+                        <tr>
+                            <td>${assessment.property_name || 'N/A'}</td>
+                            <td>${assessment.owner_name || 'N/A'}</td>
+                            <td><span class="badge bg-${getStatusColor(assessment.status)}">${assessment.status}</span></td>
+                            <td>${formatDate(assessment.created_at)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewAssessment(${assessment.id})">View</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                /**
+ * Update recent documents table
+ */
+                function updateRecentDocumentsTable(documents) {
+                    const tbody = document.getElementById('recentDocumentsBody');
+                    if (!tbody) return;
+
+                    if (documents.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No recent documents found</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = documents.map(doc => `
+                        <tr>
+                            <td>${doc.document_name || 'N/A'}</td>
+                            <td><span class="badge bg-primary">${doc.document_type}</span></td>
+                            <td><span class="badge bg-${getDocStatusColor(doc.verification_status)}">${doc.verification_status}</span></td>
+                            <td>${formatDate(doc.created_at)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewDocument(${doc.id})">View</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                /**
+                 * Update recent transactions table
+                 */
+                function updateRecentTransactionsTable(transactions) {
+                    const tbody = document.getElementById('recentTransactionsBody');
+                    if (!tbody) return;
+
+                    if (transactions.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center">No recent transactions found</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = transactions.map(txn => `
+                        <tr>
+                            <td>#${txn.id}</td>
+                            <td>${txn.user_name || 'N/A'}</td>
+                            <td><span class="badge bg-primary">${txn.transaction_type || 'N/A'}</span></td>
+                            <td><span class="badge bg-${getStatusColor(txn.status)}">${txn.status}</span></td>
+                            <td>${formatDate(txn.created_at)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewTransaction(${txn.id})">View</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                /**
+                 * Update recent appointments table
+                 */
+                function updateRecentAppointmentsTable(appointments) {
+                    const tbody = document.getElementById('recentAppointmentsBody');
+                    if (!tbody) return;
+
+                    if (appointments.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center">No recent appointments found</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = appointments.map(apt => `
+                        <tr>
+                            <td>#${apt.id}</td>
+                            <td>${apt.user_name || 'N/A'}</td>
+                            <td>${apt.purpose || 'N/A'}</td>
+                            <td><span class="badge bg-${getStatusColor(apt.status)}">${apt.status}</span></td>
+                            <td>${formatDate(apt.appointment_date || apt.created_at)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewAppointment(${apt.id})">View</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                /**
+                 * Update recent activity list
+                 */
+                function updateRecentActivityList(data) {
+                    const list = document.getElementById('recentActivityList');
+                    if (!list) return;
+
+                    const activities = [];
+
+                    // Combine recent data
+                    if (data.recent_transactions) {
+                        activities.push(...data.recent_transactions.map(t => ({
+                            type: 'transaction',
+                            text: `Transaction #${t.id} - ${t.status}`,
+                            date: t.created_at,
+                            status: t.status
+                        })));
+                    }
+
+                    if (data.recent_appointments) {
+                        activities.push(...data.recent_appointments.map(a => ({
+                            type: 'appointment',
+                            text: `Appointment #${a.id} - ${a.status}`,
+                            date: a.created_at,
+                            status: a.status
+                        })));
+                    }
+
+                    if (data.recent_assessments) {
+                        activities.push(...data.recent_assessments.map(ass => ({
+                            type: 'assessment',
+                            text: `Assessment #${ass.id} - ${ass.status}`,
+                            date: ass.created_at,
+                            status: ass.status
+                        })));
+                    }
+
+                    // Sort by date
+                    activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                    if (activities.length === 0) {
+                        list.innerHTML = '<div class="loading-item">No recent activity found</div>';
+                        return;
+                    }
+
+                    list.innerHTML = activities.slice(0, 5).map(activity => `
+                        <div class="todo-item ${activity.status === 'completed' ? 'completed' : 'pending'}">
+                            <input type="checkbox" ${activity.status === 'completed' ? 'checked' : ''}>
+                            <span class="todo-text">${activity.text}</span>
+                            <span class="todo-date">${formatDate(activity.date)}</span>
+                            <span class="todo-status ${activity.status === 'completed' ? 'done' : 'due'}">${activity.status}</span>
+                        </div>
+                    `).join('');
+                }
+
+                /**
+                 * Refresh recent activity
+                 */
+                function refreshRecentActivity() {
+                    loadRecentActivity();
+                }
+
+                /**
+                 * Update recent activity table in overview tab
+                 */
+                function updateRecentActivityTable(activities) {
+                    const tbody = document.getElementById('recentActivityTableBody');
+                    if (!tbody) return;
+
+                    if (activities.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center">No recent activity found</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = activities.map(activity => `
+                        <tr>
+                            <td>${activity.title || 'N/A'}</td>
+                            <td><span class="badge bg-primary">${activity.type || 'N/A'}</span></td>
+                            <td><span class="badge bg-${getStatusColor(activity.status)}">${activity.status || 'N/A'}</span></td>
+                            <td>${formatDate(activity.created_at)}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                /**
+                 * Export dashboard data
+                 */
+                function exportDashboardData(type) {
+                    showNotification(`Exporting ${type} data...`, 'info');
+                    // Implementation for data export
+                }
+
+                /**
+                 * Print dashboard data
+                 */
+                function printDashboardData(type) {
+                    showNotification(`Printing ${type} data...`, 'info');
+                    // Implementation for printing
+                }
+
+                /**
+                 * Export assessment data
+                 */
+                function exportAssessmentData() {
+                    showNotification('Exporting assessment data...', 'info');
+                    // Implementation for assessment export
+                }
+
+                /**
+                 * Export document data
+                 */
+                function exportDocumentData() {
+                    showNotification('Exporting document data...', 'info');
+                    // Implementation for document export
+                }
+
+                /**
+                 * Export transaction data
+                 */
+                function exportTransactionData() {
+                    showNotification('Exporting transaction data...', 'info');
+                    // Implementation for transaction export
+                }
+
+                /**
+                 * Export appointment data
+                 */
+                function exportAppointmentData() {
+                    showNotification('Exporting appointment data...', 'info');
+                    // Implementation for appointment export
+                }
+
+                /**
+                 * Generate report
+                 */
+                function generateReport() {
+                    showNotification('Generating report...', 'info');
+                    // Implementation for report generation
+                }
+
+                /**
+                 * Generate specific reports
+                 */
+                function generateAssessmentReport() {
+                    showNotification('Generating assessment report...', 'info');
+                }
+
+                function generateDocumentReport() {
+                    showNotification('Generating document report...', 'info');
+                }
+
+                function generatePerformanceReport() {
+                    showNotification('Generating performance report...', 'info');
+                }
+
+                function generateValuationReport() {
+                    showNotification('Generating valuation report...', 'info');
+                }
+
+                /**
+                 * Download report
+                 */
+                function downloadReport(type) {
+                    showNotification(`Downloading ${type} report...`, 'info');
+                    // Implementation for report download
+                }
+
+                /**
+                 * Initialize report charts
+                 */
+                function initializeReportCharts() {
+                    // Initialize monthly trends chart
+                    const monthlyCtx = document.getElementById('monthlyTrendsChart');
+                    if (monthlyCtx) {
+                        new Chart(monthlyCtx, {
+                            type: 'line',
+                            data: {
+                                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                                datasets: [{
+                                    label: 'Assessments',
+                                    data: [12, 19, 3, 5, 2, 3],
+                                    borderColor: 'rgb(75, 192, 192)',
+                                    tension: 0.1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false
+                            }
+                        });
+                    }
+
+                    // Initialize processing time chart
+                    const processingCtx = document.getElementById('processingTimeChart');
+                    if (processingCtx) {
+                        new Chart(processingCtx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['Pending', 'Processing', 'Completed'],
+                                datasets: [{
+                                    label: 'Documents',
+                                    data: [5, 3, 12],
+                                    backgroundColor: [
+                                        'rgba(255, 99, 132, 0.2)',
+                                        'rgba(54, 162, 235, 0.2)',
+                                        'rgba(75, 192, 192, 0.2)'
+                                    ],
+                                    borderColor: [
+                                        'rgb(255, 99, 132)',
+                                        'rgb(54, 162, 235)',
+                                        'rgb(75, 192, 192)'
+                                    ],
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false
+                            }
+                        });
+                    }
+                }
+
+                /**
+                 * Update dashboard charts
+                 */
+                function updateDashboardCharts(data) {
+                    // Update assessment performance chart
+                    updateAssessmentChart(data);
+
+                    // Update property overview chart
+                    updatePropertyChart(data);
+
+                    // Update summary chart
+                    updateSummaryChart(data);
+
+                    // Update residential and commercial charts
+                    updatePropertyTypeCharts(data);
+                }
+
+                /**
+                 * Update assessment chart
+                 */
+                function updateAssessmentChart(data) {
+                    const ctx = document.getElementById('assessmentChart');
+                    if (!ctx) return;
+
+                    // Implementation for assessment chart update
+                }
+
+                /**
+                 * Update property chart
+                 */
+                function updatePropertyChart(data) {
+                    const ctx = document.getElementById('propertyChart');
+                    if (!ctx) return;
+
+                    // Implementation for property chart update
+                }
+
+                /**
+                 * Update summary chart
+                 */
+                function updateSummaryChart(data) {
+                    const ctx = document.getElementById('summaryChart');
+                    if (!ctx) return;
+
+                    // Implementation for summary chart update
+                }
+
+                /**
+                 * Initialize assessment performance chart
+                 */
+                function initializeAssessmentChart() {
+                    const ctx = document.getElementById('assessmentChart');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                                datasets: [
+                                    {
+                                        label: 'Assessments Completed',
+                                        data: [12, 19, 15, 25, 22, 18, 14],
+                                        backgroundColor: '#007bff',
+                                        borderColor: '#0056b3',
+                                        borderWidth: 2,
+                                        borderRadius: 8,
+                                        borderSkipped: false,
+                                    },
+                                    {
+                                        label: 'Processing Time (hours)',
+                                        data: [2.5, 3.1, 2.8, 1.9, 2.2, 2.7, 3.0],
+                                        backgroundColor: '#ffc107',
+                                        borderColor: '#e0a800',
+                                        borderWidth: 2,
+                                        type: 'line',
+                                        yAxisID: 'y1'
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                interaction: {
+                                    mode: 'index',
+                                    intersect: false,
+                                },
+                                scales: {
+                                    x: {
+                                        display: true,
+                                        title: {
+                                            display: true,
+                                            text: 'Day of Week'
+                                        }
+                                    },
+                                    y: {
+                                        type: 'linear',
+                                        display: true,
+                                        position: 'left',
+                                        title: {
+                                            display: true,
+                                            text: 'Assessments Completed'
+                                        }
+                                    },
+                                    y1: {
+                                        type: 'linear',
+                                        display: true,
+                                        position: 'right',
+                                        title: {
+                                            display: true,
+                                            text: 'Processing Time (hours)'
+                                        },
+                                        grid: {
+                                            drawOnChartArea: false,
+                                        },
+                                    }
+                                },
+                                plugins: {
+                                    legend: {
+                                        position: 'top',
+                                        labels: {
+                                            usePointStyle: true,
+                                            padding: 20
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+
+                /**
+                 * Update property type charts
+                 */
+                function updatePropertyTypeCharts(data) {
+                    const residentialEl = document.getElementById('residentialPercentage');
+                    const commercialEl = document.getElementById('commercialPercentage');
+
+                    if (residentialEl) {
+                        residentialEl.textContent = data.property_types?.residential || '--';
+                    }
+
+                    if (commercialEl) {
+                        commercialEl.textContent = data.property_types?.commercial || '--';
+                    }
+                }
+
+                /**
+                 * Get status color for badges
+                 */
+                function getStatusColor(status) {
+                    const colors = {
+                        'pending': 'warning',
+                        'approved': 'success',
+                        'rejected': 'danger',
+                        'completed': 'success',
+                        'active': 'primary',
+                        'cancelled': 'secondary'
+                    };
+                    return colors[status] || 'secondary';
+                }
+
+                /**
+                 * Get document status color
+                 */
+                function getDocStatusColor(status) {
+                    const colors = {
+                        'pending': 'warning',
+                        'verified': 'success',
+                        'rejected': 'danger',
+                        'expired': 'secondary'
+                    };
+                    return colors[status] || 'secondary';
+                }
+
+                /**
+                 * Format date for display
+                 */
+                function formatDate(dateString) {
+                    if (!dateString) return 'N/A';
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString();
+                }
+
+                /**
+                 * View assessment details
+                 */
+                function viewAssessment(id) {
+                    showNotification(`Viewing assessment #${id}`, 'info');
+                    // Implementation for viewing assessment
+                }
+
+                /**
+                 * View document details
+                 */
+                function viewDocument(id) {
+                    showNotification(`Viewing document #${id}`, 'info');
+                    // Implementation for viewing document
+                }
+
+                /**
+                 * View transaction details
+                 */
+                function viewTransaction(id) {
+                    showNotification(`Viewing transaction #${id}`, 'info');
+                    // Implementation for viewing transaction
+                }
+
+                /**
+                 * View appointment details
+                 */
+                function viewAppointment(id) {
+                    showNotification(`Viewing appointment #${id}`, 'info');
+                    // Implementation for viewing appointment
+                }
+
+
 
                 // ================= Documents: Listing, Filters, Verify/Reject =================
                 let docView = 'grid';
 
                 document.addEventListener('DOMContentLoaded', function () {
+                    // Initialize dashboard
+                    console.log('Initializing dashboard...');
+                    loadDashboardData();
+                    loadMetrics();
+                    loadRecentActivity();
+
+                    // Initialize charts
+                    initializeAssessmentChart();
+
+                    // Initialize document management
                     const listBtn = document.getElementById('docListBtn');
                     const gridBtn = document.getElementById('docGridBtn');
                     const statusSel = document.getElementById('docStatusFilter');
@@ -1856,7 +3889,7 @@
                         gridBtn.addEventListener('click', function () {
                             docView = 'grid';
                             const lw = document.getElementById('documentsListWrapper');
-                            const gw = document.getElementById('documentsGridWrapper');
+                            const gw = document.getElementById('docGridWrapper');
                             if (lw) lw.style.display = 'none';
                             if (gw) gw.style.display = '';
                             gridBtn.classList.add('active');
@@ -1950,7 +3983,7 @@
 
                 function verifyDocument(id) {
                     const payload = new URLSearchParams({ document_id: id, notes: '' });
-                    fetch('<?= base_url('assessor/document/verify') ?>', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' }, body: payload.toString() })
+                    fetch('<?= base_url('assessor/document/verify') ?>', { method: 'POST', headers: { 'X - Requested - With': 'XMLHttpRequest', 'Content - Type': 'application / x - www - form - urlencoded' }, body: payload.toString() })
                         .then(r => r.json()).then(res => { if (res.success) { showNotification('Document verified', 'success'); loadDocuments(); } else { showNotification('Failed to verify', 'error'); } })
                         .catch(() => showNotification('Failed to verify', 'error'));
                 }
@@ -2260,21 +4293,26 @@
                                 <small>${formatDate(transaction.created_at)}</small>
                             </td>
                             <td>
-                                <div class="btn-group btn-group-sm">
-                                    <button class="btn btn-outline-success" onclick="event.stopPropagation(); updateTransactionStatus('${transaction.id}')" title="Update Status">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    <button class="btn btn-outline-info" onclick="event.stopPropagation(); downloadTransaction('${transaction.id}')" title="Download">
-                                        <i class="fas fa-download"></i>
-                                    </button>
-                                    <i class="fas fa-chevron-down ms-2" id="chevron-${index}"></i>
+                                <div class="d-flex align-items-center">
+                                    <div class="btn-group btn-group-sm me-2">
+                                        <button class="btn btn-outline-success btn-sm" onclick="event.stopPropagation(); updateTransactionStatus('${transaction.id}')" title="Update Status">
+                                            <i class="fas fa-edit me-1"></i>Update
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation(); deleteTransaction('${transaction.id}')" title="Delete Transaction">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                        <button class="btn btn-outline-info btn-sm" onclick="event.stopPropagation(); downloadTransaction('${transaction.id}')" title="Download">
+                                            <i class="fas fa-download me-1"></i>Download
+                                        </button>
+                                    </div>
+                                    <i class="fas fa-chevron-down text-muted" id="chevron-${index}" style="font-size: 14px; cursor: pointer;" onclick="event.stopPropagation(); toggleTransactionDetails(${index})" title="Toggle Details"></i>
                                 </div>
                             </td>
                         </tr>
-                                                <tr class="transaction-details-row" id="details-${index}" style="display: none;">
+                                                <tr class="transaction-details-row" id="details-${index}">
                             <td colspan="10">
                                 <div class="transaction-dropdown-container">
-                                    <!-- Header with Status and Actions -->
+                                    <!-- Enhanced Header with Status and Actions -->
                                     <div class="dropdown-header">
                                         <div class="d-flex justify-content-between align-items-center mb-4">
                                             <div class="transaction-info">
@@ -2288,17 +4326,28 @@
                                                 </span>
                                             </div>
                                             <div class="action-buttons">
-                                                <button class="btn btn-outline-success btn-sm me-2" onclick="event.stopPropagation(); updateTransactionStatus('${transaction.id}', '${index}')" title="Update Status">
+                                                <button class="btn btn-success btn-sm me-2" onclick="event.stopPropagation(); updateTransactionStatus('${transaction.id}', '${index}')" title="Update Status">
                                                     <i class="fas fa-edit me-1"></i>Update Status
                                                 </button>
-                                                <button class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation(); downloadTransactionPDF('${transaction.id}')" title="Download PDF">
+                                                <button class="btn btn-danger btn-sm me-2" onclick="event.stopPropagation(); deleteTransaction('${transaction.id}')" title="Delete Transaction">
+                                                    <i class="fas fa-trash me-1"></i>Delete
+                                                </button>
+                                                <button class="btn btn-info btn-sm" onclick="event.stopPropagation(); downloadTransactionPDF('${transaction.id}')" title="Download PDF">
                                                     <i class="fas fa-file-pdf me-1"></i>Download PDF
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- Main Content Grid -->
+                                    <!-- Transaction Information Display -->
+                                    <div class="mb-4">
+                                        <h6 class="text-muted mb-3">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Transaction Information
+                                        </h6>
+                                    </div>
+
+                                    <!-- Transaction Information Content -->
                                     <div class="row g-4">
                                         <!-- Left Column -->
                                         <div class="col-lg-6">
@@ -2443,6 +4492,22 @@
                                                         <span class="info-value"><strong>${transaction.traceback_year}</strong></span>
                                                     </div>
                                                     ` : ''}
+                                                    <div class="info-row">
+                                                        <span class="info-label">Source:</span>
+                                                        <span class="info-value">
+                                                            <span class="badge bg-${transaction.source === 'guest' ? 'secondary' : 'primary'}">
+                                                                ${transaction.source === 'guest' ? 'Guest Application' : 'User Transaction'}
+                                                            </span>
+                                                        </span>
+                                                    </div>
+                                                    <div class="info-row">
+                                                        <span class="info-label">Priority:</span>
+                                                        <span class="info-value">
+                                                            <span class="badge bg-${getPriorityColor(transaction.priority)}">
+                                                                ${transaction.priority || 'Normal'}
+                                                            </span>
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </div>
 
@@ -2517,36 +4582,42 @@
                                         </div>
                                     </div>
 
-                                    <!-- Status Update Modal Trigger (Hidden, for inline editing) -->
-                                    <div class="status-update-section" id="status-update-${index}" style="display: none;">
-                                        <div class="alert alert-light border mt-3">
-                                            <div class="row align-items-center">
-                                                <div class="col-md-8">
-                                                    <label class="form-label fw-bold mb-2">Update Transaction Status:</label>
-                                                    <select class="form-select" id="status-select-${index}">
-                                                        <option value="">Choose new status...</option>
-                                                        <option value="pending" ${transaction.status === 'pending' ? 'selected' : ''}>Pending</option>
-                                                        <option value="processing" ${transaction.status === 'processing' ? 'selected' : ''}>Processing</option>
-                                                        <option value="approved" ${transaction.status === 'approved' ? 'selected' : ''}>Approved</option>
-                                                        <option value="completed" ${transaction.status === 'completed' ? 'selected' : ''}>Completed</option>
-                                                        <option value="rejected" ${transaction.status === 'rejected' ? 'selected' : ''}>Rejected</option>
-                                                        <option value="on_hold" ${transaction.status === 'on_hold' ? 'selected' : ''}>On Hold</option>
-                                                    </select>
-                                                </div>
-                                                <div class="col-md-4 text-end">
-                                                    <button class="btn btn-success me-2" onclick="saveStatusUpdate('${transaction.id}', '${index}')">
-                                                        <i class="fas fa-check me-1"></i>Save
-                                                    </button>
-                                                    <button class="btn btn-secondary" onclick="cancelStatusUpdate('${index}')">
-                                                        <i class="fas fa-times me-1"></i>Cancel
-                                                    </button>
-                                                </div>
+
+
+
+
+
+
+                                <!-- Status Update Modal Trigger (Hidden, for inline editing) -->
+                                <div class="status-update-section" id="status-update-${index}" style="display: none;">
+                                    <div class="alert alert-light border mt-3">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-8">
+                                                <label class="form-label fw-bold mb-2">Update Transaction Status:</label>
+                                                <select class="form-select" id="status-select-${index}">
+                                                    <option value="">Choose new status...</option>
+                                                    <option value="pending" ${transaction.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                                    <option value="processing" ${transaction.status === 'processing' ? 'selected' : ''}>Processing</option>
+                                                    <option value="approved" ${transaction.status === 'approved' ? 'selected' : ''}>Approved</option>
+                                                    <option value="completed" ${transaction.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                                    <option value="rejected" ${transaction.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                                                    <option value="on_hold" ${transaction.status === 'on_hold' ? 'selected' : ''}>On Hold</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4 text-end">
+                                                <button class="btn btn-success me-2" onclick="saveStatusUpdate('${transaction.id}', '${index}')">
+                                                    <i class="fas fa-check me-1"></i>Save
+                                                </button>
+                                                <button class="btn btn-secondary" onclick="cancelStatusUpdate('${index}')">
+                                                    <i class="fas fa-times me-1"></i>Cancel
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </td>
-                        </tr>
+                            </div>
+                        </td>
+                    </tr>
                     `).join('');
 
                     // Store transactions data for toggle function
@@ -2638,6 +4709,43 @@
                         'on_hold': 'pause'
                     };
                     return icons[status] || 'clock';
+                }
+
+                // Delete transaction functionality
+                function deleteTransaction(transactionId) {
+                    if (!confirm('Are you sure you want to delete this transaction? This action cannot be undone.')) {
+                        return;
+                    }
+
+                    showLoading('Deleting Transaction...', 'Please wait while we process your request.');
+
+                    fetch(`<?= base_url('assessor/delete-transaction') ?>`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({
+                            transaction_id: transactionId
+                        })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            hideLoading();
+
+                            if (data.success) {
+                                showNotification('Transaction deleted successfully!', 'success');
+                                // Refresh the transactions list
+                                loadTransactions();
+                            } else {
+                                showNotification(data.message || 'Failed to delete transaction', 'error');
+                            }
+                        })
+                        .catch(error => {
+                            hideLoading();
+                            console.error('Error deleting transaction:', error);
+                            showNotification('Failed to delete transaction. Please try again.', 'error');
+                        });
                 }
 
                 // Status update functionality
@@ -2842,25 +4950,31 @@
                  * Toggle transaction details dropdown
                  */
                 function toggleTransactionDetails(index) {
+                    console.log('toggleTransactionDetails called with index:', index);
                     const detailsRow = document.getElementById(`details-${index}`);
                     const chevron = document.getElementById(`chevron-${index}`);
 
-                    if (detailsRow.style.display === 'none') {
+                    console.log('detailsRow:', detailsRow);
+                    console.log('chevron:', chevron);
+
+                    if (!detailsRow.classList.contains('show')) {
+                        console.log('Opening dropdown for index:', index);
                         // Close all other open details
                         document.querySelectorAll('.transaction-details-row').forEach(row => {
-                            row.style.display = 'none';
+                            row.classList.remove('show');
                         });
                         document.querySelectorAll('[id^="chevron-"]').forEach(icon => {
-                            icon.className = 'fas fa-chevron-down ms-2';
+                            icon.className = 'fas fa-chevron-down text-muted';
                         });
 
                         // Open this one
-                        detailsRow.style.display = 'table-row';
-                        chevron.className = 'fas fa-chevron-up ms-2';
+                        detailsRow.classList.add('show');
+                        chevron.className = 'fas fa-chevron-up text-muted';
                     } else {
+                        console.log('Closing dropdown for index:', index);
                         // Close this one
-                        detailsRow.style.display = 'none';
-                        chevron.className = 'fas fa-chevron-down ms-2';
+                        detailsRow.classList.remove('show');
+                        chevron.className = 'fas fa-chevron-down text-muted';
                     }
                 }
 
@@ -3315,7 +5429,9 @@
                     if (ty) ty.addEventListener('change', e => { apptFilters.type = e.target.value; apptPage = 1; loadAppointments(); });
                     if (pr) pr.addEventListener('change', e => { apptFilters.priority = e.target.value; apptPage = 1; loadAppointments(); });
                     if (df) df.addEventListener('change', e => { apptFilters.date_from = e.target.value; apptPage = 1; loadAppointments(); });
-                    if (dt) dt.addEventListener('change', e => { apptFilters.date_to = e.target.value; apptPage = 1; loadAppointments(); });
+                    if (dt) dt.addEventListener('change', e => {
+                        apptFilters.date_to = e.target.value; apptPage = 1; loadAppointments();
+                    });
 
                     loadAppointments();
                 });
@@ -3560,7 +5676,7 @@
                     if (!property.image_paths || property.image_count === 0) {
                         return `
                             <div class="carousel-item active">
-                                <div class="d-flex align-items-center justify-content-center h-100" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                                <div class="d-flex align-items-center justify-content-center h-100" style="background: #f8f9fa;">
                                     <div class="text-center text-muted">
                                         <i class="fas fa-image fa-3x mb-2"></i>
                                         <div class="small">No Images</div>
@@ -3623,7 +5739,7 @@
                                                     </span>
                                                 </div>
                                             ` : `
-                                                <div class="d-flex align-items-center justify-content-center h-100" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                                                <div class="d-flex align-items-center justify-content-center h-100" style="background: #f8f9fa;">
                                                     <div class="text-center text-muted">
                                                         <i class="fas fa-image fa-3x mb-2"></i>
                                                         <div class="small">No Images</div>
@@ -4146,15 +6262,40 @@
                     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...'; }
 
                     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(body) })
-                        .then(r => r.json())
+                        .then(response => {
+                            console.log('Assessment save response status:', response.status);
+                            if (!response.ok) {
+                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                            }
+                            return response.json();
+                        })
                         .then(res => {
-                            if (!res.success) { showNotification(res.message || 'Failed to save', 'error'); return; }
+                            console.log('Assessment save result:', res);
+                            if (!res.success) {
+                                showNotification(res.message || 'Failed to save', 'error');
+                                return;
+                            }
                             showNotification('Assessment saved', 'success');
                             // Close modal and refresh grid
                             try { bootstrap.Modal.getInstance(document.getElementById('assessmentModal')).hide(); } catch (_) { }
                             loadAssessmentProperties();
                         })
-                        .catch(() => showNotification('Failed to save assessment', 'error'))
+                        .catch(error => {
+                            console.error('Assessment save error:', error);
+                            let errorMessage = 'Failed to save assessment';
+
+                            if (error.message.includes('500')) {
+                                errorMessage = 'Server error occurred. This might be due to duplicate data. Please contact administrator.';
+                            } else if (error.message.includes('404')) {
+                                errorMessage = 'Assessment not found. It may have been deleted.';
+                            } else if (error.message.includes('403')) {
+                                errorMessage = 'Access denied. You may not have permission to save this assessment.';
+                            } else if (error.message.includes('400')) {
+                                errorMessage = 'Invalid data provided. Please check your input.';
+                            }
+
+                            showNotification(errorMessage, 'error');
+                        })
                         .finally(() => { if (btn) { btn.disabled = false; btn.innerHTML = original; } });
                 }
 
@@ -4167,15 +6308,44 @@
                     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Approving...'; }
 
                     fetch(`<?= base_url('assessor/assessment') ?>/${latest.id}/approve`, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json' }, body: JSON.stringify({}) })
-                        .then(r => r.json())
+                        .then(response => {
+                            console.log('Assessment approve response status:', response.status);
+                            if (!response.ok) {
+                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                            }
+                            return response.json();
+                        })
                         .then(res => {
-                            if (!res.success) { showNotification(res.message || 'Failed to approve', 'error'); return; }
+                            console.log('Assessment approve result:', res);
+                            if (!res.success) {
+                                showNotification(res.message || 'Failed to approve', 'error');
+                                return;
+                            }
                             showNotification('Assessment approved', 'success');
                             try { bootstrap.Modal.getInstance(document.getElementById('assessmentModal')).hide(); } catch (_) { }
                             loadAssessmentProperties();
                         })
-                        .catch(() => showNotification('Failed to approve assessment', 'error'))
-                        .finally(() => { if (btn) { btn.disabled = false; btn.innerHTML = original; } });
+                        .catch(error => {
+                            console.error('Assessment approve error:', error);
+                            let errorMessage = 'Failed to approve assessment';
+
+                            if (error.message.includes('500')) {
+                                errorMessage = 'Server error occurred. This might be due to duplicate data. Please contact administrator.';
+                            } else if (error.message.includes('404')) {
+                                errorMessage = 'Assessment not found. It may have been deleted.';
+                            } else if (error.message.includes('403')) {
+                                errorMessage = 'Access denied. You may not have permission to approve this assessment.';
+                            } else if (error.message.includes('400')) {
+                                errorMessage = 'Invalid data provided. Please check your input.';
+                            }
+
+                            showNotification(errorMessage, 'error');
+                        })
+                        .finally(() => {
+                            if (btn) {
+                                btn.disabled = false; btn.innerHTML = original;
+                            }
+                        });
                 }
 
                 function viewPropertyDetails(propertyId) {
@@ -4877,7 +7047,9 @@
                         <?php foreach ($notifications as $notif): ?>
                             <li class="list-group-item d-flex justify-content-between align-items-center">
                                 <?= esc($notif['message'] ?? '-') ?>
-                                <span class="badge bg-primary rounded-pill"><?= esc($notif['created_at'] ?? '') ?></span>
+                                <span class="badge bg-primary rounded-pill">
+                                    <?= esc($notif['created_at'] ?? '') ?>
+                                </span>
                             </li>
                         <?php endforeach; ?>
                     <?php else: ?>
@@ -5067,7 +7239,7 @@
                 // Load properties data
                 loadLotProperties();
 
-                // Initialize Mapbox (you'll need to add your API key)
+                //  I nitialize Mapbox(you ' ll need to add your API key)
                 setTimeout(() => {
                     initMapboxMap();
                 }, 500);

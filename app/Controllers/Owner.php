@@ -29,7 +29,6 @@ use App\Models\PropertyOwnerImagesModel;
 
 
 class Owner extends BaseController
-
 {
 
     protected $userModel;
@@ -53,7 +52,6 @@ class Owner extends BaseController
 
 
     public function __construct()
-
     {
 
         $this->userModel = new UserModel();
@@ -79,7 +77,6 @@ class Owner extends BaseController
 
 
     public function index()
-
     {
 
         // Check if user is logged in and has owner role
@@ -141,7 +138,6 @@ class Owner extends BaseController
      */
 
     private function getDashboardStats($userId)
-
     {
 
         try {
@@ -321,7 +317,6 @@ class Owner extends BaseController
 
 
     private function getOwnerProperties($userId)
-
     {
 
         return $this->propertyModel
@@ -339,7 +334,6 @@ class Owner extends BaseController
 
 
     public function getPropertiesList()
-
     {
 
         // Check if user is logged in
@@ -387,7 +381,6 @@ class Owner extends BaseController
 
 
     private function getRecentTransactions($userId, $limit = 5)
-
     {
 
         return $this->transactionModel
@@ -415,7 +408,6 @@ class Owner extends BaseController
 
 
     private function getUpcomingAppointments($userId, $limit = 5)
-
     {
 
         return $this->appointmentModel
@@ -471,7 +463,6 @@ class Owner extends BaseController
 
 
     private function getRecentDocuments($userId, $limit = 5)
-
     {
 
         return $this->documentModel
@@ -489,7 +480,6 @@ class Owner extends BaseController
 
 
     private function getUnreadNotifications($userId, $limit = 10)
-
     {
 
         return $this->notificationModel
@@ -509,7 +499,6 @@ class Owner extends BaseController
 
 
     private function getRecentActivity($userId, $limit = 5)
-
     {
 
         // Combine recent transactions, appointments, and documents for activity feed
@@ -603,7 +592,6 @@ class Owner extends BaseController
 
 
     private function getUpcomingEvents($userId, $limit = 3)
-
     {
 
         $events = [];
@@ -657,7 +645,6 @@ class Owner extends BaseController
     // Helper method to check authentication
 
     private function checkAuth()
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -675,7 +662,6 @@ class Owner extends BaseController
     // API endpoints for AJAX requests
 
     public function getPropertiesData()
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -705,7 +691,6 @@ class Owner extends BaseController
 
 
     public function getAppointmentsData()
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -741,7 +726,6 @@ class Owner extends BaseController
 
 
     public function viewDocument($id = null)
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -847,7 +831,6 @@ class Owner extends BaseController
 
 
     public function getDocumentsData()
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -961,7 +944,6 @@ class Owner extends BaseController
 
 
     public function exportProperties()
-
     {
 
         if (!$this->checkAuth()) {
@@ -1141,7 +1123,6 @@ class Owner extends BaseController
 
 
     public function createProperty()
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -1221,7 +1202,6 @@ class Owner extends BaseController
      */
 
     public function createTransaction()
-
     {
 
         // Check if user is logged in and is a property owner
@@ -1289,7 +1269,6 @@ class Owner extends BaseController
      */
 
     private function validateTransactionRequest(): array
-
     {
 
         // Extract request data (handle both JSON and form data)
@@ -1343,7 +1322,6 @@ class Owner extends BaseController
      */
 
     private function processTransactionData(array $requestData): array
-
     {
 
         // Generate unique transaction code
@@ -1435,7 +1413,6 @@ class Owner extends BaseController
      */
 
     private function processAssessmentTransactionFlow(array $requestData): array
-
     {
 
         return [
@@ -1485,7 +1462,6 @@ class Owner extends BaseController
      */
 
     private function processCertificationTransactionFlow(array $requestData): array
-
     {
 
         return [
@@ -1541,7 +1517,6 @@ class Owner extends BaseController
      */
 
     private function processCertificateOfNoPropertyTransactionFlow(array $requestData): array
-
     {
 
         return [
@@ -1575,7 +1550,6 @@ class Owner extends BaseController
      */
 
     private function validateTransactionData(array $transactionData): void
-
     {
 
         // Validate based on transaction type
@@ -1615,7 +1589,6 @@ class Owner extends BaseController
      */
 
     private function validatePropertyTransactionData(array $data): void
-
     {
 
         $required = ['owner_name', 'location', 'barangay'];
@@ -1653,7 +1626,6 @@ class Owner extends BaseController
      */
 
     private function validateCertificateOfNoPropertyTransactionData(array $data): void
-
     {
 
         $required = ['names_to_search'];
@@ -1691,7 +1663,6 @@ class Owner extends BaseController
      */
 
     private function validateCommonTransactionData(array $data): void
-
     {
 
         $required = ['requestor_name', 'requestor_address', 'contact_number', 'email_address', 'purpose'];
@@ -1749,7 +1720,6 @@ class Owner extends BaseController
      */
 
     private function getAutoAssignedAssessor(string $transactionType, string $subTransaction = ''): ?int
-
     {
 
         try {
@@ -1815,7 +1785,6 @@ class Owner extends BaseController
      */
 
     private function mapTransactionToDepartment(string $transactionType, string $subTransaction = ''): ?string
-
     {
 
         $mapping = [
@@ -1871,7 +1840,6 @@ class Owner extends BaseController
      */
 
     private function validateAssignedAssessor($assessorId): void
-
     {
 
         $assessor = $this->userModel
@@ -1903,7 +1871,6 @@ class Owner extends BaseController
      */
 
     private function saveTransactionWithRetry(array $transactionData): int
-
     {
 
         $maxRetries = 3;
@@ -1971,7 +1938,6 @@ class Owner extends BaseController
      */
 
     private function handleTransactionEmailNotification(array $transactionData): void
-
     {
 
         try {
@@ -1999,7 +1965,6 @@ class Owner extends BaseController
      */
 
     private function sendTransactionEmailNotification(array $transactionData): void
-
     {
 
         try {
@@ -2061,7 +2026,6 @@ class Owner extends BaseController
      */
 
     private function buildTransactionEmailMessage(array $transactionData): string
-
     {
 
         $transactionType = $transactionData['transaction_type'];
@@ -2227,7 +2191,6 @@ class Owner extends BaseController
      */
 
     private function respondTransactionSuccess(array $transactionData): \CodeIgniter\HTTP\ResponseInterface
-
     {
 
         // Create notification
@@ -2321,7 +2284,6 @@ class Owner extends BaseController
      */
 
     public function getTimeSlots()
-
     {
 
         $date = $this->request->getGet('date');
@@ -2397,7 +2359,6 @@ class Owner extends BaseController
      */
 
     public function createAppointment()
-
     {
 
         $userId = $this->session->get('user_id');
@@ -2611,7 +2572,6 @@ class Owner extends BaseController
      */
 
     public function getAppointments()
-
     {
 
         if (!$this->checkAuth()) {
@@ -2709,7 +2669,6 @@ class Owner extends BaseController
      */
 
     public function cancelAppointment($id = null)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -2839,7 +2798,6 @@ class Owner extends BaseController
      */
 
     public function rescheduleAppointment()
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -2955,7 +2913,6 @@ class Owner extends BaseController
      */
 
     public function getAppointmentDetails($id)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -3015,7 +2972,6 @@ class Owner extends BaseController
 
 
     private function getAppointmentStatusColor($status)
-
     {
 
         $colors = [
@@ -3043,7 +2999,6 @@ class Owner extends BaseController
 
 
     public function getUserData()
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -3097,7 +3052,6 @@ class Owner extends BaseController
 
 
     public function markNotificationAsRead()
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -3159,7 +3113,6 @@ class Owner extends BaseController
      */
 
     private function generateTransactionCode()
-
     {
 
         $prefix = 'TXN';
@@ -3209,7 +3162,6 @@ class Owner extends BaseController
      */
 
     public function getAssessors()
-
     {
 
         try {
@@ -3373,7 +3325,6 @@ class Owner extends BaseController
      */
 
     public function getTransactionsData()
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -3433,7 +3384,6 @@ class Owner extends BaseController
      */
 
     public function viewTransaction($id = null)
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -3531,7 +3481,6 @@ class Owner extends BaseController
      */
 
     public function updateTransaction($id = null)
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -3709,7 +3658,6 @@ class Owner extends BaseController
      */
 
     public function cancelTransaction($id = null)
-
     {
 
         if (!$this->request->isAJAX() || !$this->checkAuth()) {
@@ -3871,7 +3819,6 @@ class Owner extends BaseController
      */
 
     public function viewProperty($id = null)
-
     {
 
         try {
@@ -3929,7 +3876,6 @@ class Owner extends BaseController
      */
 
     public function editProperty($id)
-
     {
 
         try {
@@ -3987,7 +3933,6 @@ class Owner extends BaseController
      */
 
     public function updateProperty($id)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -4193,7 +4138,6 @@ class Owner extends BaseController
 
 
     public function deleteProperty($id)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -4275,7 +4219,6 @@ class Owner extends BaseController
      */
 
     public function getPropertyAssessment($propertyId)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -4445,7 +4388,6 @@ class Owner extends BaseController
      */
 
     public function getPropertyAssessments($propertyId)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -4545,7 +4487,6 @@ class Owner extends BaseController
 
 
     private function logError(string $message, array $context = [], \Throwable $exception = null): void
-
     {
 
         $logData = [
@@ -4597,7 +4538,6 @@ class Owner extends BaseController
      */
 
     private function handleApiError(\Throwable $exception, string $userMessage = 'An error occurred'): \CodeIgniter\HTTP\Response
-
     {
 
         $this->logError($userMessage, [], $exception);
@@ -4625,7 +4565,6 @@ class Owner extends BaseController
      */
 
     private function secureFileUpload($file, array $allowedTypes = [], int $maxSize = 5242880): array
-
     {
 
         if (!$file->isValid()) {
@@ -4723,7 +4662,6 @@ class Owner extends BaseController
      */
 
     public function getOwnerProfileForAssessor($userId = null)
-
     {
 
         if (!$this->request->isAJAX() && !$userId) {
@@ -4813,7 +4751,6 @@ class Owner extends BaseController
      */
 
     public function getTransactionsForAssessor($userId = null)
-
     {
 
         $targetUserId = $userId ?: $this->session->get('user_id');
@@ -4869,7 +4806,6 @@ class Owner extends BaseController
      */
 
     public function getAppointmentsForAssessor($userId = null)
-
     {
 
         $targetUserId = $userId ?: $this->session->get('user_id');
@@ -4927,7 +4863,6 @@ class Owner extends BaseController
      */
 
     public function getComprehensiveDashboardData($userId = null)
-
     {
 
         $targetUserId = $userId ?: $this->session->get('user_id');
@@ -5007,7 +4942,6 @@ class Owner extends BaseController
      */
 
     public function uploadProfilePicture()
-
     {
 
         // Check if user is logged in
@@ -5185,7 +5119,6 @@ class Owner extends BaseController
      */
 
     public function removeProfilePicture()
-
     {
 
         // Check if user is logged in
@@ -5273,7 +5206,6 @@ class Owner extends BaseController
      */
 
     public function updateProfile()
-
     {
 
         // Check if user is logged in
@@ -5517,7 +5449,6 @@ class Owner extends BaseController
      */
 
     public function updateSettings()
-
     {
 
         // Check if user is logged in
@@ -5637,7 +5568,6 @@ class Owner extends BaseController
      */
 
     public function changePassword()
-
     {
 
         // Check if user is logged in
@@ -5811,7 +5741,6 @@ class Owner extends BaseController
      */
 
     public function getNotifications()
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -5921,7 +5850,6 @@ class Owner extends BaseController
      */
 
     public function getAllNotifications()
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -6037,7 +5965,6 @@ class Owner extends BaseController
      */
 
     public function markNotificationAsReadById($notificationId = null)
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -6147,7 +6074,6 @@ class Owner extends BaseController
      */
 
     public function markAllNotificationsAsRead()
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -6225,7 +6151,6 @@ class Owner extends BaseController
      */
 
     public function deleteNotification($notificationId = null)
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -6329,7 +6254,6 @@ class Owner extends BaseController
      */
 
     public function getNotificationCount()
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -6387,7 +6311,6 @@ class Owner extends BaseController
      */
 
     private function getUnreadNotificationCount($userId)
-
     {
 
         return $this->notificationModel
@@ -6409,7 +6332,6 @@ class Owner extends BaseController
      */
 
     private function getTimeAgo($dateTime)
-
     {
 
         $time = strtotime($dateTime);
@@ -6459,7 +6381,6 @@ class Owner extends BaseController
      */
 
     public function createNotification($userId, $type, $title, $message, $relatedId = null, $relatedType = null)
-
     {
 
         try {
@@ -6519,7 +6440,6 @@ class Owner extends BaseController
      */
 
     public function createSampleNotifications()
-
     {
 
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
@@ -6653,7 +6573,6 @@ class Owner extends BaseController
      */
 
     public function getPropertyImages($propertyId)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -6759,7 +6678,6 @@ class Owner extends BaseController
      */
 
     public function uploadPropertyImages()
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -7065,7 +6983,6 @@ class Owner extends BaseController
      */
 
     public function deletePropertyImage($imageId)
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -7167,7 +7084,6 @@ class Owner extends BaseController
      */
 
     public function getNotificationsCount()
-
     {
 
         if (!$this->request->isAJAX()) {
@@ -7227,7 +7143,6 @@ class Owner extends BaseController
      */
 
     public function getAssessmentForm($propertyId)
-
     {
 
         if (!$this->request->isAJAX()) {

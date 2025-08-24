@@ -583,6 +583,23 @@
                                                 </div>
                                             </div>
                                         </div>
+
+                                        <!-- Assessor Assessments Section -->
+                                        <div class="card border-0 shadow-sm mt-3">
+                                            <div class="card-header bg-light py-2">
+                                                <h6 class="mb-0 small"><i class="fas fa-user-tie text-primary me-2"></i>Assessor
+                                                    Assessments</h6>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <div id="assessor-assessments-<?= $property['id'] ?>"
+                                                    class="assessor-assessments-content">
+                                                    <div class="text-center text-muted py-2">
+                                                        <i class="fas fa-user-tie fa-sm mb-1"></i>
+                                                        <p class="small mb-0">Loading assessor assessments...</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div><!-- /col -->
                                 </div>
                             </div>
@@ -1038,18 +1055,60 @@
         });
     });
 
+    // Debug function to check current session and environment
+    function debugSession() {
+        console.log('=== Session Debug Info ===');
+        console.log('Current URL:', window.location.href);
+        console.log('User agent:', navigator.userAgent);
+        console.log('Cookies enabled:', navigator.cookieEnabled);
+        console.log('Current pathname:', window.location.pathname);
+
+        // Check if we're in the owner section
+        if (window.location.pathname.includes('/owner')) {
+            console.log('✅ User is in owner section');
+        } else {
+            console.log('❌ User is NOT in owner section');
+        }
+
+        // Check for session cookies
+        const cookies = document.cookie.split(';').map(cookie => cookie.trim());
+        console.log('Available cookies:', cookies);
+
+        console.log('=== End Debug Info ===');
+    }
+
+    // Run debug on page load
+    debugSession();
+
     function loadAssessmentData(propertyId) {
         loadCurrentAssessment(propertyId);
         loadAssessmentHistory(propertyId);
+        // Also load assessor assessments if available
+        loadAssessorAssessments(propertyId);
     }
 
     function loadCurrentAssessment(propertyId) {
-        fetch(`<?= base_url('owner/api/properties') ?>/${propertyId}/assessment`)
+        console.log('Loading assessment for property:', propertyId);
+        const url = `<?= base_url('owner/api/properties') ?>/${propertyId}/assessment`;
+        console.log('Fetching from URL:', url);
+
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin' // Include cookies/session
+        })
             .then(response => {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
             })
             .then(data => {
+                console.log('Assessment data received:', data);
                 if (data.success && data.assessment) {
                     updateAssessmentValues(propertyId, data.assessment);
                 } else {
@@ -1063,12 +1122,27 @@
     }
 
     function loadAssessmentHistory(propertyId) {
-        fetch(`<?= base_url('owner/api/properties') ?>/${propertyId}/assessments`)
+        console.log('Loading assessment history for property:', propertyId);
+        const url = `<?= base_url('owner/api/properties') ?>/${propertyId}/assessments`;
+        console.log('Fetching from URL:', url);
+
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin' // Include cookies/session
+        })
             .then(response => {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
             })
             .then(data => {
+                console.log('Assessment history data received:', data);
                 if (data.success && data.assessments) {
                     renderAssessmentHistory(propertyId, data.assessments);
                 } else {
@@ -1078,6 +1152,44 @@
             .catch(error => {
                 console.error('Error loading assessment history:', error);
                 showNoAssessmentHistory(propertyId);
+            });
+    }
+
+    function loadAssessorAssessments(propertyId) {
+        console.log('Loading assessor assessments for property:', propertyId);
+        const url = `<?= base_url('assessor/property') ?>/${propertyId}/assessments`;
+        console.log('Fetching from URL:', url);
+
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin' // Include cookies/session
+        })
+            .then(response => {
+                console.log('Assessor response status:', response.status);
+                console.log('Assessor response headers:', response.headers);
+                if (!response.ok) {
+                    console.warn('Assessor assessments not accessible, status:', response.status);
+                    return null; // Don't throw error, just return null
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && data.success && data.assessments) {
+                    console.log('Assessor assessment data received:', data);
+                    renderAssessorAssessments(propertyId, data.assessments);
+                } else {
+                    console.log('No assessor assessments available or accessible');
+                    showNoAssessorAssessments(propertyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading assessor assessments:', error);
+                showNoAssessorAssessments(propertyId);
             });
     }
 
@@ -1152,19 +1264,51 @@
 
         let historyHtml = '<div class="assessment-timeline">';
         assessments.forEach((assessment, index) => {
+            const statusColor = getAssessmentStatusColor(assessment.status);
+            const isCurrent = index === 0;
+
             historyHtml += `
-                <div class="timeline-item ${index === 0 ? 'current' : ''}">
-                    <div class="timeline-marker ${index === 0 ? 'bg-primary' : 'bg-secondary'}"></div>
+                <div class="timeline-item ${isCurrent ? 'current' : ''} mb-3">
+                    <div class="timeline-marker ${isCurrent ? 'bg-primary' : 'bg-secondary'}"></div>
                     <div class="timeline-content">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="mb-1">${assessment.assessment_type || 'Assessment'}</h6>
-                                <p class="text-muted mb-1">${assessment.assessment_date || 'N/A'}</p>
-                                <small class="text-muted">${assessment.firstname || 'N/A'} ${assessment.lastname || 'N/A'}</small>
+                        <div class="card border-${statusColor === 'success' ? 'success' : statusColor === 'warning' ? 'warning' : 'secondary'}">
+                            <div class="card-header bg-${statusColor === 'success' ? 'success' : statusColor === 'warning' ? 'warning' : 'secondary'} text-white d-flex justify-content-between align-items-center py-2">
+                                <span class="fw-bold">${assessment.assessment_type || 'Assessment'}</span>
+                                <span class="badge bg-light text-dark">${assessment.status || 'N/A'}</span>
                             </div>
-                            <div class="text-end">
-                                <div class="fw-bold text-primary">₱${numberFormat(assessment.assessed_value || 0)}</div>
-                                <small class="text-muted">${assessment.status || 'N/A'}</small>
+                            <div class="card-body py-2">
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Assessment Date</small>
+                                        <span class="fw-bold">${assessment.assessment_date || 'N/A'}</span>
+                            </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Effectivity Year</small>
+                                        <span class="fw-bold">${assessment.effectivity_year || 'N/A'}</span>
+                        </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Market Value</small>
+                                        <span class="fw-bold text-primary">₱${numberFormat(assessment.market_value || 0)}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Assessed Value</small>
+                                        <span class="fw-bold text-success">₱${numberFormat(assessment.assessed_value || 0)}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Assessment Method</small>
+                                        <span class="fw-bold">${assessment.assessment_method || 'N/A'}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted d-block">Created</small>
+                                        <span class="text-muted">${assessment.created_at || 'N/A'}</span>
+                                    </div>
+                                    ${assessment.assessor_notes ? `
+                                    <div class="col-12">
+                                        <small class="text-muted d-block">Notes</small>
+                                        <span class="text-muted">${assessment.assessor_notes}</span>
+                                    </div>
+                                    ` : ''}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1196,6 +1340,150 @@
                     <i class="fas fa-info-circle fa-2x mb-2 text-info"></i>
                     <p>No assessment history available</p>
                     <small>This property hasn't been assessed yet</small>
+                </div>
+            `;
+        }
+    }
+
+    function renderAssessorAssessments(propertyId, assessments) {
+        const assessorContainer = document.getElementById(`assessor-assessments-${propertyId}`);
+        if (!assessorContainer) return;
+
+        if (assessments.length === 0) {
+            showNoAssessorAssessments(propertyId);
+            return;
+        }
+
+        let assessorHtml = `
+            <div class="assessor-assessments-section">
+                <h6 class="section-title mb-3">
+                    <i class="fas fa-user-tie text-primary me-2"></i>Assessor Assessments
+                </h6>
+                <div class="assessor-assessments-list">
+        `;
+
+        assessments.forEach((assessment, index) => {
+            const statusColor = getAssessmentStatusColor(assessment.status);
+            const isLatest = index === 0;
+            const approvalInfo = assessment.approved_by ?
+                `<small class="text-muted d-block">Approved by: ${assessment.assessor_firstname || 'Unknown'} ${assessment.assessor_lastname || ''}</small>
+                 <small class="text-muted d-block">Approved: ${assessment.approved_at || 'N/A'}</small>` : '';
+
+            assessorHtml += `
+                <div class="assessor-assessment-item ${isLatest ? 'latest' : ''} mb-3">
+                    <div class="card border-${statusColor === 'success' ? 'success' : statusColor === 'warning' ? 'warning' : 'secondary'}">
+                        <div class="card-header bg-${statusColor === 'success' ? 'success' : statusColor === 'warning' ? 'warning' : 'secondary'} text-white d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">${assessment.assessment_type || 'Assessment'}</span>
+                            <span class="badge bg-light text-dark">${assessment.status || 'N/A'}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Assessment Number</small>
+                                    <span class="fw-bold text-info">${assessment.assessment_number || 'N/A'}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Transaction ID</small>
+                                    <span class="fw-bold">#${assessment.transaction_id || 'N/A'}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Assessment Date</small>
+                                    <span class="fw-bold">${assessment.assessment_date || 'N/A'}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Effectivity Year</small>
+                                    <span class="fw-bold">${assessment.effectivity_year || 'N/A'}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Market Value</small>
+                                    <span class="fw-bold text-primary">₱${numberFormat(assessment.market_value || 0)}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Land Value</small>
+                                    <span class="fw-bold text-warning">₱${numberFormat(assessment.land_value || 0)}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Improvement Value</small>
+                                    <span class="fw-bold text-info">₱${numberFormat(assessment.improvement_value || 0)}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Assessed Value</small>
+                                    <span class="fw-bold text-success">₱${numberFormat(assessment.assessed_value || 0)}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Total Value</small>
+                                    <span class="fw-bold text-primary">₱${numberFormat(assessment.total_value || 0)}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Assessment Level</small>
+                                    <span class="fw-bold">${assessment.assessment_level || 0}%</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Tax Amount</small>
+                                    <span class="fw-bold text-danger">₱${numberFormat(assessment.tax_amount || 0)}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Assessment Method</small>
+                                    <span class="fw-bold">${assessment.assessment_method || 'N/A'}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Next Reassessment</small>
+                                    <span class="fw-bold">${assessment.next_reassessment_date || 'N/A'}</span>
+                                </div>
+                                <div class="col-12">
+                                    <small class="text-muted d-block">Assessor Notes</small>
+                                    <span class="text-muted">${assessment.assessor_notes || 'No notes provided'}</span>
+                                </div>
+                                ${assessment.admin_comments ? `
+                                <div class="col-12">
+                                    <small class="text-muted d-block">Admin Comments</small>
+                                    <span class="text-muted">${assessment.admin_comments}</span>
+                                </div>
+                                ` : ''}
+                                ${assessment.revision_reason ? `
+                                <div class="col-12">
+                                    <small class="text-muted d-block">Revision Reason</small>
+                                    <span class="text-muted text-danger">${assessment.revision_reason}</span>
+                                </div>
+                                ` : ''}
+                                <div class="col-12">
+                                    <small class="text-muted d-block">Created</small>
+                                    <span class="text-muted">${assessment.created_at || 'N/A'}</span>
+                                </div>
+                                ${assessment.updated_at && assessment.updated_at !== assessment.created_at ? `
+                                <div class="col-12">
+                                    <small class="text-muted d-block">Last Updated</small>
+                                    <span class="text-muted">${assessment.updated_at}</span>
+                                </div>
+                                ` : ''}
+                                ${approvalInfo ? `
+                                <div class="col-12">
+                                    ${approvalInfo}
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        assessorHtml += `
+                </div>
+            </div>
+        `;
+
+        assessorContainer.innerHTML = assessorHtml;
+    }
+
+    function showNoAssessorAssessments(propertyId) {
+        const assessorContainer = document.getElementById(`assessor-assessments-${propertyId}`);
+        if (assessorContainer) {
+            assessorContainer.innerHTML = `
+                <div class="text-center text-muted py-3">
+                    <i class="fas fa-user-tie fa-2x mb-2 text-muted"></i>
+                    <p>No assessor assessments available</p>
+                    <small>Assessors haven't created assessments for this property yet</small>
                 </div>
             `;
         }

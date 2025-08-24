@@ -237,6 +237,21 @@ class PropertyAssessmentService
                 ];
             }
 
+            // Check if assessment already exists for this property and transaction
+            $existingAssessment = $this->assessmentModel
+                ->where('property_id', $propertyId)
+                ->where('transaction_id', $this->getCurrentTransactionId($propertyId))
+                ->where('assessment_type', $input['assessment_type'])
+                ->where('status !=', 'cancelled')
+                ->first();
+
+            if ($existingAssessment) {
+                return [
+                    'success' => false,
+                    'message' => 'Assessment already exists for this property and transaction type'
+                ];
+            }
+
             // Create or get transaction for this assessment
             $transactionId = $this->ensureTransactionExists($propertyId, $input);
             if (!$transactionId) {
@@ -343,6 +358,65 @@ class PropertyAssessmentService
     }
 
     /**
+     * Check if a column exists in a table
+     */
+    private function columnExists(string $table, string $column): bool
+    {
+        try {
+            $result = $this->db->query("SHOW COLUMNS FROM {$table} LIKE '{$column}'");
+            return $result->getNumRows() > 0;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Get current transaction ID for a property
+     */
+    private function getCurrentTransactionId(int $propertyId): ?int
+    {
+        try {
+            $property = $this->propertyModel->find($propertyId);
+            if (!$property || empty($property['tax_declaration_no'])) {
+                return null;
+            }
+
+            $transaction = $this->transactionModel
+                ->like('tax_declaration_nos', $property['tax_declaration_no'])
+                ->where('transaction_type', 'property_assessment')
+                ->where('status', 'active')
+                ->first();
+
+            return $transaction ? $transaction['id'] : null;
+        } catch (\Throwable $e) {
+            log_message('error', 'getCurrentTransactionId error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Check if assessment has duplicate data issues
+     */
+    private function hasDuplicateAssessmentIssues(array $assessment): bool
+    {
+        try {
+            // Check for duplicate assessments with same property, transaction, and type
+            $duplicateCount = $this->assessmentModel
+                ->where('property_id', $assessment['property_id'])
+                ->where('transaction_id', $assessment['transaction_id'])
+                ->where('assessment_type', $assessment['assessment_type'])
+                ->where('id !=', $assessment['id'])
+                ->where('status !=', 'cancelled')
+                ->countAllResults();
+
+            return $duplicateCount > 0;
+        } catch (\Throwable $e) {
+            log_message('warning', 'Error checking duplicate assessment issues: ' . $e->getMessage());
+            return false; // Don't block update if check fails
+        }
+    }
+
+    /**
      * Generate unique assessment number
      */
     private function generateAssessmentNumber(int $propertyId): string
@@ -399,11 +473,27 @@ class PropertyAssessmentService
      */
     private function updatePropertyAfterAssessment(int $propertyId, array $input, array $values): void
     {
-        $this->propertyModel->update($propertyId, [
-            'last_assessment_date' => $input['assessment_date'],
-            'next_assessment_date' => $input['next_reassessment_date'] ?? null,
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
+        try {
+            // Check if the columns exist before updating
+            $updateData = ['updated_at' => date('Y-m-d H:i:s')];
+
+            // Only add columns if they exist in the table
+            if ($this->columnExists('properties', 'last_assessment_date')) {
+                $updateData['last_assessment_date'] = $input['assessment_date'];
+            }
+
+            if ($this->columnExists('properties', 'next_assessment_date')) {
+                $updateData['next_assessment_date'] = $input['next_reassessment_date'] ?? null;
+            }
+
+            // Only update if we have data to update
+            if (count($updateData) > 1) { // More than just updated_at
+                $this->propertyModel->update($propertyId, $updateData);
+            }
+        } catch (\Throwable $e) {
+            // Log the error but don't fail the assessment creation
+            log_message('warning', 'Failed to update property after assessment: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -480,6 +570,7 @@ class PropertyAssessmentService
                 ];
             }
 
+            // Enhanced validation for assessment status
             if ($assessment['status'] === 'approved') {
                 return [
                     'success' => false,
@@ -487,17 +578,43 @@ class PropertyAssessmentService
                 ];
             }
 
+            // Check for duplicate assessment issues
+            if ($this->hasDuplicateAssessmentIssues($assessment)) {
+                return [
+                    'success' => false,
+                    'message' => 'Assessment has duplicate data issues. Please contact administrator.'
+                ];
+            }
+
             // Prepare update data
             $updateData = $this->prepareUpdateData($input, $assessment);
             $updateData['updated_at'] = date('Y-m-d H:i:s');
 
-            // Update assessment
-            $updated = $this->assessmentModel->update($assessmentId, $updateData);
-            if (!$updated) {
+            // Validate update data before proceeding
+            if (empty($updateData) || count($updateData) <= 1) { // Only updated_at
                 return [
                     'success' => false,
-                    'message' => 'Failed to update assessment',
-                    'errors' => $this->assessmentModel->errors()
+                    'message' => 'No valid data provided for update'
+                ];
+            }
+
+            // Update assessment with enhanced error handling
+            try {
+                $updated = $this->assessmentModel->update($assessmentId, $updateData);
+                if (!$updated) {
+                    $errors = $this->assessmentModel->errors();
+                    log_message('error', 'Assessment update failed for ID ' . $assessmentId . ': ' . json_encode($errors));
+                    return [
+                        'success' => false,
+                        'message' => 'Failed to update assessment',
+                        'errors' => $errors
+                    ];
+                }
+            } catch (\Throwable $updateError) {
+                log_message('error', 'Assessment update exception for ID ' . $assessmentId . ': ' . $updateError->getMessage());
+                return [
+                    'success' => false,
+                    'message' => 'Database error during update: ' . $updateError->getMessage()
                 ];
             }
 

@@ -477,4 +477,189 @@
     .property-title {
         font-size: 1.1rem;
     }
+}
+
+/* ================================ */
+/* ASSESSOR ASSESSMENTS STYLES */
+/* ================================ */
+
+.assessor-assessments-content {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.assessor-assessment-item.latest {
+    border-left: 4px solid #28a745;
+}
+
+.assessor-assessment-item .card {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.assessor-assessment-item .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.assessor-assessments-section .section-title {
+    color: #495057;
+    font-weight: 600;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 8px;
+    margin-bottom: 1rem;
+}
+
+.assessor-assessment-item .card-header {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.assessor-assessment-item .card-body {
+    padding: 1rem;
+}
+
+.assessor-assessment-item .card-body .row {
+    margin: 0;
+}
+
+.assessor-assessment-item .card-body .col-md-6,
+.assessor-assessment-item .card-body .col-12 {
+    padding: 0.5rem;
+}
+
+.assessor-assessment-item .fw-bold {
+    color: #495057;
+}
+
+.assessor-assessment-item .text-primary {
+    color: #007bff !important;
+}
+
+.assessor-assessment-item .text-success {
+    color: #28a745 !important;
+}
+
+.assessor-assessment-item .text-muted {
+    color: #6c757d !important;
+}
+
+/* Dark theme support for assessor assessments */
+[data-theme="dark"] .assessor-assessments-section .section-title {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-teal);
+}
+
+[data-theme="dark"] .assessor-assessment-item .card {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .assessor-assessment-item .fw-bold {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .assessor-assessment-item .text-muted {
+    color: var(--text-muted);
+}
+
+/* ================================ */
+/* ASSESSMENT TIMELINE STYLES */
+/* ================================ */
+
+.assessment-timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.assessment-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-color);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 1rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--border-color);
+    z-index: 2;
+}
+
+.timeline-item.current .timeline-marker {
+    box-shadow: 0 0 0 3px var(--accent-teal);
+}
+
+.timeline-content {
+    margin-left: 0.5rem;
+}
+
+.timeline-content .card {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.timeline-content .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.timeline-content .card-header {
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+}
+
+.timeline-content .card-body {
+    padding: 1rem;
+}
+
+.timeline-content .row {
+    margin: 0;
+}
+
+.timeline-content .col-md-6,
+.timeline-content .col-12 {
+    padding: 0.5rem;
+}
+
+/* Enhanced value displays */
+.text-primary { color: #007bff !important; }
+.text-success { color: #28a745 !important; }
+.text-warning { color: #ffc107 !important; }
+.text-info { color: #17a2b8 !important; }
+.text-danger { color: #dc3545 !important; }
+
+/* Dark theme support for timeline */
+[data-theme="dark"] .assessment-timeline::before {
+    background: var(--border-color);
+}
+
+[data-theme="dark"] .timeline-marker {
+    border-color: var(--bg-secondary);
+    box-shadow: 0 0 0 2px var(--border-color);
+}
+
+[data-theme="dark"] .timeline-item.current .timeline-marker {
+    box-shadow: 0 0 0 3px var(--accent-teal);
+}
+
+[data-theme="dark"] .timeline-content .card {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
 } 

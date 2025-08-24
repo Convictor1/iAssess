@@ -129,6 +129,11 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('dashboard-data', 'Assessor::getDashboardData');
     $routes->get('metrics', 'Assessor::getMetrics');
     $routes->get('recent-activity', 'Assessor::getRecentActivity');
+    $routes->get('assessment-stats', 'Assessor::getAssessmentStats');
+    $routes->get('document-stats', 'Assessor::getDocumentStats');
+    $routes->get('recent-transactions', 'Assessor::getRecentTransactions');
+    $routes->get('recent-appointments', 'Assessor::getRecentAppointments');
+    $routes->post('delete-transaction', 'Assessor::deleteTransaction');
     $routes->get('debug-transactions', 'Assessor::debugTransactions');
     $routes->get('test-transactions', 'Assessor::testTransactions');
 

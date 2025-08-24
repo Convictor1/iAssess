@@ -3153,8 +3153,8 @@ class Assessor extends BaseController
             }
         } catch (\Throwable $e) {
             log_message('error', 'approveAssessment error: ' . $e->getMessage());
-                return $this->response->setJSON([
-                    'success' => false,
+            return $this->response->setJSON([
+                'success' => false,
                 'message' => 'Failed to approve assessment: ' . $e->getMessage()
             ])->setStatusCode(500);
         }
@@ -3188,10 +3188,10 @@ class Assessor extends BaseController
             }
         } catch (\Throwable $e) {
             log_message('error', 'rejectAssessment error: ' . $e->getMessage());
-                return $this->response->setJSON([
-                    'success' => false,
+            return $this->response->setJSON([
+                'success' => false,
                 'message' => 'Failed to reject assessment: ' . $e->getMessage()
-                ])->setStatusCode(500);
+            ])->setStatusCode(500);
         }
     }
 
@@ -3343,8 +3343,8 @@ class Assessor extends BaseController
 
         } catch (\Throwable $e) {
             log_message('error', 'searchProperties error: ' . $e->getMessage());
-                return $this->response->setJSON([
-                    'success' => false,
+            return $this->response->setJSON([
+                'success' => false,
                 'message' => 'Search failed: ' . $e->getMessage()
             ])->setStatusCode(500);
         }
@@ -3422,6 +3422,67 @@ class Assessor extends BaseController
                 'success' => false,
                 'message' => 'Failed to save lot: ' . $e->getMessage()
             ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Delete a transaction
+     */
+    public function deleteTransaction()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['error' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        try {
+            $input = $this->request->getJSON();
+            $transactionId = $input->transaction_id ?? null;
+
+            if (!$transactionId) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Transaction ID is required'])->setStatusCode(400);
+            }
+
+            // Check if transaction exists and is assigned to current assessor
+            $assessorId = $this->session->get('user_id');
+            $transaction = $this->db->table('transactions')
+                ->where('id', $transactionId)
+                ->where('assigned_to', $assessorId)
+                ->get()
+                ->getRowArray();
+
+            if (!$transaction) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Transaction not found or not assigned to you'])->setStatusCode(404);
+            }
+
+            // Start transaction for data integrity
+            $this->db->transStart();
+
+            // Delete related assessments first
+            $this->db->table('assessments')
+                ->where('transaction_id', $transactionId)
+                ->delete();
+
+            // Delete related documents
+            $this->db->table('documents')
+                ->where('transaction_id', $transactionId)
+                ->delete();
+
+            // Delete the transaction
+            $this->db->table('transactions')
+                ->where('id', $transactionId)
+                ->delete();
+
+            $this->db->transComplete();
+
+            if ($this->db->transStatus() === false) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Failed to delete transaction'])->setStatusCode(500);
+            }
+
+            return $this->response->setJSON(['success' => true, 'message' => 'Transaction deleted successfully']);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Delete transaction error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'An error occurred while deleting the transaction'])->setStatusCode(500);
         }
     }
 }
