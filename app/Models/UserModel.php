@@ -19,14 +19,22 @@ class UserModel extends Model
         'email',
         'username',
         'phone',
+        'alt_phone',
         'password',
         'role',
         'department',
         'position',
         'status',
         'language',
+        'timezone',
         'notifications',
-        'profile_picture'
+        'profile_picture',
+        'address_line1',
+        'address_line2',
+        'barangay',
+        'city',
+        'province',
+        'zip_code'
     ];
 
     protected $useTimestamps = true;
@@ -39,10 +47,18 @@ class UserModel extends Model
         'lastname' => 'required|min_length[2]|max_length[255]',
         'email' => 'required|valid_email|max_length[255]|is_unique[users.email,user_id,{user_id}]',
         'phone' => 'permit_empty|max_length[20]',
+        'alt_phone' => 'permit_empty|max_length[20]',
         'password' => 'required|min_length[8]',
         'role' => 'required|in_list[owner,assessor,admin]',
         'language' => 'permit_empty|in_list[en,tl,es]',
-        'notifications' => 'permit_empty'
+        'timezone' => 'permit_empty|max_length[50]',
+        'notifications' => 'permit_empty',
+        'address_line1' => 'permit_empty|max_length[255]',
+        'address_line2' => 'permit_empty|max_length[255]',
+        'barangay' => 'permit_empty|max_length[100]',
+        'city' => 'permit_empty|max_length[100]',
+        'province' => 'permit_empty|max_length[100]',
+        'zip_code' => 'permit_empty|max_length[10]'
     ];
 
     protected $validationMessages = [

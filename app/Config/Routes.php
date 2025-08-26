@@ -12,6 +12,7 @@ $routes->post('/home/track', 'Home::track');
 // Authentication Routes
 $routes->get('auth/login', 'Auth::login');
 $routes->post('auth/login', 'Auth::login_ac');
+$routes->post('api/auth/login', 'Auth::login_ac'); // API-specific login endpoint
 $routes->get('auth/register', 'Auth::register');
 $routes->post('auth/register', 'Auth::register_ac');
 $routes->get('auth/logout', 'Auth::logout');
@@ -45,6 +46,14 @@ $routes->get('public/owner', 'Owner::index');
 $routes->get('public/assessor', 'Assessor::index');
 $routes->get('tax-mapping', 'Assessor::taxMapping', ['filter' => 'auth']);
 $routes->post('public/owner/update_profile', 'Auth::update_profile', ['filter' => 'auth']);
+// Owner Profile API endpoints (JSON)
+$routes->group('owner', ['filter' => 'auth'], function ($routes) {
+    $routes->post('update-profile', 'Auth::update_profile');
+    $routes->post('profile/update', 'Auth::update_profile');
+    // Profile picture upload/removal
+    $routes->post('upload-profile-picture', 'Owner::uploadProfilePicture');
+    $routes->post('remove-profile-picture', 'Owner::removeProfilePicture');
+});
 $routes->post('public/owner/update_settings', 'Auth::update_settings', ['filter' => 'auth']);
 $routes->get('public/admin', 'Auth::admin', ['filter' => 'auth']);
 
@@ -150,6 +159,8 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('transactions/(:num)/download', 'Assessor::downloadTransaction/$1');
     $routes->get('transactions/export', 'Assessor::exportTransactions');
     $routes->post('transaction/update-status', 'Assessor::updateTransactionStatus');
+    $routes->post('bulk-update-status', 'Assessor::bulkUpdateStatus');
+    $routes->get('test-bulk-update', 'Assessor::testBulkUpdate');
 
     // Appointments
     $routes->get('appointments', 'Assessor::getAppointments');

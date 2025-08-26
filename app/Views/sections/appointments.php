@@ -5,8 +5,7 @@
             <div class="row mb-4">
                 <div class="col-md-8">
                     <div class="d-flex gap-3 flex-wrap">
-                        <button class="btn btn-outline-primary btn-sm"
-                            onclick="openSimpleAppointmentModal()">
+                        <button class="btn btn-outline-primary btn-sm" onclick="openSimpleAppointmentModal()">
                             <i class="fas fa-plus"></i> New Appointment
                         </button>
                     </div>
@@ -18,8 +17,7 @@
             </div>
             <!-- Appointment Calendar Preview -->
             <div class="mb-4">
-                <div class="rounded shadow-sm p-3 d-flex align-items-center gap-3"
-                    style="background: var(--light-bg);">
+                <div class="rounded shadow-sm p-3 d-flex align-items-center gap-3" style="background: var(--light-bg);">
                     <i class="fas fa-calendar-week fa-2x text-primary"></i>
                     <div>
                         <div class="fw-bold">Next Appointment:</div>
@@ -32,8 +30,8 @@
                                     $next = $a;
                                     break;
                                 }
-                            }   
-                        ?>
+                            }
+                            ?>
                             <?php if ($next): ?>
                                 <span class="text-primary fw-bold"><?= esc($next['title']) ?></span>
                                 <span class="badge bg-info ms-2">
@@ -130,144 +128,144 @@
                     </thead>
                     <tbody>
                         <?php if (!empty($appointments)): ?>
-                            <?php foreach ($appointments as $appointment): ?>
-                                <?php
-                                $status = strtolower($appointment['status'] ?? 'pending');
-                                $statusBadge = [
-                                    'pending' => 'warning',
-                                    'confirmed' => 'success',
-                                    'completed' => 'primary',
-                                    'cancelled' => 'danger'
-                                ][$status] ?? 'secondary';
+                                    <?php foreach ($appointments as $appointment): ?>
+                                                <?php
+                                                $status = strtolower($appointment['status'] ?? 'pending');
+                                                $statusBadge = [
+                                                    'pending' => 'warning',
+                                                    'confirmed' => 'success',
+                                                    'completed' => 'primary',
+                                                    'cancelled' => 'danger'
+                                                ][$status] ?? 'secondary';
 
-                                $priority = strtolower($appointment['priority'] ?? 'normal');
-                                $priorityBadge = [
-                                    'low' => 'info',
-                                    'normal' => 'secondary',
-                                    'high' => 'warning',
-                                    'urgent' => 'danger'
-                                ][$priority] ?? 'secondary';
-                                ?>
-                                <tr data-status="<?= $status ?>" data-priority="<?= $priority ?>" data-type="<?= strtolower($appointment['appointment_type'] ?? '') ?>" data-date="<?= date('Y-m-d', strtotime($appointment['appointment_date'])) ?>">
-                                    <td>
-                                        <div class="d-flex flex-column">
-                                            <span class="fw-bold"><?= esc($appointment['title']) ?></span>
-                                            <div class="text-muted small"><?= esc($appointment['description']) ?></div>
-                                            <?php if (!empty($appointment['notes'])): ?>
-                                                <div class="text-muted smaller mt-1">
-                                                    <i class="fas fa-sticky-note me-1"></i><?= esc($appointment['notes']) ?>
-                                                </div>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-column gap-1">
-                                            <span class="badge"
-                                                style="background: var(--light-bg); color: var(--text-color);">
-                                                <i class="far fa-calendar me-1"></i>
-                                                <?= date('M d, Y', strtotime($appointment['appointment_date'])) ?>
-                                            </span>
-                                            <span class="badge bg-light text-dark">
-                                                <i class="far fa-clock me-1"></i>
-                                                <?= date('g:i A', strtotime($appointment['appointment_time'])) ?>
-                                                <small class="ms-1">(<?= $appointment['duration_minutes'] ?> mins)</small>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-column gap-1">
-                                            <span class="badge bg-info text-white">
-                                                <?= ucwords(str_replace('_', ' ', $appointment['appointment_type'])) ?>
-                                            </span>
-                                            <span class="badge bg-<?= $priorityBadge ?> bg-opacity-75">
-                                                <i class="fas fa-flag me-1"></i><?= ucfirst($priority) ?>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-<?= $statusBadge ?>">
-                                            <?= ucfirst($status) ?>
-                                        </span>
-                                        <?php if ($status === 'cancelled' && !empty($appointment['cancellation_reason'])): ?>
-                                            <div class="text-muted smaller mt-1">
-                                                <i class="fas fa-info-circle me-1"></i><?= esc($appointment['cancellation_reason']) ?>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php if (!empty($appointment['assigned_to'])): ?>
-                                            <div class="d-flex align-items-center">
-                                                <i class="fas fa-user-tie me-2 text-primary"></i>
-                                                <span>
-                                                    <?php if (!empty($appointment['assessor_name'])): ?>
-                                                        <?= esc($appointment['assessor_name']) ?>
-                                                    <?php else: ?>
-                                                        Assessor #<?= esc($appointment['assigned_to']) ?>
-                                                    <?php endif; ?>
-                                                </span>
-                                            </div>
-                                        <?php else: ?>
-                                            <span class="text-muted"><i class="fas fa-user-clock me-1"></i>Unassigned</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php if (!empty($appointment['property_id'])): ?>
-                                            <div class="d-flex align-items-center">
-                                                <i class="fas fa-home me-2 text-primary"></i>
-                                                <div>
-                                                    <?php if (!empty($appointment['tax_declaration_no'])): ?>
-                                                        <div class="fw-bold">TD: <?= esc($appointment['tax_declaration_no']) ?></div>
-                                                        <?php if (!empty($appointment['property_type'])): ?>
-                                                            <small class="text-muted"><?= ucfirst(esc($appointment['property_type'])) ?></small>
+                                                $priority = strtolower($appointment['priority'] ?? 'normal');
+                                                $priorityBadge = [
+                                                    'low' => 'info',
+                                                    'normal' => 'secondary',
+                                                    'high' => 'warning',
+                                                    'urgent' => 'danger'
+                                                ][$priority] ?? 'secondary';
+                                                ?>
+                                                <tr data-status="<?= $status ?>" data-priority="<?= $priority ?>" data-type="<?= strtolower($appointment['appointment_type'] ?? '') ?>" data-date="<?= date('Y-m-d', strtotime($appointment['appointment_date'])) ?>">
+                                                    <td>
+                                                        <div class="d-flex flex-column">
+                                                            <span class="fw-bold"><?= esc($appointment['title']) ?></span>
+                                                            <div class="text-muted small"><?= esc($appointment['description']) ?></div>
+                                                            <?php if (!empty($appointment['notes'])): ?>
+                                                                        <div class="text-muted smaller mt-1">
+                                                                            <i class="fas fa-sticky-note me-1"></i><?= esc($appointment['notes']) ?>
+                                                                        </div>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex flex-column gap-1">
+                                                            <span class="badge"
+                                                                style="background: var(--light-bg); color: var(--text-color);">
+                                                                <i class="far fa-calendar me-1"></i>
+                                                                <?= date('M d, Y', strtotime($appointment['appointment_date'])) ?>
+                                                            </span>
+                                                            <span class="badge bg-light text-dark">
+                                                                <i class="far fa-clock me-1"></i>
+                                                                <?= date('g:i A', strtotime($appointment['appointment_time'])) ?>
+                                                                <small class="ms-1">(<?= $appointment['duration_minutes'] ?> mins)</small>
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex flex-column gap-1">
+                                                            <span class="badge bg-info text-white">
+                                                                <?= ucwords(str_replace('_', ' ', $appointment['appointment_type'])) ?>
+                                                            </span>
+                                                            <span class="badge bg-<?= $priorityBadge ?> bg-opacity-75">
+                                                                <i class="fas fa-flag me-1"></i><?= ucfirst($priority) ?>
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-<?= $statusBadge ?>">
+                                                            <?= ucfirst($status) ?>
+                                                        </span>
+                                                        <?php if ($status === 'cancelled' && !empty($appointment['cancellation_reason'])): ?>
+                                                                    <div class="text-muted smaller mt-1">
+                                                                        <i class="fas fa-info-circle me-1"></i><?= esc($appointment['cancellation_reason']) ?>
+                                                                    </div>
                                                         <?php endif; ?>
-                                                        <?php if (!empty($appointment['street']) || !empty($appointment['barangay'])): ?>
-                                                            <br><small class="text-muted">
-                                                                <?= esc($appointment['street']) ?>
-                                                                <?php if (!empty($appointment['barangay'])): ?>
-                                                                    , Brgy. <?= esc($appointment['barangay']) ?>
-                                                                <?php endif; ?>
-                                                            </small>
+                                                    </td>
+                                                    <td>
+                                                        <?php if (!empty($appointment['assigned_to'])): ?>
+                                                                    <div class="d-flex align-items-center">
+                                                                        <i class="fas fa-user-tie me-2 text-primary"></i>
+                                                                        <span>
+                                                                            <?php if (!empty($appointment['assessor_name'])): ?>
+                                                                                        <?= esc($appointment['assessor_name']) ?>
+                                                                            <?php else: ?>
+                                                                                        Assessor #<?= esc($appointment['assigned_to']) ?>
+                                                                            <?php endif; ?>
+                                                                        </span>
+                                                                    </div>
+                                                        <?php else: ?>
+                                                                    <span class="text-muted"><i class="fas fa-user-clock me-1"></i>Unassigned</span>
                                                         <?php endif; ?>
-                                                    <?php else: ?>
-                                                        <span>Property #<?= esc($appointment['property_id']) ?></span>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </div>
-                                        <?php else: ?>
-                                            <span class="text-muted"><i class="fas fa-times-circle me-1"></i>No Property</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button class="btn btn-info" title="View Details"
-                                                onclick="viewAppointment('<?= $appointment['id'] ?>')">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <?php if ($status === 'pending' || $status === 'confirmed'): ?>
-                                                <button class="btn btn-warning" title="Reschedule"
-                                                    onclick="rescheduleAppointment('<?= $appointment['id'] ?>')">
-                                                    <i class="fas fa-calendar-edit"></i>
-                                                </button>
-                                                <button class="btn btn-danger" title="Cancel"
-                                                    onclick="cancelAppointment('<?= $appointment['id'] ?>')">
-                                                    <i class="fas fa-ban"></i>
-                                                </button>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
+                                                    </td>
+                                                    <td>
+                                                        <?php if (!empty($appointment['property_id'])): ?>
+                                                                    <div class="d-flex align-items-center">
+                                                                        <i class="fas fa-home me-2 text-primary"></i>
+                                                                        <div>
+                                                                            <?php if (!empty($appointment['tax_declaration_no'])): ?>
+                                                                                        <div class="fw-bold">TD: <?= esc($appointment['tax_declaration_no']) ?></div>
+                                                                                        <?php if (!empty($appointment['property_type'])): ?>
+                                                                                                    <small class="text-muted"><?= ucfirst(esc($appointment['property_type'])) ?></small>
+                                                                                        <?php endif; ?>
+                                                                                        <?php if (!empty($appointment['street']) || !empty($appointment['barangay'])): ?>
+                                                                                                    <br><small class="text-muted">
+                                                                                                        <?= esc($appointment['street']) ?>
+                                                                                                        <?php if (!empty($appointment['barangay'])): ?>
+                                                                                                                    , Brgy. <?= esc($appointment['barangay']) ?>
+                                                                                                        <?php endif; ?>
+                                                                                                    </small>
+                                                                                        <?php endif; ?>
+                                                                            <?php else: ?>
+                                                                                        <span>Property #<?= esc($appointment['property_id']) ?></span>
+                                                                            <?php endif; ?>
+                                                                        </div>
+                                                                    </div>
+                                                        <?php else: ?>
+                                                                    <span class="text-muted"><i class="fas fa-times-circle me-1"></i>No Property</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td>
+                                                        <div class="btn-group btn-group-sm" role="group">
+                                                            <button class="btn btn-info" title="View Details"
+                                                                onclick="viewAppointment('<?= $appointment['id'] ?>')">
+                                                                <i class="fas fa-eye"></i>
+                                                            </button>
+                                                            <?php if ($status === 'pending' || $status === 'confirmed'): ?>
+                                                                        <button class="btn btn-warning" title="Reschedule"
+                                                                            onclick="rescheduleAppointment('<?= $appointment['id'] ?>')">
+                                                                            <i class="fas fa-calendar-edit"></i>
+                                                                        </button>
+                                                                        <button class="btn btn-danger" title="Cancel"
+                                                                            onclick="cancelAppointment('<?= $appointment['id'] ?>')">
+                                                                            <i class="fas fa-ban"></i>
+                                                                        </button>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                    <?php endforeach; ?>
                         <?php else: ?>
-                            <tr>
-                                <td colspan="7" class="text-center py-4">
-                                    <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
-                                    <div class="fw-bold mb-2">No appointments found</div>
-                                    <button class="btn btn-primary btn-sm"
-                                        onclick="openSimpleAppointmentModal()">
-                                        <i class="fas fa-calendar-plus"></i> Schedule Your First Appointment
-                                    </button>
-                                </td>
-                            </tr>
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">
+                                            <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                                            <div class="fw-bold mb-2">No appointments found</div>
+                                            <button class="btn btn-primary btn-sm"
+                                                onclick="openSimpleAppointmentModal()">
+                                                <i class="fas fa-calendar-plus"></i> Schedule Your First Appointment
+                                            </button>
+                                        </td>
+                                    </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -276,109 +274,109 @@
             <!-- Grid View (Initially Hidden) -->
             <div id="appointmentsGridView" class="appointments-grid mt-4" style="display: none;">
                 <?php if (!empty($appointments)): ?>
-                    <?php foreach ($appointments as $appointment): ?>
-                        <?php
-                        $status = strtolower($appointment['status'] ?? 'pending');
-                        $statusBadge = [
-                            'pending' => 'warning',
-                            'confirmed' => 'success',
-                            'completed' => 'primary',
-                            'cancelled' => 'danger'
-                        ][$status] ?? 'secondary';
+                            <?php foreach ($appointments as $appointment): ?>
+                                        <?php
+                                        $status = strtolower($appointment['status'] ?? 'pending');
+                                        $statusBadge = [
+                                            'pending' => 'warning',
+                                            'confirmed' => 'success',
+                                            'completed' => 'primary',
+                                            'cancelled' => 'danger'
+                                        ][$status] ?? 'secondary';
 
-                        $priority = strtolower($appointment['priority'] ?? 'normal');
-                        $priorityBadge = [
-                            'low' => 'info',
-                            'normal' => 'secondary',
-                            'high' => 'warning',
-                            'urgent' => 'danger'
-                        ][$priority] ?? 'secondary';
-                        ?>
-                        <div class="card appointment-grid-card mb-3" data-status="<?= $status ?>" data-priority="<?= $priority ?>" data-type="<?= strtolower($appointment['appointment_type'] ?? '') ?>" data-date="<?= date('Y-m-d', strtotime($appointment['appointment_date'])) ?>">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h6 class="card-title mb-1"><?= esc($appointment['title']) ?></h6>
-                                    <span class="badge bg-<?= $statusBadge ?>">
-                                        <?= ucfirst($status) ?>
-                                    </span>
-                                </div>
-                                <p class="card-text text-muted small mb-2"><?= esc($appointment['description']) ?></p>
+                                        $priority = strtolower($appointment['priority'] ?? 'normal');
+                                        $priorityBadge = [
+                                            'low' => 'info',
+                                            'normal' => 'secondary',
+                                            'high' => 'warning',
+                                            'urgent' => 'danger'
+                                        ][$priority] ?? 'secondary';
+                                        ?>
+                                        <div class="card appointment-grid-card mb-3" data-status="<?= $status ?>" data-priority="<?= $priority ?>" data-type="<?= strtolower($appointment['appointment_type'] ?? '') ?>" data-date="<?= date('Y-m-d', strtotime($appointment['appointment_date'])) ?>">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <h6 class="card-title mb-1"><?= esc($appointment['title']) ?></h6>
+                                                    <span class="badge bg-<?= $statusBadge ?>">
+                                                        <?= ucfirst($status) ?>
+                                                    </span>
+                                                </div>
+                                                <p class="card-text text-muted small mb-2"><?= esc($appointment['description']) ?></p>
 
-                                <div class="row g-2 mb-3">
-                                    <div class="col-6">
-                                        <small class="text-muted d-block"><i class="far fa-calendar me-1"></i>Date</small>
-                                        <small><?= date('M d, Y', strtotime($appointment['appointment_date'])) ?></small>
-                                    </div>
-                                    <div class="col-6">
-                                        <small class="text-muted d-block"><i class="far fa-clock me-1"></i>Time</small>
-                                        <small><?= date('g:i A', strtotime($appointment['appointment_time'])) ?></small>
-                                    </div>
-                                    <div class="col-6">
-                                        <small class="text-muted d-block"><i class="fas fa-user me-1"></i>Assessor</small>
-                                        <small>
-                                            <?php if (!empty($appointment['assigned_to'])): ?>
-                                                <?php if (!empty($appointment['assessor_name'])): ?>
-                                                    <?= esc($appointment['assessor_name']) ?>
-                                                <?php else: ?>
-                                                    Assessor #<?= esc($appointment['assigned_to']) ?>
-                                                <?php endif; ?>
-                                            <?php else: ?>
-                                                Unassigned
-                                            <?php endif; ?>
-                                        </small>
-                                    </div>
-                                    <div class="col-6">
-                                        <small class="text-muted d-block"><i class="fas fa-home me-1"></i>Property</small>
-                                        <small>
-                                            <?php if (!empty($appointment['property_id'])): ?>
-                                                <?php if (!empty($appointment['tax_declaration_no'])): ?>
-                                                    TD: <?= esc($appointment['tax_declaration_no']) ?>
-                                                    <?php if (!empty($appointment['property_type'])): ?>
-                                                        <br><?= ucfirst(esc($appointment['property_type'])) ?>
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block"><i class="far fa-calendar me-1"></i>Date</small>
+                                                        <small><?= date('M d, Y', strtotime($appointment['appointment_date'])) ?></small>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block"><i class="far fa-clock me-1"></i>Time</small>
+                                                        <small><?= date('g:i A', strtotime($appointment['appointment_time'])) ?></small>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block"><i class="fas fa-user me-1"></i>Assessor</small>
+                                                        <small>
+                                                            <?php if (!empty($appointment['assigned_to'])): ?>
+                                                                        <?php if (!empty($appointment['assessor_name'])): ?>
+                                                                                    <?= esc($appointment['assessor_name']) ?>
+                                                                        <?php else: ?>
+                                                                                    Assessor #<?= esc($appointment['assigned_to']) ?>
+                                                                        <?php endif; ?>
+                                                            <?php else: ?>
+                                                                        Unassigned
+                                                            <?php endif; ?>
+                                                        </small>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted d-block"><i class="fas fa-home me-1"></i>Property</small>
+                                                        <small>
+                                                            <?php if (!empty($appointment['property_id'])): ?>
+                                                                        <?php if (!empty($appointment['tax_declaration_no'])): ?>
+                                                                                    TD: <?= esc($appointment['tax_declaration_no']) ?>
+                                                                                    <?php if (!empty($appointment['property_type'])): ?>
+                                                                                                <br><?= ucfirst(esc($appointment['property_type'])) ?>
+                                                                                    <?php endif; ?>
+                                                                        <?php else: ?>
+                                                                                    Property #<?= esc($appointment['property_id']) ?>
+                                                                        <?php endif; ?>
+                                                            <?php else: ?>
+                                                                        No Property
+                                                            <?php endif; ?>
+                                                        </small>
+                                                    </div>
+                                                </div>
+
+                                                <div class="d-flex gap-2 flex-wrap mb-2">
+                                                    <span class="badge bg-info text-white">
+                                                        <?= ucwords(str_replace('_', ' ', $appointment['appointment_type'])) ?>
+                                                    </span>
+                                                    <span class="badge bg-<?= $priorityBadge ?> bg-opacity-75">
+                                                        <i class="fas fa-flag me-1"></i><?= ucfirst($priority) ?>
+                                                    </span>
+                                                </div>
+
+                                                <div class="mt-3 d-flex gap-2">
+                                                    <button class="btn btn-info btn-sm" title="View Details" onclick="viewAppointment('<?= $appointment['id'] ?>')">
+                                                        <i class="fas fa-eye me-1"></i>View
+                                                    </button>
+                                                    <?php if ($status === 'pending' || $status === 'confirmed'): ?>
+                                                                <button class="btn btn-warning btn-sm" title="Reschedule" onclick="rescheduleAppointment('<?= $appointment['id'] ?>')">
+                                                                    <i class="fas fa-calendar-edit me-1"></i>Reschedule
+                                                                </button>
+                                                                <button class="btn btn-danger btn-sm" title="Cancel" onclick="cancelAppointment('<?= $appointment['id'] ?>')">
+                                                                    <i class="fas fa-ban me-1"></i>Cancel
+                                                                </button>
                                                     <?php endif; ?>
-                                                <?php else: ?>
-                                                    Property #<?= esc($appointment['property_id']) ?>
-                                                <?php endif; ?>
-                                            <?php else: ?>
-                                                No Property
-                                            <?php endif; ?>
-                                        </small>
-                                    </div>
-                                </div>
-
-                                <div class="d-flex gap-2 flex-wrap mb-2">
-                                    <span class="badge bg-info text-white">
-                                        <?= ucwords(str_replace('_', ' ', $appointment['appointment_type'])) ?>
-                                    </span>
-                                    <span class="badge bg-<?= $priorityBadge ?> bg-opacity-75">
-                                        <i class="fas fa-flag me-1"></i><?= ucfirst($priority) ?>
-                                    </span>
-                                </div>
-
-                                <div class="mt-3 d-flex gap-2">
-                                    <button class="btn btn-info btn-sm" title="View Details" onclick="viewAppointment('<?= $appointment['id'] ?>')">
-                                        <i class="fas fa-eye me-1"></i>View
-                                    </button>
-                                    <?php if ($status === 'pending' || $status === 'confirmed'): ?>
-                                        <button class="btn btn-warning btn-sm" title="Reschedule" onclick="rescheduleAppointment('<?= $appointment['id'] ?>')">
-                                            <i class="fas fa-calendar-edit me-1"></i>Reschedule
-                                        </button>
-                                        <button class="btn btn-danger btn-sm" title="Cancel" onclick="cancelAppointment('<?= $appointment['id'] ?>')">
-                                            <i class="fas fa-ban me-1"></i>Cancel
-                                        </button>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                            <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="text-center py-5">
-                        <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
-                        <div class="fw-bold mb-2">No appointments found</div>
-                        <button class="btn btn-primary btn-sm" onclick="openSimpleAppointmentModal()">
-                            <i class="fas fa-calendar-plus"></i> Schedule Your First Appointment
-                        </button>
-                    </div>
+                            <div class="text-center py-5">
+                                <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                                <div class="fw-bold mb-2">No appointments found</div>
+                                <button class="btn btn-primary btn-sm" onclick="openSimpleAppointmentModal()">
+                                    <i class="fas fa-calendar-plus"></i> Schedule Your First Appointment
+                                </button>
+                            </div>
                 <?php endif; ?>
             </div>
 
@@ -421,154 +419,154 @@
 
     <!-- PHP-Rendered Appointment Detail Modals -->
     <?php if (!empty($appointments)): ?>
-        <?php foreach ($appointments as $appointment): ?>
-            <?php
-            // Get assessor details
-            $assessorName = 'Not Assigned';
-            if (!empty($appointment['assigned_to'])) {
-                if (!empty($appointment['assessor_name'])) {
-                    $assessorName = $appointment['assessor_name'];
-                } else {
-                    $assessorName = 'Assessor #' . $appointment['assigned_to'];
-                }
-            }
+                <?php foreach ($appointments as $appointment): ?>
+                            <?php
+                            // Get assessor details
+                            $assessorName = 'Not Assigned';
+                            if (!empty($appointment['assigned_to'])) {
+                                if (!empty($appointment['assessor_name'])) {
+                                    $assessorName = $appointment['assessor_name'];
+                                } else {
+                                    $assessorName = 'Assessor #' . $appointment['assigned_to'];
+                                }
+                            }
 
-            // Get property details
-            $propertyDetails = 'No Property Assigned';
-            if (!empty($appointment['property_id'])) {
-                $propertyDetails = 'Property #' . $appointment['property_id'];
-                if (!empty($appointment['tax_declaration_no'])) {
-                    $propertyDetails = 'TD: ' . $appointment['tax_declaration_no'];
-                    if (!empty($appointment['property_type'])) {
-                        $propertyDetails .= ' - ' . ucfirst($appointment['property_type']);
-                    }
-                    if (!empty($appointment['barangay'])) {
-                        $propertyDetails .= ' (Brgy. ' . $appointment['barangay'] . ')';
-                    }
-                }
-            }
+                            // Get property details
+                            $propertyDetails = 'No Property Assigned';
+                            if (!empty($appointment['property_id'])) {
+                                $propertyDetails = 'Property #' . $appointment['property_id'];
+                                if (!empty($appointment['tax_declaration_no'])) {
+                                    $propertyDetails = 'TD: ' . $appointment['tax_declaration_no'];
+                                    if (!empty($appointment['property_type'])) {
+                                        $propertyDetails .= ' - ' . ucfirst($appointment['property_type']);
+                                    }
+                                    if (!empty($appointment['barangay'])) {
+                                        $propertyDetails .= ' (Brgy. ' . $appointment['barangay'] . ')';
+                                    }
+                                }
+                            }
 
-            // Format dates
-            $appointmentDate = date('F d, Y', strtotime($appointment['appointment_date']));
-            $appointmentTime = date('g:i A', strtotime($appointment['appointment_time']));
-            $createdDate = date('M d, Y g:i A', strtotime($appointment['created_at']));
-            $updatedDate = date('M d, Y g:i A', strtotime($appointment['updated_at']));
+                            // Format dates
+                            $appointmentDate = date('F d, Y', strtotime($appointment['appointment_date']));
+                            $appointmentTime = date('g:i A', strtotime($appointment['appointment_time']));
+                            $createdDate = date('M d, Y g:i A', strtotime($appointment['created_at']));
+                            $updatedDate = date('M d, Y g:i A', strtotime($appointment['updated_at']));
 
-            // Status styling
-            $statusClass = [
-                'pending' => 'warning',
-                'confirmed' => 'success',
-                'completed' => 'primary',
-                'cancelled' => 'danger'
-            ][strtolower($appointment['status'])] ?? 'secondary';
+                            // Status styling
+                            $statusClass = [
+                                'pending' => 'warning',
+                                'confirmed' => 'success',
+                                'completed' => 'primary',
+                                'cancelled' => 'danger'
+                            ][strtolower($appointment['status'])] ?? 'secondary';
 
-            // Priority styling
-            $priorityClass = [
-                'low' => 'success',
-                'normal' => 'secondary',
-                'high' => 'warning',
-                'urgent' => 'danger'
-            ][strtolower($appointment['priority'])] ?? 'secondary';
-            ?>
+                            // Priority styling
+                            $priorityClass = [
+                                'low' => 'success',
+                                'normal' => 'secondary',
+                                'high' => 'warning',
+                                'urgent' => 'danger'
+                            ][strtolower($appointment['priority'])] ?? 'secondary';
+                            ?>
 
-            <div id="appointmentModal<?= $appointment['id'] ?>" class="modal">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4><?= esc($appointment['title']) ?></h4>
-                        <button class="modal-close" onclick="closeModal('appointmentModal<?= $appointment['id'] ?>')">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        <!-- Status and Type Badges -->
-                        <div class="mb-3">
-                            <span class="badge bg-info"><?= ucwords(str_replace('_', ' ', $appointment['appointment_type'])) ?></span>
-                            <span class="badge bg-<?= $statusClass ?>"><?= ucfirst($appointment['status']) ?></span>
-                            <span class="badge bg-<?= $priorityClass ?>"><?= ucfirst($appointment['priority']) ?> Priority</span>
-                        </div>
+                            <div id="appointmentModal<?= $appointment['id'] ?>" class="modal">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4><?= esc($appointment['title']) ?></h4>
+                                        <button class="modal-close" onclick="closeModal('appointmentModal<?= $appointment['id'] ?>')">&times;</button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <!-- Status and Type Badges -->
+                                        <div class="mb-3">
+                                            <span class="badge bg-info"><?= ucwords(str_replace('_', ' ', $appointment['appointment_type'])) ?></span>
+                                            <span class="badge bg-<?= $statusClass ?>"><?= ucfirst($appointment['status']) ?></span>
+                                            <span class="badge bg-<?= $priorityClass ?>"><?= ucfirst($appointment['priority']) ?> Priority</span>
+                                        </div>
 
-                        <!-- Appointment Details Table -->
-                        <table class="table table-bordered">
-                            <tbody>
-                                <tr>
-                                    <th width="30%">Date</th>
-                                    <td><strong><?= $appointmentDate ?></strong></td>
-                                </tr>
-                                <tr>
-                                    <th>Time</th>
-                                    <td><strong><?= $appointmentTime ?></strong></td>
-                                </tr>
-                                <tr>
-                                    <th>Duration</th>
-                                    <td><?= $appointment['duration_minutes'] ?> minutes</td>
-                                </tr>
-                                <?php if (!empty($appointment['location'])): ?>
-                                    <tr>
-                                        <th>Location</th>
-                                        <td><?= esc($appointment['location']) ?></td>
-                                    </tr>
-                                <?php endif; ?>
-                                <tr>
-                                    <th>Assigned Assessor</th>
-                                    <td><?= esc($assessorName) ?></td>
-                                </tr>
-                                <?php if (!empty($appointment['transaction_id'])): ?>
-                                    <tr>
-                                        <th>Transaction ID</th>
-                                        <td>#<?= $appointment['transaction_id'] ?></td>
-                                    </tr>
-                                <?php endif; ?>
-                                <tr>
-                                    <th>Property</th>
-                                    <td><?= esc($propertyDetails) ?></td>
-                                </tr>
-                                <?php if (!empty($appointment['full_address'])): ?>
-                                    <tr>
-                                        <th>Address</th>
-                                        <td><?= esc($appointment['full_address']) ?></td>
-                                    </tr>
-                                <?php endif; ?>
-                                <tr>
-                                    <th>Description</th>
-                                    <td><?= nl2br(esc($appointment['description'] ?: 'No description provided')) ?></td>
-                                </tr>
-                                <?php if (!empty($appointment['notes'])): ?>
-                                    <tr>
-                                        <th>Notes</th>
-                                        <td><?= nl2br(esc($appointment['notes'])) ?></td>
-                                    </tr>
-                                <?php endif; ?>
-                                <?php if (!empty($appointment['cancellation_reason'])): ?>
-                                    <tr>
-                                        <th>Cancellation Reason</th>
-                                        <td><?= nl2br(esc($appointment['cancellation_reason'])) ?></td>
-                                    </tr>
-                                <?php endif; ?>
-                                <tr>
-                                    <th>Created</th>
-                                    <td><?= $createdDate ?></td>
-                                </tr>
-                                <tr>
-                                    <th>Last Updated</th>
-                                    <td><?= $updatedDate ?></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-secondary btn-sm" onclick="closeModal('appointmentModal<?= $appointment['id'] ?>')">
-                            Close
-                        </button>
-                        <?php if (in_array(strtolower($appointment['status']), ['pending', 'confirmed'])): ?>
-                            <button class="btn btn-warning btn-sm" onclick="rescheduleAppointment('<?= $appointment['id'] ?>')">
-                                Reschedule
-                            </button>
-                            <button class="btn btn-danger btn-sm" onclick="cancelAppointment('<?= $appointment['id'] ?>')">
-                                Cancel
-                            </button>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
+                                        <!-- Appointment Details Table -->
+                                        <table class="table table-bordered">
+                                            <tbody>
+                                                <tr>
+                                                    <th width="30%">Date</th>
+                                                    <td><strong><?= $appointmentDate ?></strong></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Time</th>
+                                                    <td><strong><?= $appointmentTime ?></strong></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Duration</th>
+                                                    <td><?= $appointment['duration_minutes'] ?> minutes</td>
+                                                </tr>
+                                                <?php if (!empty($appointment['location'])): ?>
+                                                            <tr>
+                                                                <th>Location</th>
+                                                                <td><?= esc($appointment['location']) ?></td>
+                                                            </tr>
+                                                <?php endif; ?>
+                                                <tr>
+                                                    <th>Assigned Assessor</th>
+                                                    <td><?= esc($assessorName) ?></td>
+                                                </tr>
+                                                <?php if (!empty($appointment['transaction_id'])): ?>
+                                                            <tr>
+                                                                <th>Transaction ID</th>
+                                                                <td>#<?= $appointment['transaction_id'] ?></td>
+                                                            </tr>
+                                                <?php endif; ?>
+                                                <tr>
+                                                    <th>Property</th>
+                                                    <td><?= esc($propertyDetails) ?></td>
+                                                </tr>
+                                                <?php if (!empty($appointment['full_address'])): ?>
+                                                            <tr>
+                                                                <th>Address</th>
+                                                                <td><?= esc($appointment['full_address']) ?></td>
+                                                            </tr>
+                                                <?php endif; ?>
+                                                <tr>
+                                                    <th>Description</th>
+                                                    <td><?= nl2br(esc($appointment['description'] ?: 'No description provided')) ?></td>
+                                                </tr>
+                                                <?php if (!empty($appointment['notes'])): ?>
+                                                            <tr>
+                                                                <th>Notes</th>
+                                                                <td><?= nl2br(esc($appointment['notes'])) ?></td>
+                                                            </tr>
+                                                <?php endif; ?>
+                                                <?php if (!empty($appointment['cancellation_reason'])): ?>
+                                                            <tr>
+                                                                <th>Cancellation Reason</th>
+                                                                <td><?= nl2br(esc($appointment['cancellation_reason'])) ?></td>
+                                                            </tr>
+                                                <?php endif; ?>
+                                                <tr>
+                                                    <th>Created</th>
+                                                    <td><?= $createdDate ?></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Last Updated</th>
+                                                    <td><?= $updatedDate ?></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary btn-sm" onclick="closeModal('appointmentModal<?= $appointment['id'] ?>')">
+                                            Close
+                                        </button>
+                                        <?php if (in_array(strtolower($appointment['status']), ['pending', 'confirmed'])): ?>
+                                                    <button class="btn btn-warning btn-sm" onclick="rescheduleAppointment('<?= $appointment['id'] ?>')">
+                                                        Reschedule
+                                                    </button>
+                                                    <button class="btn btn-danger btn-sm" onclick="cancelAppointment('<?= $appointment['id'] ?>')">
+                                                        Cancel
+                                                    </button>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                <?php endforeach; ?>
     <?php endif; ?>
 
     <!-- Reschedule Appointment Modal -->

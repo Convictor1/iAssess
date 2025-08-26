@@ -28,6 +28,10 @@
     <!-- Chart.js for dashboard charts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <!-- FullCalendar for appointments calendar -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
     <style>
         .clickable-row:hover {
             background-color: #f8f9fa !important;
@@ -1705,43 +1709,46 @@
             <!-- Transactions Section -->
             <section id="transactions-section" class="content-section">
                 <div class="section-header">
-                    <div class="section-title d-flex align-items-center gap-2">
-                        <i class="fas fa-exchange-alt"></i>
-                        Active Transactions
-                    </div>
-                    <div class="section-actions">
+
+                    <div class="section-actions d-flex align-items-center gap-2 flex-wrap">
                         <div class="search-box">
                             <input type="text" id="transactionSearch" placeholder="Search transactions..."
                                 class="form-control">
                             <i class="fas fa-search"></i>
                         </div>
-                        <select class="form-select" id="statusFilter" style="width: 150px;">
+                        <select class="form-select w-auto" id="statusFilter">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="processing">Processing</option>
                             <option value="completed">Completed</option>
                             <option value="cancelled">Cancelled</option>
                         </select>
-                        <select class="form-select" id="priorityFilter" style="width: 150px;">
+                        <select class="form-select w-auto" id="priorityFilter">
                             <option value="">All Priority</option>
                             <option value="low">Low</option>
                             <option value="normal">Normal</option>
                             <option value="high">High</option>
                             <option value="urgent">Urgent</option>
                         </select>
-                        <select class="form-select" id="transactionTypeFilter" style="width: 180px;">
+                        <select class="form-select w-auto" id="transactionTypeFilter">
                             <option value="">All Transaction Types</option>
                             <option value="guest">Guest Applications</option>
                             <option value="logged_in">User Transactions</option>
                         </select>
-                        <select class="form-select" id="assignedToFilter" style="width: 180px;">
+                        <select class="form-select w-auto" id="assignedToFilter">
                             <option value="">All Assessors</option>
                             <option value="unassigned">Unassigned</option>
                             <option value="mine">Assigned to Me</option>
                         </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mb-2" id="transactionsActionsSecondary">
+                    <div class="btn-group" role="group">
                         <button class="btn btn-primary" onclick="refreshTransactions()">
                             <i class="fas fa-sync-alt"></i> Refresh
                         </button>
+                        <!-- Export button will be appended here -->
                     </div>
                 </div>
 
@@ -1794,6 +1801,36 @@
                 </div>
 
                 <div class="transactions-container">
+                    <!-- Bulk Actions Toolbar -->
+                    <div id="bulkActionsToolbar" class="bulk-actions-toolbar mb-3" style="display: none;">
+                        <div class="d-flex align-items-center justify-content-between p-3 bg-light border rounded">
+                            <div class="d-flex align-items-center">
+                                <span class="me-3">
+                                    <i class="fas fa-check-square text-primary me-2"></i>
+                                    <span id="selectedCount">0</span> transaction(s) selected
+                                </span>
+                            </div>
+                            <div class="bulk-actions">
+                                <button class="btn btn-outline-primary btn-sm me-2" onclick="bulkUpdateStatus()"
+                                    title="Update Status for Selected">
+                                    <i class="fas fa-edit me-1"></i>Update Status
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm me-2" onclick="bulkDeleteTransactions()"
+                                    title="Delete Selected Transactions">
+                                    <i class="fas fa-trash me-1"></i>Delete Selected
+                                </button>
+                                <button class="btn btn-outline-info btn-sm me-2" onclick="bulkExportTransactions()"
+                                    title="Export Selected">
+                                    <i class="fas fa-download me-1"></i>Export Selected
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="clearSelection()"
+                                    title="Clear Selection">
+                                    <i class="fas fa-times me-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="loading-spinner text-center" id="transactionsLoading" style="display: none;">
                         <i class="fas fa-spinner fa-spin fa-2x"></i>
                     </div>
@@ -1804,15 +1841,50 @@
                             <table class="table table-striped table-hover">
                                 <thead class="table-dark">
                                     <tr>
-                                        <th width="12%">Transaction ID</th>
-                                        <th width="15%">Property Owner</th>
-                                        <th width="12%">Transaction Type</th>
-                                        <th width="12%">Sub Transaction</th>
-                                        <th width="8%">Source</th>
-                                        <th width="12%">Assigned To</th>
-                                        <th width="10%">Status</th>
-                                        <th width="8%">Priority</th>
-                                        <th width="11%">Created Date</th>
+                                        <th width="5%">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                    id="selectAllTransactions" onchange="toggleSelectAll()">
+                                                <label class="form-check-label text-white"
+                                                    for="selectAllTransactions"></label>
+                                            </div>
+                                        </th>
+                                        <th width="12%" class="sortable" data-sort="transaction_id"
+                                            onclick="sortTable('transaction_id')">
+                                            Transaction ID <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="15%" class="sortable" data-sort="owner_name"
+                                            onclick="sortTable('owner_name')">
+                                            Property Owner <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="12%" class="sortable" data-sort="transaction_type"
+                                            onclick="sortTable('transaction_type')">
+                                            Transaction Type <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="12%" class="sortable" data-sort="sub_transaction"
+                                            onclick="sortTable('sub_transaction')">
+                                            Sub Transaction <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="8%" class="sortable" data-sort="source"
+                                            onclick="sortTable('source')">
+                                            Source <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="12%" class="sortable" data-sort="assigned_to_name"
+                                            onclick="sortTable('assigned_to_name')">
+                                            Assigned To <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="10%" class="sortable" data-sort="status"
+                                            onclick="sortTable('status')">
+                                            Status <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="8%" class="sortable" data-sort="priority"
+                                            onclick="sortTable('priority')">
+                                            Priority <i class="fas fa-sort ms-1"></i>
+                                        </th>
+                                        <th width="11%" class="sortable" data-sort="created_at"
+                                            onclick="sortTable('created_at')">
+                                            Created Date <i class="fas fa-sort ms-1"></i>
+                                        </th>
                                         <th width="10%">Actions</th>
                                     </tr>
                                 </thead>
@@ -1848,7 +1920,6 @@
                     </ul>
                 </nav>
             </section>
-
             <!-- Document Verification Section -->
             <section id="documents-section" class="content-section">
                 <div class="section-header">
@@ -1856,7 +1927,7 @@
                         <i class="fas fa-file-alt"></i>
                         Document Verification
                     </div>
-                    <div class="section-actions d-flex align-items-center gap-2">
+                    <div class="section-actions d-flex align-items-center gap-2 flex-wrap">
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-search"></i></span>
                             <input type="text" id="docSearch" class="form-control"
@@ -1868,12 +1939,14 @@
                             <option value="rejected">Rejected</option>
                             <option value="expired">Expired</option>
                         </select>
-                        <div class="btn-group">
-                            <button id="docListBtn" class="btn btn-outline-secondary"><i
-                                    class="fas fa-list"></i></button>
-                            <button id="docGridBtn" class="btn btn-outline-secondary active"><i
-                                    class="fas fa-th"></i></button>
-                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mb-2">
+                    <div class="btn-group">
+                        <button id="docListBtn" class="btn btn-outline-secondary"><i class="fas fa-list"></i></button>
+                        <button id="docGridBtn" class="btn btn-outline-secondary active"><i
+                                class="fas fa-th"></i></button>
                     </div>
                 </div>
 
@@ -1956,27 +2029,30 @@
                         <i class="fas fa-users me-2"></i>
                         Property Owners
                     </div>
-                    <div class="section-actions d-flex align-items-center gap-2">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-search"></i></span>
-                            <input type="text" id="ownersSearch" class="form-control"
-                                placeholder="Search owners by name or email">
+                    <div class="section-actions d-flex align-items-center gap-2 flex-wrap">
+                        <div class="search-box">
+                            <input type="text" id="ownersSearch" placeholder="Search owners by name or email"
+                                class="form-control">
+                            <i class="fas fa-search"></i>
                         </div>
-                        <select id="ownersStatusFilter" class="form-select">
+                        <select id="ownersStatusFilter" class="form-select w-auto">
                             <option value="">All Status</option>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
                         </select>
                         <input type="text" id="ownersBarangayFilter" class="form-control"
-                            placeholder="Filter by Barangay">
-                        <div class="btn-group" role="group">
-                            <button id="ownersListBtn" class="btn btn-outline-secondary"><i
-                                    class="fas fa-list"></i></button>
-                            <button id="ownersGridBtn" class="btn btn-outline-secondary active"><i
-                                    class="fas fa-th"></i></button>
-                        </div>
-                        <button id="addOwnerBtn" class="btn btn-primary"><i class="fas fa-user-plus me-1"></i>Add
-                            Owner</button>
+                            placeholder="Filter by Barangay" style="width: 220px;">
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <button id="addOwnerBtn" class="btn btn-primary"><i class="fas fa-user-plus me-1"></i>Add
+                        Owner</button>
+                    <div class="btn-group" role="group">
+                        <button id="ownersListBtn" class="btn btn-outline-secondary"><i
+                                class="fas fa-list"></i></button>
+                        <button id="ownersGridBtn" class="btn btn-outline-secondary active"><i
+                                class="fas fa-th"></i></button>
                     </div>
                 </div>
 
@@ -2098,13 +2174,13 @@
                         <i class="fas fa-calendar-check"></i>
                         Appointments
                     </div>
-                    <div class="section-actions d-flex align-items-center gap-2">
-                        <div class="input-group">
+                    <div class="section-actions d-flex align-items-center gap-2 flex-wrap">
+                        <div class="input-group" style="flex: 0 0 250px;">
                             <span class="input-group-text"><i class="fas fa-search"></i></span>
                             <input type="text" id="apptSearch" class="form-control"
                                 placeholder="Search title, owner, or address">
                         </div>
-                        <select id="apptStatusFilter" class="form-select">
+                        <select id="apptStatusFilter" class="form-select" style="flex: 0 0 140px;">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="confirmed">Confirmed</option>
@@ -2113,7 +2189,7 @@
                             <option value="cancelled">Cancelled</option>
                             <option value="no_show">No Show</option>
                         </select>
-                        <select id="apptTypeFilter" class="form-select">
+                        <select id="apptTypeFilter" class="form-select" style="flex: 0 0 160px;">
                             <option value="">All Types</option>
                             <option value="consultation">Consultation</option>
                             <option value="document_submission">Document Submission</option>
@@ -2121,21 +2197,16 @@
                             <option value="meeting">Meeting</option>
                             <option value="other">Other</option>
                         </select>
-                        <select id="apptPriorityFilter" class="form-select">
+                        <select id="apptPriorityFilter" class="form-select" style="flex: 0 0 130px;">
                             <option value="">All Priority</option>
                             <option value="low">Low</option>
                             <option value="normal">Normal</option>
                             <option value="high">High</option>
                             <option value="urgent">Urgent</option>
                         </select>
-                        <input type="date" id="apptDateFrom" class="form-control">
-                        <input type="date" id="apptDateTo" class="form-control">
-                        <div class="btn-group">
-                            <button id="apptListBtn" class="btn btn-outline-secondary"><i
-                                    class="fas fa-list"></i></button>
-                            <button id="apptGridBtn" class="btn btn-outline-secondary active"><i
-                                    class="fas fa-th"></i></button>
-                        </div>
+                        <input type="date" id="apptDateFrom" class="form-control" style="flex: 0 0 140px;">
+                        <input type="date" id="apptDateTo" class="form-control" style="flex: 0 0 140px;">
+
                     </div>
                 </div>
 
@@ -2191,14 +2262,32 @@
                 <div class="d-flex justify-content-end mb-2">
                     <div class="btn-group">
                         <button id="apptListBtn" class="btn btn-outline-secondary"><i class="fas fa-list"></i></button>
-                        <button id="apptGridBtn" class="btn btn-outline-secondary"><i class="fas fa-th"></i></button>
-                        <button id="apptCalendarBtn" class="btn btn-outline-secondary active"><i
+                        <button id="apptGridBtn" class="btn btn-outline-secondary active"><i
+                                class="fas fa-th"></i></button>
+                        <button id="apptCalendarBtn" class="btn btn-outline-secondary"><i
                                 class="fas fa-calendar-alt"></i></button>
                     </div>
                 </div>
 
                 <div id="appointmentsCalendarWrapper" style="display: none;">
+                    <div class="calendar-header mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="changeCalendarMonth(-1)">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <h5 class="mb-0" id="currentMonthYear"></h5>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="changeCalendarMonth(1)">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
                     <div id="appointmentsCalendar"></div>
+                    <div class="selected-day-appointments mt-4" id="selectedDayAppointments" style="display: none;">
+                        <h6 id="selectedDayTitle"></h6>
+                        <div id="selectedDayAppointmentsList">
+                            <!-- Selected day appointments will be shown here -->
+                        </div>
+                    </div>
                 </div>
 
                 <div id="appointmentsListWrapper" style="display: none;">
@@ -2232,8 +2321,82 @@
                     </nav>
                 </div>
             </section>
-
             <style>
+                /* Appointments Filter Styles */
+                .section-actions {
+                    gap: 0.75rem !important;
+                }
+
+                .section-actions .input-group,
+                .section-actions .form-select,
+                .section-actions .form-control {
+                    min-width: 0;
+                }
+
+                @media (max-width: 768px) {
+                    .section-actions {
+                        flex-direction: column;
+                        align-items: stretch;
+                        gap: 0.5rem !important;
+                    }
+
+                    .section-actions .input-group,
+                    .section-actions .form-select,
+                    .section-actions .form-control {
+                        flex: 1 1 auto !important;
+                    }
+                }
+
+                /* Calendar Styles */
+                .calendar-header {
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                    padding: 15px;
+                    border: 1px solid #dee2e6;
+                }
+
+                .selected-day-appointments {
+                    background: #f8f9fa;
+                    border-radius: 8px;
+                    padding: 20px;
+                    border: 1px solid #dee2e6;
+                }
+
+                .selected-day-appointment {
+                    background: white;
+                    border-radius: 6px;
+                    padding: 15px;
+                    margin-bottom: 10px;
+                    border: 1px solid #e9ecef;
+                    transition: box-shadow 0.2s ease;
+                }
+
+                .selected-day-appointment:hover {
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                }
+
+                #appointmentsCalendar {
+                    background: white;
+                    border-radius: 8px;
+                    border: 1px solid #dee2e6;
+                    padding: 20px;
+                }
+
+                .fc-event {
+                    cursor: pointer;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    padding: 2px 4px;
+                }
+
+                .fc-event-title {
+                    font-weight: 500;
+                }
+
+                .fc-daygrid-event {
+                    margin: 1px 0;
+                }
+
                 /* Modern Transaction Dropdown Styles */
                 .transaction-dropdown-container {
                     background: #ffffff;
@@ -2357,6 +2520,573 @@
                 .info-value {
                     color: #212529;
                     font-weight: 500;
+                }
+
+                /* Dark Theme Variables */
+                :root {
+                    --dark-bg-primary: #1a1a1a;
+                    --dark-bg-secondary: #2d2d2d;
+                    --dark-bg-tertiary: #3a3a3a;
+                    --dark-text-primary: #ffffff;
+                    --dark-text-secondary: #b0b0b0;
+                    --dark-text-muted: #888888;
+                    --dark-border: #404040;
+                    --dark-hover: #4a4a4a;
+                    --dark-shadow: rgba(0, 0, 0, 0.3);
+                }
+
+                /* Dark Theme Styles */
+                [data-bs-theme="dark"] .transactions-table-container .table {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                }
+
+                [data-bs-theme="dark"] .transactions-table-container .table-dark th {
+                    background: var(--dark-bg-primary);
+                    color: var(--dark-text-primary);
+                    border-color: var(--dark-border);
+                }
+
+                [data-bs-theme="dark"] .transactions-table-container .table-hover tbody tr {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .transactions-table-container .table-hover tbody tr:hover {
+                    background-color: var(--dark-hover);
+                    box-shadow: 0 2px 4px var(--dark-shadow);
+                }
+
+                [data-bs-theme="dark"] .transaction-dropdown-container {
+                    background: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .dropdown-header {
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .info-section {
+                    background: var(--dark-bg-tertiary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .section-header {
+                    background: var(--dark-bg-primary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .section-title {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .info-row {
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .info-label {
+                    color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .info-value {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .info-value a {
+                    color: #4dabf7;
+                }
+
+                [data-bs-theme="dark"] .info-value a:hover {
+                    color: #74c0fc;
+                }
+
+                [data-bs-theme="dark"] .transaction-code {
+                    background: var(--dark-bg-primary);
+                    color: var(--dark-text-primary);
+                    border-color: var(--dark-border);
+                }
+
+                [data-bs-theme="dark"] .badge {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .text-muted {
+                    color: var(--dark-text-muted) !important;
+                }
+
+                [data-bs-theme="dark"] .text-primary {
+                    color: #4dabf7 !important;
+                }
+
+                [data-bs-theme="dark"] .text-success {
+                    color: #51cf66 !important;
+                }
+
+                [data-bs-theme="dark"] .text-warning {
+                    color: #ffd43b !important;
+                }
+
+                [data-bs-theme="dark"] .text-info {
+                    color: #4dabf7 !important;
+                }
+
+                [data-bs-theme="dark"] .text-secondary {
+                    color: #adb5bd !important;
+                }
+
+                [data-bs-theme="dark"] .text-danger {
+                    color: #ff6b6b !important;
+                }
+
+                [data-bs-theme="dark"] .action-buttons .btn {
+                    background-color: var(--dark-bg-tertiary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .action-buttons .btn:hover {
+                    background-color: var(--dark-hover);
+                    border-color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .btn-outline-success {
+                    color: #51cf66;
+                    border-color: #51cf66;
+                }
+
+                [data-bs-theme="dark"] .btn-outline-success:hover {
+                    background-color: #51cf66;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .btn-outline-danger {
+                    color: #ff6b6b;
+                    border-color: #ff6b6b;
+                }
+
+                [data-bs-theme="dark"] .btn-outline-danger:hover {
+                    background-color: #ff6b6b;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .btn-outline-info {
+                    color: #4dabf7;
+                    border-color: #4dabf7;
+                }
+
+                [data-bs-theme="dark"] .btn-outline-info:hover {
+                    background-color: #4dabf7;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .btn-success {
+                    background-color: #51cf66;
+                    border-color: #51cf66;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .btn-danger {
+                    background-color: #ff6b6b;
+                    border-color: #ff6b6b;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .btn-info {
+                    background-color: #4dabf7;
+                    border-color: #4dabf7;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .fas.fa-chevron-down,
+                [data-bs-theme="dark"] .fas.fa-chevron-up {
+                    color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .fas.fa-chevron-down:hover,
+                [data-bs-theme="dark"] .fas.fa-chevron-up:hover {
+                    background-color: var(--dark-hover);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .status-badge {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .transaction-id {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .owner-info strong {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .owner-info small {
+                    color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .sub-transaction {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .status-update-section .alert {
+                    background-color: var(--dark-bg-tertiary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .status-update-section .form-select {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .status-update-section .form-select:focus {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: #4dabf7;
+                    color: var(--dark-text-primary);
+                    box-shadow: 0 0 0 0.2rem rgba(77, 171, 247, 0.25);
+                }
+
+                [data-bs-theme="dark"] .status-update-section .form-select option {
+                    background-color: var(--dark-bg-secondary);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .form-label {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .clickable-row:hover {
+                    background-color: var(--dark-hover) !important;
+                }
+
+                [data-bs-theme="dark"] .transaction-details-row {
+                    background-color: var(--dark-bg-secondary);
+                }
+
+                [data-bs-theme="dark"] .transaction-details-row.show {
+                    background-color: var(--dark-bg-secondary);
+                }
+
+                /* Dark theme for search and filters */
+                [data-bs-theme="dark"] .search-box input {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .search-box input:focus {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: #4dabf7;
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .search-box i {
+                    color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .form-select {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .form-select:focus {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: #4dabf7;
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .form-select option {
+                    background-color: var(--dark-bg-secondary);
+                    color: var(--dark-text-primary);
+                }
+
+                /* Dark theme classes for dynamically generated content */
+                .dark-theme-card {
+                    background-color: var(--dark-bg-secondary) !important;
+                    border-color: var(--dark-border) !important;
+                    color: var(--dark-text-primary) !important;
+                }
+
+                .dark-theme-text {
+                    color: var(--dark-text-primary) !important;
+                }
+
+                .dark-theme-bg {
+                    background-color: var(--dark-bg-secondary) !important;
+                }
+
+                .dark-theme-border {
+                    border-color: var(--dark-border) !important;
+                }
+
+                /* Override for specific elements when dark theme is active */
+                [data-bs-theme="dark"] .dark-theme-card {
+                    background-color: var(--dark-bg-secondary) !important;
+                    border-color: var(--dark-border) !important;
+                    color: var(--dark-text-primary) !important;
+                }
+
+                [data-bs-theme="dark"] .dark-theme-text {
+                    color: var(--dark-text-primary) !important;
+                }
+
+                [data-bs-theme="dark"] .dark-theme-bg {
+                    background-color: var(--dark-bg-secondary) !important;
+                }
+
+                [data-bs-theme="dark"] .dark-theme-border {
+                    border-color: var(--dark-border) !important;
+                }
+
+                /* Dark theme for transaction summary cards */
+                [data-bs-theme="dark"] .card {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .card-body {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .h4 {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .loading-spinner {
+                    color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .no-transactions {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .no-transactions h5 {
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .no-transactions .text-muted {
+                    color: var(--dark-text-secondary);
+                }
+
+                [data-bs-theme="dark"] .error-message .alert-danger {
+                    background-color: rgba(255, 107, 107, 0.1);
+                    border-color: #ff6b6b;
+                    color: #ff6b6b;
+                }
+
+                [data-bs-theme="dark"] .error-message .btn-outline-danger {
+                    color: #ff6b6b;
+                    border-color: #ff6b6b;
+                }
+
+                [data-bs-theme="dark"] .error-message .btn-outline-danger:hover {
+                    background-color: #ff6b6b;
+                    color: var(--dark-bg-primary);
+                }
+
+                /* Dark theme for pagination */
+                [data-bs-theme="dark"] .pagination .page-link {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .pagination .page-link:hover {
+                    background-color: var(--dark-hover);
+                    border-color: var(--dark-text-secondary);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .pagination .page-item.active .page-link {
+                    background-color: #4dabf7;
+                    border-color: #4dabf7;
+                    color: var(--dark-bg-primary);
+                }
+
+                [data-bs-theme="dark"] .pagination .page-item.disabled .page-link {
+                    background-color: var(--dark-bg-tertiary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-muted);
+                }
+
+                /* Sorting and Bulk Actions Styles */
+                .sortable {
+                    cursor: pointer;
+                    user-select: none;
+                    transition: background-color 0.2s ease;
+                }
+
+                .sortable:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                }
+
+                .sortable i {
+                    transition: transform 0.2s ease;
+                }
+
+                .sortable:hover i {
+                    color: #fff !important;
+                }
+
+                .bulk-actions-toolbar {
+                    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                    border: 1px solid #dee2e6;
+                    border-radius: 8px;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                }
+
+                .bulk-actions-toolbar .bulk-actions .btn {
+                    transition: all 0.2s ease;
+                }
+
+                .bulk-actions-toolbar .bulk-actions .btn:hover {
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+                }
+
+                .form-check-input:checked {
+                    background-color: #0d6efd;
+                    border-color: #0d6efd;
+                }
+
+                .form-check-input:focus {
+                    border-color: #86b7fe;
+                    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+                }
+
+                /* Dark theme for sorting and bulk actions */
+                [data-bs-theme="dark"] .sortable:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                }
+
+                [data-bs-theme="dark"] .bulk-actions-toolbar {
+                    background: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] .bulk-actions-toolbar .text-primary {
+                    color: #4dabf7 !important;
+                }
+
+                [data-bs-theme="dark"] .form-check-input:checked {
+                    background-color: #4dabf7;
+                    border-color: #4dabf7;
+                }
+
+                [data-bs-theme="dark"] .form-check-input:focus {
+                    border-color: #4dabf7;
+                    box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.25);
+                }
+
+                /* Bulk Status Update Modal Styles */
+                #bulkStatusUpdateModal .modal-content {
+                    border: none;
+                    border-radius: 12px;
+                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                }
+
+                #bulkStatusUpdateModal .modal-header {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    border-radius: 12px 12px 0 0;
+                    border: none;
+                }
+
+                #bulkStatusUpdateModal .modal-header .btn-close {
+                    filter: invert(1);
+                }
+
+                #bulkStatusUpdateModal .alert-info {
+                    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+                    border: 1px solid #90caf9;
+                    color: #1565c0;
+                }
+
+                #bulkStatusUpdateModal .alert-warning {
+                    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+                    border: 1px solid #ffcc80;
+                    color: #ef6c00;
+                }
+
+                #bulkStatusUpdateModal .table {
+                    border-radius: 8px;
+                    overflow: hidden;
+                }
+
+                #bulkStatusUpdateModal .table thead th {
+                    background: #f8f9fa;
+                    border-bottom: 2px solid #dee2e6;
+                    font-weight: 600;
+                }
+
+                #bulkStatusUpdateModal .form-select:focus,
+                #bulkStatusUpdateModal .form-control:focus {
+                    border-color: #667eea;
+                    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+                }
+
+                #bulkStatusUpdateModal .btn-primary {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    border: none;
+                    border-radius: 8px;
+                    padding: 10px 24px;
+                    font-weight: 600;
+                    transition: all 0.3s ease;
+                }
+
+                #bulkStatusUpdateModal .btn-primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+                }
+
+                #bulkStatusUpdateModal .btn-secondary {
+                    border-radius: 8px;
+                    padding: 10px 24px;
+                    font-weight: 600;
+                }
+
+                /* Dark theme for bulk status update modal */
+                [data-bs-theme="dark"] #bulkStatusUpdateModal .modal-content {
+                    background-color: var(--dark-bg-primary);
+                    border-color: var(--dark-border);
+                }
+
+                [data-bs-theme="dark"] #bulkStatusUpdateModal .modal-header {
+                    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+                }
+
+                [data-bs-theme="dark"] #bulkStatusUpdateModal .alert-info {
+                    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] #bulkStatusUpdateModal .alert-warning {
+                    background: linear-gradient(135deg, #744210 0%, #975a16 100%);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] #bulkStatusUpdateModal .table thead th {
+                    background-color: var(--dark-bg-secondary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
+                }
+
+                [data-bs-theme="dark"] #bulkStatusUpdateModal .table tbody td {
+                    background-color: var(--dark-bg-primary);
+                    border-color: var(--dark-border);
+                    color: var(--dark-text-primary);
                 }
 
                 /* Enhanced Transaction Table Styles */
@@ -4119,7 +4849,6 @@
                             console.error('Error loading assessors:', error);
                         });
                 }
-
                 function loadTransactions() {
                     setLoading('transactions', true);
                     console.log('Starting loadTransactions...');
@@ -4203,8 +4932,8 @@
                 }
 
                 function addExportButton() {
-                    const actionsRow = document.querySelector('#transactions-section .section-actions');
-                    if (!actionsRow || document.getElementById('txExportBtn')) return;
+                    const container = document.querySelector('#transactionsActionsSecondary .btn-group');
+                    if (!container || document.getElementById('txExportBtn')) return;
                     const btn = document.createElement('button');
                     btn.id = 'txExportBtn';
                     btn.className = 'btn btn-outline-secondary';
@@ -4221,16 +4950,50 @@
                         });
                         window.open('<?= base_url('assessor/transactions/export') ?>?' + params.toString(), '_blank');
                     };
-                    actionsRow.appendChild(btn);
+                    container.appendChild(btn);
                 }
 
                 // Ensure export button exists on load
                 document.addEventListener('DOMContentLoaded', addExportButton);
 
+                // Listen for theme changes and re-render transactions
+                document.addEventListener('DOMContentLoaded', function () {
+                    // Create a mutation observer to watch for theme changes
+                    const observer = new MutationObserver(function (mutations) {
+                        mutations.forEach(function (mutation) {
+                            if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') {
+                                // Theme changed, re-render transactions if they exist
+                                if (window.currentTransactions && window.currentTransactions.length > 0) {
+                                    renderTransactions(window.currentTransactions);
+                                }
+                            }
+                        });
+                    });
+
+                    // Start observing the document element for theme changes
+                    observer.observe(document.documentElement, {
+                        attributes: true,
+                        attributeFilter: ['data-bs-theme']
+                    });
+                });
+
+                // Function to get current theme and apply dark theme classes
+                function getThemeClasses() {
+                    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                    return {
+                        isDark: isDark,
+                        cardClass: isDark ? 'dark-theme-card' : '',
+                        textClass: isDark ? 'dark-theme-text' : '',
+                        bgClass: isDark ? 'dark-theme-bg' : '',
+                        borderClass: isDark ? 'dark-theme-border' : ''
+                    };
+                }
+
                 function renderTransactions(transactions) {
                     const tbody = document.getElementById('transactionsTableBody');
                     const table = document.getElementById('transactionsTable');
                     const noTransactions = document.getElementById('noTransactions');
+                    const theme = getThemeClasses();
 
                     if (!transactions || transactions.length === 0) {
                         table.style.display = 'none';
@@ -4256,21 +5019,30 @@
                     } catch (_) { }
 
                     tbody.innerHTML = transactions.map((transaction, index) => `
-                        <tr class="transaction-row clickable-row" data-transaction-id="${transaction.id}" onclick="toggleTransactionDetails(${index})" style="cursor: pointer;">
+                        <tr class="transaction-row clickable-row ${theme.bgClass}" data-transaction-id="${transaction.id}" onclick="toggleTransactionDetails(${index})" style="cursor: pointer;">
+                            <td onclick="event.stopPropagation();">
+                                <div class="form-check">
+                                    <input class="form-check-input transaction-checkbox" type="checkbox" 
+                                           value="${transaction.id}" 
+                                           id="transaction-${transaction.id}"
+                                           onchange="updateBulkActions()">
+                                    <label class="form-check-label" for="transaction-${transaction.id}"></label>
+                                </div>
+                            </td>
                             <td>
-                                <span class="transaction-id">${transaction.transaction_id || '-'}</span>
+                                <span class="transaction-id ${theme.textClass}">${transaction.transaction_id || '-'}</span>
                             </td>
                             <td>
                                 <div class="owner-info">
-                                    <strong>${transaction.owner_name || '-'}</strong>
-                                    <small class="d-block text-muted">${transaction.owner_email || ''}</small>
+                                    <strong class="${theme.textClass}">${transaction.owner_name || '-'}</strong>
+                                    <small class="d-block text-muted ${theme.textClass}">${transaction.owner_email || ''}</small>
                                 </div>
                             </td>
                             <td>
                                 <span class="badge bg-info">${transaction.transaction_type || '-'}</span>
                             </td>
                             <td>
-                                <div class="sub-transaction">
+                                <div class="sub-transaction ${theme.textClass}">
                                     ${transaction.sub_transaction || transaction.sub_type || 'Certification'}
                                 </div>
                             </td>
@@ -4281,7 +5053,7 @@
                                 </span>
                             </td>
                             <td>
-                                <small class="text-muted">${transaction.assigned_to_name || 'Unassigned'}</small>
+                                <small class="text-muted ${theme.textClass}">${transaction.assigned_to_name || 'Unassigned'}</small>
                             </td>
                             <td>
                                 <span class="badge bg-${getStatusColor(transaction.status)}">${transaction.status || '-'}</span>
@@ -4290,7 +5062,7 @@
                                 <span class="badge bg-${getPriorityColor(transaction.priority)}">${transaction.priority || '-'}</span>
                             </td>
                             <td>
-                                <small>${formatDate(transaction.created_at)}</small>
+                                <small class="${theme.textClass}">${formatDate(transaction.created_at)}</small>
                             </td>
                             <td>
                                 <div class="d-flex align-items-center">
@@ -4298,25 +5070,25 @@
                                         <button class="btn btn-outline-success btn-sm" onclick="event.stopPropagation(); updateTransactionStatus('${transaction.id}')" title="Update Status">
                                             <i class="fas fa-edit me-1"></i>Update
                                         </button>
-                                        <button class="btn btn-outline-danger btn-sm" onclick="event.stopPropagation(); deleteTransaction('${transaction.id}')" title="Delete Transaction">
+                                        <button class="btn btn-outline-danger btn-sm individual-delete-btn" onclick="event.stopPropagation(); deleteTransaction('${transaction.id}')" title="Delete Transaction">
                                             <i class="fas fa-trash me-1"></i>Delete
                                         </button>
                                         <button class="btn btn-outline-info btn-sm" onclick="event.stopPropagation(); downloadTransaction('${transaction.id}')" title="Download">
                                             <i class="fas fa-download me-1"></i>Download
                                         </button>
                                     </div>
-                                    <i class="fas fa-chevron-down text-muted" id="chevron-${index}" style="font-size: 14px; cursor: pointer;" onclick="event.stopPropagation(); toggleTransactionDetails(${index})" title="Toggle Details"></i>
+                                    <i class="fas fa-chevron-down text-muted ${theme.textClass}" id="chevron-${index}" style="font-size: 14px; cursor: pointer;" onclick="event.stopPropagation(); toggleTransactionDetails(${index})" title="Toggle Details"></i>
                                 </div>
                             </td>
                         </tr>
-                                                <tr class="transaction-details-row" id="details-${index}">
+                                                <tr class="transaction-details-row ${theme.bgClass}" id="details-${index}">
                             <td colspan="10">
-                                <div class="transaction-dropdown-container">
+                                <div class="transaction-dropdown-container ${theme.bgClass} ${theme.borderClass}">
                                     <!-- Enhanced Header with Status and Actions -->
-                                    <div class="dropdown-header">
+                                    <div class="dropdown-header ${theme.borderClass}">
                                         <div class="d-flex justify-content-between align-items-center mb-4">
                                             <div class="transaction-info">
-                                                <h5 class="mb-1 text-primary">
+                                                <h5 class="mb-1 text-primary ${theme.textClass}">
                                                     <i class="fas fa-file-alt me-2"></i>
                                                     ${transaction.transaction_id || 'N/A'}
                                                 </h5>
@@ -4862,7 +5634,6 @@
                     };
                     return icons[type] || 'info-circle';
                 }
-
                 // Helper function to build complete address
                 function getCompleteAddress(transaction) {
                     const parts = [];
@@ -5391,29 +6162,23 @@
                 let apptLimit = 12;
                 let apptView = 'grid';
                 let apptFilters = { search: '', status: '', type: '', priority: '', date_from: '', date_to: '' };
+                let calendar = null;
+                let currentCalendarDate = new Date();
 
                 document.addEventListener('DOMContentLoaded', function () {
                     const listBtn = document.getElementById('apptListBtn');
                     const gridBtn = document.getElementById('apptGridBtn');
+                    const calendarBtn = document.getElementById('apptCalendarBtn');
 
-                    if (listBtn && gridBtn) {
+                    if (listBtn && gridBtn && calendarBtn) {
                         listBtn.addEventListener('click', function () {
-                            apptView = 'list';
-                            const lw = document.getElementById('appointmentsListWrapper');
-                            const gw = document.getElementById('appointmentsGridWrapper');
-                            if (lw) lw.style.display = '';
-                            if (gw) gw.style.display = 'none';
-                            listBtn.classList.add('active');
-                            gridBtn.classList.remove('active');
+                            switchAppointmentView('list');
                         });
                         gridBtn.addEventListener('click', function () {
-                            apptView = 'grid';
-                            const lw = document.getElementById('appointmentsListWrapper');
-                            const gw = document.getElementById('appointmentsGridWrapper');
-                            if (lw) lw.style.display = 'none';
-                            if (gw) gw.style.display = '';
-                            gridBtn.classList.add('active');
-                            listBtn.classList.remove('active');
+                            switchAppointmentView('grid');
+                        });
+                        calendarBtn.addEventListener('click', function () {
+                            switchAppointmentView('calendar');
                         });
                     }
 
@@ -5424,13 +6189,13 @@
                     const pr = qs('apptPriorityFilter');
                     const df = qs('apptDateFrom');
                     const dt = qs('apptDateTo');
-                    if (s) s.addEventListener('input', debounce(e => { apptFilters.search = e.target.value; apptPage = 1; loadAppointments(); }, 300));
-                    if (st) st.addEventListener('change', e => { apptFilters.status = e.target.value; apptPage = 1; loadAppointments(); });
-                    if (ty) ty.addEventListener('change', e => { apptFilters.type = e.target.value; apptPage = 1; loadAppointments(); });
-                    if (pr) pr.addEventListener('change', e => { apptFilters.priority = e.target.value; apptPage = 1; loadAppointments(); });
-                    if (df) df.addEventListener('change', e => { apptFilters.date_from = e.target.value; apptPage = 1; loadAppointments(); });
+                    if (s) s.addEventListener('input', debounce(e => { apptFilters.search = e.target.value; apptPage = 1; loadAppointments(); refreshCalendarIfActive(); }, 300));
+                    if (st) st.addEventListener('change', e => { apptFilters.status = e.target.value; apptPage = 1; loadAppointments(); refreshCalendarIfActive(); });
+                    if (ty) ty.addEventListener('change', e => { apptFilters.type = e.target.value; apptPage = 1; loadAppointments(); refreshCalendarIfActive(); });
+                    if (pr) pr.addEventListener('change', e => { apptFilters.priority = e.target.value; apptPage = 1; loadAppointments(); refreshCalendarIfActive(); });
+                    if (df) df.addEventListener('change', e => { apptFilters.date_from = e.target.value; apptPage = 1; loadAppointments(); refreshCalendarIfActive(); });
                     if (dt) dt.addEventListener('change', e => {
-                        apptFilters.date_to = e.target.value; apptPage = 1; loadAppointments();
+                        apptFilters.date_to = e.target.value; apptPage = 1; loadAppointments(); refreshCalendarIfActive();
                     });
 
                     loadAppointments();
@@ -5545,6 +6310,218 @@
                 }
 
                 function changeApptPage(p) { if (p < 1) return; apptPage = p; loadAppointments(); }
+
+                // Calendar Functions
+                function switchAppointmentView(view) {
+                    apptView = view;
+                    const listWrapper = document.getElementById('appointmentsListWrapper');
+                    const gridWrapper = document.getElementById('appointmentsGridWrapper');
+                    const calendarWrapper = document.getElementById('appointmentsCalendarWrapper');
+                    const listBtn = document.getElementById('apptListBtn');
+                    const gridBtn = document.getElementById('apptGridBtn');
+                    const calendarBtn = document.getElementById('apptCalendarBtn');
+
+                    // Hide all wrappers
+                    if (listWrapper) listWrapper.style.display = 'none';
+                    if (gridWrapper) gridWrapper.style.display = 'none';
+                    if (calendarWrapper) calendarWrapper.style.display = 'none';
+
+                    // Remove active class from all buttons
+                    if (listBtn) listBtn.classList.remove('active');
+                    if (gridBtn) gridBtn.classList.remove('active');
+                    if (calendarBtn) calendarBtn.classList.remove('active');
+
+                    // Show selected wrapper and activate button
+                    switch (view) {
+                        case 'list':
+                            if (listWrapper) listWrapper.style.display = '';
+                            if (listBtn) listBtn.classList.add('active');
+                            break;
+                        case 'grid':
+                            if (gridWrapper) gridWrapper.style.display = '';
+                            if (gridBtn) gridBtn.classList.add('active');
+                            break;
+                        case 'calendar':
+                            if (calendarWrapper) calendarWrapper.style.display = '';
+                            if (calendarBtn) calendarBtn.classList.add('active');
+                            initializeCalendar();
+                            break;
+                    }
+                }
+
+                function initializeCalendar() {
+                    if (calendar) {
+                        calendar.destroy();
+                    }
+
+                    const calendarEl = document.getElementById('appointmentsCalendar');
+                    if (!calendarEl) return;
+
+                    calendar = new FullCalendar.Calendar(calendarEl, {
+                        initialView: 'dayGridMonth',
+                        initialDate: currentCalendarDate,
+                        headerToolbar: false, // We'll use custom header
+                        height: 'auto',
+                        dayMaxEvents: 3,
+                        eventClick: function (info) {
+                            showDayAppointments(info.event.start);
+                        },
+                        events: function (info, successCallback, failureCallback) {
+                            // Load appointments for the visible date range
+                            loadCalendarAppointments(info.start, info.end, successCallback);
+                        }
+                    });
+
+                    calendar.render();
+                    updateCalendarHeader();
+                }
+
+                function loadCalendarAppointments(start, end, successCallback) {
+                    const params = new URLSearchParams({
+                        start: start.toISOString().split('T')[0],
+                        end: end.toISOString().split('T')[0],
+                        search: apptFilters.search,
+                        status: apptFilters.status,
+                        type: apptFilters.type,
+                        priority: apptFilters.priority
+                    });
+
+                    fetch('<?= base_url('assessor/appointments') ?>?' + params.toString(), {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res.success && res.appointments) {
+                                const events = res.appointments.map(apt => ({
+                                    id: apt.id,
+                                    title: apt.title || 'Appointment',
+                                    start: apt.appointment_date + 'T' + (apt.appointment_time || '00:00:00'),
+                                    end: apt.appointment_date + 'T' + (apt.appointment_time || '00:00:00'),
+                                    backgroundColor: getStatusColor(apt.status),
+                                    borderColor: getStatusColor(apt.status),
+                                    extendedProps: {
+                                        status: apt.status,
+                                        type: apt.appointment_type,
+                                        priority: apt.priority,
+                                        owner: apt.owner_name,
+                                        description: apt.description
+                                    }
+                                }));
+                                successCallback(events);
+                            } else {
+                                successCallback([]);
+                            }
+                        })
+                        .catch(() => {
+                            successCallback([]);
+                        });
+                }
+
+                function changeCalendarMonth(delta) {
+                    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+                    if (calendar) {
+                        calendar.gotoDate(currentCalendarDate);
+                        updateCalendarHeader();
+                    }
+                }
+
+                function updateCalendarHeader() {
+                    const monthYearEl = document.getElementById('currentMonthYear');
+                    if (monthYearEl) {
+                        monthYearEl.textContent = currentCalendarDate.toLocaleDateString('en-US', {
+                            month: 'long',
+                            year: 'numeric'
+                        });
+                    }
+                }
+                function showDayAppointments(date) {
+                    const selectedDayAppointments = document.getElementById('selectedDayAppointments');
+                    const selectedDayTitle = document.getElementById('selectedDayTitle');
+                    const selectedDayList = document.getElementById('selectedDayAppointmentsList');
+
+                    if (!selectedDayAppointments || !selectedDayTitle || !selectedDayList) return;
+
+                    const dateStr = date.toISOString().split('T')[0];
+                    selectedDayTitle.textContent = date.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+
+                    // Get appointments for the selected day
+                    const params = new URLSearchParams({
+                        start: dateStr,
+                        end: dateStr,
+                        search: apptFilters.search,
+                        status: apptFilters.status,
+                        type: apptFilters.type,
+                        priority: apptFilters.priority
+                    });
+
+                    fetch('<?= base_url('assessor/appointments') ?>?' + params.toString(), {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res.success && res.appointments && res.appointments.length > 0) {
+                                selectedDayList.innerHTML = res.appointments.map(apt => `
+                                <div class="selected-day-appointment">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">${apt.title || 'Untitled Appointment'}</h6>
+                                            <p class="mb-1 text-muted small">${apt.description || ''}</p>
+                                            <div class="small">
+                                                <i class="fas fa-clock me-1"></i>
+                                                ${apt.appointment_time ?
+                                        new Date('2000-01-01 ' + apt.appointment_time).toLocaleTimeString('en-US', {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                            hour12: true
+                                        }) :
+                                        'All Day'
+                                    }
+                                                ${apt.duration_minutes ? `(${apt.duration_minutes} mins)` : ''}
+                                            </div>
+                                            <div class="small text-muted">
+                                                <i class="fas fa-user me-1"></i>Owner: ${apt.owner_name || 'Unknown'}
+                                            </div>
+                                        </div>
+                                        <div class="ms-2">
+                                            <span class="badge bg-${getStatusColor(apt.status)}">${apt.status}</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <button class="btn btn-outline-success btn-sm me-2" onclick="updateAppointmentStatus(${apt.id}, 'confirmed')">
+                                            <i class="fas fa-check me-1"></i>Confirm
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm me-2" onclick="updateAppointmentStatus(${apt.id}, 'cancelled')">
+                                            <i class="fas fa-ban me-1"></i>Cancel
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="updateAppointmentStatus(${apt.id}, 'completed')">
+                                            <i class="fas fa-flag-checkered me-1"></i>Complete
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('');
+                            } else {
+                                selectedDayList.innerHTML = '<p class="text-muted">No appointments scheduled for this day.</p>';
+                            }
+                            selectedDayAppointments.style.display = 'block';
+                        })
+                        .catch(() => {
+                            selectedDayList.innerHTML = '<p class="text-muted">Failed to load appointments for this day.</p>';
+                            selectedDayAppointments.style.display = 'block';
+                        });
+                }
+
+                function refreshCalendarIfActive() {
+                    if (apptView === 'calendar' && calendar) {
+                        calendar.refetchEvents();
+                    }
+                }
 
                 function updateAppointmentStatus(id, status) {
                     const payload = new URLSearchParams({ appointment_id: id, status });
@@ -6241,7 +7218,6 @@
 
                     return payload;
                 }
-
                 function saveAssessment() {
                     const payload = collectAssessmentPayload();
                     if (!payload.property_id) return showNotification('Missing property id', 'error');
@@ -6433,7 +7409,7 @@
                                             <div class="card h-100">
                                                 <div class="card-header bg-light">
                                                     <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Property Details</h6>
-                                    </div>
+                                </div>
                                                 <div class="card-body">
                                                     <div class="info-grid">
                                                         <div class="info-group">
@@ -6463,7 +7439,7 @@
                                                         <div class="info-group">
                                                             <label>Year Constructed</label>
                                                             <span>${p.year_constructed || 'N/A'}</span>
-                                    </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -6691,15 +7667,12 @@
                             <option value="agricultural">Agricultural</option>
                         </select>
                         <div class="btn-group">
-                            <button id="assessmentListBtn" class="btn btn-outline-secondary"
-                                onclick="switchAssessmentView('list')">
-                                <i class="fas fa-list"></i>
-                            </button>
-                            <button id="assessmentGridBtn" class="btn btn-outline-secondary active"
-                                onclick="switchAssessmentView('grid')">
-                                <i class="fas fa-th"></i>
-                            </button>
-                        </div>
+                            <button id="apptListBtn" class="btn btn-outline-secondary"><i
+                                    class="fas fa-list"></i></button>
+                            <button id="apptGridBtn" class="btn btn-outline-secondary active"><i
+                                    class="fas fa-th"></i></button>
+                        </div>div>
+
                         <button class="btn btn-primary" onclick="refreshAssessments()">
                             <i class="fas fa-sync-alt"></i> Refresh
                         </button>
@@ -7028,7 +8001,6 @@
                     </div>
                 </div>
             </section>
-
             <!-- Notifications Section -->
             <section id="notifications-section" class="content-section">
                 <div class="section-header">
@@ -7814,7 +8786,6 @@
                 geocodeMapboxLatLng([position[1], position[0]]);
             }
         }
-
         function handleMapboxDrawingUpdate(event) {
             if (event.features && event.features.length > 0) {
                 const feature = event.features[0];
@@ -8309,6 +9280,95 @@
         }
     </style>
 
+    <!-- Bulk Status Update Modal -->
+    <div class="modal fade" id="bulkStatusUpdateModal" tabindex="-1" aria-labelledby="bulkStatusUpdateModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bulkStatusUpdateModalLabel">
+                        <i class="fas fa-edit me-2"></i>Bulk Status Update
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Selected Transactions:</strong> <span id="bulkStatusSelectedCount">0</span>
+                        transaction(s)
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="bulkStatusSelect" class="form-label">New Status</label>
+                                <select class="form-select" id="bulkStatusSelect" required>
+                                    <option value="">Select new status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="processing">Processing</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="rejected">Rejected</option>
+                                    <option value="on_hold">On Hold</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="bulkPrioritySelect" class="form-label">Priority (Optional)</label>
+                                <select class="form-select" id="bulkPrioritySelect">
+                                    <option value="">Keep current priority</option>
+                                    <option value="low">Low</option>
+                                    <option value="normal">Normal</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="bulkStatusRemarks" class="form-label">Remarks (Optional)</label>
+                        <textarea class="form-control" id="bulkStatusRemarks" rows="3"
+                            placeholder="Enter any additional notes or remarks for this status update"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Selected Transaction Details</label>
+                        <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Owner</th>
+                                        <th>Current Status</th>
+                                        <th>Current Priority</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bulkStatusTransactionList">
+                                    <!-- Transaction details will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Note:</strong> This action will update the status and priority of all selected
+                        transactions.
+                        The change will be logged and cannot be undone.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="bulkStatusUpdateBtn"
+                        onclick="executeBulkStatusUpdate()">
+                        <i class="fas fa-save me-1"></i>Update Status
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Lot Plotter Modal -->
     <div class="modal fade" id="lotPlotterModal" tabindex="-1" aria-labelledby="lotPlotterModalLabel"
         aria-hidden="true">
@@ -8617,6 +9677,334 @@
     </div>
 
     <script src="<?= base_url('public/asset/js/assessor.js') ?>"></script>
+
+    <script>
+        // Sorting and Bulk Actions Functions
+        let currentSort = { field: null, direction: 'asc' };
+        let selectedTransactions = new Set();
+
+        // Sorting functionality
+        function sortTable(field) {
+            const tbody = document.getElementById('transactionsTableBody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            // Update sort direction
+            if (currentSort.field === field) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.field = field;
+                currentSort.direction = 'asc';
+            }
+
+            // Update sort indicators
+            updateSortIndicators(field);
+
+            // Sort rows
+            rows.sort((a, b) => {
+                const aValue = getCellValue(a, field);
+                const bValue = getCellValue(b, field);
+
+                let comparison = 0;
+                if (aValue < bValue) comparison = -1;
+                if (aValue > bValue) comparison = 1;
+
+                return currentSort.direction === 'asc' ? comparison : -comparison;
+            });
+
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function getCellValue(row, field) {
+            const cellIndex = getCellIndex(field);
+            if (cellIndex === -1) return '';
+
+            const cell = row.cells[cellIndex];
+            if (!cell) return '';
+
+            // Handle different cell content types
+            if (field === 'created_at') {
+                return new Date(cell.textContent || cell.innerText);
+            }
+
+            return (cell.textContent || cell.innerText).toLowerCase();
+        }
+
+        function getCellIndex(field) {
+            const fieldMap = {
+                'transaction_id': 1,
+                'owner_name': 2,
+                'transaction_type': 3,
+                'sub_transaction': 4,
+                'source': 5,
+                'assigned_to_name': 6,
+                'status': 7,
+                'priority': 8,
+                'created_at': 9
+            };
+            return fieldMap[field] || -1;
+        }
+
+        function updateSortIndicators(field) {
+            // Remove all sort indicators
+            document.querySelectorAll('.sortable i').forEach(icon => {
+                icon.className = 'fas fa-sort ms-1';
+            });
+
+            // Add sort indicator to current field
+            const currentHeader = document.querySelector(`[data-sort="${field}"] i`);
+            if (currentHeader) {
+                currentHeader.className = currentSort.direction === 'asc'
+                    ? 'fas fa-sort-up ms-1'
+                    : 'fas fa-sort-down ms-1';
+            }
+        }
+
+        // Checkbox and bulk actions functionality
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAllTransactions');
+            const transactionCheckboxes = document.querySelectorAll('.transaction-checkbox');
+
+            transactionCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+                if (checkbox.checked) {
+                    selectedTransactions.add(checkbox.value);
+                } else {
+                    selectedTransactions.delete(checkbox.value);
+                }
+            });
+
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            const checkboxes = document.querySelectorAll('.transaction-checkbox:checked');
+            const bulkToolbar = document.getElementById('bulkActionsToolbar');
+            const selectedCount = document.getElementById('selectedCount');
+            const individualDeleteBtns = document.querySelectorAll('.individual-delete-btn');
+
+            selectedTransactions.clear();
+            checkboxes.forEach(checkbox => {
+                selectedTransactions.add(checkbox.value);
+            });
+
+            const hasSelection = selectedTransactions.size > 0;
+
+            // Show/hide bulk toolbar
+            bulkToolbar.style.display = hasSelection ? 'block' : 'none';
+
+            // Update selected count
+            selectedCount.textContent = selectedTransactions.size;
+
+            // Hide/show individual delete buttons
+            individualDeleteBtns.forEach(btn => {
+                btn.style.display = hasSelection ? 'none' : 'inline-block';
+            });
+
+            // Update select all checkbox
+            const selectAllCheckbox = document.getElementById('selectAllTransactions');
+            const allCheckboxes = document.querySelectorAll('.transaction-checkbox');
+            selectAllCheckbox.checked = allCheckboxes.length > 0 &&
+                allCheckboxes.length === checkboxes.length;
+            selectAllCheckbox.indeterminate = checkboxes.length > 0 &&
+                checkboxes.length < allCheckboxes.length;
+        }
+
+        function clearSelection() {
+            const selectAllCheckbox = document.getElementById('selectAllTransactions');
+            const transactionCheckboxes = document.querySelectorAll('.transaction-checkbox');
+
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.indeterminate = false;
+
+            transactionCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            selectedTransactions.clear();
+            updateBulkActions();
+        }
+
+        function bulkDeleteTransactions() {
+            if (selectedTransactions.size === 0) {
+                showAlert('No transactions selected', 'warning');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete ${selectedTransactions.size} selected transaction(s)? This action cannot be undone.`)) {
+                return;
+            }
+
+            showLoading(`Deleting ${selectedTransactions.size} transactions...`, 'Please wait while we process your request.');
+
+            // Convert Set to Array for API call
+            const transactionIds = Array.from(selectedTransactions);
+
+            // Delete transactions one by one (or implement bulk delete API)
+            Promise.all(transactionIds.map(id =>
+                fetch(`<?= base_url('assessor/delete-transaction') ?>`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ transaction_id: id })
+                }).then(response => response.json())
+            )).then(results => {
+                hideLoading();
+
+                const successCount = results.filter(r => r.success).length;
+                const failCount = results.length - successCount;
+
+                if (failCount === 0) {
+                    showAlert(`Successfully deleted ${successCount} transaction(s)!`, 'success');
+                } else {
+                    showAlert(`Deleted ${successCount} transaction(s), ${failCount} failed`, 'warning');
+                }
+
+                // Clear selection and refresh
+                clearSelection();
+                loadTransactions();
+            }).catch(error => {
+                hideLoading();
+                console.error('Error in bulk delete:', error);
+                showAlert('An error occurred during bulk delete', 'error');
+            });
+        }
+
+        function bulkUpdateStatus() {
+            if (selectedTransactions.size === 0) {
+                showAlert('No transactions selected', 'warning');
+                return;
+            }
+
+            // Populate modal with selected transaction details
+            populateBulkStatusModal();
+
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('bulkStatusUpdateModal'));
+            modal.show();
+        }
+
+        function populateBulkStatusModal() {
+            const selectedCount = document.getElementById('bulkStatusSelectedCount');
+            const transactionList = document.getElementById('bulkStatusTransactionList');
+
+            // Update selected count
+            selectedCount.textContent = selectedTransactions.size;
+
+            // Clear existing list
+            transactionList.innerHTML = '';
+
+            // Get current transactions data
+            if (window.currentTransactions) {
+                const selectedTransactionsData = window.currentTransactions.filter(t =>
+                    selectedTransactions.has(t.id.toString())
+                );
+
+                // Populate transaction list
+                selectedTransactionsData.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${transaction.transaction_id || '-'}</td>
+                        <td>${transaction.owner_name || '-'}</td>
+                        <td><span class="badge bg-${getStatusColor(transaction.status)}">${transaction.status || '-'}</span></td>
+                        <td><span class="badge bg-${getPriorityColor(transaction.priority)}">${transaction.priority || '-'}</span></td>
+                    `;
+                    transactionList.appendChild(row);
+                });
+            }
+
+            // Reset form fields
+            document.getElementById('bulkStatusSelect').value = '';
+            document.getElementById('bulkPrioritySelect').value = '';
+            document.getElementById('bulkStatusRemarks').value = '';
+        }
+
+        function bulkExportTransactions() {
+            if (selectedTransactions.size === 0) {
+                showAlert('No transactions selected', 'warning');
+                return;
+            }
+
+            // TODO: Implement bulk export functionality
+            showAlert('Bulk export functionality will be implemented here', 'info');
+        }
+
+        function executeBulkStatusUpdate() {
+            const newStatus = document.getElementById('bulkStatusSelect').value;
+            const newPriority = document.getElementById('bulkPrioritySelect').value;
+            const remarks = document.getElementById('bulkStatusRemarks').value;
+
+            if (!newStatus) {
+                showAlert('Please select a new status', 'warning');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to update the status of ${selectedTransactions.size} selected transaction(s)?`)) {
+                return;
+            }
+
+            // Show loading state
+            const updateBtn = document.getElementById('bulkStatusUpdateBtn');
+            const originalText = updateBtn.innerHTML;
+            updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Updating...';
+            updateBtn.disabled = true;
+
+            // Prepare update data
+            const updateData = {
+                transaction_ids: Array.from(selectedTransactions),
+                new_status: newStatus,
+                new_priority: newPriority || null,
+                remarks: remarks || null
+            };
+
+            // Make API call to update status
+            fetch(`<?= base_url('assessor/bulk-update-status') ?>`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(updateData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    // Reset button
+                    updateBtn.innerHTML = originalText;
+                    updateBtn.disabled = false;
+
+                    if (data.success) {
+                        showAlert(`Successfully updated ${data.updated_count || selectedTransactions.size} transaction(s)!`, 'success');
+
+                        // Close modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('bulkStatusUpdateModal'));
+                        modal.hide();
+
+                        // Clear selection and refresh
+                        clearSelection();
+                        loadTransactions();
+                    } else {
+                        showAlert(data.message || 'Failed to update transactions', 'error');
+                    }
+                })
+                .catch(error => {
+                    // Reset button
+                    updateBtn.innerHTML = originalText;
+                    updateBtn.disabled = false;
+
+                    console.error('Error updating transactions:', error);
+                    showAlert('An error occurred while updating transactions', 'error');
+                });
+        }
+
+        // Add event listeners for checkboxes
+        document.addEventListener('change', function (e) {
+            if (e.target.classList.contains('transaction-checkbox')) {
+                updateBulkActions();
+            }
+        });
+    </script>
 </body>
 
 </html>

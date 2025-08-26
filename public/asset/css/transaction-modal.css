@@ -238,6 +238,23 @@
     color: #333;
 }
 
+/* Namespaced close button for transaction success modal to avoid conflicts */
+.tm-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.25rem;
+    line-height: 1;
+    background: transparent;
+    border: 0;
+    color: #6c757d;
+    cursor: pointer;
+}
+
+.tm-modal-close:hover {
+    color: #343a40;
+}
+
 .modal-body {
     padding: 30px;
     background: #f4f4f4;

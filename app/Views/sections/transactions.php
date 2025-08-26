@@ -10,9 +10,11 @@
         </div>
 
         <div class="modal-footer simple-footer">
-            <button class="btn-simple btn-close" onclick="closeModal('viewTransactionModal')">Close</button>
-            <button class="btn-simple btn-edit" id="editTransactionBtn" style="display: none;" onclick="editCurrentTransaction()">Edit</button>
-            <button class="btn-simple btn-cancel" id="cancelTransactionBtn" style="display: none;" onclick="Cancel">Cancel</button>
+            <button class="btn-simple btn-close-text" onclick="closeModal('viewTransactionModal')">Close</button>
+            <button class="btn-simple btn-edit" id="editTransactionBtn" style="display: none;"
+                onclick="editCurrentTransaction()">Edit</button>
+            <button class="btn-simple btn-cancel" id="cancelTransactionBtn" style="display: none;"
+                onclick="Cancel">Cancel</button>
         </div>
     </div>
 </div>
@@ -251,7 +253,8 @@
             </div>
 
             <div class="modal-footer simple-footer">
-                <button type="button" class="btn-simple btn-close" onclick="closeModal('editTransactionModal')">Cancel</button>
+                <button type="button" class="btn-simple btn-close"
+                    onclick="closeModal('editTransactionModal')">Cancel</button>
                 <button type="submit" class="btn-simple btn-save" id="saveTransactionBtn">Save Changes</button>
             </div>
         </form>
@@ -316,11 +319,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/transaction/view/') ?>${currentTransactionId}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -391,13 +394,13 @@
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
 
         fetch(`<?= base_url('owner/transaction/update/') ?>${transactionId}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(updateData)
-            })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(updateData)
+        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -519,15 +522,15 @@
         showLoading();
 
         fetch(`<?= base_url('owner/transaction/cancel/') ?>${currentTransactionId}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    reason: reason
-                })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                reason: reason
             })
+        })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -556,8 +559,7 @@
             <div class="row mb-4">
                 <div class="col-md-8">
                     <div class="d-flex gap-3 flex-wrap">
-                        <button class="btn btn-outline-primary btn-sm"
-                            onclick="showTransactionModal()">
+                        <button class="btn btn-outline-primary btn-sm" onclick="showTransactionModal()">
                             <i class="fas fa-plus"></i> New Transaction
                         </button>
 
@@ -573,7 +575,8 @@
             <div class="row g-2 align-items-end mb-3">
                 <div class="col-md-3">
                     <label class="form-label small mb-1">Status</label>
-                    <select id="transactionStatusFilter" class="form-select form-select-sm" onchange="filterTransactions()">
+                    <select id="transactionStatusFilter" class="form-select form-select-sm"
+                        onchange="filterTransactions()">
                         <option value="">All Status</option>
                         <option value="pending">Pending</option>
                         <option value="processing">Processing</option>
@@ -584,7 +587,8 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small mb-1">Type</label>
-                    <select id="transactionTypeFilter" class="form-select form-select-sm" onchange="filterTransactions()">
+                    <select id="transactionTypeFilter" class="form-select form-select-sm"
+                        onchange="filterTransactions()">
                         <option value="">All Types</option>
                         <option value="assessment">Assessment</option>
                         <option value="certification">Certification</option>
@@ -592,7 +596,8 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small mb-1">Priority</label>
-                    <select id="transactionPriorityFilter" class="form-select form-select-sm" onchange="filterTransactions()">
+                    <select id="transactionPriorityFilter" class="form-select form-select-sm"
+                        onchange="filterTransactions()">
                         <option value="">All Priorities</option>
                         <option value="normal">Normal</option>
                         <option value="high">High</option>
@@ -603,16 +608,19 @@
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label small mb-1">From</label>
-                            <input type="date" id="transactionDateFrom" class="form-control form-control-sm" onchange="filterTransactions()">
+                            <input type="date" id="transactionDateFrom" class="form-control form-control-sm"
+                                onchange="filterTransactions()">
                         </div>
                         <div class="col-6">
                             <label class="form-label small mb-1">To</label>
-                            <input type="date" id="transactionDateTo" class="form-control form-control-sm" onchange="filterTransactions()">
+                            <input type="date" id="transactionDateTo" class="form-control form-control-sm"
+                                onchange="filterTransactions()">
                         </div>
                     </div>
                 </div>
                 <div class="col-12 d-flex justify-content-end mt-2">
-                    <button class="btn btn-outline-secondary btn-sm" onclick="clearTransactionFilters()"><i class="fas fa-eraser me-1"></i>Clear Filters</button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="clearTransactionFilters()"><i
+                            class="fas fa-eraser me-1"></i>Clear Filters</button>
                 </div>
             </div>
 
@@ -658,22 +666,28 @@
                                     'rejected' => 'danger'
                                 ][$status] ?? 'secondary';
                                 $priorityBadge = [
-                                    'normal' => 'secondary',
-                                    'high' => 'warning',
-                                    'urgent' => 'danger'
-                                ][$priority] ?? 'secondary';
+                                    'low' => 'priority-low',
+                                    'normal' => 'priority-normal',
+                                    'high' => 'priority-high',
+                                    'urgent' => 'priority-urgent'
+                                ][$priority] ?? 'priority-low';
                                 ?>
-                                <tr data-status="<?= $status ?>" data-priority="<?= $priority ?>" data-type="<?= strtolower($transaction['transaction_type'] ?? '') ?>" data-date="<?= date('Y-m-d', strtotime($transaction['created_at'])) ?>">
+                                <tr data-status="<?= $status ?>" data-priority="<?= $priority ?>"
+                                    data-type="<?= strtolower($transaction['transaction_type'] ?? '') ?>"
+                                    data-date="<?= date('Y-m-d', strtotime($transaction['created_at'])) ?>">
                                     <td>
                                         <div class="d-flex flex-column">
                                             <span class="fw-bold"><?= esc($transaction['transaction_code']) ?></span>
-                                            <div class="text-muted small"><?= date('M d, Y g:i A', strtotime($transaction['created_at'])) ?></div>
+                                            <div class="text-muted small">
+                                                <?= date('M d, Y g:i A', strtotime($transaction['created_at'])) ?>
+                                            </div>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="d-flex flex-column gap-1">
                                             <span class="badge bg-info text-white">
-                                                <i class="fas fa-<?= $transaction['transaction_type'] === 'Assessment' ? 'file-alt' : 'comments' ?> me-1"></i>
+                                                <i
+                                                    class="fas fa-<?= $transaction['transaction_type'] === 'Assessment' ? 'file-alt' : 'comments' ?> me-1"></i>
                                                 <?= esc($transaction['transaction_type']) ?>
                                             </span>
                                             <span class="badge bg-<?= $statusBadge ?>">
@@ -710,7 +724,8 @@
                                             <?php endif; ?>
                                             <?php if (!empty($transaction['tax_declaration_nos'])): ?>
                                                 <div class="text-muted smaller mt-1">
-                                                    <i class="fas fa-home me-1"></i>TD: <?= esc($transaction['tax_declaration_nos']) ?>
+                                                    <i class="fas fa-home me-1"></i>TD:
+                                                    <?= esc($transaction['tax_declaration_nos']) ?>
                                                 </div>
                                             <?php endif; ?>
                                         </div>
@@ -761,8 +776,7 @@
                                 <td colspan="8" class="text-center py-4">
                                     <i class="fas fa-file-alt fa-2x text-primary mb-2"></i>
                                     <div class="fw-bold mb-2">No transactions found</div>
-                                    <button class="btn btn-primary btn-sm"
-                                        onclick="showTransactionModal()">
+                                    <button class="btn btn-primary btn-sm" onclick="showTransactionModal()">
                                         <i class="fas fa-plus"></i> Create Your First Transaction
                                     </button>
                                 </td>
@@ -794,13 +808,19 @@
                         $config = $statusConfig[$status] ?? $statusConfig['pending'];
                         $prioConfig = $priorityConfig[$priority] ?? $priorityConfig['normal'];
                         ?>
-                        <div class="card transaction-grid-card mb-3" data-status="<?= $status ?>" data-priority="<?= $priority ?>" data-type="<?= strtolower($transaction['transaction_type'] ?? '') ?>" data-date="<?= date('Y-m-d', strtotime($transaction['created_at'])) ?>">
+                        <div class="card transaction-grid-card mb-3" data-status="<?= $status ?>"
+                            data-priority="<?= $priority ?>"
+                            data-type="<?= strtolower($transaction['transaction_type'] ?? '') ?>"
+                            data-date="<?= date('Y-m-d', strtotime($transaction['created_at'])) ?>">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h6 class="card-title mb-1"><?= esc($transaction['transaction_code']) ?></h6>
-                                    <span class="badge <?= $config['class'] ?>"><i class="fas fa-<?= $config['icon'] ?> me-1"></i><?= $config['text'] ?></span>
+                                    <span class="badge <?= $config['class'] ?>"><i
+                                            class="fas fa-<?= $config['icon'] ?> me-1"></i><?= $config['text'] ?></span>
                                 </div>
-                                <p class="card-text text-muted small mb-2"><?= esc($transaction['owner_name'] ?? 'No owner specified') ?></p>
+                                <p class="card-text text-muted small mb-2">
+                                    <?= esc($transaction['owner_name'] ?? 'No owner specified') ?>
+                                </p>
 
                                 <div class="row g-2 mb-3">
                                     <div class="col-6">
@@ -812,7 +832,8 @@
                                         <small><?= !empty($transaction['sub_transaction']) ? esc($transaction['sub_transaction']) : 'N/A' ?></small>
                                     </div>
                                     <div class="col-6">
-                                        <small class="text-muted d-block"><i class="fas fa-map-marker-alt me-1"></i>Location</small>
+                                        <small class="text-muted d-block"><i
+                                                class="fas fa-map-marker-alt me-1"></i>Location</small>
                                         <small><?= !empty($transaction['barangay']) ? esc($transaction['barangay']) : 'N/A' ?></small>
                                     </div>
                                     <div class="col-6">
@@ -834,7 +855,8 @@
                                 <div class="d-flex gap-2 flex-wrap mb-2">
                                     <div class="d-flex flex-column gap-1">
                                         <span class="badge bg-info text-white">
-                                            <i class="fas fa-<?= $transaction['transaction_type'] === 'Assessment' ? 'file-alt' : 'comments' ?> me-1"></i>
+                                            <i
+                                                class="fas fa-<?= $transaction['transaction_type'] === 'Assessment' ? 'file-alt' : 'comments' ?> me-1"></i>
                                             <?= esc($transaction['transaction_type']) ?>
                                         </span>
                                         <span class="badge <?= $config['class'] ?>">
@@ -846,7 +868,8 @@
                                     </span>
                                     <?php if (!empty($transaction['tax_declaration_nos'])): ?>
                                         <span class="badge bg-secondary">
-                                            <i class="fas fa-home me-1"></i>TD: <?= esc(substr($transaction['tax_declaration_nos'], 0, 10)) ?>...
+                                            <i class="fas fa-home me-1"></i>TD:
+                                            <?= esc(substr($transaction['tax_declaration_nos'], 0, 10)) ?>...
                                         </span>
                                     <?php endif; ?>
                                     <?php if (!empty($transaction['sub_transaction'])): ?>
@@ -857,18 +880,22 @@
                                 </div>
 
                                 <div class="small text-muted mb-2">
-                                    <i class="fas fa-clock me-1"></i>Created: <?= date('M d, Y g:i A', strtotime($transaction['created_at'])) ?>
+                                    <i class="fas fa-clock me-1"></i>Created:
+                                    <?= date('M d, Y g:i A', strtotime($transaction['created_at'])) ?>
                                 </div>
 
                                 <div class="mt-3 d-flex gap-2">
-                                    <button class="btn btn-info btn-sm text-white" title="View Details" onclick="viewTransaction('<?= $transaction['id'] ?>')">
+                                    <button class="btn btn-info btn-sm text-white" title="View Details"
+                                        onclick="viewTransaction('<?= $transaction['id'] ?>')">
                                         <i class="fas fa-eye me-1"></i>View
                                     </button>
                                     <?php if ($status === 'pending' || $status === 'processing'): ?>
-                                        <button class="btn btn-warning btn-sm text-dark" title="Edit Transaction" onclick="currentTransactionId='<?= $transaction['id'] ?>'; editCurrentTransaction()">
+                                        <button class="btn btn-warning btn-sm text-dark" title="Edit Transaction"
+                                            onclick="currentTransactionId='<?= $transaction['id'] ?>'; editCurrentTransaction()">
                                             <i class="fas fa-edit me-1"></i>Edit
                                         </button>
-                                        <button class="btn btn-danger btn-sm text-white" title="Cancel Transaction" onclick="currentTransactionId='<?= $transaction['id'] ?>'; cancelCurrentTransaction()">
+                                        <button class="btn btn-danger btn-sm text-white" title="Cancel Transaction"
+                                            onclick="currentTransactionId='<?= $transaction['id'] ?>'; cancelCurrentTransaction()">
                                             <i class="fas fa-ban me-1"></i>Cancel
                                         </button>
                                     <?php endif; ?>
@@ -882,7 +909,8 @@
                             <i class="fas fa-file-alt fa-2x"></i>
                         </div>
                         <h4 class="mb-2">No Transactions Found</h4>
-                        <p class="mb-3">You haven't submitted any transaction requests yet. Get started by creating your first transaction.</p>
+                        <p class="mb-3">You haven't submitted any transaction requests yet. Get started by creating your
+                            first transaction.</p>
                         <button class="btn btn-primary" onclick="showTransactionModal()">
                             <i class="fas fa-plus"></i>
                             <span>Create Your First Transaction</span>
@@ -1352,8 +1380,10 @@
     }
 
     .priority-normal {
-        background: #e2e3e5;
-        color: #383d41;
+        background: #d4edda;
+        /* green background */
+        color: #155724;
+        /* dark green text */
     }
 
     .transaction-meta {
@@ -2264,7 +2294,7 @@
     }
 
     // Load saved view preference on page load
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const savedView = localStorage.getItem('transactionsView');
         if (savedView === 'grid') {
             toggleTransactionView('grid');

@@ -51,7 +51,8 @@
             </div>
             <div class="stat-footer">
                 <div class="stat-change <?= ($stats['active_properties'] ?? 0) > 0 ? 'positive' : 'neutral' ?>">
-                    <i class="fas fa-<?= ($stats['active_properties'] ?? 0) > 0 ? 'check-circle' : 'info-circle' ?>"></i>
+                    <i
+                        class="fas fa-<?= ($stats['active_properties'] ?? 0) > 0 ? 'check-circle' : 'info-circle' ?>"></i>
                     <span>Active portfolio</span>
                 </div>
             </div>
@@ -88,7 +89,8 @@
             </div>
             <div class="stat-footer">
                 <div class="stat-change <?= ($stats['pending_transactions'] ?? 0) === 0 ? 'positive' : 'neutral' ?>">
-                    <i class="fas fa-<?= ($stats['pending_transactions'] ?? 0) === 0 ? 'check-circle' : 'info-circle' ?>"></i>
+                    <i
+                        class="fas fa-<?= ($stats['pending_transactions'] ?? 0) === 0 ? 'check-circle' : 'info-circle' ?>"></i>
                     <span><?= $stats['pending_transactions'] ?? 0 ?> pending</span>
                 </div>
             </div>
@@ -115,7 +117,8 @@
                     <div class="next-appointment">
                         <i class="fas fa-clock"></i>
                         <?php if (!empty($upcomingEvents) && count($upcomingEvents) > 0): ?>
-                            <span>Next: <?= date('M d', strtotime($upcomingEvents[0]['date'])) ?> at <?= date('g:i A', strtotime($upcomingEvents[0]['time'])) ?></span>
+                            <span>Next: <?= date('M d', strtotime($upcomingEvents[0]['date'])) ?> at
+                                <?= date('g:i A', strtotime($upcomingEvents[0]['time'])) ?></span>
                         <?php else: ?>
                             <span>No appointments scheduled</span>
                         <?php endif; ?>
@@ -166,11 +169,11 @@
                 <div class="stat-change positive">
                     <i class="fas fa-check-circle"></i>
                     <span><?php
-                            $total_docs = $stats['total_documents'] ?? 0;
-                            $verified_docs = $stats['verified_documents'] ?? 0;
-                            $verification_rate = $total_docs > 0 ? round(($verified_docs / $total_docs) * 100) : 0;
-                            echo $verification_rate . '% verified';
-                            ?></span>
+                    $total_docs = $stats['total_documents'] ?? 0;
+                    $verified_docs = $stats['verified_documents'] ?? 0;
+                    $verification_rate = $total_docs > 0 ? round(($verified_docs / $total_docs) * 100) : 0;
+                    echo $verification_rate . '% verified';
+                    ?></span>
                 </div>
             </div>
         </div>
@@ -239,7 +242,7 @@
         <!-- Status Indicators Widget -->
 
         <!-- Analytics Widget -->
-       
+
         <!-- Calendar Widget -->
 
         <!-- Real-time Updates Widget -->

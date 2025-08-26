@@ -58,9 +58,8 @@ class Auth extends BaseController
                 default:
                     return redirect()->to('/');
             }
-        }
-        else{
-            
+        } else {
+
         }
         return view('auth/login');
     }
@@ -77,6 +76,14 @@ class Auth extends BaseController
         ];
 
         if (!$this->validate($rules)) {
+            // Check if this is an API request
+            if ($this->request->isAJAX() || $this->request->getHeader('X-Requested-With') === 'XMLHttpRequest') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $this->validator->getErrors()
+                ])->setStatusCode(400);
+            }
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
@@ -89,6 +96,22 @@ class Auth extends BaseController
                 'role' => $user['role']
             ]);
 
+            // Check if this is an API request
+            if ($this->request->isAJAX() || $this->request->getHeader('X-Requested-With') === 'XMLHttpRequest') {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Login successful!',
+                    'user' => [
+                        'user_id' => $user['user_id'],
+                        'email' => $user['email'],
+                        'firstname' => $user['firstname'],
+                        'lastname' => $user['lastname'],
+                        'role' => $user['role']
+                    ]
+                ])->setStatusCode(200);
+            }
+
+            // Web request - redirect as before
             switch ($user['role']) {
                 case 'owner':
                     return redirect()->to('public/owner')->with('success', 'Login successful!');
@@ -99,6 +122,14 @@ class Auth extends BaseController
                 default:
                     return redirect()->to('/')->with('success', 'Login successful!');
             }
+        }
+
+        // Login failed
+        if ($this->request->isAJAX() || $this->request->getHeader('X-Requested-With') === 'XMLHttpRequest') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Invalid email or password'
+            ])->setStatusCode(401);
         }
 
         return redirect()->back()->withInput()->with('error', 'Invalid email or password');
@@ -171,30 +202,104 @@ class Auth extends BaseController
     public function update_profile()
     {
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            if ($this->request->isAJAX() || $this->request->getHeader('Accept') === 'application/json') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Authentication required.'
+                ])->setStatusCode(401);
+            }
             return redirect()->to('auth/login')->with('error', 'Please log in as an owner.');
         }
 
-        $validationRules = array_intersect_key($this->userModel->validationRules, array_flip(['firstname', 'lastname', 'email', 'phone']));
-        if (!$this->validate($validationRules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        $allowedKeys = [
+            'firstname',
+            'lastname',
+            'email',
+            'phone',
+            'alt_phone',
+            'language',
+            'timezone',
+            'address_line1',
+            'address_line2',
+            'barangay',
+            'city',
+            'province',
+            'zip_code'
+        ];
+        $validationRules = array_intersect_key($this->userModel->validationRules, array_flip($allowedKeys));
+        // Add a placeholder rule so CI can resolve {user_id} in the email is_unique rule
+        $validationRules['user_id'] = 'permit_empty';
+
+        // Accept JSON or form data and inject current user_id for unique email rule
+        $userId = $this->session->get('user_id');
+        $input = $this->request->getJSON(true) ?: $this->request->getPost();
+        $input['user_id'] = $userId;
+
+        // Merge with current user so required fields exist even if not provided
+        $currentUser = $this->userModel->getUser($userId) ?: [];
+        foreach (['firstname', 'lastname', 'email', 'phone', 'alt_phone', 'language', 'timezone', 'address_line1', 'address_line2', 'barangay', 'city', 'province', 'zip_code'] as $key) {
+            if (!array_key_exists($key, $input)) {
+                // Support UI sending 'zip' instead of 'zip_code'
+                if ($key === 'zip_code' && isset($input['zip'])) {
+                    $input['zip_code'] = $input['zip'];
+                } else {
+                    $input[$key] = $currentUser[$key] ?? null;
+                }
+            }
         }
 
+        $this->validation->setRules($validationRules);
+        if (!$this->validation->run($input)) {
+            $errors = $this->validation->getErrors();
+            if ($this->request->isAJAX() || $this->request->getHeader('Accept') === 'application/json') {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $errors
+                ])->setStatusCode(400);
+            }
+            return redirect()->back()->withInput()->with('errors', $errors);
+        }
+
+        // Build update data from parsed input
         $data = [
-            'firstname' => $this->request->getPost('firstname'),
-            'lastname' => $this->request->getPost('lastname'),
-            'email' => $this->request->getPost('email'),
-            'phone' => $this->request->getPost('phone')
+            'firstname' => $input['firstname'] ?? null,
+            'lastname' => $input['lastname'] ?? null,
+            'email' => $input['email'] ?? null,
+            'phone' => $input['phone'] ?? null,
+            'alt_phone' => $input['alt_phone'] ?? null,
+            'language' => $input['language'] ?? null,
+            'timezone' => $input['timezone'] ?? null,
+            'address_line1' => $input['address_line1'] ?? null,
+            'address_line2' => $input['address_line2'] ?? null,
+            'barangay' => $input['barangay'] ?? null,
+            'city' => $input['city'] ?? null,
+            'province' => $input['province'] ?? null,
+            'zip_code' => $input['zip_code'] ?? ($input['zip'] ?? null),
         ];
 
         if ($file = $this->request->getFile('profile_picture')) {
             if ($file->isValid()) {
                 $newName = $file->getRandomName();
-                $file->move(ROOTPATH . 'public/uploads', $newName);
-                $data['profile_picture'] = 'uploads/' . $newName;
+                $uploadPath = ROOTPATH . 'public/uploads/profile_pictures';
+                if (!is_dir($uploadPath)) {
+                    @mkdir($uploadPath, 0755, true);
+                }
+                $file->move($uploadPath, $newName);
+                // Store only filename; views prepend uploads/profile_pictures/
+                $data['profile_picture'] = $newName;
             }
         }
 
         $this->userModel->update($this->session->get('user_id'), $data);
+        if ($this->request->isAJAX() || $this->request->getHeader('Accept') === 'application/json') {
+            $updated = $this->userModel->getUser($this->session->get('user_id'));
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Profile updated successfully',
+                'user' => $updated
+            ]);
+        }
         return redirect()->to('public/owner')->with('success', 'Profile updated successfully');
     }
 
@@ -250,5 +355,5 @@ class Auth extends BaseController
         // Optionally, you can return a response or update the session
         return $this->response->setJSON(['status' => 'success']);
     }
-    
+
 }

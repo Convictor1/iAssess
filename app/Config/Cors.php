@@ -34,7 +34,15 @@ class Cors extends BaseConfig
          *   - ['http://localhost:8080']
          *   - ['https://www.example.com']
          */
-        'allowedOrigins' => [],
+        'allowedOrigins' => [
+            'http://localhost:8081',
+            'http://localhost:19006',
+            'http://localhost:3000',
+            'http://localhost:8080',
+            'exp://localhost:19000',
+            'exp://192.168.1.100:19000',
+            'exp://192.168.56.1:19000'
+        ],
 
         /**
          * Origin regex patterns for the `Access-Control-Allow-Origin` header.
@@ -47,7 +55,11 @@ class Cors extends BaseConfig
          * E.g.:
          *   - ['https://\w+\.example\.com']
          */
-        'allowedOriginsPatterns' => [],
+        'allowedOriginsPatterns' => [
+            'exp://192\.168\.\d+\.\d+:19000',
+            'http://192\.168\.\d+\.\d+:\d+',
+            'http://192\.168\.56\.\d+:\d+'
+        ],
 
         /**
          * Weather to send the `Access-Control-Allow-Credentials` header.
@@ -57,7 +69,7 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Credentials
          */
-        'supportsCredentials' => false,
+        'supportsCredentials' => true,
 
         /**
          * Set headers to allow.
@@ -68,7 +80,13 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Headers
          */
-        'allowedHeaders' => [],
+        'allowedHeaders' => [
+            'Content-Type',
+            'Authorization',
+            'X-Requested-With',
+            'Accept',
+            'Origin'
+        ],
 
         /**
          * Set headers to expose.
@@ -79,7 +97,10 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Expose-Headers
          */
-        'exposedHeaders' => [],
+        'exposedHeaders' => [
+            'Content-Length',
+            'X-Total-Count'
+        ],
 
         /**
          * Set methods to allow.
@@ -93,7 +114,13 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Methods
          */
-        'allowedMethods' => [],
+        'allowedMethods' => [
+            'GET',
+            'POST',
+            'PUT',
+            'DELETE',
+            'OPTIONS'
+        ],
 
         /**
          * Set how many seconds the results of a preflight request can be cached.

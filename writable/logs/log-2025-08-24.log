@@ -7873,3 +7873,1223 @@ DEBUG - 2025-08-24 17:12:24 --> Session: Class initialized using 'CodeIgniter\Se
 DEBUG - 2025-08-24 17:12:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
 DEBUG - 2025-08-24 17:13:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
 DEBUG - 2025-08-24 17:13:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:14:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:15:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:16:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:17:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:18:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:19:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:20:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:21:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:22:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:23:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:24:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:25:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:26:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:27:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:28:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:29:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:30:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:31:05 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:05 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:31:05 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:05 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:31:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:31:09 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:09 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:31:09 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:09 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:31:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:31:09 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:09 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:31:09 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:09 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:31:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:10 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:31:10 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:31:10 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:31:10 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:31:10 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:31:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:31:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:31:59 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:59 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:31:59 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:31:59 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:32:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:32:01 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:32:01 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:32:01 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:32:01 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:32:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:02 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:32:02 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:32:02 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:32:02 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:32:02 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:32:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:32:03 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:32:03 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:32:03 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:32:03 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:32:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:32:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:33:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:33:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:33:04 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:33:04 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:33:04 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:33:05 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:33:05 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:33:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:33:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:33:10 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:33:10 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:33:10 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:33:10 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:33:10 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:33:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:33:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:34:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:34:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:35:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:35:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:36:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:36:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:37:21 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:37:21 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:37:21 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:37:21 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:37:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:37:25 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:37:25 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:37:25 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:37:25 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:37:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:37:26 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:37:26 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:37:26 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:37:26 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:37:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:27 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:37:27 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:37:27 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:37:27 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:37:27 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:37:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:37:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:38:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:38:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:39:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:40:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:41:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:42:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:43:40 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:43:40 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:43:40 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:43:40 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:43:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:43:48 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:43:48 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:43:48 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:43:48 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:43:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:49 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:43:49 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:43:49 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:43:49 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:43:49 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:43:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:43:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 17:43:51 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:43:51 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 17:43:51 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 17:43:51 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 17:43:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:44:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:44:15 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:44:15 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:44:15 --> Parameters - limit: 10, page: 2, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:44:15 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:44:15 --> Pagination: {"current_page":2,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":true}
+DEBUG - 2025-08-24 17:44:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:44:18 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 17:44:18 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 17:44:18 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 17:44:18 --> Returning 10 transactions
+DEBUG - 2025-08-24 17:44:18 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 17:44:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 17:44:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:00:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:02:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:03:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:04:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:05:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:06:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:07:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:08:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:09:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:10:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:11:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:12:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:13:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:14:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:15:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:16:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:17:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:18:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:19:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:20:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:21:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:22:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:23:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:24:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:25:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:26:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 19:27:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 21:54:28 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 21:54:28 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 21:54:28 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 21:54:28 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 21:54:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 21:54:31 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 21:54:31 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 21:54:31 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 21:54:31 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 21:54:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:31 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 21:54:31 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 21:54:31 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 21:54:31 --> Returning 10 transactions
+DEBUG - 2025-08-24 21:54:31 --> Pagination: {"current_page":1,"total_pages":4,"total_items":32,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 21:54:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:54:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 21:54:32 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 21:54:32 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 21:54:32 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 21:54:32 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 21:54:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:55:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:55:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:55:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:55:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:55:34 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 21:55:35 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 21:55:35 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 21:55:35 --> Returning 10 transactions
+DEBUG - 2025-08-24 21:55:35 --> Pagination: {"current_page":1,"total_pages":3,"total_items":30,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 21:55:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:56:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:56:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:57:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:57:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:58:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:58:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:59:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 21:59:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:00:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:00:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:02:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:02:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:02:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:02:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:02:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:02:48 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:02:51 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:02:51 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:02:51 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:03:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:03:03 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:03:03 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:03:03 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:03:03 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:03:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:03 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 22:03:03 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 22:03:03 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 22:03:03 --> Returning 10 transactions
+DEBUG - 2025-08-24 22:03:03 --> Pagination: {"current_page":1,"total_pages":3,"total_items":30,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 22:03:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:03:05 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:03:05 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:03:05 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:03:05 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:03:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:03:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:04:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:04:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:05:36 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:05:36 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:05:36 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:05:36 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:05:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:05:39 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:05:39 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:05:39 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:05:39 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:05:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:40 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 22:05:40 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 22:05:40 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 22:05:40 --> Returning 10 transactions
+DEBUG - 2025-08-24 22:05:40 --> Pagination: {"current_page":1,"total_pages":3,"total_items":30,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 22:05:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:05:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:05:41 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:05:41 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:05:41 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:05:41 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:05:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:06:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:06:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:06:17 --> mysqli_sql_exception: Table 'iassess_db.transaction_logs' doesn't exist in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('INSERT INTO `tr...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `tr...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `tr...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `tr...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(3572): CodeIgniter\Database\BaseBuilder->insert(Array)
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->bulkUpdateStatus()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+DEBUG - 2025-08-24 22:06:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:06:24 --> mysqli_sql_exception: Table 'iassess_db.transaction_logs' doesn't exist in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('INSERT INTO `tr...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `tr...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `tr...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `tr...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(3572): CodeIgniter\Database\BaseBuilder->insert(Array)
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->bulkUpdateStatus()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+DEBUG - 2025-08-24 22:06:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:07:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:07:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:08:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:08:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:09:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:09:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:10:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:10:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:11:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:11:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:12:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:12:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:13:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:13:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:14:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:14:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:15:00 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(64): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:15:00 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:15:00 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(65): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->index()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:15:00 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:15:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:15:07 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:15:07 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:15:07 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:15:07 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:15:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:08 --> getTransactions called - logged_in: 1, role: assessor, user_id: 2
+DEBUG - 2025-08-24 22:15:08 --> Processing transactions for assessor ID: 2
+DEBUG - 2025-08-24 22:15:08 --> Parameters - limit: 10, page: 1, search: , status: , priority: , transactionType: , assignedTo: 
+DEBUG - 2025-08-24 22:15:08 --> Returning 10 transactions
+DEBUG - 2025-08-24 22:15:08 --> Pagination: {"current_page":1,"total_pages":3,"total_items":30,"items_per_page":10,"has_next":true,"has_prev":false}
+DEBUG - 2025-08-24 22:15:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2025-08-24 22:15:11 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT `t`.`id`...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `t`.`id`...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `t`.`id`...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT `t`.`id`...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(231): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1788): App\Controllers\Assessor->getUpcomingDeadlines('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:15:11 --> Error getting upcoming deadlines: Unknown column 't.estimated_completion' in 'field list'
+ERROR - 2025-08-24 22:15:11 --> mysqli_sql_exception: Unknown column 't.estimated_completion' in 'field list' in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('SELECT COUNT(*)...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*)...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*)...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*)...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(264): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(1789): App\Controllers\Assessor->getWorkloadSummary('2')
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->getDashboardData()
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#8 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#10 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#11 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#12 {main}
+ERROR - 2025-08-24 22:15:11 --> Error getting workload summary: Unknown column 't.estimated_completion' in 'field list'
+DEBUG - 2025-08-24 22:15:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:15:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2025-08-24 22:15:32 --> Processing transaction ID: 154, Current status: pending, New status: approved
+ERROR - 2025-08-24 22:15:32 --> mysqli_sql_exception: Table 'iassess_db.transaction_logs' doesn't exist in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('INSERT INTO `tr...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `tr...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `tr...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `tr...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(3585): CodeIgniter\Database\BaseBuilder->insert(Array)
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->bulkUpdateStatus()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+DEBUG - 2025-08-24 22:15:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:16:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2025-08-24 22:16:08 --> Processing transaction ID: 154, Current status: pending, New status: completed
+ERROR - 2025-08-24 22:16:08 --> mysqli_sql_exception: Table 'iassess_db.transaction_logs' doesn't exist in C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php:327
+Stack trace:
+#0 C:\xampp\htdocs\iAssess\system\Database\MySQLi\Connection.php(327): mysqli->query('INSERT INTO `tr...', 0)
+#1 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(738): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `tr...')
+#2 C:\xampp\htdocs\iAssess\system\Database\BaseConnection.php(652): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `tr...')
+#3 C:\xampp\htdocs\iAssess\system\Database\BaseBuilder.php(2345): CodeIgniter\Database\BaseConnection->query('INSERT INTO `tr...', Array, false)
+#4 C:\xampp\htdocs\iAssess\app\Controllers\Assessor.php(3585): CodeIgniter\Database\BaseBuilder->insert(Array)
+#5 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(933): App\Controllers\Assessor->bulkUpdateStatus()
+#6 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Assessor))
+#7 C:\xampp\htdocs\iAssess\system\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#8 C:\xampp\htdocs\iAssess\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#9 C:\xampp\htdocs\iAssess\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#10 C:\xampp\htdocs\iAssess\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#11 {main}
+DEBUG - 2025-08-24 22:16:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:16:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:17:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:17:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:17:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:17:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:18:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:18:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:19:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:19:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:20:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:21:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:22:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:23:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:24:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:25:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:26:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:27:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:28:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:29:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:30:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:31:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:32:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:33:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:34:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:35:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:36:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:37:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:38:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:39:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:40:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:41:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:42:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:43:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:44:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:45:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:46:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:47:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:48:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:49:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:50:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:51:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:52:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:53:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:54:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:55:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:56:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:57:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:58:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 22:59:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:00:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:01:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:02:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:03:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:04:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:05:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:06:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:07:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:08:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:09:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:10:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:11:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:12:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:13:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:14:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:15:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:16:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:17:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:18:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:19:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:20:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:21:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:22:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:23:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:24:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:25:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:26:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:27:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:28:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:29:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:30:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:31:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:32:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:33:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:34:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:35:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:36:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:37:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:38:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:39:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:40:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:41:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:42:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:43:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:44:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:45:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:46:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:47:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:48:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:49:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:50:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:51:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:52:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:53:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:54:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:55:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:56:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:57:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:58:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2025-08-24 23:59:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.

@@ -3485,4 +3485,188 @@ class Assessor extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'An error occurred while deleting the transaction'])->setStatusCode(500);
         }
     }
+
+    /**
+     * Bulk update transaction status
+     */
+    public function bulkUpdateStatus()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['error' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        try {
+            $input = $this->request->getJSON();
+
+            if (!$input) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Invalid request data'])->setStatusCode(400);
+            }
+
+            $transactionIds = $input->transaction_ids ?? [];
+            $newStatus = $input->new_status ?? null;
+            $newPriority = $input->new_priority ?? null;
+            $remarks = $input->remarks ?? null;
+
+            if (empty($transactionIds)) {
+                return $this->response->setJSON(['success' => false, 'message' => 'No transaction IDs provided'])->setStatusCode(400);
+            }
+
+            if (!$newStatus) {
+                return $this->response->setJSON(['success' => false, 'message' => 'New status is required'])->setStatusCode(400);
+            }
+
+            // Validate status
+            $validStatuses = ['pending', 'processing', 'approved', 'completed', 'rejected', 'on_hold'];
+            if (!in_array($newStatus, $validStatuses)) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Invalid status provided'])->setStatusCode(400);
+            }
+
+            // Validate priority if provided
+            if ($newPriority && !in_array($newPriority, ['low', 'normal', 'high', 'urgent'])) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Invalid priority provided'])->setStatusCode(400);
+            }
+
+            $assessorId = $this->session->get('user_id');
+            $updatedCount = 0;
+            $errors = [];
+
+            // Start transaction for data integrity
+            try {
+                $this->db->transStart();
+            } catch (\Exception $e) {
+                log_message('error', 'Failed to start database transaction: ' . $e->getMessage());
+                return $this->response->setJSON(['success' => false, 'message' => 'Database connection error'])->setStatusCode(500);
+            }
+
+            foreach ($transactionIds as $transactionId) {
+                try {
+                    // Check if transaction exists and is assigned to current assessor
+                    $transaction = $this->db->table('transactions')
+                        ->where('id', $transactionId)
+                        ->where('assigned_to', $assessorId)
+                        ->get()
+                        ->getRowArray();
+
+                    if (!$transaction) {
+                        $errors[] = "Transaction ID $transactionId: Not found or not assigned to you";
+                        continue;
+                    }
+
+                    // Log for debugging
+                    log_message('info', "Processing transaction ID: $transactionId, Current status: {$transaction['status']}, New status: $newStatus");
+
+                    // Update transaction status
+                    $updateData = ['status' => $newStatus];
+
+                    // Update priority if provided
+                    if ($newPriority) {
+                        $updateData['priority'] = $newPriority;
+                    }
+
+                    $this->db->table('transactions')
+                        ->where('id', $transactionId)
+                        ->update($updateData);
+
+                    // Log the status change (optional - table might not exist)
+                    if ($this->db->tableExists('transaction_logs')) {
+                        try {
+                            $logData = [
+                                'transaction_id' => $transactionId,
+                                'assessor_id' => $assessorId,
+                                'action' => 'bulk_status_update',
+                                'old_status' => $transaction['status'],
+                                'new_status' => $newStatus,
+                                'old_priority' => $transaction['priority'],
+                                'new_priority' => $newPriority,
+                                'remarks' => $remarks,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ];
+
+                            $this->db->table('transaction_logs')->insert($logData);
+                        } catch (\Exception $e) {
+                            // Log table might not exist or have different structure, continue without logging
+                            log_message('info', 'Transaction logging not available: ' . $e->getMessage());
+                        }
+                    } else {
+                        log_message('info', 'Transaction logs table does not exist, skipping logging');
+                    }
+
+                    $updatedCount++;
+
+                } catch (\Exception $e) {
+                    $errors[] = "Transaction ID $transactionId: " . $e->getMessage();
+                    log_message('error', "Bulk update error for transaction $transactionId: " . $e->getMessage());
+                }
+            }
+
+            $this->db->transComplete();
+
+            if ($this->db->transStatus() === false) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Database transaction failed'])->setStatusCode(500);
+            }
+
+            $response = [
+                'success' => true,
+                'updated_count' => $updatedCount,
+                'total_requested' => count($transactionIds),
+                'message' => "Successfully updated $updatedCount out of " . count($transactionIds) . " transactions"
+            ];
+
+            if (!empty($errors)) {
+                $response['errors'] = $errors;
+                $response['message'] .= '. Some transactions failed to update.';
+            }
+
+            return $this->response->setJSON($response);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Bulk update status error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'An error occurred while updating transactions'])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Test endpoint for debugging bulk update
+     */
+    public function testBulkUpdate()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['error' => 'Unauthorized'])->setStatusCode(401);
+        }
+
+        try {
+            $assessorId = $this->session->get('user_id');
+
+            // Test database connection
+            $testQuery = $this->db->table('transactions')
+                ->select('id, status, priority')
+                ->where('assigned_to', $assessorId)
+                ->limit(1)
+                ->get()
+                ->getRowArray();
+
+            if ($testQuery === null) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No transactions found for this assessor',
+                    'assessor_id' => $assessorId
+                ]);
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Database connection and query working',
+                'test_transaction' => $testQuery,
+                'assessor_id' => $assessorId
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Test bulk update error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Test failed: ' . $e->getMessage(),
+                'assessor_id' => $assessorId ?? 'unknown'
+            ])->setStatusCode(500);
+        }
+    }
 }

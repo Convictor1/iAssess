@@ -990,6 +990,41 @@ body {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
 }
+
+/* Avoid conflict with Bootstrap .btn-close icon by styling text close separately */
+.btn-close-text {
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-close-text:hover {
+    background: var(--bg-secondary);
+}
+
+/* Priority badge colors (global) */
+.badge.bg-priority-low {
+    background-color: #0dcaf0 !important; /* Bootstrap info */
+    color: #0b3a46 !important;
+}
+
+.badge.bg-priority-normal {
+    background-color: #198754 !important; /* Bootstrap success */
+    color: #ffffff !important;
+}
+
+.badge.bg-priority-high {
+    background-color: #fd7e14 !important; /* Bootstrap orange */
+    color: #ffffff !important;
+}
+
+.badge.bg-priority-urgent {
+    background-color: #dc3545 !important; /* Bootstrap danger */
+    color: #ffffff !important;
+}
  
 
 .modal-body {
@@ -2182,8 +2217,8 @@ body {
     .mark-all-read {
         font-size: 11px;
     }
-}
-    }
+
+    
     
     .user-role {
         font-size: 0.7rem;
@@ -2535,6 +2570,12 @@ body {
     color: var(--text-danger);
     background: var(--bg-danger-light);
     border: 1px solid var(--border-danger);
+}
+
+.stat-change.neutral {
+    color: var(--accent-orange);
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
 .stat-change i {
@@ -5414,6 +5455,8 @@ body {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
 }
 
 .stat-card-modern:hover {
@@ -5517,32 +5560,12 @@ body {
 }
 
 .stat-details {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1rem;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: center;
+	gap: 1rem;
 }
 
-.stat-detail-item {
-    text-align: center;
-}
-
-.stat-detail-item .detail-value {
-    display: block;
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.stat-detail-item .detail-label {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.stat-progress {
-    margin-top: 1rem;
-}
 
 .progress-bar {
     height: 8px;
