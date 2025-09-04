@@ -6,6 +6,21 @@
     let userOnlineStatus = true;
     let allowModalCloseOnOutsideClick = false; // Control modal close behavior
 
+    // Silence verbose console logs in production (keep errors visible)
+    // Toggle window.DEBUG_LOG = true in dev to re-enable logs.
+    (function() {
+        try {
+            if (!window.DEBUG_LOG) {
+                const noop = function() {};
+                console.log = noop;
+                console.info = noop;
+                console.debug = noop;
+                console.warn = noop;
+            }
+        } catch (e) {
+            /* no-op */ }
+    })();
+
     // Update Transactions Display
     function updateTransactionsDisplay(transactions) {
         // This function would update the transactions section
@@ -16,11 +31,11 @@
     // Load Transactions List
     function loadTransactions() {
         fetch('<?= base_url('owner/transactions') ?>', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 if (data.success && data.data) {
@@ -29,7 +44,7 @@
                 }
             })
             .catch(error => {
-                console.error('Error loading transactions:', error);
+                showAdvancedNotification('Error', 'Failed to load transactions', 'error', 5000);
             });
     }
 
@@ -51,66 +66,22 @@
         localStorage.setItem('theme', newTheme);
     }
 
-    // Notification dropdown functionality
+    // Notifications removed: stub functions as no-ops to avoid errors
     function toggleNotificationDropdown() {
-        const dropdown = document.getElementById('notificationDropdownMenu');
-        const isVisible = dropdown.style.display === 'block';
-
-        // Close all other dropdowns first
-        document.querySelectorAll('.notification-dropdown-menu').forEach(menu => {
-            menu.style.display = 'none';
-        });
-
-        dropdown.style.display = isVisible ? 'none' : 'block';
-
-        if (!isVisible) {
-            // Load notifications when opening
-            loadNotifications();
-        }
+        /* no-op */
     }
 
     function loadNotifications() {
-        const notificationList = document.getElementById('notificationList');
-        // For now, we'll use static content, but this can be made dynamic
-        // You can add API call here to fetch real notifications
+        /* no-op */
     }
 
     function markAllAsRead() {
-        const unreadItems = document.querySelectorAll('.notification-item.unread');
-        unreadItems.forEach(item => {
-            item.classList.remove('unread');
-        });
-
-        // Update notification count
-        const badge = document.getElementById('notificationCount');
-        badge.textContent = '0';
-        badge.style.display = 'none';
+        /* no-op */
     }
 
     function viewAllNotifications() {
-        // Close dropdown
-        document.getElementById('notificationDropdownMenu').style.display = 'none';
-
-        // Show notifications section or open modal
-        showSection('notifications');
-
-        loadNotifications();
-        // Optionally, you can mark all as read when viewing
-        markAllAsRead();
-
+        /* no-op */
     }
-
-
-    // Close notification dropdown when clicking outside
-    document.addEventListener('click', function (event) {
-        const dropdown = document.querySelector('.notification-dropdown');
-        if (dropdown && !dropdown.contains(event.target)) {
-            const notificationMenu = document.getElementById('notificationDropdownMenu');
-            if (notificationMenu) {
-                notificationMenu.style.display = 'none';
-            }
-        }
-    });
 
     // Enhanced clock update with calendar refresh
     function updateHeaderClockWithCalendar() {
@@ -138,7 +109,7 @@
     }
 
     // Initialize header clock on page load and update every second
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         updateHeaderClock();
         setInterval(updateHeaderClock, 1000);
     });
@@ -219,7 +190,7 @@
     }
 
     // Close dropdown when clicking outside
-    document.addEventListener('click', function (event) {
+    document.addEventListener('click', function(event) {
         const dropdown = document.querySelector('.profile-dropdown');
         if (dropdown && !dropdown.contains(event.target)) {
             dropdown.classList.remove('active');
@@ -302,7 +273,7 @@
     }
 
     // Simple modal close behavior - prevent closing when clicking outside
-    window.onclick = function (event) {
+    window.onclick = function(event) {
         if (event.target.classList.contains('modal')) {
             if (allowModalCloseOnOutsideClick) {
                 // Allow closing when clicking outside
@@ -324,7 +295,7 @@
         }
 
         const status = allowModalCloseOnOutsideClick ? 'enabled' : 'disabled';
-        console.log(`Modal outside click closing is now ${status}`);
+        // Modal outside click status updated - debug info removed for production
 
         return allowModalCloseOnOutsideClick;
     }
@@ -334,11 +305,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/user-data') ?>', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -357,7 +328,6 @@
             })
             .catch(error => {
                 hideLoading();
-                console.error('Error loading user data:', error);
                 showAdvancedNotification('Auto-fill Error', 'Failed to load your information. Please fill manually.', 'error');
             });
     }
@@ -367,12 +337,12 @@
         showLoading();
 
         fetch('<?= base_url('owner/user-data') ?>', {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -413,7 +383,7 @@
                             'success');
                     }
 
-                    console.log('User data auto-filled successfully');
+                    // User data auto-filled successfully - notification already shown above
                 } else {
                     showAdvancedNotification('Auto-fill Failed',
                         'Unable to load your information. Please fill manually.',
@@ -422,7 +392,6 @@
             })
             .catch(error => {
                 hideLoading();
-                console.error('Error loading user data:', error);
                 showAdvancedNotification('Auto-fill Error',
                     'Failed to load your information. Please fill manually.',
                     'error');
@@ -687,12 +656,12 @@
     }
 
     // Initialize transaction filtering on page load
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Set up transaction search with debouncing
         const transactionSearch = document.getElementById('transactionSearch');
         if (transactionSearch) {
             let searchTimeout;
-            transactionSearch.addEventListener('input', function () {
+            transactionSearch.addEventListener('input', function() {
                 clearTimeout(searchTimeout);
                 searchTimeout = setTimeout(() => {
                     filterTransactions();
@@ -877,22 +846,22 @@
 
         currentSection = sectionName;
 
-        // Show section-specific notification
-        showAdvancedNotification('Navigation', `Switched to ${sectionName.charAt(0).toUpperCase() + sectionName.slice(1)} section`, 'info', 1500);
+        // Navigation toast disabled per request to remove notifications on section change
+        // showAdvancedNotification('Navigation', `Switched to ${sectionName.charAt(0).toUpperCase() + sectionName.slice(1)} section`, 'info', 1500);
     }
 
     // Initialize enhanced features on page load
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Add click handlers to notification items
         document.querySelectorAll('.notification-item').forEach((item, index) => {
-            item.addEventListener('click', function () {
+            item.addEventListener('click', function() {
                 const id = this.getAttribute('data-id') || index + 1;
                 handleNotificationClick(id);
             });
         });
 
         // Close dropdowns when clicking outside
-        document.addEventListener('click', function (event) {
+        document.addEventListener('click', function(event) {
             const profileDropdown = document.querySelector('.profile-dropdown');
             const notificationPanel = document.getElementById('notificationPanel');
 
@@ -903,7 +872,7 @@
         });
 
         // Handle escape key to close panels
-        document.addEventListener('keydown', function (event) {
+        document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 closeProfileDropdown();
                 closeNotificationPanel();
@@ -917,7 +886,7 @@
             badge.style.display = 'none';
         }
 
-        console.log('Enhanced profile and notification system initialized');
+        // Enhanced profile and notification system initialized
     });
 
     // ================================
@@ -958,12 +927,12 @@
         showLoading();
 
         fetch('<?= base_url('owner/documents/upload') ?>', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: formData
-        })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -977,7 +946,6 @@
             })
             .catch(error => {
                 hideLoading();
-                console.error('Error:', error);
                 showAdvancedNotification('Error', 'Failed to upload document', 'error');
             });
     }
@@ -993,12 +961,12 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/view/') ?>${documentId}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/json'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json'
+                }
+            })
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -1091,7 +1059,6 @@
             })
             .catch(error => {
                 hideLoading();
-                console.error('Error viewing document:', error);
                 showAdvancedNotification('Error', 'Failed to load document details. Please try again.', 'error');
             });
     }
@@ -1106,11 +1073,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/view/') ?>${documentId}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -1160,12 +1127,12 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/update/') ?>${documentId}`, {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: formData
-        })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -1194,11 +1161,11 @@
             showLoading();
 
             fetch(`<?= base_url('owner/documents/delete/') ?>${documentId}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+                    method: 'DELETE',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -1226,11 +1193,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/documents/download/') ?>${documentId}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => {
                 if (response.ok) return response.blob();
                 throw new Error('Download failed');
@@ -1351,14 +1318,14 @@
             `;
 
         fetch(`<?= base_url('owner/appointment/time-slots') ?>?date=${simpleSelectedDate}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin'
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin'
+            })
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`
@@ -1518,40 +1485,40 @@
 
         // Add department-specific options based on actual City Assessor Office structure
         const assessorOptions = [{
-            value: 'dept_land',
-            text: 'Assessment & Appraisal Division - Land',
-            dept: 'Land Assessment & Property Transfer'
-        },
-        {
-            value: 'dept_building',
-            text: 'Assessment & Appraisal Division - Building',
-            dept: 'Building Assessment & Cancellation'
-        },
-        {
-            value: 'dept_machinery',
-            text: 'Assessment & Appraisal Division - Machinery',
-            dept: 'Machinery & Industrial Assessment'
-        },
-        {
-            value: 'property_transfer',
-            text: 'Property Transfer Services',
-            dept: 'Transfer of Ownership'
-        },
-        {
-            value: 'tax_declaration',
-            text: 'Tax Declaration Services',
-            dept: 'Tax Declarations & Certifications'
-        },
-        {
-            value: 'records_docs',
-            text: 'Records & Documentation',
-            dept: 'Certificates & History Trace'
-        },
-        {
-            value: 'frontliners',
-            text: 'Frontliners of the Office',
-            dept: 'General Services & Reception'
-        }
+                value: 'dept_land',
+                text: 'Assessment & Appraisal Division - Land',
+                dept: 'Land Assessment & Property Transfer'
+            },
+            {
+                value: 'dept_building',
+                text: 'Assessment & Appraisal Division - Building',
+                dept: 'Building Assessment & Cancellation'
+            },
+            {
+                value: 'dept_machinery',
+                text: 'Assessment & Appraisal Division - Machinery',
+                dept: 'Machinery & Industrial Assessment'
+            },
+            {
+                value: 'property_transfer',
+                text: 'Property Transfer Services',
+                dept: 'Transfer of Ownership'
+            },
+            {
+                value: 'tax_declaration',
+                text: 'Tax Declaration Services',
+                dept: 'Tax Declarations & Certifications'
+            },
+            {
+                value: 'records_docs',
+                text: 'Records & Documentation',
+                dept: 'Certificates & History Trace'
+            },
+            {
+                value: 'frontliners',
+                text: 'Frontliners of the Office',
+                dept: 'General Services & Reception'
+            }
         ];
 
         // Clear existing options except keep the default
@@ -1567,14 +1534,14 @@
 
         // Try to load dynamic assessors from server (this is optional and may not be available)
         fetch('<?= base_url('owner/assessors/list') ?>', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin'
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin'
+            })
             .then(response => {
                 if (response.status === 401) {
                     // Handle authentication error
@@ -1626,14 +1593,14 @@
 
         // Try to load user properties
         fetch('<?= base_url('owner/properties') ?>', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin'
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin'
+            })
             .then(response => {
                 if (!response.ok) {
                     return null;
@@ -1729,13 +1696,13 @@
         };
 
         fetch('<?= base_url('owner/appointment/create') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(formData)
-        })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -1798,7 +1765,7 @@
 
         // Validate required fields
         if (!docType || !docName || !docFile) {
-            alert('Please fill in all required fields');
+            showAdvancedNotification('Validation Error', 'Please fill in all required fields', 'warning', 5000);
             return;
         }
 
@@ -1824,7 +1791,7 @@
 
             if (result.status === 'success') {
                 // Show success message
-                alert('Document uploaded successfully!');
+                showAdvancedNotification('Success', 'Document uploaded successfully!', 'success', 5000);
                 // Close modal
                 closeModal('uploadDocumentModal');
                 // Refresh documents list
@@ -1833,7 +1800,7 @@
                 throw new Error(result.messages || 'Upload failed');
             }
         } catch (error) {
-            alert('Error uploading document: ' + error.message);
+            showAdvancedNotification('Upload Error', 'Error uploading document: ' + error.message, 'error', 5000);
         } finally {
             uploadBtn.disabled = false;
             uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Document';
@@ -1869,13 +1836,13 @@
         showLoading();
 
         fetch('<?= base_url('owner/profile/update') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(profileData)
-        })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(profileData)
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -1921,7 +1888,7 @@
     }
 
     // Initialize event listeners when document loads
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Document upload form validation
         ['docType', 'docName', 'docFile', 'docConfirm'].forEach(id => {
             const element = document.getElementById(id);
@@ -1938,7 +1905,7 @@
         // File selection handler
         const docFileField = document.getElementById('docFile');
         if (docFileField) {
-            docFileField.addEventListener('change', function (e) {
+            docFileField.addEventListener('change', function(e) {
                 handleFileSelection(e.target.files[0]);
             });
         }
@@ -2081,15 +2048,18 @@
         // Show loading
         showLoading();
 
+        // Debug: Property data prepared for submission
+        // Property data being sent to server
+
         // Send request to create property
         fetch('<?= base_url('owner/property/create') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(propertyData)
-        })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(propertyData)
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2144,11 +2114,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/property/view/') ?>${id}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2210,12 +2180,12 @@
         }
 
         fetch(`<?= base_url('owner/property/view/') ?>${id}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -2274,7 +2244,7 @@
                         propertyModal.show();
 
                         // Add shown.bs.modal event listener
-                        modalElement.addEventListener('shown.bs.modal', function () {
+                        modalElement.addEventListener('shown.bs.modal', function() {
                             document.getElementById('editTaxDeclarationNo').focus();
                         });
                     } catch (error) {
@@ -2336,7 +2306,7 @@
         modal.show();
 
         // Add click event to the confirm delete button
-        document.getElementById('confirmDeleteBtn').onclick = function () {
+        document.getElementById('confirmDeleteBtn').onclick = function() {
             // Disable the button and show loading state
             this.disabled = true;
             this.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Deleting...';
@@ -2344,11 +2314,11 @@
             showLoading();
 
             fetch(`<?= base_url('owner/property/delete/') ?>${id}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -2425,13 +2395,13 @@
 
         // Make API call to save property
         fetch('<?= base_url('owner/property/create') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(formData)
-        })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2505,7 +2475,7 @@
 
         selectedPropertyImages.forEach((file, index) => {
             const reader = new FileReader();
-            reader.onload = function (e) {
+            reader.onload = function(e) {
                 const previewItem = document.createElement('div');
                 previewItem.className = 'image-preview-item';
                 previewItem.innerHTML = `
@@ -2554,12 +2524,12 @@
     }
 
     // Character counter for purpose field
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const purposeField = document.getElementById('modalPurpose');
         const charCount = document.getElementById('purposeCharCount');
 
         if (purposeField && charCount) {
-            purposeField.addEventListener('input', function () {
+            purposeField.addEventListener('input', function() {
                 const length = this.value.length;
                 charCount.textContent = `${length}/500 characters`;
 
@@ -2600,12 +2570,12 @@
         showLoading();
 
         fetch('<?= base_url('owner/profile/update') ?>', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2681,13 +2651,13 @@
         showLoading();
 
         fetch('<?= base_url('owner/settings/update') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(settings)
-        })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(settings)
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2726,7 +2696,7 @@
     }
 
     // Load saved theme on page load
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Check both localStorage keys for backwards compatibility
         const savedTheme = localStorage.getItem('preferred-theme') || localStorage.getItem('theme') || 'light';
         applyTheme(savedTheme);
@@ -2763,11 +2733,11 @@
         showLoading();
 
         fetch(`<?= base_url('owner/notifications') ?>?filter=${filter}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -2855,15 +2825,15 @@
 
     function markNotificationAsRead(notificationId) {
         fetch('<?= base_url('owner/notification/mark-as-read') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                notification_id: notificationId
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    notification_id: notificationId
+                })
             })
-        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2883,11 +2853,11 @@
 
     function markAllNotificationsAsRead() {
         fetch('<?= base_url('owner/notification/mark-all-as-read') ?>', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2904,11 +2874,11 @@
         }
 
         fetch('<?= base_url('owner/notifications/clear-all') ?>', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2921,15 +2891,15 @@
 
     function deleteNotification(notificationId) {
         fetch('<?= base_url('owner/notification/delete') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                notification_id: notificationId
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    notification_id: notificationId
+                })
             })
-        })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -2973,7 +2943,7 @@
     }
 
     // Load saved view preferences
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const sections = ['properties', 'transactions', 'appointments', 'documents'];
         sections.forEach(section => {
             const savedView = localStorage.getItem(`${section}View`) || 'grid';
@@ -3020,11 +2990,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/data/export') ?>', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => {
                 if (response.ok) {
                     return response.blob();
@@ -3065,11 +3035,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/account/delete') ?>', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
                 hideLoading();
@@ -3091,7 +3061,7 @@
 
     function openChangePasswordModal() {
         // This would open a separate change password modal
-        alert('Change password functionality will be implemented with a separate modal.');
+        showAdvancedNotification('Feature Coming Soon', 'Change password functionality will be implemented with a separate modal.', 'info', 5000);
     }
 
     // ===================================================================
@@ -3211,11 +3181,11 @@
         showLoading();
 
         fetch('<?= base_url('owner/properties/export') ?>', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => {
                 if (response.ok) {
                     return response.blob();
@@ -3292,11 +3262,11 @@
         if (!taxDeclarationNo) return Promise.resolve(false);
 
         return fetch(`<?= base_url('owner/property/check-tax-declaration/') ?>${encodeURIComponent(taxDeclarationNo)}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => data.exists || false)
             .catch(() => false);

@@ -131,6 +131,28 @@ class AppointmentModel extends Model
      */
     public function checkAvailability(string $date, string $time, int $duration = 30, int $excludeId = null): bool
     {
+        // Enforce blackout rules first
+        $blackoutReason = $this->getDayBlackoutReason($date);
+        if ($blackoutReason !== null) {
+            return false;
+        }
+
+        // Respect same-day buffer
+        $schedule = config('Schedule');
+        $now = Time::now($schedule->timezone ?? 'Asia/Manila');
+        $isToday = ($date === $now->toDateString());
+        if ($isToday) {
+            $bufferTime = $now->addHours($schedule->sameDayBufferHours ?? 4)->format('H:i');
+            if ($time <= $bufferTime) {
+                return false;
+            }
+        }
+
+        // Only within working hours
+        if (!in_array($time, $schedule->workingHours ?? [])) {
+            return false;
+        }
+
         $builder = $this->where('appointment_date', $date)
             ->whereIn('status', ['confirmed', 'pending'])
             ->where('appointment_time', $time);
@@ -198,28 +220,21 @@ class AppointmentModel extends Model
      */
     public function getAvailableTimeSlots(string $date, int $duration = 60): array
     {
-        // Define working hours (8 AM to 5 PM)
-        $workingHours = [
-            '08:00',
-            '09:00',
-            '10:00',
-            '11:00',
-            '13:00',
-            '14:00',
-            '15:00',
-            '16:00'
-        ];
+        $schedule = config('Schedule');
+        $workingHours = $schedule->workingHours ?? [];
 
         // Get current date and time using CodeIgniter Time class with proper timezone
-        $now = Time::now('Asia/Manila');
+        $now = Time::now($schedule->timezone ?? 'Asia/Manila');
         $currentDate = $now->toDateString();
-        $currentTime = $now->format('H:i');
         $isToday = ($date === $currentDate);
 
-        // Add 4 hour buffer for same-day appointments (as requested)
-        $bufferTime = $now->addHours(4)->format('H:i');
+        // Same-day buffer
+        $bufferTime = $now->addHours($schedule->sameDayBufferHours ?? 4)->format('H:i');
 
-        // Get existing appointments for the date
+        // Blackout check (weekends/holidays/municipal off days)
+        $dayBlackoutReason = $this->getDayBlackoutReason($date);
+
+        // Existing appointments
         $existingAppointments = $this->select('appointment_time, duration_minutes')
             ->where('appointment_date', $date)
             ->whereIn('status', ['pending', 'confirmed'])
@@ -234,16 +249,17 @@ class AppointmentModel extends Model
         foreach ($workingHours as $time) {
             $isBooked = in_array($time, $bookedSlots);
 
-            // Check if time has passed for today (with 4-hour buffer)
             $isPastTime = false;
             if ($isToday) {
                 $isPastTime = ($time <= $bufferTime);
             }
 
-            $available = !$isBooked && !$isPastTime;
+            $available = !$isBooked && !$isPastTime && ($dayBlackoutReason === null);
 
             $reason = 'available';
-            if ($isBooked) {
+            if ($dayBlackoutReason !== null) {
+                $reason = $dayBlackoutReason; // weekend|holiday|municipal|blackout
+            } elseif ($isBooked) {
                 $reason = 'booked';
             } elseif ($isPastTime) {
                 $reason = 'past_time';
@@ -253,11 +269,56 @@ class AppointmentModel extends Model
                 'time' => $time,
                 'formatted_time' => $this->formatTime($time),
                 'available' => $available,
-                'reason' => $reason
+                'reason' => $reason,
             ];
         }
 
-        return $availableSlots;
+        // If entire day is unavailable, include a summary flag
+        $allUnavailable = ($dayBlackoutReason !== null) || !array_reduce($availableSlots, fn($carry, $slot) => $carry || $slot['available'], false);
+        return [
+            'date' => $date,
+            'day_unavailable' => $dayBlackoutReason !== null,
+            'day_reason' => $dayBlackoutReason,
+            'slots' => $availableSlots,
+            'all_unavailable' => $allUnavailable,
+        ];
+    }
+
+    /**
+     * Returns null if date is allowed, or a string reason if blacked out: weekend|holiday|municipal|blackout
+     */
+    private function getDayBlackoutReason(string $date): ?string
+    {
+        $schedule = config('Schedule');
+        $tz = $schedule->timezone ?? 'Asia/Manila';
+        $day = Time::parse($date, $tz);
+        if (!$day) {
+            return 'blackout'; // invalid date treated as blocked
+        }
+
+        // Weekday check (1..7 Mon..Sun)
+        $isoDow = (int) $day->format('N');
+        if (in_array($isoDow, $schedule->disabledWeekdays ?? [])) {
+            return 'weekend';
+        }
+
+        // Recurring MD check
+        $md = $day->format('m-d');
+        if (in_array($md, $schedule->recurringBlackoutMd ?? [])) {
+            // Special-case Tinagba comment or local festival label
+            if ($md === '02-11') {
+                return 'municipal';
+            }
+            return 'holiday';
+        }
+
+        // One-off Y-m-d proclamations
+        $ymd = $day->toDateString();
+        if (in_array($ymd, $schedule->oneOffBlackoutYmd ?? [])) {
+            return 'holiday';
+        }
+
+        return null;
     }
 
     /**
@@ -436,8 +497,8 @@ class AppointmentModel extends Model
 
     protected function afterInsert(array $data): array
     {
-        // Create notification for new appointment
-        $this->createAppointmentNotification($data['id'], 'appointment_created');
+        // Business rule: Do not notify owners for self-initiated creation events.
+        // Notification on creation has been disabled. Assessor-driven updates will notify instead.
         return $data;
     }
 

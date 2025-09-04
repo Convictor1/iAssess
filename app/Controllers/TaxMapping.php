@@ -30,7 +30,7 @@ class TaxMapping extends BaseController
     public function index()
     {
         // Check if user is authenticated
-        if (!$this->session->get('isLoggedIn')) {
+        if (!$this->session->get('logged_in')) {
             return redirect()->to('/auth/login');
         }
 
@@ -236,15 +236,22 @@ class TaxMapping extends BaseController
 
         switch ($type) {
             case 'districts':
-                $boundaries = $this->getDistricts()['districts'] ?? [];
+                // getDistricts() returns a Response; decode its JSON body
+                $resp = $this->getDistricts();
+                $data = json_decode($resp->getBody(), true);
+                $boundaries = $data['districts'] ?? [];
                 break;
             case 'barangays':
-                $boundaries = $this->getBarangays()['barangays'] ?? [];
+                // getBarangays() returns a Response; decode its JSON body
+                $resp = $this->getBarangays();
+                $data = json_decode($resp->getBody(), true);
+                $boundaries = $data['barangays'] ?? [];
                 break;
             case 'properties':
                 $response = $this->getProperties();
                 $data = json_decode($response->getBody(), true);
-                $boundaries = $data['properties'] ?? [];
+                // getProperties returns 'parcels'
+                $boundaries = $data['parcels'] ?? [];
                 break;
             default:
                 return $this->response->setJSON([

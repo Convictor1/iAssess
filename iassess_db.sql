@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 24, 2025 at 06:08 AM
+-- Generation Time: Sep 03, 2025 at 07:31 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -24,82 +24,81 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Table structure for table `assessments`
+-- Table structure for table `appointments`
 --
 
-CREATE TABLE `assessments` (
+CREATE TABLE `appointments` (
   `id` int(11) NOT NULL,
-  `property_id` int(11) NOT NULL,
-  `transaction_id` int(11) NOT NULL,
-  `assessment_number` varchar(50) DEFAULT NULL,
-  `assessment_type` enum('initial','revaluation','appeal') DEFAULT 'initial',
-  `market_value` decimal(15,2) DEFAULT NULL,
-  `land_value` decimal(15,2) DEFAULT NULL,
-  `improvement_value` decimal(15,2) DEFAULT NULL,
-  `assessed_value` decimal(15,2) DEFAULT NULL,
-  `total_value` decimal(15,2) DEFAULT NULL,
-  `assessment_level` decimal(5,2) GENERATED ALWAYS AS (case when `market_value` > 0 then `assessed_value` / `market_value` * 100 else NULL end) STORED,
-  `tax_amount` decimal(15,2) GENERATED ALWAYS AS (`assessed_value` * 0.02) STORED,
-  `assessment_date` date DEFAULT NULL,
-  `effectivity_year` year(4) DEFAULT NULL,
-  `assessment_method` enum('cost','income','sales_comparison','hybrid') DEFAULT 'cost',
-  `next_reassessment_date` date DEFAULT NULL,
-  `status` enum('draft','pending_approval','approved','rejected','revised') DEFAULT 'draft',
-  `approved_by` int(11) DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `admin_comments` text DEFAULT NULL,
-  `assessor_notes` text DEFAULT NULL,
-  `revision_reason` text DEFAULT NULL,
+  `user_id` int(11) NOT NULL,
+  `property_id` int(11) DEFAULT NULL,
+  `transaction_id` int(11) DEFAULT NULL,
+  `appointment_type` enum('consultation','document_submission','property_inspection','meeting','other') NOT NULL,
+  `appointment_date` date NOT NULL,
+  `appointment_time` time NOT NULL,
+  `duration_minutes` int(11) DEFAULT 30,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `assigned_to` int(11) DEFAULT NULL,
+  `status` enum('pending','confirmed','rescheduled','completed','cancelled','no_show') DEFAULT 'pending',
+  `priority` enum('low','normal','high','urgent') DEFAULT 'normal',
+  `reminder_sent` tinyint(1) DEFAULT 0,
+  `notes` text DEFAULT NULL,
+  `cancellation_reason` varchar(255) DEFAULT NULL,
+  `rescheduled_from` int(11) DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `assessments`
---
-
-INSERT INTO `assessments` (`id`, `property_id`, `transaction_id`, `assessment_number`, `assessment_type`, `market_value`, `land_value`, `improvement_value`, `assessed_value`, `total_value`, `assessment_date`, `effectivity_year`, `assessment_method`, `next_reassessment_date`, `status`, `approved_by`, `approved_at`, `admin_comments`, `assessor_notes`, `revision_reason`, `created_at`, `updated_at`) VALUES
-(1, 39, 155, 'ASS-2025-000039-1755836248', 'initial', 1133.00, 3113.00, 311233.00, 1133.00, 312366.00, '2025-08-22', '2025', 'cost', NULL, 'approved', 2, '2025-08-22 12:46:55', 'Approved by assessor', '323232', NULL, '2025-08-22 12:17:28', '2025-08-24 03:16:28'),
-(2, 38, 156, 'ASS-2025-000038-1755838408', 'initial', 32111.00, 321111.00, 32111.00, 32111.00, 64222.00, '2025-08-22', '2025', 'cost', NULL, 'approved', NULL, NULL, NULL, '32131232', NULL, '2025-08-22 12:53:28', '2025-08-24 03:16:28'),
-(3, 34, 157, 'ASS-2025-000034-1755842651', 'revaluation', 4199.00, 133.00, 32.00, 4199.00, 4231.00, '2025-08-22', '2025', 'cost', NULL, 'pending_approval', NULL, NULL, NULL, 'dsadw', NULL, '2025-08-22 14:04:11', '2025-08-24 03:16:28'),
-(4, 42, 158, 'ASS-2025-000042-1755974586', 'revaluation', 200000.00, 233000.00, 23333.00, 200000.00, 223333.00, '2025-08-23', '2025', 'cost', NULL, 'approved', NULL, NULL, NULL, 'wag ka matulog ', NULL, '2025-08-24 02:43:06', '2025-08-24 03:16:28');
 
 --
 -- Indexes for dumped tables
 --
 
 --
--- Indexes for table `assessments`
+-- Indexes for table `appointments`
 --
-ALTER TABLE `assessments`
+ALTER TABLE `appointments`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `assessment_number` (`assessment_number`),
-  ADD UNIQUE KEY `unique_property_transaction_type` (`property_id`,`transaction_id`,`assessment_type`),
-  ADD KEY `approved_by` (`approved_by`),
-  ADD KEY `idx_assessments_property_status` (`property_id`,`status`),
-  ADD KEY `idx_assessments_transaction` (`transaction_id`);
+  ADD KEY `rescheduled_from` (`rescheduled_from`),
+  ADD KEY `idx_appointments_user_id` (`user_id`),
+  ADD KEY `idx_appointments_date_time` (`appointment_date`,`appointment_time`),
+  ADD KEY `idx_appointments_status` (`status`),
+  ADD KEY `idx_appointments_property` (`property_id`),
+  ADD KEY `idx_appointments_property_id` (`property_id`),
+  ADD KEY `idx_appointments_transaction_id` (`transaction_id`),
+  ADD KEY `idx_appointments_assigned_assessor` (`assigned_to`),
+  ADD KEY `idx_appointments_priority` (`priority`),
+  ADD KEY `idx_appointments_date` (`appointment_date`),
+  ADD KEY `idx_appointments_created_at` (`created_at`),
+  ADD KEY `idx_appointments_user_date` (`user_id`,`appointment_date`),
+  ADD KEY `idx_appointments_assessor_date` (`assigned_to`,`appointment_date`),
+  ADD KEY `idx_appt_assigned_to` (`assigned_to`);
+ALTER TABLE `appointments` ADD FULLTEXT KEY `title` (`title`,`description`,`notes`);
 
 --
 -- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT for table `assessments`
+-- AUTO_INCREMENT for table `appointments`
 --
-ALTER TABLE `assessments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+ALTER TABLE `appointments`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
 
 --
 -- Constraints for dumped tables
 --
 
 --
--- Constraints for table `assessments`
+-- Constraints for table `appointments`
 --
-ALTER TABLE `assessments`
-  ADD CONSTRAINT `assessments_ibfk_1` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`),
-  ADD CONSTRAINT `assessments_ibfk_2` FOREIGN KEY (`transaction_id`) REFERENCES `transactions` (`id`),
-  ADD CONSTRAINT `assessments_ibfk_3` FOREIGN KEY (`approved_by`) REFERENCES `users` (`user_id`);
+ALTER TABLE `appointments`
+  ADD CONSTRAINT `appointments_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `appointments_ibfk_2` FOREIGN KEY (`transaction_id`) REFERENCES `transactions` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `appointments_ibfk_4` FOREIGN KEY (`rescheduled_from`) REFERENCES `appointments` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_appointments_assigned_assessor` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_appointments_property_id` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_appt_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`user_id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -1,0 +1,42 @@
+/* Assessor-like sidebar styling for Owner */
+.sidebar {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.sidebar-header {
+    padding: 8px 4px 14px 4px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.sidebar-header p { margin: 2px 0 0; color: var(--text-muted); font-size: 0.85rem; }
+
+.nav-menu { list-style: none; margin: 0; padding: 6px 0 0; display: grid; gap: 4px; }
+
+.nav-item .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    color: var(--text-primary); text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, transform .1s ease;
+}
+
+.nav-item .nav-link i { color: inherit; width: 16px; text-align: center; }
+
+.nav-item .nav-link:hover { background: var(--bg-secondary); }
+
+.nav-item .nav-link.active { background: var(--primary-600); color: #fff; }
+
+@media (max-width: 768px) {
+    .sidebar { padding: 12px; }
+    .nav-item .nav-link { padding: 9px 10px; }
+}
+

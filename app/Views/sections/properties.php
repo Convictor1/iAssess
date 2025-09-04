@@ -50,8 +50,8 @@
                                 <?= array_filter($properties ?? [], function ($p) {
                                     return $p['status'] === 'active';
                                 }) ? count(array_filter($properties, function ($p) {
-                                                                    return $p['status'] === 'active';
-                                                                })) : 0 ?>
+                                    return $p['status'] === 'active';
+                                })) : 0 ?>
                             </div>
                             <small class="text-muted">Active</small>
                         </div>
@@ -166,19 +166,19 @@
                         <div class="property-card" data-type="<?= strtolower($property['property_type']) ?>"
                             data-status="<?= $property['status'] ?>" data-value="<?= $property['assessed_value'] ?? 0 ?>"
                             data-created="<?= $property['created_at'] ?>"
-                            data-name="<?= esc($property['tax_declaration_no'] . ' - ' . $property['street']) ?>">
-                            <div class="property-image">
-                                <?php
-                                $imageUrl = !empty($property['property_image']) ?
-                                    base_url('uploads/properties/' . $property['property_image']) :
-                                    base_url('public/asset/img/property-default.jpg');
-                                ?>
-                                <img src="<?= $imageUrl ?>" alt="Property"
-                                    onerror="this.src='<?= base_url('public/asset/img/property-default.jpg') ?>'"
-                                    onload="this.style.opacity=1">
-                                <div class="property-status <?= $property['status'] ?>">
-                                    <i class="fas <?= $property['status'] === 'active' ? 'fa-check-circle' : 'fa-clock' ?>"></i>
-                                    <?= ucfirst($property['status']) ?>
+                            data-name="<?= esc($property['tax_declaration_no'] . ' - ' . $property['street']) ?>"
+                            data-property-id="<?= $property['id'] ?>">
+                            <div class="property-image position-relative">
+                                <div class="property-image-container" id="property-image-container-<?= $property['id'] ?>">
+                                    <!-- Images will be loaded here dynamically -->
+                                    <img src="<?= base_url('public/asset/img/property-default.jpg') ?>" alt="Property"
+                                        class="property-main-image" onload="this.style.opacity=1">
+                                </div>
+                                <!-- Assessment status will be loaded dynamically -->
+                                <div class="property-assessment-status position-absolute top-0 start-0 m-2"
+                                    id="property-assessment-status-<?= $property['id'] ?>">
+                                    <span
+                                        class="badge bg-secondary shadow-sm px-3 py-2 fw-semibold text-uppercase">Loading...</span>
                                 </div>
                                 <div class="property-actions">
                                     <button class="action-btn" data-bs-toggle="modal"
@@ -218,6 +218,10 @@
                                             <?= number_format($property['land_area'] ?? $property['floor_area'] ?? 0, 2) ?>
                                             sq.m</span>
                                     </div>
+                                </div>
+                                <div class="property-value">
+                                    <span class="value-label">Market Value</span>
+                                    <span class="value-amount">₱<?= number_format($property['market_value'] ?? 0, 2) ?></span>
                                 </div>
                                 <div class="property-value">
                                     <span class="value-label">Assessed Value</span>
@@ -367,7 +371,7 @@
                             id="savePropertyEditBtn">Save Changes</button>
                     </div>
                     <script>
-                        document.addEventListener('DOMContentLoaded', function () {
+                        document.addEventListener('DOMContentLoaded', function() {
                             const propertyEditModal = document.getElementById('propertyEditModal');
                             if (propertyEditModal) {
                                 new bootstrap.Modal(propertyEditModal);
@@ -719,10 +723,12 @@
         document.getElementById('uploadProgress').querySelector('.progress-bar').style.width = '0%';
 
         fetch('<?= base_url('owner/property-images/upload') ?>', {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => {
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
@@ -750,9 +756,11 @@
     function deletePropertyImage(imageId) {
         if (confirm('Are you sure you want to delete this image?')) {
             fetch(`<?= base_url('owner/property-images/image') ?>/${imageId}`, {
-                method: 'DELETE',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
+                    method: 'DELETE',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
                 .then(response => {
                     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                     return response.json();
@@ -776,13 +784,13 @@
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         if (typeof updateFilterResults === 'function') {
             const totalProperties = document.querySelectorAll('.property-card').length;
             updateFilterResults(totalProperties);
         }
 
-        document.addEventListener('keydown', function (e) {
+        document.addEventListener('keydown', function(e) {
             if (e.ctrlKey && e.key === 'f') {
                 e.preventDefault();
                 const searchInput = document.getElementById('propertySearch');
@@ -793,8 +801,17 @@
             }
         });
 
+        // Load images and assessment status for all property cards when page loads
+        document.querySelectorAll('.property-card').forEach(card => {
+            const propertyId = card.dataset.propertyId || card.querySelector('[data-property-id]')?.dataset.propertyId;
+            if (propertyId) {
+                loadPropertyImages(propertyId);
+                loadAssessmentStatus(propertyId);
+            }
+        });
+
         document.querySelectorAll('[id^="viewPropertyModal-"]').forEach(modal => {
-            modal.addEventListener('shown.bs.modal', function () {
+            modal.addEventListener('shown.bs.modal', function() {
                 const propertyId = this.id.replace('viewPropertyModal-', '');
                 loadPropertyImages(propertyId);
                 loadAssessmentData(propertyId);
@@ -809,14 +826,21 @@
     }
 
     function loadPropertyImages(propertyId) {
+        console.log('Loading images for property:', propertyId);
+
         fetch(`<?= base_url('owner/property-images/property') ?>/${propertyId}`, {
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
-        })
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
             .then(response => {
+                console.log('Response status:', response.status);
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
             })
             .then(data => {
+                console.log('Image data received:', data);
                 if (data.success) {
                     renderPropertyImages(propertyId, data.images, data.stats);
                 } else {
@@ -830,9 +854,54 @@
             });
     }
 
+    function loadAssessmentStatus(propertyId) {
+        console.log('Loading assessment status for property:', propertyId);
+
+        fetch(`<?= base_url('owner/property/assessment-status') ?>/${propertyId}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('Assessment status response status:', response.status);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Assessment status data received:', data);
+                if (data.success) {
+                    renderAssessmentStatus(propertyId, data.assessment_status);
+                } else {
+                    console.error('Failed to load assessment status:', data.message);
+                    showDefaultAssessmentStatus(propertyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading assessment status:', error);
+                showDefaultAssessmentStatus(propertyId);
+            });
+    }
+
     function showImagePlaceholder(propertyId) {
+        // Handle modal carousel
         const inner = document.getElementById(`property-carousel-inner-${propertyId}`);
         const indicators = document.querySelector(`#propertyCarousel-${propertyId} .carousel-indicators`);
+
+        // Handle property card image
+        const propertyImageContainer = document.getElementById(`property-image-container-${propertyId}`);
+
+        // Update property card image
+        if (propertyImageContainer) {
+            propertyImageContainer.innerHTML = `
+                <img src="<?= base_url('public/asset/img/property-default.jpg') ?>" 
+                     class="property-main-image" 
+                     alt="Property image"
+                     onload="this.style.opacity=1">
+            `;
+        }
+
+        // Update modal carousel if it exists
         if (inner) {
             inner.innerHTML = `
                 <div class="carousel-item active">
@@ -853,37 +922,95 @@
         }
     }
 
+    function renderAssessmentStatus(propertyId, assessmentStatus) {
+        console.log('Rendering assessment status for property:', propertyId, 'Status:', assessmentStatus);
+
+        const statusContainer = document.getElementById(`property-assessment-status-${propertyId}`);
+        if (statusContainer) {
+            const effectiveStatus = assessmentStatus || 'unassessed';
+            const statusColor = getAssessmentStatusColor(effectiveStatus);
+            const statusText = getAssessmentStatusText(effectiveStatus);
+
+            statusContainer.innerHTML = `
+                <span class="badge bg-${statusColor} px-3 py-2 fw-semibold text-uppercase">
+                    ${statusText}
+                </span>
+            `;
+        }
+    }
+
+    function showDefaultAssessmentStatus(propertyId) {
+        console.log('Showing default assessment status for property:', propertyId);
+
+        const statusContainer = document.getElementById(`property-assessment-status-${propertyId}`);
+        if (statusContainer) {
+            statusContainer.innerHTML = `
+                <span class="badge bg-${getAssessmentStatusColor('unassessed')} px-3 py-2 fw-semibold text-uppercase">
+                    ${getAssessmentStatusText('unassessed')}
+                </span>
+            `;
+        }
+    }
+
     function renderPropertyImages(propertyId, images) {
+        console.log('Rendering images for property:', propertyId, 'Images count:', images.length);
+
+        // Handle modal carousel
         const inner = document.getElementById(`property-carousel-inner-${propertyId}`);
         const indicators = document.querySelector(`#propertyCarousel-${propertyId} .carousel-indicators`);
-        if (!inner) return;
+
+        // Handle property card image
+        const propertyImageContainer = document.getElementById(`property-image-container-${propertyId}`);
+
+        console.log('Property image container found:', !!propertyImageContainer);
+        console.log('Modal carousel inner found:', !!inner);
 
         if (!images || images.length === 0) {
+            console.log('No images to render, showing placeholder');
             showImagePlaceholder(propertyId);
             return;
         }
 
-        if (indicators) {
-            indicators.innerHTML = images.map((_, idx) => `
-                <button type="button" data-bs-target="#propertyCarousel-${propertyId}" data-bs-slide-to="${idx}" class="${idx === 0 ? 'active' : ''}" aria-current="${idx === 0 ? 'true' : 'false'}" aria-label="Slide ${idx + 1}"></button>
-            `).join('');
+        // Update property card image (show first image)
+        if (propertyImageContainer && images.length > 0) {
+            const firstImage = images[0];
+            console.log('Updating property card image with:', firstImage.image_path);
+            propertyImageContainer.innerHTML = `
+                <img src="<?= base_url() ?>/${firstImage.image_path}" 
+                     alt="${firstImage.original_filename}" 
+                     class="property-main-image"
+                     onerror="this.onerror=null;this.src='<?= base_url('public/asset/img/property-default.jpg') ?>';"
+                     onload="this.style.opacity=1">
+            `;
         }
 
-        inner.innerHTML = images.map((image, idx) => `
-            <div class="carousel-item ${idx === 0 ? 'active' : ''}">
-                <img src="<?= base_url() ?>/${image.image_path}" class="d-block w-100 property-main-image" alt="${image.original_filename}"
-                     onerror="this.onerror=null;this.src='<?= base_url('public/asset/img/property-default.jpg') ?>';">
-                <div class="carousel-caption d-none d-md-block">
-                    <div class="badge bg-dark bg-opacity-75"><i class="fas fa-image me-1"></i>${image.image_category || 'Property Image'}</div>
+        // Update modal carousel if it exists
+        if (inner) {
+            if (indicators) {
+                indicators.innerHTML = images.map((_, idx) => `
+                    <button type="button" data-bs-target="#propertyCarousel-${propertyId}" data-bs-slide-to="${idx}" class="${idx === 0 ? 'active' : ''}" aria-current="${idx === 0 ? 'true' : 'false'}" aria-label="Slide ${idx + 1}"></button>
+                `).join('');
+            }
+
+            inner.innerHTML = images.map((image, idx) => `
+                <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+                    <img src="<?= base_url() ?>/${image.image_path}" class="d-block w-100 property-main-image" alt="${image.original_filename}"
+                         onerror="this.onerror=null;this.src='<?= base_url('public/asset/img/property-default.jpg') ?>';">
+                    <div class="carousel-caption d-none d-md-block">
+                        <div class="badge bg-dark bg-opacity-75"><i class="fas fa-image me-1"></i>${image.image_category || 'Property Image'}</div>
+                    </div>
                 </div>
-            </div>
-        `).join('');
+            `).join('');
+        }
     }
 
     function loadAssessmentDetails(propertyId) {
         fetch(`<?= base_url('owner/assessor/assessment/form') ?>/${propertyId}`, {
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
-        })
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
             .then(response => {
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 return response.json();
@@ -990,33 +1117,35 @@
         document.body.insertAdjacentHTML('beforeend', modalHtml);
         const modal = new bootstrap.Modal(document.getElementById('imageViewModal'));
         modal.show();
-        document.getElementById('imageViewModal').addEventListener('hidden.bs.modal', function () { this.remove(); });
+        document.getElementById('imageViewModal').addEventListener('hidden.bs.modal', function() {
+            this.remove();
+        });
     }
 
     function numberFormat(number) {
         return new Intl.NumberFormat('en-PH').format(number);
     }
 
-    function showAlert(message, type) {
-        alert(message);
+    function showAlert(message, type = 'info') {
+        showAdvancedNotification('Alert', message, type, 5000);
     }
 
     function editProperty(propertyId) {
-        alert('Property editing functionality not yet implemented. Please contact the administrator.');
-        console.log('Edit property:', propertyId);
+        showAdvancedNotification('Feature Not Available', 'Property editing functionality not yet implemented. Please contact the administrator.', 'info', 5000);
+        // Edit property: propertyId
     }
 
     function deleteProperty(propertyId) {
         if (confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
-            alert('Property deletion functionality not yet implemented. Please contact the administrator.');
-            console.log('Delete property:', propertyId);
+            showAdvancedNotification('Feature Not Available', 'Property deletion functionality not yet implemented. Please contact the administrator.', 'info', 5000);
+            // Delete property: propertyId
         }
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const propertyImagesInput = document.getElementById('propertyImages');
         if (propertyImagesInput) {
-            propertyImagesInput.addEventListener('change', function (e) {
+            propertyImagesInput.addEventListener('change', function(e) {
                 const files = e.target.files;
                 const preview = document.getElementById('uploadPreview');
                 const previewImages = document.getElementById('previewImages');
@@ -1027,7 +1156,7 @@
                     Array.from(files).forEach(file => {
                         if (file.type.startsWith('image/')) {
                             const reader = new FileReader();
-                            reader.onload = function (e) {
+                            reader.onload = function(e) {
                                 const col = document.createElement('div');
                                 col.className = 'col-6 col-md-3';
                                 col.innerHTML = `
@@ -1045,7 +1174,7 @@
             });
         }
 
-        document.addEventListener('click', function (e) {
+        document.addEventListener('click', function(e) {
             const closeEl = e.target.closest('.btn-close[data-bs-dismiss="modal"], .btn[data-bs-dismiss="modal"]');
             if (!closeEl) return;
             const modalEl = closeEl.closest('.modal');
@@ -1057,6 +1186,7 @@
 
     // Debug function to check current session and environment
     function debugSession() {
+        if (!window.DEBUG_LOG) return;
         console.log('=== Session Debug Info ===');
         console.log('Current URL:', window.location.href);
         console.log('User agent:', navigator.userAgent);
@@ -1077,7 +1207,7 @@
         console.log('=== End Debug Info ===');
     }
 
-    // Run debug on page load
+    // Run debug on page load (only when DEBUG_LOG enabled)
     debugSession();
 
     function loadAssessmentData(propertyId) {
@@ -1093,14 +1223,14 @@
         console.log('Fetching from URL:', url);
 
         fetch(url, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin' // Include cookies/session
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin' // Include cookies/session
+            })
             .then(response => {
                 console.log('Response status:', response.status);
                 console.log('Response headers:', response.headers);
@@ -1127,14 +1257,14 @@
         console.log('Fetching from URL:', url);
 
         fetch(url, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin' // Include cookies/session
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin' // Include cookies/session
+            })
             .then(response => {
                 console.log('Response status:', response.status);
                 console.log('Response headers:', response.headers);
@@ -1161,14 +1291,14 @@
         console.log('Fetching from URL:', url);
 
         fetch(url, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            credentials: 'same-origin' // Include cookies/session
-        })
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin' // Include cookies/session
+            })
             .then(response => {
                 console.log('Assessor response status:', response.status);
                 console.log('Assessor response headers:', response.headers);
@@ -1468,8 +1598,7 @@
             `;
         });
 
-        assessorHtml += `
-                </div>
+        assessorHtml += `                </div>
             </div>
         `;
 
@@ -1490,17 +1619,30 @@
     }
 
     function getAssessmentStatusColor(status) {
-        const colors = {
+        const statusColors = {
+            'unassessed': 'secondary',
             'draft': 'secondary',
             'pending_approval': 'warning',
             'approved': 'success',
             'rejected': 'danger',
             'revised': 'info'
         };
-        return colors[status] || 'secondary';
+        return statusColors[status] || 'secondary';
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function getAssessmentStatusText(status) {
+        const statusTexts = {
+            'unassessed': 'UNASSESSED',
+            'draft': 'DRAFT',
+            'pending_approval': 'PENDING APPROVAL',
+            'approved': 'APPROVED',
+            'rejected': 'REJECTED',
+            'revised': 'REVISED'
+        };
+        return statusTexts[status] || (status ? status.toUpperCase() : 'UNASSESSED');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
         const saved = localStorage.getItem('propertiesView') || 'grid';
         if (typeof togglePropertiesView === 'function') {
             togglePropertiesView(saved);

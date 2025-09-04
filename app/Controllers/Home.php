@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\ApplicationModel;
 use CodeIgniter\Email\Email;
+use App\Controllers\Assessor;
 
 class Home extends BaseController
 {
@@ -14,7 +15,24 @@ class Home extends BaseController
     {
         $this->applicationModel = new ApplicationModel();
     }
-
+    /**
+     * Dashboard API proxies to reuse Assessor logic from the main controller
+     */
+    public function getDashboardData()
+    {
+        $assessor = new Assessor();
+        return $assessor->getDashboardData();
+    }
+    public function getMetrics()
+    {
+        $assessor = new Assessor();
+        return $assessor->getMetrics();
+    }
+    public function getRecentActivity()
+    {
+        $assessor = new Assessor();
+        return $assessor->getRecentActivity();
+    }
     public function index(): string
     {
         $session = session();

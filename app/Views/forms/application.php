@@ -12,7 +12,9 @@
             background-color: #f4f4f4;
             margin: 0;
             padding: 0;
-        }        .back-button {
+        }
+
+        .back-button {
             position: fixed;
             top: 20px;
             left: 20px;
@@ -41,7 +43,9 @@
 
         .back-button:active {
             transform: translateY(0);
-        }        .main-content {
+        }
+
+        .main-content {
             padding: 80px 20px 20px;
         }
 
@@ -404,7 +408,9 @@
         /* Hide the actual checkboxes */
         .certType {
             display: none;
-        }        /* Responsive Design */
+        }
+
+        /* Responsive Design */
         @media (max-width: 768px) {
             .back-button {
                 top: 15px;
@@ -517,7 +523,9 @@
             border-radius: 50%;
             border-top-color: transparent;
             animation: spin 1s linear infinite;
-        }        @keyframes spin {
+        }
+
+        @keyframes spin {
             0% {
                 transform: rotate(0deg);
             }
@@ -525,7 +533,8 @@
             100% {
                 transform: rotate(360deg);
             }
-        }    </style>
+        }
+    </style>
 </head>
 
 <body>
@@ -808,7 +817,7 @@
             <div class="loading-content">
                 <div class="loading-spinner"></div>
                 <div class="loading-text">Submitting Application...</div>
-                <div class="loading-subtext">Please wait while we process your request</div>
+                <div class="loading-subtext" style="display:none;"></div>
             </div>
         </div>
 
@@ -900,13 +909,19 @@
             function nextStep(step) {
                 if (step === 1) {
                     const type = document.querySelector('input[name="transactionType"]:checked');
-                    if (!type) return alert('Please select a transaction type.');
+                    if (!type) {
+                        showAdvancedNotification('Validation Error', 'Please select a transaction type.', 'warning', 5000);
+                        return;
+                    }
                     formData.transactionType = type.value;
                     if (type.value === 'Assessment' || type.value === 'Certification') showStep(2);
                     else if (type.value === 'Certificate of No Property') showStep(2);
                 } else if (step === 2) {
                     if (formData.transactionType === 'Assessment') {
-                        if (!formData.assessmentType) return alert('Select assessment type.');
+                        if (!formData.assessmentType) {
+                            showAdvancedNotification('Validation Error', 'Select assessment type.', 'warning', 5000);
+                            return;
+                        }
                         showStep(3);
                     } else if (formData.transactionType === 'Certification') {
                         const checked = Array.from(document.querySelectorAll('.certType')).filter(cb => cb.checked);
@@ -980,7 +995,10 @@
                 } else if (step === 8) {
                     // Store the value from the textarea for Cert of No Property  
                     formData.noPropertyNames = document.getElementById('noPropertyNames').value.trim();
-                    if (!formData.noPropertyNames) return alert('Please enter name/s to be searched.');
+                    if (!formData.noPropertyNames) {
+                        showAdvancedNotification('Validation Error', 'Please enter name/s to be searched.', 'warning', 5000);
+                        return;
+                    }
                     showStep(6); // Go to requestor info
                 }
             }
@@ -2279,7 +2297,9 @@
                 document.getElementById('modalDetails').innerHTML = html; // Show modal with new class
                 const modal = document.getElementById('submissionModal');
                 modal.classList.add('show');
-            }            function closeSubmissionModal() {
+            }
+
+            function closeSubmissionModal() {
                 document.getElementById('submissionModal').style.display = 'none';
                 window.location.reload();
             }

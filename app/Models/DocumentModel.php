@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use CodeIgniter\Model;
+use App\Models\NotificationModel;
 
 class DocumentModel extends Model
 {
@@ -15,8 +16,9 @@ class DocumentModel extends Model
 
     protected $allowedFields = [
         'user_id',
+        'property_id',
+        // 'appointment_id' removed per requirement
         'transaction_id',
-        'appointment_id',
         'document_type',
         'document_name',
         'original_filename',
@@ -41,6 +43,7 @@ class DocumentModel extends Model
 
     protected $validationRules = [
         'user_id' => 'required|integer',
+        'transaction_id' => 'permit_empty|integer',
         'document_type' => 'required|in_list[tax_declaration,title,survey_plan,id_document,authorization_letter,other]',
         'document_name' => 'required|max_length[255]',
         'original_filename' => 'required|max_length[255]',
@@ -111,36 +114,7 @@ class DocumentModel extends Model
         return $builder->orderBy('created_at', 'DESC')->findAll();
     }
 
-    /**
-     * Verify document
-     */
-    public function verifyDocument(int $id, int $verifiedBy, string $notes = null): bool
-    {
-        $data = [
-            'verification_status' => 'verified',
-            'verified_by' => $verifiedBy,
-            'verified_at' => date('Y-m-d H:i:s')
-        ];
 
-        if ($notes) {
-            $data['notes'] = $notes;
-        }
-
-        return $this->update($id, $data);
-    }
-
-    /**
-     * Reject document
-     */
-    public function rejectDocument(int $id, int $verifiedBy, string $reason): bool
-    {
-        return $this->update($id, [
-            'verification_status' => 'rejected',
-            'verified_by' => $verifiedBy,
-            'verified_at' => date('Y-m-d H:i:s'),
-            'rejection_reason' => $reason
-        ]);
-    }
 
     /**
      * Mark document as expired
@@ -309,9 +283,9 @@ class DocumentModel extends Model
     public function getDocumentsWithDetails(array $filters = []): array
     {
         $builder = $this->select('documents.*, users.firstname, users.lastname, users.email, 
-                                 transactions.transaction_code, transactions.transaction_type')
+                                 properties.property_code, properties.property_type')
             ->join('users', 'users.user_id = documents.user_id', 'left')
-            ->join('transactions', 'transactions.id = documents.transaction_id', 'left');
+            ->join('properties', 'properties.id = documents.property_id', 'left');
 
         // Apply filters
         if (!empty($filters['verification_status'])) {
@@ -420,5 +394,66 @@ class DocumentModel extends Model
         }
 
         return $builder->orderBy('documents.created_at', 'DESC')->findAll();
+    }
+
+    /**
+     * Verify a document
+     */
+    public function verifyDocument(int $id, int $verifiedBy, string $notes = null): bool
+    {
+        try {
+            $updateData = [
+                'verification_status' => 'verified',
+                'verified_by' => $verifiedBy,
+                'verified_at' => date('Y-m-d H:i:s')
+            ];
+
+            if ($notes) {
+                $updateData['notes'] = $notes;
+            }
+
+            $result = $this->where('id', $id)
+                ->where('verification_status', 'pending')
+                ->set($updateData)
+                ->update();
+
+            // Ensure update actually affected a row
+            if ($result === false) {
+                return false;
+            }
+            return ($this->db->affectedRows() ?? 0) > 0;
+        } catch (\Exception $e) {
+            log_message('error', 'Error verifying document: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Reject a document
+     */
+    public function rejectDocument(int $id, int $verifiedBy, string $reason): bool
+    {
+        try {
+            $updateData = [
+                'verification_status' => 'rejected',
+                'verified_by' => $verifiedBy,
+                'verified_at' => date('Y-m-d H:i:s'),
+                'rejection_reason' => $reason
+            ];
+
+            $result = $this->where('id', $id)
+                ->where('verification_status', 'pending')
+                ->set($updateData)
+                ->update();
+
+            // Ensure update actually affected a row
+            if ($result === false) {
+                return false;
+            }
+            return ($this->db->affectedRows() ?? 0) > 0;
+        } catch (\Exception $e) {
+            log_message('error', 'Error rejecting document: ' . $e->getMessage());
+            return false;
+        }
     }
 }

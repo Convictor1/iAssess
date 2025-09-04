@@ -76,12 +76,7 @@ class PropertyAssessmentService
                 COUNT(pi.id) as image_count,
                 GROUP_CONCAT(DISTINCT pi.image_path ORDER BY pi.id SEPARATOR '|') as image_paths,
                 GROUP_CONCAT(DISTINCT pi.original_filename ORDER BY pi.id SEPARATOR '|') as image_filenames,
-                CASE 
-                    WHEN a.status IS NULL THEN 'unassessed' 
-                    WHEN a.status = 'draft' THEN 'draft' 
-                    WHEN a.status = 'pending_approval' THEN 'pending_approval' 
-                    ELSE 'assessed' 
-                END as assessment_status, 
+                COALESCE(a.status, 'unassessed') as assessment_status, 
                 a.assessed_value, 
                 a.market_value, 
                 a.land_value, 
@@ -90,8 +85,8 @@ class PropertyAssessmentService
             ->join('users u', 'u.user_id = p.user_id', 'left')
             ->join('property_images pi', 'pi.property_id = p.id', 'left')
             ->join('(SELECT property_id, MAX(id) as latest_id FROM assessments GROUP BY property_id) latest_a', 'latest_a.property_id = p.id', 'left')
-            ->join('assessments a', 'a.id = latest_a.latest_id AND a.status != "approved"', 'left')
-            ->where('p.status IS NULL OR p.status IN ("active", "under_review")', null, false)
+            ->join('assessments a', 'a.id = latest_a.latest_id', 'left')
+            ->where('p.status IS NULL OR p.status IN ("active", "under_review", "pending")', null, false)
             ->groupBy('p.id')
             ->orderBy('p.created_at', 'DESC');
     }
@@ -110,8 +105,12 @@ class PropertyAssessmentService
         ];
 
         foreach ($properties as $property) {
-            $status = $property['assessment_status'] ?? 'unassessed';
-            $stats[$status]++;
+            $status = $property['assessment_status'] ?? null;
+
+            // Safely increment the status count; ignore null/unknown statuses
+            if ($status !== null && isset($stats[$status])) {
+                $stats[$status]++;
+            }
 
             if (($property['image_count'] ?? 0) > 0) {
                 $stats['with_images']++;
@@ -280,9 +279,8 @@ class PropertyAssessmentService
                 ];
             }
 
-            // Update property and create notifications
+            // Update property; do NOT notify owner on creation (self-initiated)
             $this->updatePropertyAfterAssessment($propertyId, $input, $values);
-            $this->createAssessmentNotification($property, $assessmentNumber);
 
             return [
                 'success' => true,
@@ -308,6 +306,9 @@ class PropertyAssessmentService
         try {
             // Get property tax declaration number
             $property = $this->propertyModel->find($propertyId);
+            if ($property && !is_array($property)) {
+                $property = (array) $property;
+            }
             if (!$property || empty($property['tax_declaration_no'])) {
                 return null;
             }
@@ -377,6 +378,9 @@ class PropertyAssessmentService
     {
         try {
             $property = $this->propertyModel->find($propertyId);
+            if ($property && !is_array($property)) {
+                $property = (array) $property;
+            }
             if (!$property || empty($property['tax_declaration_no'])) {
                 return null;
             }
@@ -429,16 +433,24 @@ class PropertyAssessmentService
      */
     private function calculateAssessmentValues(array $input): array
     {
-        $marketValue = floatval($input['market_value']);
-        $landValue = floatval($input['land_value']);
-        $improvementValue = floatval($input['improvement_value']);
+        $marketValue = isset($input['market_value']) ? floatval($input['market_value']) : 0.0;
+        $landValue = isset($input['land_value']) ? floatval($input['land_value']) : 0.0;
+        $improvementValue = isset($input['improvement_value']) ? floatval($input['improvement_value']) : 0.0;
+        $assessmentLevel = isset($input['assessment_level']) ? floatval($input['assessment_level']) : 0.0;
+
+        // Derive total: if land/improvement provided, prefer their sum; otherwise use market value
+        $totalFromComponents = $landValue + $improvementValue;
+        $totalValue = $totalFromComponents > 0 ? $totalFromComponents : $marketValue;
+
+        // Assessed value = total * (assessment_level / 100) when level provided; fallback to total
+        $assessedValue = $assessmentLevel > 0 ? ($totalValue * ($assessmentLevel / 100.0)) : $totalValue;
 
         return [
             'market_value' => $marketValue,
             'land_value' => $landValue,
             'improvement_value' => $improvementValue,
-            'assessed_value' => $marketValue,
-            'total_value' => $marketValue
+            'assessed_value' => $assessedValue,
+            'total_value' => $totalValue
         ];
     }
 
@@ -563,6 +575,9 @@ class PropertyAssessmentService
         try {
             // Check if assessment exists and is editable
             $assessment = $this->assessmentModel->find($assessmentId);
+            if ($assessment && !is_array($assessment)) {
+                $assessment = (array) $assessment;
+            }
             if (!$assessment) {
                 return [
                     'success' => false,
@@ -571,7 +586,7 @@ class PropertyAssessmentService
             }
 
             // Enhanced validation for assessment status
-            if ($assessment['status'] === 'approved') {
+            if (is_array($assessment) && ($assessment['status'] ?? null) === 'approved') {
                 return [
                     'success' => false,
                     'message' => 'Cannot edit approved assessment'
@@ -579,7 +594,7 @@ class PropertyAssessmentService
             }
 
             // Check for duplicate assessment issues
-            if ($this->hasDuplicateAssessmentIssues($assessment)) {
+            if (is_array($assessment) && $this->hasDuplicateAssessmentIssues($assessment)) {
                 return [
                     'success' => false,
                     'message' => 'Assessment has duplicate data issues. Please contact administrator.'
@@ -641,10 +656,16 @@ class PropertyAssessmentService
         });
 
         // Recalculate assessed value if market/land/improvement values changed
-        if (isset($updateData['market_value']) || isset($updateData['land_value']) || isset($updateData['improvement_value'])) {
-            $marketValue = $updateData['market_value'] ?? $assessment['market_value'];
-            $updateData['assessed_value'] = $marketValue;
-            $updateData['total_value'] = $marketValue;
+        if (isset($updateData['market_value']) || isset($updateData['land_value']) || isset($updateData['improvement_value']) || isset($updateData['assessment_level'])) {
+            $recalcInput = [
+                'market_value' => $updateData['market_value'] ?? $assessment['market_value'],
+                'land_value' => $updateData['land_value'] ?? $assessment['land_value'],
+                'improvement_value' => $updateData['improvement_value'] ?? $assessment['improvement_value'],
+                'assessment_level' => $updateData['assessment_level'] ?? ($assessment['assessment_level'] ?? 0)
+            ];
+            $values = $this->calculateAssessmentValues($recalcInput);
+            $updateData['assessed_value'] = $values['assessed_value'];
+            $updateData['total_value'] = $values['total_value'];
         }
 
         return $updateData;
@@ -657,6 +678,9 @@ class PropertyAssessmentService
     {
         try {
             $assessment = $this->assessmentModel->find($assessmentId);
+            if ($assessment && !is_array($assessment)) {
+                $assessment = (array) $assessment;
+            }
             if (!$assessment) {
                 return [
                     'success' => false,
@@ -664,7 +688,7 @@ class PropertyAssessmentService
                 ];
             }
 
-            if ($assessment['status'] === 'approved') {
+            if (is_array($assessment) && ($assessment['status'] ?? null) === 'approved') {
                 return [
                     'success' => false,
                     'message' => 'Assessment is already approved'
@@ -689,8 +713,10 @@ class PropertyAssessmentService
             }
 
             // Update property and create notifications
-            $this->updatePropertyAfterApproval($assessment);
-            $this->createApprovalNotification($assessment, $input['assessor_id']);
+            if (is_array($assessment)) {
+                $this->updatePropertyAfterApproval($assessment);
+                $this->createApprovalNotification($assessment, $input['assessor_id']);
+            }
 
             return [
                 'success' => true,
@@ -749,6 +775,9 @@ class PropertyAssessmentService
     {
         try {
             $assessment = $this->assessmentModel->find($assessmentId);
+            if ($assessment && !is_array($assessment)) {
+                $assessment = (array) $assessment;
+            }
             if (!$assessment) {
                 return [
                     'success' => false,
@@ -756,7 +785,7 @@ class PropertyAssessmentService
                 ];
             }
 
-            if ($assessment['status'] === 'approved') {
+            if (is_array($assessment) && ($assessment['status'] ?? null) === 'approved') {
                 return [
                     'success' => false,
                     'message' => 'Cannot reject approved assessment'
@@ -789,7 +818,9 @@ class PropertyAssessmentService
             }
 
             // Create notification for property owner
-            $this->createRejectionNotification($assessment, $input['revision_reason']);
+            if (is_array($assessment)) {
+                $this->createRejectionNotification($assessment, $input['revision_reason']);
+            }
 
             return [
                 'success' => true,

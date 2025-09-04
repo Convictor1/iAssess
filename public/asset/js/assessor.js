@@ -275,15 +275,24 @@ function toggleModalCloseOnOutsideClick(enabled = null) {
     return allowModalCloseOnOutsideClick;
 }
 
+// Loading state management
+function setLoading(elementId, isLoading) {
+    const loadingElement = document.getElementById(elementId + 'Loading');
+    if (loadingElement) {
+        loadingElement.style.display = isLoading ? 'block' : 'none';
+    }
+}
+
+// Global loading overlay
 function showLoading() {
-    const loadingElement = document.getElementById('loading');
+    const loadingElement = document.getElementById('loadingOverlay');
     if (loadingElement) {
         loadingElement.style.display = 'flex';
     }
 }
 
 function hideLoading() {
-    const loadingElement = document.getElementById('loading');
+    const loadingElement = document.getElementById('loadingOverlay');
     if (loadingElement) {
         loadingElement.style.display = 'none';
     }

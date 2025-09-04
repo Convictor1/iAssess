@@ -64,6 +64,43 @@
         line-height: 1.4;
     }
 
+    /* Full-screen overrides for the transaction modal */
+    #newTransactionModal.transac-modal {
+        align-items: stretch;
+    }
+
+    #newTransactionModal .transac-modal-content {
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    #newTransactionModal .transac-modal-body {
+        max-height: calc(100vh - 140px);
+        overflow-y: auto;
+        padding: 20px;
+        background: #fff;
+    }
+
+    @media (max-width: 576px) {
+        #newTransactionModal .transac-modal-content {
+            width: 100%;
+            height: 100vh;
+            margin: 0;
+            max-width: 100%;
+            max-height: 100vh;
+        }
+
+        #newTransactionModal .transac-modal-body {
+            max-height: calc(100vh - 130px);
+            padding: 16px;
+        }
+    }
+
     /* Enhanced Button Loading State */
     .btn-loading {
         position: relative;
@@ -251,35 +288,75 @@
                 </button>
             </div>
         </div>
+
+        <!-- Inline Success Overlay inside the transaction modal -->
+        <div id="transactionInlineSuccess"
+            style="display:none; position:absolute; inset:0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+            <div
+                style="background:#fff; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.2); padding:24px; width:90%; max-width:480px; text-align:center; position:relative;">
+                <button type="button" onclick="closeInlineSuccessModal()" aria-label="Close"
+                    style="position:absolute; right:12px; top:10px; border:0; background:transparent; font-size:22px; line-height:1; cursor:pointer;">&times;</button>
+                <h2 style="color:#28a745; margin-bottom:16px;">Request Submitted Successfully!</h2>
+                <div style="margin-bottom:12px; font-size:14px; color:#333;">
+                    <strong>Requestor:</strong>
+                    <span id="inlineSuccessRequestor" style="margin-left:6px;"></span>
+                </div>
+                <div style="background:#f8f9fa; padding:12px; border-radius:6px; margin-bottom:16px;">
+                    <div style="margin-bottom:8px;">
+                        <strong>Transaction Code:</strong>
+                        <div id="inlineSuccessCode"
+                            style="font-family:monospace; font-size:18px; font-weight:700; color:#003366; margin-top:4px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="text-muted" style="font-size:13px;">You will receive a confirmation email with details.
+                </div>
+                <div style="margin-top:16px;">
+                    <button type="button" class="btn btn-success" onclick="closeInlineSuccessModal()">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Loading Overlay (similar to application form) -->
+<!-- Loading Overlay (reused from application form styles) -->
 <div id="transactionLoadingOverlay" class="loading-overlay">
     <div class="loading-content">
         <div class="loading-spinner"></div>
         <div class="loading-text" id="transactionLoadingText">Processing...</div>
-        <div class="loading-subtext" id="transactionLoadingSubtext">Please wait while we process your request.</div>
+        <div class="loading-subtext" id="transactionLoadingSubtext" style="display:none;"></div>
     </div>
 </div>
 
-<!-- Success Modal (similar to application form) -->
+<!-- Success Modal (reused style from application form) -->
 <div id="transactionSuccessModal" class="modal">
     <div class="modal-content">
         <span class="tm-modal-close" onclick="closeTransactionSuccessModal()">&times;</span>
-        <div class="modal-success-icon">✓</div>
-        <h3>Application Submitted Successfully!</h3>
-        <div style="margin: 20px 0;">
-            <p><strong>Reference Number:</strong> <span id="transactionModalRefNo"></span></p>
-            <p><strong>Appointment Schedule:</strong> <span id="transactionModalSchedule"></span></p>
+        <h2 style="color: #28a745; margin-bottom: 20px;">Request Submitted Successfully!</h2>
+
+        <div id="transactionModalDetails" style="margin-bottom: 20px; font-size: 16px; color: #333;"></div>
+
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+            <div style="margin-bottom: 10px;">
+                <strong>Reference Number:</strong>
+                <div id="transactionModalRefNo"
+                    style="font-family: monospace; font-size: 18px; font-weight: bold; color: #003366; margin-top: 5px;">
+                </div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Appointment Date:</strong>
+                <div id="transactionModalSchedule" style="font-size: 16px; color: #333; margin-top: 5px;"></div>
+            </div>
         </div>
-        <div id="transactionModalDetails"></div>
-        <p style="margin-top: 20px; color: #666; font-size: 14px;">
-            You will receive a confirmation email with your reference number and appointment details.
-        </p>
-        <button type="button" class="btn btn-primary" onclick="closeTransactionSuccessModal()">
-            Close
-        </button>
+
+        <div style="background: #e3f2fd; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            <p style="margin: 0; color: #1976d2;">
+                📧 <strong>Check your email</strong> for detailed requirements and instructions.
+            </p>
+        </div>
+
+        <button type="button" class="btn btn-success" style="width: 100%;" onclick="closeTransactionSuccessModal()">Got
+            it, thanks!</button>
     </div>
 </div>
 
@@ -310,88 +387,88 @@
 
     // Assessment Types Configuration
     const assessmentTypes = [{
-        value: 'new_house',
-        label: 'New Declaration (House/Building)',
-        icon: 'fas fa-home'
-    },
-    {
-        value: 'new_machinery',
-        label: 'New Declaration (Machineries)',
-        icon: 'fas fa-cogs'
-    },
-    {
-        value: 'transfer',
-        label: 'Transfer of Ownership',
-        icon: 'fas fa-exchange-alt'
-    },
-    {
-        value: 'consolidation',
-        label: 'Consolidation',
-        icon: 'fas fa-compress-arrows-alt'
-    },
-    {
-        value: 'segregation',
-        label: 'Segregation',
-        icon: 'fas fa-expand-arrows-alt'
-    },
-    {
-        value: 'reassessment',
-        label: 'Re-Assessment',
-        icon: 'fas fa-redo'
-    },
-    {
-        value: 'cancellation',
-        label: 'Others: Cancellation',
-        icon: 'fas fa-times-circle'
-    },
-    {
-        value: 'correction',
-        label: 'Others: Correction',
-        icon: 'fas fa-edit'
-    },
-    {
-        value: 'untagging',
-        label: 'Others: Untagging of Idle Land',
-        icon: 'fas fa-tag'
-    },
-    {
-        value: 'undeclared',
-        label: 'Others: Undeclared Land/Revision',
-        icon: 'fas fa-file-plus'
-    }
+            value: 'new_house',
+            label: 'New Declaration (House/Building)',
+            icon: 'fas fa-home'
+        },
+        {
+            value: 'new_machinery',
+            label: 'New Declaration (Machineries)',
+            icon: 'fas fa-cogs'
+        },
+        {
+            value: 'transfer',
+            label: 'Transfer of Ownership',
+            icon: 'fas fa-exchange-alt'
+        },
+        {
+            value: 'consolidation',
+            label: 'Consolidation',
+            icon: 'fas fa-compress-arrows-alt'
+        },
+        {
+            value: 'segregation',
+            label: 'Segregation',
+            icon: 'fas fa-expand-arrows-alt'
+        },
+        {
+            value: 'reassessment',
+            label: 'Re-Assessment',
+            icon: 'fas fa-redo'
+        },
+        {
+            value: 'cancellation',
+            label: 'Others: Cancellation',
+            icon: 'fas fa-times-circle'
+        },
+        {
+            value: 'correction',
+            label: 'Others: Correction',
+            icon: 'fas fa-edit'
+        },
+        {
+            value: 'untagging',
+            label: 'Others: Untagging of Idle Land',
+            icon: 'fas fa-tag'
+        },
+        {
+            value: 'undeclared',
+            label: 'Others: Undeclared Land/Revision',
+            icon: 'fas fa-file-plus'
+        }
     ];
 
     // Certification Types Configuration
     const certificationTypes = [{
-        value: 'tax_declaration',
-        label: 'CERTIFIED TRUE COPY OF TAX DECLARATION',
-        price: 50
-    },
-    {
-        value: 'no_improvement',
-        label: 'CERTIFICATE OF NO IMPROVEMENT (Vacant Lot)',
-        price: 50
-    },
-    {
-        value: 'land_holdings',
-        label: 'CERTIFICATE OF LAND HOLDINGS',
-        price: 50
-    },
-    {
-        value: 'tax_mapping',
-        label: 'TAXMAPPING VERIFICATION MAP',
-        price: 100
-    },
-    {
-        value: 'old_td_traceback',
-        label: 'CERTIFIED TRUE COPY OF OLD T.D. (Traceback)',
-        price: 50
-    },
-    {
-        value: 'others',
-        label: 'Others',
-        price: 75
-    }
+            value: 'tax_declaration',
+            label: 'CERTIFIED TRUE COPY OF TAX DECLARATION',
+            price: 50
+        },
+        {
+            value: 'no_improvement',
+            label: 'CERTIFICATE OF NO IMPROVEMENT (Vacant Lot)',
+            price: 50
+        },
+        {
+            value: 'land_holdings',
+            label: 'CERTIFICATE OF LAND HOLDINGS',
+            price: 50
+        },
+        {
+            value: 'tax_mapping',
+            label: 'TAXMAPPING VERIFICATION MAP',
+            price: 100
+        },
+        {
+            value: 'old_td_traceback',
+            label: 'CERTIFIED TRUE COPY OF OLD T.D. (Traceback)',
+            price: 50
+        },
+        {
+            value: 'others',
+            label: 'Others',
+            price: 75
+        }
     ];
 
     // Other Certificate Options
@@ -1736,13 +1813,13 @@
         submitBtn.classList.add('btn-loading');
 
         fetch('<?= base_url('owner/transaction/create') ?>', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(submitData)
-        })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(submitData)
+            })
             .then(response => {
                 console.log('Response status:', response.status);
                 if (!response.ok) {
@@ -1756,24 +1833,15 @@
                 hideLoadingOverlay();
 
                 if (data.success) {
-                    // Use advanced notification if available, otherwise fallback to modal
-                    if (data.notification && typeof showAdvancedNotification === 'function') {
-                        showAdvancedNotification(
-                            data.notification.message,
-                            data.notification.type,
-                            data.notification.duration || 8000
-                        );
-
-                        // Close modal after a brief delay
-                        setTimeout(() => {
-                            closeTransactionModal();
-                            // Refresh transactions if function exists
-                            if (typeof loadTransactions === 'function') {
-                                loadTransactions();
-                            }
-                        }, 1500);
-                    } else {
-                        // Fallback to existing success modal
+                    // Inline success inside the transaction modal
+                    try {
+                        const reqName = submitData?.requestor_name || transactionApp?.formData?.assessment?.requestorInfo?.name || '';
+                        document.getElementById('inlineSuccessRequestor').textContent = reqName;
+                        document.getElementById('inlineSuccessCode').textContent = data.transaction_code || '';
+                        const inline = document.getElementById('transactionInlineSuccess');
+                        if (inline) inline.style.display = 'flex';
+                    } catch (e) {
+                        // fallback to previous modal if something goes wrong
                         showTransactionSuccessModal(data);
                     }
                 } else {
@@ -1943,12 +2011,12 @@
     }
 
     // Initialize modal when document is ready
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         // Add event listeners for modal functionality
         const modal = document.getElementById('newTransactionModal');
         if (modal) {
             // Prevent closing the modal when clicking outside of its content
-            modal.addEventListener('click', function (event) {
+            modal.addEventListener('click', function(event) {
                 if (event.target === modal) {
                     // Do nothing to keep the modal open (static backdrop behavior)
                 }
@@ -1956,7 +2024,7 @@
         }
 
         // Add event delegation for dynamically created elements
-        document.addEventListener('change', function (event) {
+        document.addEventListener('change', function(event) {
             // Handle certificate copies input changes
             if (event.target.classList.contains('certCopiesInput')) {
                 updateCertificationTotal();
@@ -2199,8 +2267,15 @@
         }
     }
 
-    // Hide the transaction modal (do not reset state on close)
-    function closeTransactionModal() {
-        document.getElementById('newTransactionModal').style.display = 'none';
+    // Note: closeTransactionModal that resets state is defined earlier. Avoid redefining to prevent conflicts.
+
+    // Inline success modal close helper
+    function closeInlineSuccessModal() {
+        const inline = document.getElementById('transactionInlineSuccess');
+        if (inline) inline.style.display = 'none';
+        closeTransactionModal();
+        if (typeof loadTransactions === 'function') {
+            loadTransactions();
+        }
     }
 </script>

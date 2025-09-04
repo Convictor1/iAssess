@@ -35,11 +35,12 @@ class NotificationModel extends Model
 
     protected $validationRules = [
         'user_id' => 'required|integer',
-        'type' => 'required|in_list[transaction_update,appointment_reminder,document_verification,system_announcement,payment_reminder,other]',
+        'type' => 'required|in_list[transaction_update,appointment_reminder,appointment_update,document_verification,system_announcement,payment_reminder,other]',
         'title' => 'required|max_length[255]',
         'message' => 'required',
         'priority' => 'permit_empty|in_list[low,normal,high,urgent]',
-        'related_type' => 'permit_empty|in_list[transaction,appointment,document,user]'
+        // Allow all related entity types used across the app
+        'related_type' => 'permit_empty|in_list[transaction,appointment,document,property,assessment,user]'
     ];
 
     protected $validationMessages = [
@@ -80,6 +81,168 @@ class NotificationModel extends Model
         return $builder->orderBy('created_at', 'DESC')
             ->limit($limit)
             ->findAll();
+    }
+
+    /**
+     * Get user notifications with related entity details
+     */
+    public function getUserNotificationsWithDetails(int $userId, bool $unreadOnly = false, int $limit = 50): array
+    {
+        $builder = $this->db->table('notifications n')
+            ->select('n.*, 
+                     p.full_address as property_address, p.property_type, p.status as property_status,
+                     t.transaction_code, t.transaction_type, t.status as transaction_status, t.progress,
+                     ap.appointment_date, ap.appointment_time, ap.status as appointment_status, ap.property_id as appointment_property_id,
+                     ass.status as assessment_status, ass.assessed_value, ass.property_id as assessment_property_id,
+                     d.document_type, d.verification_status,
+                     u.firstname as assessor_firstname, u.lastname as assessor_lastname')
+            ->where('n.user_id', $userId)
+            ->where('n.is_archived', 0);
+
+        // Left joins for related entities based on related_type and related_id
+        $builder->join('properties p', 'n.related_id = p.id AND n.related_type = "property"', 'left')
+            ->join('transactions t', 'n.related_id = t.id AND n.related_type = "transaction"', 'left')
+            ->join('appointments ap', 'n.related_id = ap.id AND n.related_type = "appointment"', 'left')
+            ->join('assessments ass', 'n.related_id = ass.id AND n.related_type = "assessment"', 'left')
+            ->join('documents d', 'n.related_id = d.id AND n.related_type = "document"', 'left')
+            ->join('users u', 'ap.assigned_to = u.user_id OR t.assigned_to = u.user_id', 'left');
+
+        if ($unreadOnly) {
+            $builder->where('n.is_read', 0);
+        }
+
+        return $builder->orderBy('n.created_at', 'DESC')
+            ->limit($limit)
+            ->get()
+            ->getResultArray();
+    }
+
+    /**
+     * Get notification with complete context by type
+     */
+    public function getNotificationWithContext(int $notificationId): ?array
+    {
+        $notification = $this->find($notificationId);
+        if (!$notification) return null;
+
+        // Ensure we have an array format
+        if (is_object($notification)) {
+            $notification = (array) $notification;
+        }
+
+        if (empty($notification['related_type'])) {
+            return $notification;
+        }
+
+        switch ($notification['related_type']) {
+            case 'property':
+                return $this->getPropertyNotificationContext($notification);
+            case 'transaction':
+                return $this->getTransactionNotificationContext($notification);
+            case 'appointment':
+                return $this->getAppointmentNotificationContext($notification);
+            case 'assessment':
+                return $this->getAssessmentNotificationContext($notification);
+            case 'document':
+                return $this->getDocumentNotificationContext($notification);
+            default:
+                return $notification;
+        }
+    }
+
+    /**
+     * Get property notification with full context
+     */
+    private function getPropertyNotificationContext(array $notification): array
+    {
+        $property = $this->db->table('properties p')
+            ->select('p.*, t.transaction_code, t.status as transaction_status, 
+                     ass.status as assessment_status, ass.assessed_value')
+            ->join('transactions t', 'p.id = t.property_id', 'left')
+            ->join('assessments ass', 'p.id = ass.property_id', 'left')
+            ->where('p.id', $notification['related_id'])
+            ->get()
+            ->getRowArray();
+
+        $notification['related_entity'] = $property;
+        return $notification;
+    }
+
+    /**
+     * Get transaction notification with full context
+     */
+    private function getTransactionNotificationContext(array $notification): array
+    {
+        $transaction = $this->db->table('transactions t')
+            ->select('t.*, p.full_address as property_address, p.property_type,
+                     u.firstname as assessor_firstname, u.lastname as assessor_lastname,
+                     ass.status as assessment_status, ass.assessed_value')
+            ->join('properties p', 't.property_id = p.id', 'left')
+            ->join('users u', 't.assigned_to = u.user_id', 'left')
+            ->join('assessments ass', 't.id = ass.transaction_id', 'left')
+            ->where('t.id', $notification['related_id'])
+            ->get()
+            ->getRowArray();
+
+        $notification['related_entity'] = $transaction;
+        return $notification;
+    }
+
+    /**
+     * Get appointment notification with full context
+     */
+    private function getAppointmentNotificationContext(array $notification): array
+    {
+        $appointment = $this->db->table('appointments a')
+            ->select('a.*, p.full_address as property_address, p.property_type,
+                     u.firstname as assessor_firstname, u.lastname as assessor_lastname,
+                     t.transaction_code, t.status as transaction_status')
+            ->join('properties p', 'a.property_id = p.id', 'left')
+            ->join('users u', 'a.assigned_to = u.user_id', 'left')
+            ->join('transactions t', 'a.transaction_id = t.id', 'left')
+            ->where('a.id', $notification['related_id'])
+            ->get()
+            ->getRowArray();
+
+        $notification['related_entity'] = $appointment;
+        return $notification;
+    }
+
+    /**
+     * Get assessment notification with full context
+     */
+    private function getAssessmentNotificationContext(array $notification): array
+    {
+        $assessment = $this->db->table('assessments ass')
+            ->select('ass.*, p.full_address as property_address, p.property_type,
+                     t.transaction_code, t.status as transaction_status,
+                     u.firstname as assessor_firstname, u.lastname as assessor_lastname')
+            ->join('properties p', 'ass.property_id = p.id', 'left')
+            ->join('transactions t', 'ass.transaction_id = t.id', 'left')
+            ->join('users u', 't.assigned_to = u.user_id', 'left')
+            ->where('ass.id', $notification['related_id'])
+            ->get()
+            ->getRowArray();
+
+        $notification['related_entity'] = $assessment;
+        return $notification;
+    }
+
+    /**
+     * Get document notification with full context
+     */
+    private function getDocumentNotificationContext(array $notification): array
+    {
+        $document = $this->db->table('documents d')
+            ->select('d.*, t.transaction_code, p.full_address as property_address')
+            ->join('transactions t', 'd.transaction_id = t.id', 'left')
+            ->join('properties p', 't.property_id = p.id', 'left')
+            ->where('d.id', $notification['related_id'])
+            ->get()
+            ->getRowArray();
+
+        $notification['related_entity'] = $document;
+        return $notification;
     }
 
     /**

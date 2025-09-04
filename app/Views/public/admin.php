@@ -696,10 +696,6 @@
                 <div class="header-clock" id="headerClock">Loading...</div>
             </div>
             <div class="header-actions">
-                <button class="notification-btn" onclick="showNotifications()">
-                    <i class="fas fa-bell"></i>
-                    <span class="notification-badge">3</span>
-                </button>
                 <div class="profile-dropdown">
                     <div class="user-profile" onclick="toggleProfileDropdown()">
                         <div class="user-avatar">
@@ -1226,7 +1222,7 @@
 
         // Show welcome notification on load
         setTimeout(() => {
-            showAdvancedNotification('Welcome Administrator', 'iAssess Admin Dashboard loaded successfully. All systems operational.', 'success', 4000);
+            // Removed dashboard loaded success toast per request
         }, 1000);
     </script>
 </body>

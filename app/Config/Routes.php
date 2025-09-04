@@ -6,7 +6,13 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'Home::index');
-// Home page tracking functionality
+
+// Online t    // Bulk download as ZIP
+$routes->match(['get', 'post'], 'bulk-download', 'Documents::bulkDownload');
+$routes->match(['get', 'post'], 'bulk-download/(:segment)', 'Documents::bulkDownload/$1');
+// Debug endpoint for troubleshooting
+$routes->get('bulk-debug/(:segment)', 'Documents::bulkDownloadDebug/$1');
+// Generatorsing functionality
 $routes->post('/home/track', 'Home::track');
 
 // Authentication Routes
@@ -43,25 +49,22 @@ $routes->group('api', ['namespace' => 'App\Controllers'], function ($routes) {
 
 // Authentication routes
 $routes->get('public/owner', 'Owner::index');
+$routes->get('public/owner/property/(:num)', 'Owner::propertyDetails/$1');
+// New friendly URL for property details from Tax Mapping
+$routes->get('tax-mapping/properties/(:num)', 'Owner::propertyDetails/$1');
 $routes->get('public/assessor', 'Assessor::index');
 $routes->get('tax-mapping', 'Assessor::taxMapping', ['filter' => 'auth']);
 $routes->post('public/owner/update_profile', 'Auth::update_profile', ['filter' => 'auth']);
-// Owner Profile API endpoints (JSON)
+$routes->post('public/owner/update_settings', 'Auth::update_settings', ['filter' => 'auth']);
+$routes->get('public/admin', 'Auth::admin', ['filter' => 'auth']);
+
+// Owner Dashboard API Routes
 $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->post('update-profile', 'Auth::update_profile');
     $routes->post('profile/update', 'Auth::update_profile');
     // Profile picture upload/removal
     $routes->post('upload-profile-picture', 'Owner::uploadProfilePicture');
     $routes->post('remove-profile-picture', 'Owner::removeProfilePicture');
-});
-$routes->post('public/owner/update_settings', 'Auth::update_settings', ['filter' => 'auth']);
-$routes->get('public/admin', 'Auth::admin', ['filter' => 'auth']);
-
-// Test endpoint without auth
-$routes->get('assessor/test', 'Assessor::testEndpoint');
-
-// Owner Dashboard API Routes
-$routes->group('owner', ['filter' => 'auth'], function ($routes) {
     //properties
     $routes->get('properties', 'Owner::getPropertiesData');
     $routes->get('properties/export', 'Owner::exportProperties');
@@ -81,6 +84,8 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->get('assessor/assessment/form/(:num)', 'Owner::getAssessmentForm/$1');
     $routes->get('api/properties/(:num)/assessment', 'Owner::getPropertyAssessment/$1');
     $routes->get('api/properties/(:num)/assessments', 'Owner::getPropertyAssessments/$1');
+    // Owner property assessment status (for properties section)
+    $routes->get('property/assessment-status/(:num)', 'Owner::getAssessmentStatus/$1');
 
     //transactions
     $routes->get('transactions', 'Owner::getTransactionsData');
@@ -92,12 +97,16 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
 
     // Notifications and Transactions
     $routes->get('notifications', 'Owner::getNotifications');
+    $routes->get('notifications/all', 'Owner::getAllNotifications');
+    $routes->get('notifications/details/(:num)', 'Owner::getNotificationDetails/$1');
     $routes->get('notifications/count', 'Owner::getNotificationsCount');
     $routes->get('notifications/unread', 'Owner::getUnreadNotifications');
     $routes->get('notifications/read', 'Owner::getReadNotifications');
+    $routes->post('notification/mark-as-read/(:num)', 'Owner::markNotificationAsReadById/$1');
     $routes->post('notification/mark-as-read', 'Owner::markNotificationAsRead');
     $routes->post('notification/mark-all-as-read', 'Owner::markAllNotificationsAsRead');
     $routes->post('notification/delete', 'Owner::deleteNotification');
+    $routes->delete('notification/(:num)', 'Owner::deleteNotification/$1');
     // user data
     $routes->get('user-data', 'Owner::getUserData');
     // appointment
@@ -126,6 +135,15 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
         $routes->post('update/(:num)', 'Documents::update/$1');
         $routes->post('delete/(:num)', 'Documents::delete/$1');
         $routes->get('download/(:num)', 'Documents::download/$1');
+        // Bulk download as ZIP
+        $routes->match(['get', 'post'], 'bulk-download', 'Documents::bulkDownload');
+        $routes->match(['get', 'post'], 'bulk-download/(:segment)', 'Documents::bulkDownload/$1');
+        // Generators
+        $routes->get('generate/sworn-statement/html', 'Documents::swornStatementHtml');
+        $routes->get('generate/sworn-statement/raw', 'Documents::swornStatementRaw');
+        $routes->get('generate/sworn-statement', 'Documents::generateSwornStatement');
+        $routes->get('generate/untagging-form', 'Documents::generateUntaggingForm');
+        $routes->get('generate/correction-form', 'Documents::generateCorrectionForm');
     });
 });
 
@@ -138,16 +156,12 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('dashboard-data', 'Assessor::getDashboardData');
     $routes->get('metrics', 'Assessor::getMetrics');
     $routes->get('recent-activity', 'Assessor::getRecentActivity');
-    $routes->get('assessment-stats', 'Assessor::getAssessmentStats');
-    $routes->get('document-stats', 'Assessor::getDocumentStats');
-    $routes->get('recent-transactions', 'Assessor::getRecentTransactions');
-    $routes->get('recent-appointments', 'Assessor::getRecentAppointments');
+
     $routes->post('delete-transaction', 'Assessor::deleteTransaction');
-    $routes->get('debug-transactions', 'Assessor::debugTransactions');
-    $routes->get('test-transactions', 'Assessor::testTransactions');
 
     // Property Owners Management
     $routes->get('property-owners', 'Assessor::getAssignedPropertyOwners');
+    $routes->get('property-owners/dashboard', 'Assessor::getPropertyOwnersDashboard');
     $routes->post('property-owner/create', 'Assessor::createPropertyOwner');
     $routes->post('property-owner/update/(:num)', 'Assessor::updatePropertyOwner/$1');
     $routes->post('property-owner/delete/(:num)', 'Assessor::deletePropertyOwner/$1');
@@ -160,6 +174,7 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('transactions/export', 'Assessor::exportTransactions');
     $routes->post('transaction/update-status', 'Assessor::updateTransactionStatus');
     $routes->post('bulk-update-status', 'Assessor::bulkUpdateStatus');
+    $routes->post('bulk-delete-transactions', 'Assessor::bulkDeleteTransactions');
     $routes->get('test-bulk-update', 'Assessor::testBulkUpdate');
 
     // Appointments
@@ -167,10 +182,11 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->get('appointments/events', 'Assessor::getAppointmentEvents');
     $routes->post('appointment/update-status', 'Assessor::updateAppointmentStatus');
 
-    // Documents
-    $routes->get('documents', 'Assessor::getDocuments');
-    $routes->post('document/verify', 'Assessor::verifyDocument');
-    $routes->post('document/reject', 'Assessor::rejectDocument');
+    // Documents (new lightweight controller)
+    $routes->get('documents', 'AssessorDocuments::getDocuments');
+    $routes->post('document/verify', 'AssessorDocuments::verify');
+    $routes->post('document/reject', 'AssessorDocuments::reject');
+    $routes->get('test-documents', 'AssessorDocuments::test');
 
     // Property Assessments
     $routes->get('properties/pending-assessment', 'Assessor::getPropertiesPendingAssessment');
@@ -221,6 +237,8 @@ $routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
     $routes->delete('property/(:num)', 'TaxMapping::deleteProperty/$1');
     $routes->get('search', 'TaxMapping::search');
     $routes->post('export', 'TaxMapping::exportData');
+    // Google Map Tiles API session endpoint
+    $routes->post('tiles/session', 'MapTiles::createSession');
 });
 
 
@@ -234,6 +252,6 @@ $routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
 //     $routes->get('pending-approval', 'PropertyImages::getPendingApprovalImages');
 // });
 
-// Enhanced Tax Mapping Views
-$routes->get('tax-mapping', 'TaxMapping::index');
-$routes->get('assessor/tax-mapping', 'Assessor::TaxMapping');
+// Enhanced Tax Mapping Views (single route defined above)
+// $routes->get('tax-mapping', 'TaxMapping::index', ['filter' => 'auth']);
+// $routes->get('assessor/tax-mapping', 'Assessor::TaxMapping');

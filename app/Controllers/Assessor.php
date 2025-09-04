@@ -78,62 +78,159 @@ class Assessor extends BaseController
     private function getDashboardStats($assessorId)
     {
         try {
-            // Get transaction stats
-            $transactionStats = $this->db->table('transactions')
-                ->where('assigned_to', $assessorId)
+            // Transactions + Applications (system-wide) by status
+            // Gather transactions grouped by status
+            $transactionRows = $this->db->table('transactions')
                 ->select('status, COUNT(*) as count')
                 ->groupBy('status')
                 ->get()->getResultArray();
 
-            // Get assessment stats (join transactions to map to assigned assessor)
-            $assessmentStats = $this->db->table('assessments a')
+            // Gather guest applications grouped by status
+            $applicationRows = $this->db->table('applications')
+                ->select('status, COUNT(*) as count')
+                ->groupBy('status')
+                ->get()->getResultArray();
+
+            // Merge into a single transactions stats block
+            $transactions = [
+                'total' => 0,
+                'active' => 0,
+                'by_status' => []
+            ];
+
+            $accumulate = function (array $rows) use (&$transactions) {
+                foreach ($rows as $row) {
+                    $status = (string) ($row['status'] ?? '');
+                    $count = (int) ($row['count'] ?? 0);
+                    if ($status === '') {
+                        continue;
+                    }
+                    $transactions['by_status'][$status] = ($transactions['by_status'][$status] ?? 0) + $count;
+                    $transactions['total'] += $count;
+                }
+            };
+
+            $accumulate($transactionRows);
+            $accumulate($applicationRows);
+
+            // Finalize active deterministically across merged statuses
+            if (array_key_exists('active', $transactions['by_status'])) {
+                $transactions['active'] = (int) $transactions['by_status']['active'];
+            } else {
+                $inflight = 0;
+                foreach (['pending', 'in_progress', 'processing'] as $s) {
+                    $inflight += (int) ($transactions['by_status'][$s] ?? 0);
+                }
+                $transactions['active'] = $inflight;
+            }
+
+            // Assessments rolled up for this assessor (via assigned transactions)
+            $assessmentRows = $this->db->table('assessments a')
                 ->join('transactions t', 't.id = a.transaction_id', 'left')
                 ->where('t.assigned_to', $assessorId)
                 ->select('a.status, COUNT(*) as count, DATE(a.created_at) as date')
                 ->groupBy('a.status, DATE(a.created_at)')
                 ->get()->getResultArray();
 
-            // Get document stats
-            $documentStats = $this->db->table('documents d')
-                ->join('transactions t', 't.id = d.transaction_id')
-                ->where('t.assigned_to', $assessorId)
-                ->where('d.verification_status', 'pending')
+            $assessments = [
+                'total' => 0,
+                'pending' => 0,
+                'completed_today' => 0,
+                'by_status' => []
+            ];
+            $pendingAssessmentStatuses = ['draft', 'pending_approval'];
+            foreach ($assessmentRows as $row) {
+                $status = (string) ($row['status'] ?? '');
+                $count = (int) ($row['count'] ?? 0);
+                $date = (string) ($row['date'] ?? '');
+                $assessments['by_status'][$status] = ($assessments['by_status'][$status] ?? 0) + $count;
+                $assessments['total'] += $count;
+                if (in_array($status, $pendingAssessmentStatuses, true)) {
+                    $assessments['pending'] += $count;
+                }
+                if ($status === 'completed' && $date === date('Y-m-d')) {
+                    $assessments['completed_today'] += $count;
+                }
+            }
+
+            // Appointments for this assessor
+            $appointmentRows = $this->db->table('appointments')
+                ->groupStart()
+                ->where('assigned_to', $assessorId)
+                ->orWhere('assigned_to', null)
+                ->orWhere('assigned_to', 'any')
+                ->groupEnd()
+                ->select('status, COUNT(*) as count')
+                ->groupBy('status')
+                ->get()->getResultArray();
+
+            $appointments = [
+                'total' => 0,
+                'pending' => 0,
+                'by_status' => []
+            ];
+            foreach ($appointmentRows as $row) {
+                $status = (string) ($row['status'] ?? '');
+                $count = (int) ($row['count'] ?? 0);
+                $appointments['by_status'][$status] = $count;
+                $appointments['total'] += $count;
+                if ($status === 'pending') {
+                    $appointments['pending'] += $count;
+                }
+            }
+
+            // Documents pending review for this assessor
+            $documents = [
+                'pending_review' => $this->db->table('documents d')
+                    ->join('properties p', 'p.id = d.property_id', 'left')
+                    ->where('d.verification_status', 'pending')
+                    ->countAllResults()
+            ];
+
+            // Properties needing assessment = properties with NO assessment records
+            $totalProperties = (int) $this->db->table('properties')->countAllResults();
+            $assessedPropertyCount = (int) ($this->db->table('assessments')
+                ->select('COUNT(DISTINCT property_id) as cnt')
+                ->get()->getRow('cnt') ?? 0);
+            $propertiesNeedingAssessment = max(0, $totalProperties - $assessedPropertyCount);
+
+            // System-wide pending assessments (robust to different status labels)
+            $pendingStatuses = ['pending', 'pending_approval', 'draft', 'for_approval'];
+            $pendingAssessmentsCount = (int) $this->db->table('assessments')
+                ->whereIn('status', $pendingStatuses)
                 ->countAllResults();
 
-            // Calculate metrics
-            $pendingAssessments = 0;
-            $completedToday = 0;
-            $totalAssessments = 0;
+            // Totals (system-wide)
+            // Only count owners for dashboard "Total Users"
+            $users = ['total' => (int) $this->db->table('users')->where('role', 'owner')->countAllResults()];
+            $properties = ['total' => (int) $this->db->table('properties')->countAllResults()];
 
-            foreach ($transactionStats as $stat) {
-                if ($stat['status'] === 'pending') {
-                    $pendingAssessments += $stat['count'];
-                }
-                $totalAssessments += $stat['count'];
-            }
-
-            foreach ($assessmentStats as $stat) {
-                if ($stat['status'] === 'completed' && $stat['date'] === date('Y-m-d')) {
-                    $completedToday += $stat['count'];
-                }
-            }
-
-            return [
-                'pending_assessments' => $pendingAssessments,
-                'completed_today' => $completedToday,
-                'document_reviews' => $documentStats,
-                'total_assessments' => $totalAssessments,
-                'avg_processing_time' => '2d:15h', // This would be calculated from actual data
-                'performance_change' => [
-                    'pending' => '+5.3%',
-                    'completed' => '+12.1%',
-                    'documents' => '+2.8%',
-                    'processing_time' => '-8.5%'
-                ]
+            $result = [
+                'transactions' => $transactions,
+                'assessments' => $assessments,
+                'appointments' => $appointments,
+                'documents' => $documents,
+                'users' => $users,
+                'properties' => $properties,
+                // Expose properties needing assessment for KPI tiles
+                'properties_needing_assessment' => $propertiesNeedingAssessment,
+                // Expose system-wide pending assessments for KPI tiles
+                'pending_assessments' => $pendingAssessmentsCount,
             ];
+
+            // Debug logging
+            log_message('info', 'Dashboard stats calculated: ' . json_encode($result));
+
+            return $result;
         } catch (\Exception $e) {
             log_message('error', 'Dashboard stats error: ' . $e->getMessage());
             return [
+                'transactions' => ['total' => 0, 'active' => 0, 'by_status' => []],
+                'assessments' => ['total' => 0, 'pending' => 0, 'completed_today' => 0, 'by_status' => []],
+                'appointments' => ['total' => 0, 'pending' => 0, 'by_status' => []],
+                'documents' => ['pending_review' => 0],
+                'users' => ['total' => 0],
+                'properties' => ['total' => 0],
                 'pending_assessments' => 0,
                 'completed_today' => 0,
                 'document_reviews' => 0,
@@ -172,7 +269,16 @@ class Assessor extends BaseController
                 ->orderBy('last_transaction_date', 'DESC')
                 ->limit(10);
 
-            return $ownersQuery->get()->getResultArray();
+            $rows = $ownersQuery->get()->getResultArray();
+            // Normalize numeric types to integers
+            foreach ($rows as &$r) {
+                $r['id'] = isset($r['id']) ? (int) $r['id'] : null;
+                $r['total_transactions'] = isset($r['total_transactions']) ? (int) $r['total_transactions'] : 0;
+                $r['total_appointments'] = isset($r['total_appointments']) ? (int) $r['total_appointments'] : 0;
+                $r['total_properties'] = isset($r['total_properties']) ? (int) $r['total_properties'] : 0;
+            }
+            unset($r);
+            return $rows;
         } catch (\Exception $e) {
             log_message('error', 'Error getting property owners overview: ' . $e->getMessage());
             return [];
@@ -186,11 +292,10 @@ class Assessor extends BaseController
     {
         try {
             return $this->db->table('documents d')
-                ->select('d.*, u.firstname, u.lastname, t.transaction_code')
+                ->select('d.*, u.firstname, u.lastname, p.property_code')
                 ->join('users u', 'u.user_id = d.user_id')
-                ->join('transactions t', 't.id = d.transaction_id', 'left')
+                ->join('properties p', 'p.id = d.property_id', 'left')
                 ->where('d.verification_status', 'pending')
-                ->where('t.assigned_to', $assessorId)
                 ->orderBy('d.created_at', 'ASC')
                 ->limit(10)
                 ->get()->getResultArray();
@@ -252,7 +357,7 @@ class Assessor extends BaseController
     private function getWorkloadSummary($assessorId)
     {
         try {
-            return $this->db->table('transactions t')
+            $row = $this->db->table('transactions t')
                 ->select('
                     COUNT(*) as total_assigned,
                     SUM(CASE WHEN t.status = "pending" THEN 1 ELSE 0 END) as pending_count,
@@ -262,6 +367,15 @@ class Assessor extends BaseController
                 ')
                 ->where('assigned_to', $assessorId)
                 ->get()->getRowArray();
+
+            // Cast to ints for consistency
+            return [
+                'total_assigned' => (int) ($row['total_assigned'] ?? 0),
+                'pending_count' => (int) ($row['pending_count'] ?? 0),
+                'in_progress_count' => (int) ($row['in_progress_count'] ?? 0),
+                'completed_count' => (int) ($row['completed_count'] ?? 0),
+                'overdue_count' => (int) ($row['overdue_count'] ?? 0),
+            ];
         } catch (\Exception $e) {
             log_message('error', 'Error getting workload summary: ' . $e->getMessage());
             return [
@@ -393,6 +507,157 @@ class Assessor extends BaseController
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Failed to get property owners'
+            ]);
+        }
+    }
+
+    /**
+     * Get Property Owners Dashboard Statistics
+     */
+    public function getPropertyOwnersDashboard()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        $assessorId = $this->session->get('user_id');
+
+        try {
+            // Get total property owners count
+            $totalOwnersQuery = $this->db->table('users u')
+                ->select('COUNT(DISTINCT u.user_id) as total_owners')
+                ->where('u.role', 'owner')
+                ->where('u.status', 'active');
+
+            $totalOwners = $totalOwnersQuery->get()->getRow('total_owners') ?? 0;
+
+            // Get owners with properties count
+            $ownersWithPropertiesQuery = $this->db->table('users u')
+                ->select('COUNT(DISTINCT u.user_id) as owners_with_properties')
+                ->join('properties p', 'p.user_id = u.user_id', 'inner')
+                ->where('u.role', 'owner')
+                ->where('u.status', 'active');
+
+            $ownersWithProperties = $ownersWithPropertiesQuery->get()->getRow('owners_with_properties') ?? 0;
+
+            // Get total transactions count
+            $totalTransactionsQuery = $this->db->table('transactions t')
+                ->select('COUNT(DISTINCT t.id) as total_transactions')
+                ->join('users u', 'u.user_id = t.user_id', 'inner')
+                ->where('u.role', 'owner');
+
+            $totalTransactions = $totalTransactionsQuery->get()->getRow('total_transactions') ?? 0;
+
+            // Get pending transactions count
+            $pendingTransactionsQuery = $this->db->table('transactions t')
+                ->select('COUNT(DISTINCT t.id) as pending_transactions')
+                ->join('users u', 'u.user_id = t.user_id', 'inner')
+                ->where('u.role', 'owner')
+                ->where('t.status', 'pending');
+
+            $pendingTransactions = $pendingTransactionsQuery->get()->getRow('pending_transactions') ?? 0;
+
+            // Get total appointments count
+            $totalAppointmentsQuery = $this->db->table('appointments a')
+                ->select('COUNT(DISTINCT a.id) as total_appointments')
+                ->join('users u', 'u.user_id = a.user_id', 'inner')
+                ->where('u.role', 'owner');
+
+            $totalAppointments = $totalAppointmentsQuery->get()->getRow('total_appointments') ?? 0;
+
+            // Get pending appointments count
+            $pendingAppointmentsQuery = $this->db->table('appointments a')
+                ->select('COUNT(DISTINCT a.id) as pending_appointments')
+                ->join('users u', 'u.user_id = a.user_id', 'inner')
+                ->where('u.role', 'owner')
+                ->where('a.status', 'pending');
+
+            $pendingAppointments = $pendingAppointmentsQuery->get()->getRow('pending_appointments') ?? 0;
+
+            // Get total properties count
+            $totalPropertiesQuery = $this->db->table('properties p')
+                ->select('COUNT(DISTINCT p.id) as total_properties')
+                ->join('users u', 'u.user_id = p.user_id', 'inner')
+                ->where('u.role', 'owner');
+
+            $totalProperties = $totalPropertiesQuery->get()->getRow('total_properties') ?? 0;
+
+            // Get recent activity stats (last 30 days)
+            $recentStatsQuery = $this->db->table('users u')
+                ->select('
+                    COUNT(DISTINCT CASE WHEN t.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN t.id END) as recent_transactions,
+                    COUNT(DISTINCT CASE WHEN a.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN a.id END) as recent_appointments,
+                    COUNT(DISTINCT CASE WHEN p.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN p.id END) as recent_properties,
+                    COUNT(DISTINCT CASE WHEN u.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN u.user_id END) as new_owners
+                ')
+                ->join('transactions t', 't.user_id = u.user_id', 'left')
+                ->join('appointments a', 'a.user_id = u.user_id', 'left')
+                ->join('properties p', 'p.user_id = u.user_id', 'left')
+                ->where('u.role', 'owner');
+
+            $recentStats = $recentStatsQuery->get()->getRowArray();
+
+            // Get transaction status breakdown
+            $transactionStatusQuery = $this->db->table('transactions t')
+                ->select('t.status, COUNT(*) as count')
+                ->join('users u', 'u.user_id = t.user_id', 'inner')
+                ->where('u.role', 'owner')
+                ->groupBy('t.status');
+
+            $transactionStatusBreakdown = $transactionStatusQuery->get()->getResultArray();
+
+            // Get appointment status breakdown
+            $appointmentStatusQuery = $this->db->table('appointments a')
+                ->select('a.status, COUNT(*) as count')
+                ->join('users u', 'u.user_id = a.user_id', 'inner')
+                ->where('u.role', 'owner')
+                ->groupBy('a.status');
+
+            $appointmentStatusBreakdown = $appointmentStatusQuery->get()->getResultArray();
+
+            // Get top barangays by property count
+            $topBarangaysQuery = $this->db->table('properties p')
+                ->select('p.barangay, COUNT(*) as property_count')
+                ->join('users u', 'u.user_id = p.user_id', 'inner')
+                ->where('u.role', 'owner')
+                ->where('p.barangay IS NOT NULL')
+                ->where('p.barangay !=', '')
+                ->groupBy('p.barangay')
+                ->orderBy('property_count', 'DESC')
+                ->limit(10);
+
+            $topBarangays = $topBarangaysQuery->get()->getResultArray();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'dashboard' => [
+                    'summary' => [
+                        'total_owners' => (int) $totalOwners,
+                        'owners_with_properties' => (int) $ownersWithProperties,
+                        'total_properties' => (int) $totalProperties,
+                        'total_transactions' => (int) $totalTransactions,
+                        'pending_transactions' => (int) $pendingTransactions,
+                        'total_appointments' => (int) $totalAppointments,
+                        'pending_appointments' => (int) $pendingAppointments
+                    ],
+                    'recent_activity' => [
+                        'new_owners_30_days' => (int) ($recentStats['new_owners'] ?? 0),
+                        'recent_transactions_30_days' => (int) ($recentStats['recent_transactions'] ?? 0),
+                        'recent_appointments_30_days' => (int) ($recentStats['recent_appointments'] ?? 0),
+                        'recent_properties_30_days' => (int) ($recentStats['recent_properties'] ?? 0)
+                    ],
+                    'breakdowns' => [
+                        'transaction_status' => $transactionStatusBreakdown,
+                        'appointment_status' => $appointmentStatusBreakdown,
+                        'top_barangays' => $topBarangays
+                    ]
+                ]
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting property owners dashboard: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to get dashboard data'
             ]);
         }
     }
@@ -685,7 +950,6 @@ class Assessor extends BaseController
                 ->limit($limit, $offset)
                 ->get()
                 ->getResultArray();
-
         } elseif ($transactionType === 'logged_in') {
             // Only logged-in user transactions
             $query = $this->db->table('transactions t')
@@ -754,7 +1018,6 @@ class Assessor extends BaseController
                 ->limit($limit, $offset)
                 ->get()
                 ->getResultArray();
-
         } else {
             // Both types - get them separately and merge
             // Get guest applications
@@ -948,237 +1211,6 @@ class Assessor extends BaseController
         return $formattedData;
     }
 
-    /**
-     * Debug endpoint for testing queries
-     */
-    public function debugTransactions()
-    {
-        try {
-            // Test the guest applications query directly
-            $testQuery = "
-                SELECT 
-                    a.id,
-                    a.transaction_code,
-                    a.transaction_type,
-                    a.sub_transaction,
-                    a.requestor_name as owner_name,
-                    a.email_address as owner_email,
-                    a.contact_number as owner_phone,
-                    a.status,
-                    a.priority,
-                    a.assigned_to,
-                    a.created_at,
-                    a.processed_at,
-                    a.updated_at,
-                    'guest' as source,
-                    COALESCE(CONCAT(u_assessor.firstname, ' ', u_assessor.lastname), NULL) as assigned_to_name
-                FROM applications a
-                LEFT JOIN users u_assessor ON a.assigned_to = u_assessor.user_id
-                LIMIT 5
-            ";
-
-            $results = $this->db->query($testQuery)->getResultArray();
-
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Debug query executed successfully',
-                'query' => $testQuery,
-                'results' => $results,
-                'count' => count($results)
-            ]);
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Debug query failed: ' . $e->getMessage(),
-                'error' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
-        }
-    }
-
-    /**
-     * Simple test endpoint
-     */
-    public function testTransactions()
-    {
-        try {
-            // Check session
-            $logged_in = $this->session->get('logged_in');
-            $role = $this->session->get('role');
-            $user_id = $this->session->get('user_id');
-
-            if (!$logged_in || $role !== 'assessor') {
-                return $this->response->setJSON([
-                    'error' => 'Authentication failed',
-                    'logged_in' => $logged_in,
-                    'role' => $role,
-                    'user_id' => $user_id
-                ]);
-            }
-
-            // Test database connectivity
-            $db_test = $this->db->query("SELECT 1 as test")->getRowArray();
-
-            // Test if transactions table exists
-            $tables = $this->db->listTables();
-            $has_transactions = in_array('transactions', $tables);
-
-            // If transactions table exists, try a simple query
-            $transaction_count = 0;
-            if ($has_transactions) {
-                $transaction_count = $this->db->table('transactions')->countAllResults();
-            }
-
-            return $this->response->setJSON([
-                'success' => true,
-                'session' => [
-                    'logged_in' => $logged_in,
-                    'role' => $role,
-                    'user_id' => $user_id
-                ],
-                'database' => [
-                    'connected' => !empty($db_test),
-                    'tables' => $tables,
-                    'has_transactions_table' => $has_transactions,
-                    'transaction_count' => $transaction_count
-                ]
-            ]);
-        } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'error' => 'Exception: ' . $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
-        }
-    }
-
-    /**
-     * Get sample transactions for testing when no real data exists
-     */
-    private function getSampleTransactions($limit = 10, $page = 1)
-    {
-        // Sample transaction data using real user data from the users table
-        $users = $this->db->query("SELECT user_id, firstname, lastname, email, phone FROM users WHERE role = 'owner' LIMIT 10")->getResultArray();
-
-        if (empty($users)) {
-            // Fallback to any users if no owners found
-            $users = $this->db->query("SELECT user_id, firstname, lastname, email, phone FROM users LIMIT 10")->getResultArray();
-        }
-
-        $sampleData = [];
-        $transactionTypes = ['Property Assessment', 'Tax Declaration', 'Transfer of Ownership', 'Property Valuation', 'Building Permit Assessment'];
-        $statuses = ['pending', 'processing', 'completed', 'cancelled'];
-        $priorities = ['low', 'normal', 'high', 'urgent'];
-
-        // Create sample transactions using real user data
-        foreach ($users as $index => $user) {
-            $sampleData[] = [
-                'id' => $index + 1,
-                'transaction_id' => 'TXN-' . str_pad($index + 1, 6, '0', STR_PAD_LEFT),
-                'owner_name' => trim($user['firstname'] . ' ' . $user['lastname']),
-                'owner_email' => $user['email'],
-                'owner_phone' => $user['phone'] ?? 'N/A',
-                'transaction_type' => $transactionTypes[array_rand($transactionTypes)],
-                'property_address' => $this->generateSampleAddress(),
-                'status' => $statuses[array_rand($statuses)],
-                'priority' => $priorities[array_rand($priorities)],
-                'created_at' => date('Y-m-d H:i:s', strtotime('-' . rand(1, 30) . ' days')),
-                'estimated_completion' => date('Y-m-d H:i:s', strtotime('+' . rand(1, 14) . ' days')),
-                'remarks' => 'Sample transaction data for testing',
-                'amount' => number_format(rand(5000, 50000) + (rand(0, 99) / 100), 2, '.', ''),
-                'description' => 'This is a sample transaction created for testing purposes.'
-            ];
-        }
-
-        // Paginate the sample data
-        $total = count($sampleData);
-        $offset = ($page - 1) * $limit;
-        $pagedData = array_slice($sampleData, $offset, $limit);
-
-        return $this->response->setJSON([
-            'success' => true,
-            'transactions' => $pagedData,
-            'pagination' => [
-                'current_page' => (int) $page,
-                'total_pages' => max(1, ceil($total / $limit)),
-                'total_items' => $total,
-                'items_per_page' => (int) $limit,
-                'has_next' => ($page * $limit) < $total,
-                'has_prev' => $page > 1
-            ],
-            'message' => 'Sample data - no real transactions found'
-        ]);
-    }
-
-    /**
-     * Generate sample property address
-     */
-    private function generateSampleAddress()
-    {
-        $streets = ['Main Street', 'Oak Avenue', 'Pine Road', 'Elm Drive', 'Maple Lane', 'Cedar Way', 'Park Boulevard'];
-        $barangays = ['Barangay Central', 'Barangay Norte', 'Barangay Sur', 'Barangay Este', 'Barangay Oeste'];
-
-        $houseNum = rand(100, 9999);
-        $street = $streets[array_rand($streets)];
-        $barangay = $barangays[array_rand($barangays)];
-
-        return "$houseNum $street, $barangay, Naga City";
-    }
-
-    /**
-     * Simple test endpoint without authentication
-     */
-    public function testEndpoint()
-    {
-        return $this->response->setJSON([
-            'success' => true,
-            'message' => 'Endpoint is working',
-            'timestamp' => date('Y-m-d H:i:s')
-        ]);
-    }
-
-    /**
-     * Get property address by property ID
-     */
-    private function getPropertyAddress($propertyId)
-    {
-        if (!$propertyId) {
-            return 'No Property Assigned';
-        }
-
-        try {
-            // Check if properties table exists
-            $tables = $this->db->listTables();
-            if (!in_array('properties', $tables)) {
-                return 'Property ID: ' . $propertyId;
-            }
-
-            $property = $this->db->table('properties')
-                ->select('street_address, barangay, city, province')
-                ->where('id', $propertyId)
-                ->get()
-                ->getRowArray();
-
-            if ($property) {
-                $address = [];
-                if (!empty($property['street_address']))
-                    $address[] = $property['street_address'];
-                if (!empty($property['barangay']))
-                    $address[] = $property['barangay'];
-                if (!empty($property['city']))
-                    $address[] = $property['city'];
-                if (!empty($property['province']))
-                    $address[] = $property['province'];
-
-                return !empty($address) ? implode(', ', $address) : 'Property ID: ' . $propertyId;
-            }
-
-            return 'Property ID: ' . $propertyId;
-        } catch (\Exception $e) {
-            return 'Property ID: ' . $propertyId;
-        }
-    }
 
     public function updateTransactionStatus()
     {
@@ -1295,7 +1327,6 @@ class Assessor extends BaseController
             ])->setStatusCode(500);
         }
     }
-
     // Appointments (paginated + filters)
     public function getAppointments()
     {
@@ -1310,6 +1341,8 @@ class Assessor extends BaseController
         $status = trim($this->request->getGet('status') ?? '');
         $type = trim($this->request->getGet('type') ?? '');
         $priority = trim($this->request->getGet('priority') ?? '');
+        // Scope of results: upcoming (default), past, or all
+        $scope = strtolower(trim($this->request->getGet('scope') ?? 'upcoming'));
         $dateFrom = trim($this->request->getGet('date_from') ?? '');
         $dateTo = trim($this->request->getGet('date_to') ?? '');
 
@@ -1318,7 +1351,11 @@ class Assessor extends BaseController
                 ->select('a.*, u.firstname, u.lastname, u.email, u.phone, p.full_address')
                 ->join('users u', 'u.user_id = a.user_id', 'left')
                 ->join('properties p', 'p.id = a.property_id', 'left')
-                ->where('a.assigned_to', $assessorId);
+                ->groupStart()
+                ->where('a.assigned_to', $assessorId)
+                ->orWhere('a.assigned_to', null)
+                ->orWhere('a.assigned_to', 'any')
+                ->groupEnd();
 
             if ($search !== '') {
                 $base->groupStart()
@@ -1343,6 +1380,33 @@ class Assessor extends BaseController
                 $base->where('a.appointment_date <=', $dateTo);
             }
 
+            // Hide past/expired items by default (scope=upcoming)
+            $today = date('Y-m-d');
+            $nowTime = date('H:i:s');
+
+            if ($scope === 'upcoming') {
+                // Only show appointments that have not ended yet and are not finalized
+                $base->groupStart()
+                    ->where('a.appointment_date >', $today)
+                    ->orGroupStart()
+                    ->where('a.appointment_date', $today)
+                    ->where('a.appointment_time >=', $nowTime)
+                    ->groupEnd()
+                    ->groupEnd()
+                    ->whereNotIn('a.status', ['completed', 'cancelled', 'no_show']);
+            } elseif ($scope === 'past') {
+                // Only show past appointments (history)
+                $base->groupStart()
+                    ->where('a.appointment_date <', $today)
+                    ->orGroupStart()
+                    ->where('a.appointment_date', $today)
+                    ->where('a.appointment_time <', $nowTime)
+                    ->groupEnd()
+                    ->groupEnd();
+            } else {
+                // scope=all -> no time-based filter
+            }
+
             // Count total
             $countQuery = clone $base;
             $total = (int) ($countQuery->select('COUNT(*) as total_count')->get()->getRow('total_count') ?? 0);
@@ -1356,6 +1420,10 @@ class Assessor extends BaseController
             return $this->response->setJSON([
                 'success' => true,
                 'appointments' => array_map(function ($row) {
+                    // Compute expired flag without schema changes
+                    $startDT = $row['appointment_date'] . ' ' . $row['appointment_time'];
+                    $endDT = date('Y-m-d H:i:s', strtotime($startDT . ' +' . ((int)($row['duration_minutes'] ?? 60)) . ' minutes'));
+                    $isExpired = (strtotime($endDT) < time()) && in_array(strtolower($row['status']), ['pending', 'confirmed', 'rescheduled']);
                     return [
                         'id' => $row['id'],
                         'title' => $row['title'],
@@ -1370,7 +1438,8 @@ class Assessor extends BaseController
                         'owner_email' => $row['email'] ?? '',
                         'owner_phone' => $row['phone'] ?? '',
                         'full_address' => $row['full_address'] ?? '',
-                        'notes' => $row['notes'] ?? ''
+                        'notes' => $row['notes'] ?? '',
+                        'expired' => $isExpired
                     ];
                 }, $rows),
                 'pagination' => [
@@ -1405,7 +1474,11 @@ class Assessor extends BaseController
             ->select('a.id, a.title, a.appointment_date, a.appointment_time, a.duration_minutes, a.appointment_type, a.status, u.firstname, u.lastname, p.full_address')
             ->join('users u', 'u.user_id = a.user_id', 'left')
             ->join('properties p', 'p.id = a.property_id', 'left')
-            ->where('a.assigned_to', $assessorId);
+            ->groupStart()
+            ->where('a.assigned_to', $assessorId)
+            ->orWhere('a.assigned_to', null)
+            ->orWhere('a.assigned_to', 'any')
+            ->groupEnd();
 
         if (!empty($start))
             $builder->where('a.appointment_date >=', $start);
@@ -1453,90 +1526,61 @@ class Assessor extends BaseController
 
     public function updateAppointmentStatus()
     {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized'])->setStatusCode(401);
+        }
         $id = $this->request->getPost('appointment_id');
         $status = $this->request->getPost('status');
         $notes = $this->request->getPost('notes');
         $result = $this->appointmentModel->updateAppointmentStatus($id, $status, $notes);
-        return $this->response->setJSON(['success' => $result]);
-    }
 
-    // Documents (paginated + filters)
-    public function getDocuments()
-    {
-        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized'])->setStatusCode(401);
-        }
+        // On success, notify the owner about assessor-driven status change
+        if ($result) {
+            try {
+                $appointment = $this->appointmentModel->find($id);
+                if (is_array($appointment) && !empty($appointment['user_id'])) {
+                    $titleMap = [
+                        'confirmed'   => 'Appointment Confirmed',
+                        'rescheduled' => 'Appointment Rescheduled',
+                        'completed'   => 'Appointment Completed',
+                        'cancelled'   => 'Appointment Cancelled',
+                        'pending'     => 'Appointment Update',
+                    ];
+                    $title = $titleMap[$status] ?? 'Appointment Update';
+                    $apptTitle = $appointment['title'] ?? 'your appointment';
+                    $when = '';
+                    if (!empty($appointment['appointment_date'])) {
+                        $when = ' on ' . date('M d, Y', strtotime($appointment['appointment_date']));
+                        if (!empty($appointment['appointment_time'])) {
+                            $when .= ' at ' . date('h:i A', strtotime($appointment['appointment_time']));
+                        }
+                    }
 
-        $limit = (int) ($this->request->getGet('limit') ?? 12);
-        $page = (int) ($this->request->getGet('page') ?? 1);
-        $status = trim($this->request->getGet('status') ?? '');
-        $type = trim($this->request->getGet('type') ?? '');
-        $search = trim($this->request->getGet('search') ?? '');
-        $dateFrom = trim($this->request->getGet('date_from') ?? '');
-        $dateTo = trim($this->request->getGet('date_to') ?? '');
+                    $message = "An assessor has {$status} {$when} for '{$apptTitle}'.";
+                    if (!empty($notes)) {
+                        $message .= " Notes: {$notes}";
+                    }
 
-        try {
-            $base = $this->db->table('documents d')
-                ->select('d.*, u.firstname, u.lastname, t.transaction_code')
-                ->join('users u', 'u.user_id = d.user_id', 'left')
-                ->join('transactions t', 't.id = d.transaction_id', 'left');
-
-            if ($status !== '')
-                $base->where('d.verification_status', $status);
-            if ($type !== '')
-                $base->where('d.document_type', $type);
-            if ($search !== '') {
-                $base->groupStart()
-                    ->like('d.document_name', $search)
-                    ->orLike('d.original_filename', $search)
-                    ->orLike('t.transaction_code', $search)
-                    ->groupEnd();
+                    $this->notificationModel->insert([
+                        'user_id' => $appointment['user_id'],
+                        'type' => 'appointment_update',
+                        'title' => $title,
+                        'message' => $message,
+                        'related_id' => (int) $id,
+                        'related_type' => 'appointment',
+                        'is_read' => 0,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                log_message('warning', 'Failed to notify owner about appointment status update: ' . $e->getMessage());
             }
-            if ($dateFrom !== '')
-                $base->where('d.created_at >=', $dateFrom);
-            if ($dateTo !== '')
-                $base->where('d.created_at <=', $dateTo);
-
-            $countQuery = clone $base;
-            $total = (int) ($countQuery->select('COUNT(*) as total_count')->get()->getRow('total_count') ?? 0);
-
-            $rows = $base->orderBy('d.created_at', 'DESC')
-                ->limit($limit, ($page - 1) * $limit)
-                ->get()->getResultArray();
-
-            return $this->response->setJSON([
-                'success' => true,
-                'data' => $rows,
-                'pagination' => [
-                    'current_page' => $page,
-                    'total_pages' => max(1, (int) ceil($total / max(1, $limit))),
-                    'total_items' => $total,
-                    'items_per_page' => $limit,
-                ],
-            ]);
-        } catch (\Throwable $e) {
-            log_message('error', 'getDocuments error: ' . $e->getMessage());
-            return $this->response->setJSON(['success' => false, 'message' => 'Failed to load documents'])->setStatusCode(500);
         }
-    }
 
-    public function verifyDocument()
-    {
-        $id = $this->request->getPost('document_id');
-        $verifiedBy = $this->session->get('user_id');
-        $notes = $this->request->getPost('notes');
-        $result = $this->documentModel->verifyDocument($id, $verifiedBy, $notes);
         return $this->response->setJSON(['success' => $result]);
     }
 
-    public function rejectDocument()
-    {
-        $id = $this->request->getPost('document_id');
-        $verifiedBy = $this->session->get('user_id');
-        $reason = $this->request->getPost('reason');
-        $result = $this->documentModel->rejectDocument($id, $verifiedBy, $reason);
-        return $this->response->setJSON(['success' => $result]);
-    }
+    // Documents endpoints removed (getDocuments, verifyDocument, rejectDocument)
 
     // Assessments
     public function getAssessments()
@@ -1781,18 +1825,32 @@ class Assessor extends BaseController
         try {
             $assessorId = $this->session->get('user_id');
 
+            // Debug logging
+            log_message('info', 'Dashboard data requested for assessor ID: ' . $assessorId);
+
+            $stats = $this->getDashboardStats($assessorId);
+            $propertyOwners = $this->getPropertyOwnersOverview($assessorId);
+            $documentsPendingReview = $this->getDocumentsPendingReview($assessorId);
+            $upcomingDeadlines = $this->getUpcomingDeadlines($assessorId);
+            $workloadSummary = $this->getWorkloadSummary($assessorId);
+            $recentAssessments = $this->assessmentModel->getRecentAssessments($assessorId, 5);
+
             $data = [
-                'stats' => $this->getDashboardStats($assessorId),
-                'propertyOwners' => $this->getPropertyOwnersOverview($assessorId),
-                'documentsPendingReview' => $this->getDocumentsPendingReview($assessorId),
-                'upcomingDeadlines' => $this->getUpcomingDeadlines($assessorId),
-                'workloadSummary' => $this->getWorkloadSummary($assessorId),
-                'recentAssessments' => $this->assessmentModel->getRecentAssessments($assessorId, 5)
+                'stats' => $stats,
+                'propertyOwners' => $propertyOwners,
+                'documentsPendingReview' => $documentsPendingReview,
+                'upcomingDeadlines' => $upcomingDeadlines,
+                'workloadSummary' => $workloadSummary,
+                'recentAssessments' => $recentAssessments
             ];
+
+            // Debug logging
+            log_message('info', 'Dashboard data structure: ' . json_encode($data));
 
             return $this->response->setJSON($data);
         } catch (\Exception $e) {
             log_message('error', 'Dashboard data error: ' . $e->getMessage());
+            log_message('error', 'Dashboard data error stack: ' . $e->getTraceAsString());
             return $this->response->setJSON(['error' => 'Failed to load dashboard data'])->setStatusCode(500);
         }
     }
@@ -1812,7 +1870,9 @@ class Assessor extends BaseController
 
             // Calculate additional metrics
             $metrics = [
-                'pending_assessments' => $stats['assessments']['pending'] ?? 0,
+                // Align KPI with dashboard: pending equals properties without any assessment
+                'pending_assessments' => $stats['properties_needing_assessment'] ?? 0,
+                'properties_needing_assessment' => $stats['properties_needing_assessment'] ?? 0,
                 'completed_today' => $stats['assessments']['completed_today'] ?? 0,
                 'document_reviews' => $stats['documents']['pending_review'] ?? 0,
                 'total_assessments' => $stats['assessments']['total'] ?? 0,
@@ -2013,7 +2073,6 @@ class Assessor extends BaseController
                     'propertyTypes' => $propertyTypes
                 ]
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'getAssessmentForm error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2097,7 +2156,6 @@ class Assessor extends BaseController
                 'message' => 'Assessment created successfully',
                 'assessment_id' => $assessmentId
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'createPropertyAssessment error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2179,7 +2237,6 @@ class Assessor extends BaseController
                 'success' => true,
                 'message' => 'Assessment updated successfully'
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'updatePropertyAssessment error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2240,7 +2297,6 @@ class Assessor extends BaseController
                     'history' => $history
                 ]
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'getAssessmentDetails error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2306,7 +2362,6 @@ class Assessor extends BaseController
                 'success' => true,
                 'message' => 'Assessment submitted for approval successfully'
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'submitAssessmentForApproval error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2370,7 +2425,6 @@ class Assessor extends BaseController
                     'total_values' => $totalValues
                 ]
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'getAssessmentStatistics error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2463,6 +2517,22 @@ class Assessor extends BaseController
     }
 
     /**
+     * Check if a table has a specific column (schema guard)
+     */
+    private function tableHasColumn(string $table, string $column): bool
+    {
+        try {
+            // Simple approach: try to query the column and catch any errors
+            $this->db->query("SELECT `{$column}` FROM `{$table}` LIMIT 0")->getResult();
+            return true;
+        } catch (\Throwable $e) {
+            // Column doesn't exist or query failed
+            log_message('debug', "Column '{$column}' not found in table '{$table}': " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Create assessment notification
      */
     private function createAssessmentNotification($assessmentId, $status)
@@ -2534,7 +2604,6 @@ class Assessor extends BaseController
                     'assessments' => $assessmentResults
                 ]
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'assessPropertiesByUser error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -2822,7 +2891,6 @@ class Assessor extends BaseController
                 'assessment_id' => $assessmentId,
                 'assessment_data' => $assessmentData
             ]);
-
         } catch (\Exception $e) {
             log_message('error', 'createAssessmentFromSuggestion error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -3266,7 +3334,6 @@ class Assessor extends BaseController
                 'success' => true,
                 'properties' => $properties
             ]);
-
         } catch (\Throwable $e) {
             log_message('error', 'getPropertiesForMapping error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -3340,7 +3407,6 @@ class Assessor extends BaseController
                 'success' => true,
                 'properties' => $properties
             ]);
-
         } catch (\Throwable $e) {
             log_message('error', 'searchProperties error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -3415,7 +3481,6 @@ class Assessor extends BaseController
                     'message' => 'Failed to save lot'
                 ])->setStatusCode(500);
             }
-
         } catch (\Throwable $e) {
             log_message('error', 'saveLotPlotting error: ' . $e->getMessage());
             return $this->response->setJSON([
@@ -3428,30 +3493,80 @@ class Assessor extends BaseController
     /**
      * Delete a transaction
      */
-    public function deleteTransaction()
+    public function deleteTransaction($transactionId = null)
     {
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
             return $this->response->setJSON(['error' => 'Unauthorized'])->setStatusCode(401);
         }
 
         try {
+            // Get transaction ID and check for admin override
             $input = $this->request->getJSON();
-            $transactionId = $input->transaction_id ?? null;
+            $adminOverride = false;
+            $pinVerified = false;
+
+            if (!$transactionId) {
+                $transactionId = $input->transaction_id ?? $this->request->getPost('transaction_id') ?? $this->request->getGet('transaction_id');
+            }
+
+            // Check for admin override (PIN verification) 
+            if ($input) {
+                $adminOverride = $input->admin_override ?? false;
+                $pinVerified = $input->pin_verified ?? false;
+            }
 
             if (!$transactionId) {
                 return $this->response->setJSON(['success' => false, 'message' => 'Transaction ID is required'])->setStatusCode(400);
             }
 
-            // Check if transaction exists and is assigned to current assessor
             $assessorId = $this->session->get('user_id');
-            $transaction = $this->db->table('transactions')
-                ->where('id', $transactionId)
-                ->where('assigned_to', $assessorId)
-                ->get()
-                ->getRowArray();
 
-            if (!$transaction) {
-                return $this->response->setJSON(['success' => false, 'message' => 'Transaction not found or not assigned to you'])->setStatusCode(404);
+            // Check if transaction exists - different logic for admin override
+            if ($adminOverride && $pinVerified) {
+                // Admin override: allow deletion of any transaction (including unassigned)
+                $transaction = $this->db->table('transactions')
+                    ->where('id', $transactionId)
+                    ->get()
+                    ->getRowArray();
+
+                if (!$transaction) {
+                    // Also check applications table for guest transactions
+                    $transaction = $this->db->table('applications')
+                        ->where('id', $transactionId)
+                        ->get()
+                        ->getRowArray();
+
+                    if (!$transaction) {
+                        return $this->response->setJSON(['success' => false, 'message' => 'Transaction not found'])->setStatusCode(404);
+                    }
+
+                    // Delete from applications table
+                    $this->db->transStart();
+
+                    // Delete the application
+                    $this->db->table('applications')
+                        ->where('id', $transactionId)
+                        ->delete();
+
+                    $this->db->transComplete();
+
+                    if ($this->db->transStatus() === FALSE) {
+                        return $this->response->setJSON(['success' => false, 'message' => 'Failed to delete transaction'])->setStatusCode(500);
+                    }
+
+                    return $this->response->setJSON(['success' => true, 'message' => 'Transaction deleted successfully']);
+                }
+            } else {
+                // Normal operation: only allow deletion of transactions assigned to current assessor
+                $transaction = $this->db->table('transactions')
+                    ->where('id', $transactionId)
+                    ->where('assigned_to', $assessorId)
+                    ->get()
+                    ->getRowArray();
+
+                if (!$transaction) {
+                    return $this->response->setJSON(['success' => false, 'message' => 'Transaction not found or not assigned to you'])->setStatusCode(404);
+                }
             }
 
             // Start transaction for data integrity
@@ -3479,7 +3594,6 @@ class Assessor extends BaseController
             }
 
             return $this->response->setJSON(['success' => true, 'message' => 'Transaction deleted successfully']);
-
         } catch (\Exception $e) {
             log_message('error', 'Delete transaction error: ' . $e->getMessage());
             return $this->response->setJSON(['success' => false, 'message' => 'An error occurred while deleting the transaction'])->setStatusCode(500);
@@ -3506,6 +3620,8 @@ class Assessor extends BaseController
             $newStatus = $input->new_status ?? null;
             $newPriority = $input->new_priority ?? null;
             $remarks = $input->remarks ?? null;
+            $adminOverride = $input->admin_override ?? false;
+            $pinVerified = $input->pin_verified ?? false;
 
             if (empty($transactionIds)) {
                 return $this->response->setJSON(['success' => false, 'message' => 'No transaction IDs provided'])->setStatusCode(400);
@@ -3540,59 +3656,94 @@ class Assessor extends BaseController
 
             foreach ($transactionIds as $transactionId) {
                 try {
-                    // Check if transaction exists and is assigned to current assessor
-                    $transaction = $this->db->table('transactions')
-                        ->where('id', $transactionId)
-                        ->where('assigned_to', $assessorId)
-                        ->get()
-                        ->getRowArray();
+                    $updated = false;
 
-                    if (!$transaction) {
-                        $errors[] = "Transaction ID $transactionId: Not found or not assigned to you";
-                        continue;
-                    }
+                    if ($adminOverride && $pinVerified) {
+                        // Admin override: allow updating any transaction (including unassigned)
+                        log_message('info', "Using admin override for transaction update $transactionId");
 
-                    // Log for debugging
-                    log_message('info', "Processing transaction ID: $transactionId, Current status: {$transaction['status']}, New status: $newStatus");
+                        $transaction = $this->db->table('transactions')
+                            ->where('id', $transactionId)
+                            ->get()
+                            ->getRowArray();
 
-                    // Update transaction status
-                    $updateData = ['status' => $newStatus];
+                        if ($transaction) {
+                            // Update transaction status
+                            $updateData = ['status' => $newStatus];
 
-                    // Update priority if provided
-                    if ($newPriority) {
-                        $updateData['priority'] = $newPriority;
-                    }
+                            // Update priority if provided
+                            if ($newPriority) {
+                                $updateData['priority'] = $newPriority;
+                            }
 
-                    $this->db->table('transactions')
-                        ->where('id', $transactionId)
-                        ->update($updateData);
+                            $this->db->table('transactions')
+                                ->where('id', $transactionId)
+                                ->update($updateData);
 
-                    // Log the status change (optional - table might not exist)
-                    if ($this->db->tableExists('transaction_logs')) {
-                        try {
-                            $logData = [
-                                'transaction_id' => $transactionId,
-                                'assessor_id' => $assessorId,
-                                'action' => 'bulk_status_update',
-                                'old_status' => $transaction['status'],
-                                'new_status' => $newStatus,
-                                'old_priority' => $transaction['priority'],
-                                'new_priority' => $newPriority,
-                                'remarks' => $remarks,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ];
-
-                            $this->db->table('transaction_logs')->insert($logData);
-                        } catch (\Exception $e) {
-                            // Log table might not exist or have different structure, continue without logging
-                            log_message('info', 'Transaction logging not available: ' . $e->getMessage());
+                            $updated = true;
+                            log_message('info', "Transaction $transactionId updated successfully with admin override");
+                        } else {
+                            $errors[] = "Transaction ID $transactionId: Not found";
+                            continue;
                         }
                     } else {
-                        log_message('info', 'Transaction logs table does not exist, skipping logging');
+                        // Normal operation: only allow updating transactions assigned to current assessor
+                        $transaction = $this->db->table('transactions')
+                            ->where('id', $transactionId)
+                            ->where('assigned_to', $assessorId)
+                            ->get()
+                            ->getRowArray();
+
+                        if (!$transaction) {
+                            $errors[] = "Transaction ID $transactionId: Not found or not assigned to you";
+                            continue;
+                        }
+
+                        // Update transaction status
+                        $updateData = ['status' => $newStatus];
+
+                        // Update priority if provided
+                        if ($newPriority) {
+                            $updateData['priority'] = $newPriority;
+                        }
+
+                        $this->db->table('transactions')
+                            ->where('id', $transactionId)
+                            ->update($updateData);
+
+                        $updated = true;
                     }
 
-                    $updatedCount++;
+                    if ($updated) {
+                        // Log for debugging
+                        log_message('info', "Processing transaction ID: $transactionId, New status: $newStatus");
 
+                        // Log the status change (optional - table might not exist)
+                        if ($this->db->tableExists('transaction_logs')) {
+                            try {
+                                $logData = [
+                                    'transaction_id' => $transactionId,
+                                    'assessor_id' => $assessorId,
+                                    'action' => 'bulk_status_update',
+                                    'old_status' => $transaction['status'],
+                                    'new_status' => $newStatus,
+                                    'old_priority' => $transaction['priority'],
+                                    'new_priority' => $newPriority,
+                                    'remarks' => $remarks,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ];
+
+                                $this->db->table('transaction_logs')->insert($logData);
+                            } catch (\Exception $e) {
+                                // Log table might not exist or have different structure, continue without logging
+                                log_message('info', 'Transaction logging not available: ' . $e->getMessage());
+                            }
+                        } else {
+                            log_message('info', 'Transaction logs table does not exist, skipping logging');
+                        }
+
+                        $updatedCount++;
+                    }
                 } catch (\Exception $e) {
                     $errors[] = "Transaction ID $transactionId: " . $e->getMessage();
                     log_message('error', "Bulk update error for transaction $transactionId: " . $e->getMessage());
@@ -3618,7 +3769,6 @@ class Assessor extends BaseController
             }
 
             return $this->response->setJSON($response);
-
         } catch (\Exception $e) {
             log_message('error', 'Bulk update status error: ' . $e->getMessage());
             return $this->response->setJSON(['success' => false, 'message' => 'An error occurred while updating transactions'])->setStatusCode(500);
@@ -3626,47 +3776,136 @@ class Assessor extends BaseController
     }
 
     /**
-     * Test endpoint for debugging bulk update
+     * Bulk delete transactions
      */
-    public function testBulkUpdate()
+    public function bulkDeleteTransactions()
     {
         if (!$this->session->get('logged_in') || $this->session->get('role') !== 'assessor') {
             return $this->response->setJSON(['error' => 'Unauthorized'])->setStatusCode(401);
         }
 
         try {
-            $assessorId = $this->session->get('user_id');
+            $input = $this->request->getJSON();
 
-            // Test database connection
-            $testQuery = $this->db->table('transactions')
-                ->select('id, status, priority')
-                ->where('assigned_to', $assessorId)
-                ->limit(1)
-                ->get()
-                ->getRowArray();
-
-            if ($testQuery === null) {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'No transactions found for this assessor',
-                    'assessor_id' => $assessorId
-                ]);
+            if (!$input) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Invalid request data'])->setStatusCode(400);
             }
 
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'Database connection and query working',
-                'test_transaction' => $testQuery,
-                'assessor_id' => $assessorId
-            ]);
+            $transactionIds = $input->transaction_ids ?? [];
+            $adminOverride = $input->admin_override ?? false;
+            $pinVerified = $input->pin_verified ?? false;
 
+            if (empty($transactionIds)) {
+                return $this->response->setJSON(['success' => false, 'message' => 'No transaction IDs provided'])->setStatusCode(400);
+            }
+
+            $assessorId = $this->session->get('user_id');
+
+            // Debug logging
+            log_message('info', "Bulk delete request - IDs: " . json_encode($transactionIds) . ", Admin Override: " . ($adminOverride ? 'true' : 'false') . ", PIN Verified: " . ($pinVerified ? 'true' : 'false') . ", Current Assessor ID: $assessorId");
+
+            $deletedCount = 0;
+            $errors = [];
+
+            // Start database transaction
+            $this->db->transStart();
+
+            foreach ($transactionIds as $transactionId) {
+                try {
+                    $deleted = false;
+
+                    if ($adminOverride && $pinVerified) {
+                        // Admin override: allow deletion of any transaction (including unassigned)
+                        log_message('info', "Using admin override for transaction $transactionId");
+
+                        // First try transactions table
+                        $transaction = $this->db->table('transactions')
+                            ->where('id', $transactionId)
+                            ->get()
+                            ->getRowArray();
+
+                        if ($transaction) {
+                            log_message('info', "Found transaction $transactionId in transactions table, assigned to: " . ($transaction['assigned_to'] ?? 'null'));
+                            // Delete related records first
+                            $this->db->table('assessments')->where('transaction_id', $transactionId)->delete();
+                            $this->db->table('documents')->where('transaction_id', $transactionId)->delete();
+
+                            // Delete the transaction
+                            $this->db->table('transactions')->where('id', $transactionId)->delete();
+                            $deleted = true;
+                        } else {
+                            // Try applications table
+                            $application = $this->db->table('applications')
+                                ->where('id', $transactionId)
+                                ->get()
+                                ->getRowArray();
+
+                            if ($application) {
+                                log_message('info', "Found transaction $transactionId in applications table");
+                                // Delete the application
+                                $this->db->table('applications')->where('id', $transactionId)->delete();
+                                $deleted = true;
+                            } else {
+                                log_message('info', "Transaction $transactionId not found in either table");
+                            }
+                        }
+                    } else {
+                        // Normal operation: only allow deletion of transactions assigned to current assessor
+                        log_message('info', "Using normal operation for transaction $transactionId, current assessor: $assessorId");
+                        $transaction = $this->db->table('transactions')
+                            ->where('id', $transactionId)
+                            ->where('assigned_to', $assessorId)
+                            ->get()
+                            ->getRowArray();
+
+                        if ($transaction) {
+                            log_message('info', "Found assigned transaction $transactionId");
+                            // Delete related records first
+                            $this->db->table('assessments')->where('transaction_id', $transactionId)->delete();
+                            $this->db->table('documents')->where('transaction_id', $transactionId)->delete();
+
+                            // Delete the transaction
+                            $this->db->table('transactions')->where('id', $transactionId)->delete();
+                            $deleted = true;
+                        } else {
+                            log_message('info', "Transaction $transactionId not assigned to current assessor or not found");
+                        }
+                    }
+
+                    if ($deleted) {
+                        $deletedCount++;
+                        log_message('info', "Transaction ID $transactionId deleted successfully by assessor $assessorId");
+                    } else {
+                        $errors[] = "Transaction ID $transactionId: Not found or not authorized to delete";
+                    }
+                } catch (\Exception $e) {
+                    $errors[] = "Transaction ID $transactionId: " . $e->getMessage();
+                    log_message('error', "Error deleting transaction $transactionId: " . $e->getMessage());
+                }
+            }
+
+            $this->db->transComplete();
+
+            if ($this->db->transStatus() === false) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Database transaction failed'])->setStatusCode(500);
+            }
+
+            $response = [
+                'success' => true,
+                'deleted_count' => $deletedCount,
+                'total_requested' => count($transactionIds),
+                'message' => "Successfully deleted $deletedCount out of " . count($transactionIds) . " transactions"
+            ];
+
+            if (!empty($errors)) {
+                $response['errors'] = $errors;
+                $response['message'] .= '. Some transactions failed to delete.';
+            }
+
+            return $this->response->setJSON($response);
         } catch (\Exception $e) {
-            log_message('error', 'Test bulk update error: ' . $e->getMessage());
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Test failed: ' . $e->getMessage(),
-                'assessor_id' => $assessorId ?? 'unknown'
-            ])->setStatusCode(500);
+            log_message('error', 'Bulk delete transactions error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'An error occurred while deleting transactions'])->setStatusCode(500);
         }
     }
 }

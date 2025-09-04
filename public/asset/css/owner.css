@@ -1,3 +1,28 @@
+:root {
+    /* normalize base font for owner page */
+}
+
+body.owner-page {
+    /* Ensure 100% scale and typical base font */
+    zoom: 1; /* avoid accidental zoom on some Windows setups */
+}
+
+@media (max-width: 1024px) {
+    body.owner-page {
+        font-size: 14px; /* slightly smaller base on 1024x600 */
+    }
+    .dashboard-container { gap: 12px; padding: 12px; }
+    .sidebar { padding: 12px; }
+    .header { padding: 8px 12px; }
+}
+
+/* Normalize for 1366x768 (common laptops) */
+@media (max-width: 1366px) {
+    body.owner-page { font-size: 15px; }
+    .dashboard-container { gap: 14px; padding: 14px; }
+    .sidebar { padding: 14px; }
+    .main-content { padding: 14px; }
+}
 
 :root {
     /* ============================================= */
@@ -2415,8 +2440,8 @@ body {
 /* Dashboard Container */
 .dashboard-container {
     background: var(--bg-secondary);
-    min-height: 100vh;
-    padding: 1.5rem;
+    min-height: 0;
+    padding: 0;
 }
 
 /* Stats Grid */

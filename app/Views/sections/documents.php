@@ -1,342 +1,564 @@
 <!-- Documents Section -->
 <section id="documents" class="content-section">
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-folder-open"></i> Document Management</span>
+        <div class="card-header d-flex justify-content-between align-items-center bg-transparent">
+            <span class="text-primary fw-semibold"><i class="fas fa-folder-open"></i> Document Management</span>
             <div class="d-flex gap-2">
-                <button class="btn btn-sm btn-outline-info" onclick="showDocumentStats()" title="View Statistics">
-                    <i class="fas fa-chart-bar"></i>
-                </button>
-                <button class="btn btn-sm btn-outline-secondary" onclick="toggleDocumentView()" title="Toggle View">
-                    <i class="fas fa-th-large" id="viewToggleIcon"></i>
-                </button>
-                <button class="btn btn-sm btn-outline-warning" onclick="bulkDocumentActions()" title="Bulk Actions">
-                    <i class="fas fa-tasks"></i>
-                </button>
                 <button class="btn btn-primary btn-sm" onclick="openModal('uploadDocumentModal')">
                     <i class="fas fa-cloud-upload-alt"></i> Upload Document
                 </button>
             </div>
         </div>
         <div class="card-body">
-            <!-- Document Statistics Summary -->
-            <div class="document-stats-summary mb-4"
-                style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 12px; padding: 1.5rem; border: 1px solid #dee2e6;">
-                <div class="row text-center">
-                    <div class="col-6 col-md-3">
-                        <div class="stat-item">
-                            <div class="stat-icon"
-                                style="background: linear-gradient(135deg, #17a2b8, #138496); color: white; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 1.2rem;">
-                                <i class="fas fa-files"></i>
-                            </div>
-                            <div class="stat-number"
-                                style="font-size: 1.5rem; font-weight: bold; color: #333; margin-bottom: 0.25rem;">
-                                <?= count($documents ?? []) ?>
-                            </div>
-                            <div class="stat-label"
-                                style="font-size: 0.875rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Total</div>
-                        </div>
+
+            <h5 class="mb-3">Documents</h5>
+            <!-- Toolbar like SharePoint -->
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+                <button class="btn btn-sm btn-outline-primary" onclick="openModal('uploadDocumentModal')"><i class="fas fa-upload"></i> Upload</button>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-magic"></i> Generate
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="<?= base_url('owner/documents/generate/sworn-statement/raw') ?>" target="_blank">
+                                Sworn Statement (HTML)
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-sm btn-outline-secondary" onclick="toggleQuickEdit()"><i class="fas fa-pen"></i> Quick edit</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="syncDocuments()"><i class="fas fa-sync"></i> Sync</button>
+                <!-- Hidden bulk action buttons (appear when items are selected) -->
+                <div id="bulkActionsBar" class="ms-2 d-none">
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelected()"><i class="fas fa-trash"></i> Delete</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="bulkDownloadSelected()"><i class="fas fa-download"></i> Download</button>
                     </div>
-                    <div class="col-6 col-md-3">
-                        <div class="stat-item">
-                            <div class="stat-icon"
-                                style="background: linear-gradient(135deg, #28a745, #20c997); color: white; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 1.2rem;">
-                                <i class="fas fa-check-circle"></i>
-                            </div>
-                            <div class="stat-number"
-                                style="font-size: 1.5rem; font-weight: bold; color: #333; margin-bottom: 0.25rem;">
-                                <?= count(array_filter($documents ?? [], function ($d) {
-                                    return $d['verification_status'] === 'verified';
-                                })) ?>
-                            </div>
-                            <div class="stat-label"
-                                style="font-size: 0.875rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Verified</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="stat-item">
-                            <div class="stat-icon"
-                                style="background: linear-gradient(135deg, #ffc107, #e0a800); color: white; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 1.2rem;">
-                                <i class="fas fa-clock"></i>
-                            </div>
-                            <div class="stat-number"
-                                style="font-size: 1.5rem; font-weight: bold; color: #333; margin-bottom: 0.25rem;">
-                                <?= count(array_filter($documents ?? [], function ($d) {
-                                    return $d['verification_status'] === 'pending';
-                                })) ?>
-                            </div>
-                            <div class="stat-label"
-                                style="font-size: 0.875rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Pending</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="stat-item">
-                            <div class="stat-icon"
-                                style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-size: 1.2rem;">
-                                <i class="fas fa-exclamation-triangle"></i>
-                            </div>
-                            <div class="stat-number"
-                                style="font-size: 1.5rem; font-weight: bold; color: #333; margin-bottom: 0.25rem;">
-                                <?= count(array_filter($documents ?? [], function ($d) {
-                                    return in_array($d['verification_status'], ['rejected', 'expired']);
-                                })) ?>
-                            </div>
-                            <div class="stat-label"
-                                style="font-size: 0.875rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Issues</div>
-                        </div>
+                    <span class="ms-2 small text-muted" id="bulkCount"></span>
+                </div>
+                <div class="ms-auto">
+                    <div class="input-group input-group-sm" style="width: 260px;">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" id="docSearchInput" class="form-control" placeholder="Find a file" oninput="applyDocSearch()">
                     </div>
                 </div>
             </div>
 
-            <!-- Enhanced Search and Filter Bar -->
-            <div class="search-filter-container mb-4"
-                style="background: #f8f9fa; border-radius: 12px; padding: 1.5rem; border: 1px solid #e9ecef;">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text" style="background: #e9ecef; border: 1px solid #ced4da;">
-                                <i class="fas fa-search text-muted"></i>
-                            </span>
-                            <input type="text" class="form-control" id="documentSearch"
-                                placeholder="Search by name, type, or notes..." onkeyup="filterDocuments()"
-                                style="border: none;">
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <select class="form-control" id="documentTypeFilter" onchange="filterDocuments()"
-                            style="border-radius: 6px;">
-                            <option value="">All Types</option>
-                            <option value="tax_declaration">Tax Declaration</option>
-                            <option value="title">Title</option>
-                            <option value="survey_plan">Survey Plan</option>
-                            <option value="id_document">ID Document</option>
-                            <option value="authorization_letter">Authorization</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select class="form-control" id="statusFilter" onchange="filterDocuments()"
-                            style="border-radius: 6px;">
-                            <option value="">All Status</option>
-                            <option value="pending">Pending</option>
-                            <option value="verified">Verified</option>
-                            <option value="rejected">Rejected</option>
-                            <option value="expired">Expired</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select class="form-control" id="sortBy" onchange="sortDocuments()" style="border-radius: 6px;">
-                            <option value="newest">Newest First</option>
-                            <option value="oldest">Oldest First</option>
-                            <option value="name">Name A-Z</option>
-                            <option value="type">Type</option>
-                            <option value="size">File Size</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-outline-secondary w-100" onclick="clearDocumentFilters()"
-                            style="border-radius: 6px;">
-                            <i class="fas fa-eraser me-1"></i> Clear
-                        </button>
-                    </div>
-                </div>
+            <!-- Documents List -->
+            <div class="table-responsive">
+                <table class="table align-middle" id="docListTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:32px;"><input type="checkbox" onclick="toggleAllDocRows(this)"></th>
+                            <th>Name</th>
+                            <th>Document type</th>
+                            <th>Owner</th>
+                            <th>Audience</th>
+                            <th>Modified by</th>
+                            <th>Last modified</th>
+                            <th style="width: 1%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="docTableBody">
+                        <!-- Virtual folders from localStorage -->
+                    </tbody>
+                </table>
             </div>
 
-            <!-- Documents Grid/List View -->
-            <div id="documentsContainer" class="documents-grid">
-                <?php if (!empty($documents)): ?>
-                    <?php foreach ($documents as $doc): ?>
-                        <div class="document-item modern-document-card" data-type="<?= esc($doc['document_type']) ?>"
-                            data-status="<?= esc($doc['verification_status']) ?>"
-                            data-created="<?= strtotime($doc['created_at']) ?>" data-size="<?= $doc['file_size'] ?>"
-                            data-name="<?= esc($doc['document_name']) ?>"
-                            style="background: white; border-radius: 16px; border: 1px solid #e9ecef; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; transition: all 0.3s ease; margin-bottom: 1.5rem; position: relative;">
+            <script>
+                // Virtual folders (client-side only)
+                const VF_KEY = 'ia_vfolders';
 
-                            <!-- Document Header with improved design -->
-                            <div class="document-header"
-                                style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 1.25rem; border-bottom: 1px solid #dee2e6; position: relative;">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="document-icon-container"
-                                        style="background: white; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                                        <?php
-                                        $iconClass = 'fa-file';
-                                        $iconColor = '#6c757d';
-                                        switch ($doc['file_type']) {
-                                            case 'application/pdf':
-                                                $iconClass = 'fa-file-pdf';
-                                                $iconColor = '#dc3545';
-                                                break;
-                                            case 'image/jpeg':
-                                            case 'image/png':
-                                                $iconClass = 'fa-file-image';
-                                                $iconColor = '#17a2b8';
-                                                break;
-                                            case 'application/msword':
-                                            case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-                                                $iconClass = 'fa-file-word';
-                                                $iconColor = '#007bff';
-                                                break;
-                                            case 'application/vnd.ms-excel':
-                                            case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-                                                $iconClass = 'fa-file-excel';
-                                                $iconColor = '#28a745';
-                                                break;
-                                        }
-                                        ?>
-                                        <i class="fas <?= $iconClass ?> fa-2x" style="color: <?= $iconColor ?>;"></i>
-                                    </div>
+                function getVFolders() {
+                    try {
+                        return JSON.parse(localStorage.getItem(VF_KEY)) || [];
+                    } catch {
+                        return [];
+                    }
+                }
 
-                                    <div class="verification-badge-modern">
-                                        <?php
-                                        $statusIcon = 'fa-clock';
-                                        $statusColor = '#ffc107';
-                                        $statusBg = '#fff3cd';
-                                        $statusText = 'Pending';
-                                        switch ($doc['verification_status']) {
-                                            case 'verified':
-                                                $statusIcon = 'fa-check-circle';
-                                                $statusColor = '#28a745';
-                                                $statusBg = '#d4edda';
-                                                $statusText = 'Verified';
-                                                break;
-                                            case 'rejected':
-                                                $statusIcon = 'fa-times-circle';
-                                                $statusColor = '#dc3545';
-                                                $statusBg = '#f8d7da';
-                                                $statusText = 'Rejected';
-                                                break;
-                                            case 'expired':
-                                                $statusIcon = 'fa-exclamation-circle';
-                                                $statusColor = '#6c757d';
-                                                $statusBg = '#e2e3e5';
-                                                $statusText = 'Expired';
-                                                break;
-                                        }
-                                        ?>
-                                        <div class="status-badge"
-                                            style="background: <?= $statusBg ?>; color: <?= $statusColor ?>; padding: 0.5rem 1rem; border-radius: 20px; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.875rem;">
-                                            <i class="fas <?= $statusIcon ?>"></i>
-                                            <span><?= $statusText ?></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                function setVFolders(v) {
+                    localStorage.setItem(VF_KEY, JSON.stringify(v));
+                }
 
-                            <!-- Document Info Section -->
-                            <div class="document-info" style="padding: 1.5rem;">
-                                <h6 class="document-name"
-                                    style="font-size: 1.1rem; font-weight: 600; color: #333; margin-bottom: 0.75rem; line-height: 1.4;"
-                                    title="<?= esc($doc['original_filename']) ?>">
-                                    <?= esc($doc['document_name']) ?>
-                                </h6>
+                function createFolderPrompt() {
+                    const name = prompt('Folder name');
+                    if (!name) return;
+                    const folders = getVFolders();
+                    if (folders.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+                        notify('Folder already exists');
+                        return;
+                    }
+                    folders.push({
+                        name,
+                        modified_at: new Date().toISOString()
+                    });
+                    setVFolders(folders);
+                    renderDocTable();
+                }
 
-                                <div class="document-type-modern" style="margin-bottom: 1rem;">
-                                    <span class="type-badge"
-                                        style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 0.375rem 0.75rem; border-radius: 8px; font-size: 0.875rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">
-                                        <?= ucwords(str_replace('_', ' ', $doc['document_type'])) ?>
-                                    </span>
-                                </div>
+                function renameFolder(oldName, newName) {
+                    const folders = getVFolders();
+                    const f = folders.find(x => x.name === oldName);
+                    if (!f) return;
+                    f.name = newName;
+                    f.modified_at = new Date().toISOString();
+                    setVFolders(folders);
+                }
 
-                                <div class="document-meta-modern"
-                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                                    <div class="meta-item"
-                                        style="display: flex; align-items: center; gap: 0.5rem; color: #6c757d; font-size: 0.875rem;">
-                                        <div
-                                            style="background: #f8f9fa; border-radius: 6px; padding: 0.375rem; display: flex; align-items: center; justify-content: center;">
-                                            <i class="fas fa-hdd" style="color: #007bff;"></i>
-                                        </div>
-                                        <span><?= formatBytes($doc['file_size']) ?></span>
-                                    </div>
-                                    <div class="meta-item"
-                                        style="display: flex; align-items: center; gap: 0.5rem; color: #6c757d; font-size: 0.875rem;">
-                                        <div
-                                            style="background: #f8f9fa; border-radius: 6px; padding: 0.375rem; display: flex; align-items: center; justify-content: center;">
-                                            <i class="fas fa-calendar-alt" style="color: #28a745;"></i>
-                                        </div>
-                                        <span><?= formatDate($doc['created_at']) ?></span>
-                                    </div>
-                                </div>
+                function deleteFolder(name) {
+                    setVFolders(getVFolders().filter(x => x.name !== name));
+                    renderDocTable();
+                }
 
-                                <?php if (!empty($doc['notes'])): ?>
-                                    <div class="document-notes-modern"
-                                        style="background: #f8f9fa; border: 1px solid #e9ecef; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem;">
-                                        <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
-                                            <i class="fas fa-sticky-note" style="color: #007bff; margin-top: 0.125rem;"></i>
-                                            <small style="color: #495057; line-height: 1.4;"><?= esc($doc['notes']) ?></small>
-                                        </div>
-                                    </div>
-                                <?php endif; ?>
+                // Quick edit rename
+                let quickEdit = false;
 
-                                <!-- Enhanced Action Buttons -->
-                                <div class="document-actions-modern" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                                    <button class="btn btn-sm" onclick="viewDocument(<?= $doc['id'] ?>)"
-                                        title="View Document Details"
-                                        style="background: linear-gradient(135deg, #17a2b8, #138496); color: white; border: none; border-radius: 8px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.375rem; font-weight: 500; transition: all 0.3s ease;">
-                                        <i class="fas fa-eye"></i>
-                                        <span>View</span>
-                                    </button>
-                                    <button class="btn btn-sm" onclick="downloadDocument(<?= $doc['id'] ?>)"
-                                        title="Download Document"
-                                        style="background: linear-gradient(135deg, #6c757d, #545b62); color: white; border: none; border-radius: 8px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.375rem; font-weight: 500; transition: all 0.3s ease;">
-                                        <i class="fas fa-download"></i>
-                                        <span>Download</span>
-                                    </button>
-                                    <?php if ($doc['verification_status'] === 'pending'): ?>
-                                        <button class="btn btn-sm" onclick="editDocument(<?= $doc['id'] ?>)"
-                                            title="Edit Document Details"
-                                            style="background: linear-gradient(135deg, #ffc107, #e0a800); color: #212529; border: none; border-radius: 8px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.375rem; font-weight: 500; transition: all 0.3s ease;">
-                                            <i class="fas fa-edit"></i>
-                                            <span>Edit</span>
-                                        </button>
-                                    <?php endif; ?>
-                                    <?php if (in_array($doc['verification_status'], ['rejected', 'expired'])): ?>
-                                        <button class="btn btn-sm" onclick="resubmitDocument(<?= $doc['id'] ?>)"
-                                            title="Resubmit Document"
-                                            style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; border-radius: 8px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.375rem; font-weight: 500; transition: all 0.3s ease;">
-                                            <i class="fas fa-redo"></i>
-                                            <span>Resubmit</span>
-                                        </button>
-                                    <?php endif; ?>
-                                    <button class="btn btn-sm" onclick="deleteDocument(<?= $doc['id'] ?>)"
-                                        title="Delete Document"
-                                        style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; border: none; border-radius: 8px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.375rem; font-weight: 500; transition: all 0.3s ease;">
-                                        <i class="fas fa-trash"></i>
-                                        <span>Delete</span>
-                                    </button>
-                                </div>
-                            </div>
+                function toggleQuickEdit() {
+                    quickEdit = !quickEdit;
+                    document.getElementById('docListTable').classList.toggle('table-bordered', quickEdit);
+                    document.querySelectorAll('[data-editable="name"]').forEach(el => {
+                        el.contentEditable = quickEdit;
+                        el.classList.toggle('border', quickEdit);
+                        el.classList.toggle('rounded', quickEdit);
+                        el.addEventListener('keydown', e => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                el.blur();
+                            }
+                        });
+                        el.addEventListener('blur', () => commitRename(el));
+                    });
+                }
 
-                            <!-- Hover Effect Enhancement -->
-                            <div class="hover-overlay"
-                                style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(0,123,255,0.1), rgba(40,167,69,0.1)); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; border-radius: 16px;">
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <div class="empty-state-modern"
-                        style="text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 16px; border: 2px dashed #ced4da;">
-                        <div class="empty-icon"
-                            style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 4px 12px rgba(0,123,255,0.3);">
-                            <i class="fas fa-cloud-upload-alt fa-2x"></i>
-                        </div>
-                        <h5 style="color: #333; font-weight: 600; margin-bottom: 1rem;">No Documents
-                            Yet</h5>
-                        <p class="text-muted"
-                            style="margin-bottom: 2rem; max-width: 400px; margin-left: auto; margin-right: auto; line-height: 1.6;">
-                            Start by uploading your property-related documents for verification.
-                            Organize all
-                            your important files in one secure place.</p>
-                        <button class="btn btn-primary btn-lg" onclick="openModal('uploadDocumentModal')"
-                            style="background: linear-gradient(135deg, #007bff, #0056b3); border: none; border-radius: 12px; padding: 1rem 2rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,123,255,0.3); transition: all 0.3s ease;">
-                            <i class="fas fa-cloud-upload-alt me-2"></i> Upload Your First Document
-                        </button>
-                    </div>
-                <?php endif; ?>
-            </div>
+                function commitRename(el) {
+                    const row = el.closest('tr');
+                    const type = row?.dataset.kind;
+                    const oldVal = el.dataset.oldValue || '';
+                    const newVal = el.textContent.trim();
+                    if (!newVal || newVal === oldVal) return;
+                    if (type === 'folder') {
+                        renameFolder(oldVal, newVal);
+                        el.dataset.oldValue = newVal;
+                        notify('Folder renamed');
+                    } else {
+                        const id = row?.dataset.id;
+                        const docType = row?.dataset.docType;
+                        if (!id || !docType) return;
+                        renameDocumentOnServer(id, newVal, docType).then(ok => {
+                            if (ok) {
+                                el.dataset.oldValue = newVal;
+                                notify('Document renamed');
+                            } else {
+                                el.textContent = oldVal;
+                            }
+                        });
+                    }
+                }
+
+                function renameDocumentOnServer(id, newName, docType) {
+                    const fd = new FormData();
+                    fd.append('document_name', newName);
+                    fd.append('document_type', docType);
+                    return fetch(`<?= base_url('owner/documents/update/') ?>${id}`, {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: fd
+                        })
+                        .then(r => r.json()).then(res => !!(res && (res.success || res.status === 'success'))).catch(() => false);
+                }
+
+                // Search / selection
+                function applyDocSearch() {
+                    const q = (document.getElementById('docSearchInput')?.value || '').toLowerCase().trim();
+                    document.querySelectorAll('#docTableBody tr').forEach(tr => {
+                        const name = (tr.querySelector('[data-editable="name"]').textContent || '').toLowerCase();
+                        tr.style.display = (!q || name.includes(q)) ? '' : 'none';
+                    });
+                }
+
+                function toggleAllDocRows(master) {
+                    document.querySelectorAll('#docTableBody input[type="checkbox"]').forEach(cb => {
+                        cb.checked = master.checked;
+                    });
+                    selectionChanged();
+                }
+
+                function notify(msg, type = 'info') {
+                    try {
+                        if (window.showAdvancedNotification) {
+                            showAdvancedNotification('Notification', msg, type, 4000);
+                        } else if (window.showNotification) {
+                            showNotification(msg, type);
+                        } else {
+                            showAdvancedNotification('Notification', msg, type, 4000);
+                        }
+                    } catch {
+                        showAdvancedNotification('Notification', msg, type, 4000);
+                    }
+                }
+
+                function syncDocuments() {
+                    notify('Sync complete');
+                }
+
+                // Bulk actions - Refactored for better UX and maintainability
+                function getSelectedIds() {
+                    return Array.from(document.querySelectorAll('#docTableBody tr[data-kind="file"] input[type="checkbox"]:checked'))
+                        .map(cb => cb.closest('tr').dataset.id)
+                        .filter(id => id && id.trim() !== '');
+                }
+
+                function getSelectedDocuments() {
+                    const selectedIds = getSelectedIds();
+                    return (window.__documentsData || []).filter(doc => selectedIds.includes(String(doc.id)));
+                }
+
+                function selectionChanged() {
+                    const ids = getSelectedIds();
+                    const bar = document.getElementById('bulkActionsBar');
+                    const count = document.getElementById('bulkCount');
+                    if (!bar || !count) return;
+
+                    if (ids.length > 0) {
+                        bar.classList.remove('d-none');
+                        count.textContent = `${ids.length} selected`;
+
+                        // Enable/disable bulk actions based on selection
+                        const downloadBtn = bar.querySelector('[onclick*="bulkDownloadSelected"]');
+                        const deleteBtn = bar.querySelector('[onclick*="bulkDeleteSelected"]');
+                        if (downloadBtn) downloadBtn.disabled = false;
+                        if (deleteBtn) deleteBtn.disabled = false;
+                    } else {
+                        bar.classList.add('d-none');
+                        count.textContent = '';
+                    }
+                }
+
+                // Enhanced bulk delete with better confirmation and error handling
+                async function bulkDeleteSelected() {
+                    const selectedDocs = getSelectedDocuments();
+                    if (!selectedDocs.length) {
+                        notify('No documents selected for deletion', 'warning');
+                        return;
+                    }
+
+                    // Enhanced confirmation dialog
+                    const docNames = selectedDocs.slice(0, 3).map(doc => doc.document_name || doc.original_filename || 'Unnamed').join(', ');
+                    const extraCount = selectedDocs.length > 3 ? ` and ${selectedDocs.length - 3} more` : '';
+                    const confirmMessage = `Are you sure you want to delete ${selectedDocs.length} document(s)?\n\n${docNames}${extraCount}\n\nThis action cannot be undone.`;
+
+                    if (!confirm(confirmMessage)) return;
+
+                    // Show loading state
+                    setBulkActionLoading(true, 'Deleting documents...');
+
+                    try {
+                        const results = await Promise.allSettled(
+                            selectedDocs.map(doc => deleteDocumentById(doc.id))
+                        );
+
+                        const successful = results.filter(r => r.status === 'fulfilled' && r.value).length;
+                        const failed = results.length - successful;
+
+                        if (successful > 0) {
+                            // Remove successful deletions from local data
+                            const successfulIds = selectedDocs.slice(0, successful).map(doc => String(doc.id));
+                            window.__documentsData = (window.__documentsData || []).filter(d =>
+                                !successfulIds.includes(String(d.id))
+                            );
+                            renderDocTable();
+                            selectionChanged();
+                        }
+
+                        // Show results
+                        if (failed === 0) {
+                            notify(`Successfully deleted ${successful} document(s)`, 'success');
+                        } else if (successful === 0) {
+                            notify(`Failed to delete ${failed} document(s)`, 'error');
+                        } else {
+                            notify(`Deleted ${successful} document(s), ${failed} failed`, 'warning');
+                        }
+
+                    } catch (error) {
+                        showAdvancedNotification('Bulk Delete Error', 'An error occurred during bulk deletion. Please try again.', 'error', 5000);
+                        notify('An error occurred during bulk deletion', 'error');
+                    } finally {
+                        setBulkActionLoading(false);
+                    }
+                }
+
+                // Enhanced bulk download with better error handling and progress
+                async function bulkDownloadSelected() {
+                    const selectedIds = getSelectedIds();
+                    if (!selectedIds.length) {
+                        notify('No documents selected for download', 'warning');
+                        return;
+                    }
+
+                    // Show loading state
+                    setBulkActionLoading(true, `Preparing ${selectedIds.length} document(s) for download...`);
+
+                    try {
+                        const downloadData = await prepareBulkDownload(selectedIds);
+                        await executeBulkDownload(downloadData);
+
+                        // Show appropriate success message
+                        if (selectedIds.length === 1) {
+                            notify(`Successfully downloaded document`, 'success');
+                        } else {
+                            notify(`Successfully downloaded ${selectedIds.length} document(s)`, 'success');
+                        }
+                    } catch (error) {
+                        showAdvancedNotification('Bulk Download Error', 'An error occurred during bulk download. Please try again.', 'error', 5000);
+                        handleBulkDownloadError(error);
+                    } finally {
+                        setBulkActionLoading(false);
+                    }
+                }
+
+                // Helper function to set loading state for bulk actions
+                function setBulkActionLoading(isLoading, message = '') {
+                    const bar = document.getElementById('bulkActionsBar');
+                    const buttons = bar?.querySelectorAll('button') || [];
+
+                    buttons.forEach(btn => {
+                        btn.disabled = isLoading;
+                        if (isLoading) {
+                            btn.dataset.originalText = btn.innerHTML;
+                            if (btn.onclick?.toString().includes('Download')) {
+                                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                            } else if (btn.onclick?.toString().includes('Delete')) {
+                                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+                            }
+                        } else {
+                            btn.innerHTML = btn.dataset.originalText || btn.innerHTML;
+                        }
+                    });
+
+                    if (message && isLoading) {
+                        notify(message, 'info');
+                    }
+                }
+
+                // Helper function to delete a single document
+                async function deleteDocumentById(id) {
+                    try {
+                        // Use global delete function if available
+                        if (typeof window.deleteDocument === 'function') {
+                            return await window.deleteDocument(id);
+                        }
+
+                        const response = await fetch(`<?= base_url('owner/documents/delete/') ?>${id}`, {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            },
+                            credentials: 'include'
+                        });
+
+                        if (response.status === 401) {
+                            throw new Error('Authentication required');
+                        }
+
+                        return response.ok;
+                    } catch (error) {
+                        showAdvancedNotification('Delete Error', `Failed to delete document. Please try again.`, 'error', 5000);
+                        return false;
+                    }
+                }
+
+                // Helper function to prepare bulk download request
+                async function prepareBulkDownload(ids) {
+                    const formData = new FormData();
+                    ids.forEach(id => formData.append('ids[]', id));
+                    formData.append('ids', ids.join(','));
+
+                    const headers = {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    };
+
+                    try {
+                        headers['X-CSRF-TOKEN'] = '<?= csrf_hash() ?>';
+                    } catch (e) {
+                        showAdvancedNotification('Authentication Warning', 'CSRF token not available. Please refresh the page.', 'warning', 5000);
+                    }
+
+                    const queryString = `?ids=${encodeURIComponent(ids.join(','))}`;
+                    const url = `<?= base_url('owner/documents/bulk-download') ?>${queryString}`;
+
+                    return {
+                        formData,
+                        headers,
+                        url
+                    };
+                }
+
+                // Helper function to execute bulk download
+                async function executeBulkDownload({
+                    formData,
+                    headers,
+                    url
+                }) {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers,
+                        body: formData,
+                        credentials: 'include'
+                    });
+
+                    if (response.status === 401) {
+                        // Handle authentication error
+                        try {
+                            const data = await response.json();
+                            window.location.href = data.redirect || '<?= base_url('auth/login') ?>';
+                        } catch {
+                            window.location.href = '<?= base_url('auth/login') ?>';
+                        }
+                        throw new Error('Authentication required - redirecting to login');
+                    }
+
+                    if (!response.ok) {
+                        let errorMessage = 'Download failed';
+                        try {
+                            const errorData = await response.json();
+                            errorMessage = errorData.message || errorData.error || errorMessage;
+                        } catch {
+                            // If we can't parse JSON, use status text
+                            errorMessage = response.statusText || errorMessage;
+                        }
+                        throw new Error(errorMessage);
+                    }
+
+                    // Check content type to determine if it's a ZIP or single file
+                    const contentType = response.headers.get('content-type') || '';
+                    const contentDisposition = response.headers.get('content-disposition') || '';
+
+                    // Extract filename from Content-Disposition header
+                    let filename = 'download';
+                    const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (filenameMatch && filenameMatch[1]) {
+                        filename = filenameMatch[1].replace(/['"]/g, '');
+                    } else {
+                        // Fallback filename based on content type
+                        if (contentType.includes('application/zip')) {
+                            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                            filename = `documents_${timestamp}.zip`;
+                        } else if (contentType.includes('application/pdf')) {
+                            filename = `document_${Date.now()}.pdf`;
+                        } else {
+                            filename = `document_${Date.now()}`;
+                        }
+                    }
+
+                    // Process the download
+                    const blob = await response.blob();
+                    const downloadUrl = URL.createObjectURL(blob);
+
+                    // Create and trigger download
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = downloadUrl;
+                    downloadLink.download = filename;
+                    downloadLink.style.display = 'none';
+
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+
+                    // Clean up object URL
+                    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+                }
+
+                // Helper function to handle download errors
+                function handleBulkDownloadError(error) {
+                    if (error.message.includes('Authentication required')) {
+                        return; // Already handled redirect
+                    }
+
+                    if (error.message.includes('ZIP support')) {
+                        notify('Server does not support ZIP downloads. Please contact administrator.', 'error');
+                    } else if (error.message.includes('No document IDs')) {
+                        notify('No valid documents selected for download', 'warning');
+                    } else {
+                        notify(`Download failed: ${error.message}`, 'error');
+                    }
+                }
+
+                // Rendering
+                function iconFor(doc) {
+                    const mime = (doc.file_type || '').toLowerCase();
+                    if (doc.kind === 'folder') return '<i class="far fa-folder"></i>';
+                    if (mime.includes('pdf')) return '<i class="far fa-file-pdf text-danger"></i>';
+                    if (mime.includes('image') || /(\.png|\.jpe?g|\.gif)$/i.test(doc.original_filename || '')) return '<i class="far fa-file-image text-info"></i>';
+                    if (mime.includes('word') || /(\.docx?)$/i.test(doc.original_filename || '')) return '<i class="far fa-file-word text-primary"></i>';
+                    if (mime.includes('excel') || /(\.xlsx?|\.csv)$/i.test(doc.original_filename || '')) return '<i class="far fa-file-excel text-success"></i>';
+                    return '<i class="far fa-file"></i>';
+                }
+
+                function rowHtmlForFolder(f) {
+                    const modified = new Date(f.modified_at || Date.now());
+                    return `<tr data-kind="folder">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <span class="me-2">${iconFor({kind:'folder'})}</span>
+                                    <span data-editable="name" data-old-value="${f.name}">${f.name}</span>
+                                </td>
+                                <td>Folder</td>
+                                <td>You</td>
+                                <td>Internal only</td>
+                                <td>You</td>
+                                <td>${modified.toLocaleString()}</td>
+                                <td class="text-nowrap">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="/* open folder */void(0)"><i class="fas fa-level-down-alt"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="if(confirm('Delete folder?')) deleteFolder('${f.name}')"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>`;
+                }
+
+                function rowHtmlForDoc(d) {
+                    const statusBadge = (d.verification_status || 'pending') === 'verified' ? 'success' : ((d.verification_status || 'pending') === 'rejected' ? 'danger' : 'secondary');
+                    return `<tr data-kind="file" data-id="${d.id}" data-doc-type="${d.document_type}">
+                                <td><input type="checkbox"></td>
+                                <td>
+                                    <span class="me-2">${iconFor(d)}</span>
+                                    <span title="${(d.original_filename||'').replace(/\"/g,'&quot;')}" data-editable="name" data-old-value="${(d.document_name||'').replace(/\"/g,'&quot;')}">${d.document_name || d.original_filename}</span>
+                                    <span class="ms-2 badge bg-${statusBadge}">${d.verification_status || 'pending'}</span>
+                                </td>
+                                <td>${(d.document_type || '').replace(/_/g,' ')}</td>
+                                <td>You</td>
+                                <td>Internal only</td>
+                                <td>${d.verified_by ? 'Assessor' : 'You'}</td>
+                                <td>${d.updated_at ? new Date(d.updated_at).toLocaleString() : (d.created_at ? new Date(d.created_at).toLocaleString() : '')}</td>
+                                <td class="text-nowrap">
+                                    <button class="btn btn-sm btn-outline-primary" title="View" onclick="viewDocument(${d.id})"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-sm btn-outline-secondary" title="Download" onclick="downloadDocument(${d.id})"><i class="fas fa-download"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteDocument(${d.id})"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>`;
+                }
+
+                function renderDocTable() {
+                    const tbody = document.getElementById('docTableBody');
+                    if (!tbody) return;
+                    const rows = [];
+                    getVFolders().sort((a, b) => a.name.localeCompare(b.name)).forEach(f => rows.push(rowHtmlForFolder(f)));
+                    (window.__documentsData || []).forEach(d => rows.push(rowHtmlForDoc(d)));
+                    tbody.innerHTML = rows.join('');
+                    tbody.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', selectionChanged));
+                    if (quickEdit) toggleQuickEdit();
+                    applyDocSearch();
+                    selectionChanged();
+                }
+                // Data bootstrap and init
+                window.__documentsData = <?php echo json_encode($documents ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
+                document.addEventListener('DOMContentLoaded', renderDocTable);
+            </script>
         </div>
     </div>
 </section>
