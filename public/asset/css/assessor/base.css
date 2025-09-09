@@ -11,11 +11,11 @@
     --assessor-secondary: #059669;
     --assessor-accent: #f59e0b;
     
-    /* Status Colors */
-    --status-pending: #f59e0b;
-    --status-processing: #3b82f6;
-    --status-completed: #059669;
-    --status-rejected: #dc2626;
+    /* Status Colors - Matching Owner's Design */
+    --status-pending: #F59E0B;
+    --status-processing: #6366F1;
+    --status-completed: #10B981;
+    --status-rejected: #EF4444;
     --status-cancelled: #6b7280;
     
     /* Background Colors */
@@ -334,10 +334,10 @@ input, select, textarea, button {
 .text-secondary { color: var(--text-secondary) !important; }
 .text-muted { color: var(--text-muted) !important; }
 .text-white { color: var(--text-white) !important; }
-.text-success { color: var(--status-completed) !important; }
-.text-warning { color: var(--status-pending) !important; }
-.text-danger { color: var(--status-rejected) !important; }
-.text-info { color: var(--status-processing) !important; }
+.text-success { color: #10B981 !important; }
+.text-warning { color: #F59E0B !important; }
+.text-danger { color: #EF4444 !important; }
+.text-info { color: #6366F1 !important; }
 
 .text-center { text-align: center !important; }
 .text-left { text-align: left !important; }
@@ -1475,25 +1475,40 @@ input, select, textarea, button {
     padding: 10px 20px;
 }
 
-/* Status color system */
-.bg-pending {
-    background-color: #ffc107 !important;
+/* Status color system - Override Bootstrap with higher specificity */
+.badge.bg-pending,
+span.badge.bg-pending,
+td .badge.bg-pending {
+    background-color: #F59E0B !important;
+    color: #92400E !important;
 }
 
-.bg-processing {
-    background-color: #0dcaf0 !important;
+.badge.bg-processing,
+span.badge.bg-processing,
+td .badge.bg-processing {
+    background-color: #6366F1 !important;
+    color: #FFFFFF !important;
 }
 
-.bg-approved {
-    background-color: #198754 !important;
+.badge.bg-approved,
+span.badge.bg-approved,
+td .badge.bg-approved {
+    background-color: #10B981 !important;
+    color: #FFFFFF !important;
 }
 
-.bg-completed {
-    background-color: #20c997 !important;
+.badge.bg-completed,
+span.badge.bg-completed,
+td .badge.bg-completed {
+    background-color: #10B981 !important;
+    color: #FFFFFF !important;
 }
 
-.bg-rejected {
-    background-color: #dc3545 !important;
+.badge.bg-rejected,
+span.badge.bg-rejected,
+td .badge.bg-rejected {
+    background-color: #EF4444 !important;
+    color: #FFFFFF !important;
 }
 
 .bg-on_hold {

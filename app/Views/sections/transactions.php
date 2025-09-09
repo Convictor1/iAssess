@@ -3104,13 +3104,13 @@ function getRequirementsTitle($subTransactionType, $transactionType)
             },
             'correction_form': {
                 type: 'pdf',
-                url: 'https://drive.google.com/file/d/1CxHG3l_example_correction_form/view?usp=sharing',
+                url: 'https://drive.google.com/file/d/1Rbvc3XFvJt4RJObTuRhoBMCy2pZ1K6xs/view?usp=sharing',
                 filename: 'Correction_Form.pdf',
                 title: 'Correction Form'
             },
             'untagging_form': {
                 type: 'pdf',
-                url: 'https://drive.google.com/file/d/1DxIG4m_example_untagging_form/view?usp=sharing',
+                url: 'https://drive.google.com/file/d/1bjnGQPPt6dzQGP-xfshYXUWbohb6SfEf/view?usp=drive_link',
                 filename: 'Untagging_Idle_Land_Form.pdf',
                 title: 'Untagging of Idle Land Form'
             }

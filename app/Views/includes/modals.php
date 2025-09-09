@@ -795,6 +795,36 @@
 
 </script>
 <style>
+    /* Date Availability Alert Styles */
+    .alert {
+        border: 1px solid transparent;
+        border-radius: 0.375rem;
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .alert-danger {
+        background-color: #f8d7da !important;
+        border-color: #f5c6cb !important;
+        color: #721c24 !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+
+    .alert-info {
+        background-color: #d1ecf1 !important;
+        border-color: #bee5eb !important;
+        color: #0c5460 !important;
+    }
+
+    .alert-success {
+        background-color: #d4edda !important;
+        border-color: #c3e6cb !important;
+        color: #155724 !important;
+    }
+
     /* Fix modal backdrop issues */
     .modal-backdrop {
         z-index: 1040;
@@ -943,5 +973,4 @@
         background: linear-gradient(90deg, #007bff, #28a745);
         transition: width 0.3s ease;
     }
-
 </style>

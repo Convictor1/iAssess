@@ -18,7 +18,8 @@
                 console.warn = noop;
             }
         } catch (e) {
-            /* no-op */ }
+            /* no-op */
+        }
     })();
 
     // Update Transactions Display
@@ -1301,12 +1302,110 @@
         simpleSelectedTime = null;
         loadSimpleTimeSlots();
         updateSimpleValidation();
-    } // Load time slots for selected date
+    }
+
+    // Check if date is unavailable and get reason
+    function checkSimpleDateAvailability(dateString) {
+        const date = new Date(dateString);
+        const dayOfWeek = date.getDay();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const today = new Date();
+
+        // Check if date is in the past
+        if (date < today.setHours(0, 0, 0, 0)) {
+            return {
+                available: false,
+                reason: 'Past dates are not available for scheduling'
+            };
+        }
+
+        // Check weekends
+        if (dayOfWeek === 0) {
+            return {
+                available: false,
+                reason: 'Sundays are not available (Office Closed)'
+            };
+        }
+        if (dayOfWeek === 6) {
+            return {
+                available: false,
+                reason: 'Saturdays are not available (Office Closed)'
+            };
+        }
+
+        // Philippine Holidays
+        const holidays = {
+            '1-1': 'New Year\'s Day',
+            '2-25': 'EDSA People Power Revolution Anniversary',
+            '4-9': 'Araw ng Kagitingan (Day of Valor)',
+            '5-1': 'Labor Day',
+            '6-12': 'Independence Day',
+            '8-21': 'Ninoy Aquino Day',
+            '8-29': 'National Heroes Day (last Monday of August)',
+            '11-1': 'All Saints\' Day',
+            '11-30': 'Bonifacio Day',
+            '12-25': 'Christmas Day',
+            '12-30': 'Rizal Day',
+            '12-31': 'New Year\'s Eve'
+        };
+
+        const dateKey = `${month}-${day}`;
+        if (holidays[dateKey]) {
+            return {
+                available: false,
+                reason: `${holidays[dateKey]} - Public Holiday`
+            };
+        }
+
+        // Check for Holy Week (varies each year)
+        const year = date.getFullYear();
+        if (month === 3 || month === 4) {
+            if ((month === 3 && day >= 28) || (month === 4 && day <= 4)) {
+                return {
+                    available: false,
+                    reason: 'Holy Week - Office Closed'
+                };
+            }
+        }
+
+        // Check for Christmas season
+        if (month === 12 && day >= 24) {
+            return {
+                available: false,
+                reason: 'Christmas Season - Office Closed'
+            };
+        }
+
+        return {
+            available: true,
+            reason: null
+        };
+    }
+
+    // Load time slots for selected date
     function loadSimpleTimeSlots() {
         if (!simpleSelectedDate) return;
 
         const container = document.getElementById('simpleTimeSlots');
         if (!container) return;
+
+        // Check if the selected date is available
+        const dateAvailability = checkSimpleDateAvailability(simpleSelectedDate);
+
+        if (!dateAvailability.available) {
+            container.innerHTML = `
+                <div class="alert alert-danger" style="margin-bottom: 1rem !important; display: block !important; background-color: #f8d7da !important; border-color: #f5c6cb !important; color: #721c24 !important; border: 1px solid #f5c6cb; border-radius: 0.375rem; padding: 0.75rem 1.25rem;">
+                    <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 8px; color: #721c24;"></i>
+                        <strong>Date Unavailable</strong>
+                    </div>
+                    <div style="margin-bottom: 8px;">${dateAvailability.reason}</div>
+                    <small>Please select a different date for your appointment.</small>
+                </div>
+            `;
+            return;
+        }
 
         container.innerHTML = `
                 <div class="time-slots-loading">
@@ -1328,13 +1427,7 @@
             })
             .then(response => {
                 if (!response.ok) {
-                    throw new Error(`
-        HTTP $ {
-            response.status
-        }: $ {
-            response.statusText
-        }
-        `);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
                 return response.json();
             })

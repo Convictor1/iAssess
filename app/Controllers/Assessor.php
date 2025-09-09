@@ -1277,16 +1277,16 @@ class Assessor extends BaseController
         try {
             $assessorId = $this->session->get('user_id');
 
+            // Query the transactions table directly (based on the database structure shown)
             $transaction = $this->db->table('transactions t')
-                ->select('t.*, u.firstname, u.lastname, u.email as owner_email, u.phone as owner_phone,
-                         p.address as property_address, p.lot_number, p.block_number, 
-                         tt.name as transaction_type, tt.description as type_description')
-                ->join('users u', 'u.user_id = t.user_id')
-                ->join('properties p', 'p.id = t.property_id', 'left')
-                ->join('transaction_types tt', 'tt.id = t.transaction_type_id', 'left')
+                ->select('t.*, 
+                         COALESCE(CONCAT(u_assessor.firstname, " ", u_assessor.lastname), NULL) as assigned_to_name', false)
+                ->join('users u_assessor', 't.assigned_to = u_assessor.user_id', 'left')
                 ->where('t.id', $transactionId)
                 ->where('t.assigned_to', $assessorId) // Only show own transactions
                 ->get()->getRowArray();
+
+            $source = 'transactions';
 
             if (!$transaction) {
                 return $this->response->setJSON([
@@ -1295,24 +1295,41 @@ class Assessor extends BaseController
                 ])->setStatusCode(404);
             }
 
-            // Format transaction data
+            // Debug: Log the transaction data
+            log_message('debug', "Transaction found in $source table: " . json_encode($transaction));
+
+            // Format transaction data based on the actual transactions table structure
             $formattedTransaction = [
-                'id' => $transaction['id'],
-                'transaction_id' => $transaction['transaction_code'],
-                'owner_name' => $transaction['firstname'] . ' ' . $transaction['lastname'],
-                'owner_email' => $transaction['owner_email'],
-                'owner_phone' => $transaction['owner_phone'],
+                'id' => $transaction['id'] ?? 'N/A',
+                'transaction_id' => $transaction['transaction_code'] ?? 'N/A',
+                'owner_name' => $transaction['owner_name'] ?? 'N/A',
+                'owner_email' => $transaction['email_address'] ?? 'N/A',
+                'owner_phone' => $transaction['contact_number'] ?? 'N/A',
                 'transaction_type' => $transaction['transaction_type'] ?? 'N/A',
-                'type_description' => $transaction['type_description'] ?? '',
-                'property_address' => $transaction['property_address'] ?? 'N/A',
-                'lot_number' => $transaction['lot_number'] ?? '',
-                'block_number' => $transaction['block_number'] ?? '',
-                'status' => $transaction['status'],
-                'priority' => $transaction['priority'],
-                'created_at' => $transaction['created_at'],
-                'updated_at' => $transaction['updated_at'],
-                'estimated_completion' => $transaction['estimated_completion'],
-                'remarks' => $transaction['remarks'] ?? ''
+                'sub_transaction' => $transaction['sub_transaction'] ?? 'N/A',
+                'requestor_name' => $transaction['requestor_name'] ?? 'N/A',
+                'requestor_address' => $transaction['requestor_address'] ?? 'N/A',
+                'purpose' => $transaction['purpose'] ?? 'N/A',
+                'tax_declaration_nos' => $transaction['tax_declaration_nos'] ?? 'N/A',
+                'title_number' => $transaction['title_number'] ?? 'N/A',
+                'unit_no' => $transaction['unit_no'] ?? 'N/A',
+                'lot_no' => $transaction['lot_no'] ?? 'N/A',
+                'block_no' => $transaction['block_no'] ?? 'N/A',
+                'street' => $transaction['street'] ?? 'N/A',
+                'location' => $transaction['location'] ?? 'N/A',
+                'barangay' => $transaction['barangay'] ?? 'N/A',
+                'cert_types' => $transaction['cert_types'] ?? 'N/A',
+                'cert_copies' => $transaction['cert_copies'] ?? 'N/A',
+                'traceback_year' => $transaction['traceback_year'] ?? 'N/A',
+                'names_to_search' => $transaction['names_to_search'] ?? 'N/A',
+                'requirements' => $transaction['requirements'] ?? 'N/A',
+                'status' => $transaction['status'] ?? 'N/A',
+                'priority' => $transaction['priority'] ?? 'N/A',
+                'created_at' => $transaction['created_at'] ?? 'N/A',
+                'updated_at' => $transaction['updated_at'] ?? 'N/A',
+                'processed_at' => $transaction['processed_at'] ?? 'N/A',
+                'remarks' => $transaction['remarks'] ?? '',
+                'assessor_name' => $transaction['assigned_to_name'] ?? 'Unassigned'
             ];
 
             return $this->response->setJSON([
@@ -1321,9 +1338,10 @@ class Assessor extends BaseController
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Get transaction details error: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Failed to load transaction details'
+                'message' => 'Failed to load transaction details: ' . $e->getMessage()
             ])->setStatusCode(500);
         }
     }
@@ -1422,7 +1440,7 @@ class Assessor extends BaseController
                 'appointments' => array_map(function ($row) {
                     // Compute expired flag without schema changes
                     $startDT = $row['appointment_date'] . ' ' . $row['appointment_time'];
-                    $endDT = date('Y-m-d H:i:s', strtotime($startDT . ' +' . ((int)($row['duration_minutes'] ?? 60)) . ' minutes'));
+                    $endDT = date('Y-m-d H:i:s', strtotime($startDT . ' +' . ((int) ($row['duration_minutes'] ?? 60)) . ' minutes'));
                     $isExpired = (strtotime($endDT) < time()) && in_array(strtolower($row['status']), ['pending', 'confirmed', 'rescheduled']);
                     return [
                         'id' => $row['id'],
@@ -1540,11 +1558,11 @@ class Assessor extends BaseController
                 $appointment = $this->appointmentModel->find($id);
                 if (is_array($appointment) && !empty($appointment['user_id'])) {
                     $titleMap = [
-                        'confirmed'   => 'Appointment Confirmed',
+                        'confirmed' => 'Appointment Confirmed',
                         'rescheduled' => 'Appointment Rescheduled',
-                        'completed'   => 'Appointment Completed',
-                        'cancelled'   => 'Appointment Cancelled',
-                        'pending'     => 'Appointment Update',
+                        'completed' => 'Appointment Completed',
+                        'cancelled' => 'Appointment Cancelled',
+                        'pending' => 'Appointment Update',
                     ];
                     $title = $titleMap[$status] ?? 'Appointment Update';
                     $apptTitle = $appointment['title'] ?? 'your appointment';

@@ -211,6 +211,40 @@
     .cert-card .traceback-year input {
         margin-top: 8px;
     }
+
+    /* Download Button Styles */
+    .download-btn {
+        background: transparent;
+        color: #007bff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 8px;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .download-btn:hover {
+        background: rgba(0, 123, 255, 0.1);
+        color: #0056b3;
+        text-decoration: underline;
+        transform: translateY(-1px);
+    }
+
+    .download-btn:active {
+        transform: translateY(0);
+        background: rgba(0, 123, 255, 0.2);
+    }
+
+    .download-btn i {
+        font-size: 12px;
+    }
 </style>
 
 <div id="newTransactionModal" class="transac-modal">
@@ -382,6 +416,38 @@
                 namesToSearch: '',
                 requestorInfo: {}
             }
+        }
+    };
+
+    // Downloadable Forms Configuration
+    const FORM_TYPES = {
+        SWORN_STATEMENT: 'sworn_statement',
+        CORRECTION_FORM: 'correction_form',
+        UNTAGGING_FORM: 'untagging_form'
+    };
+
+    // Download Links Configuration
+    const DOWNLOAD_FORMS = {
+        [FORM_TYPES.SWORN_STATEMENT]: {
+            type: 'pdf',
+            url: 'https://drive.google.com/file/d/1ebZkNYywnszdfAKq8TF9jCaeF3Pi9Htf/view?usp=sharing',
+            filename: 'Sworn_Statement_Form.pdf',
+            title: 'Sworn Statement Form',
+            keyPattern: /Download Sworn Statement/i
+        },
+        [FORM_TYPES.CORRECTION_FORM]: {
+            type: 'pdf',
+            url: 'https://drive.google.com/file/d/1Rbvc3XFvJt4RJObTuRhoBMCy2pZ1K6xs/view?usp=sharing',
+            filename: 'Correction_Form.pdf',
+            title: 'Correction Form',
+            keyPattern: /^Download Correction Form$/i
+        },
+        [FORM_TYPES.UNTAGGING_FORM]: {
+            type: 'pdf',
+            url: 'https://drive.google.com/file/d/1bjnGQPPt6dzQGP-xfshYXUWbohb6SfEf/view?usp=drive_link',
+            filename: 'Untagging_Idle_Land_Form.pdf',
+            title: 'Untagging of Idle Land Form',
+            keyPattern: /Download Untagging Idle Land Form/i
         }
     };
 
@@ -856,10 +922,61 @@
             <div class="requirements-content">
                 <div class="requirements-box">
                     <h5>${title}</h5>
-                    ${transactionType === 'certification' ? '<p>Please bring the following upon release:</p>' : ''}
-                    <ul>
-                        ${requirements.map(req => `<li>${req}</li>`).join('')}
-                    </ul>
+                    ${transactionType === 'certification' ? '<p style="margin-bottom: 10px;">Please bring the following upon release:</p>' : ''}
+                    
+                    <div class="table-container" style="margin: 10px 0;">
+                        <table class="custom-table" style="font-size: 14px;">
+                            <tbody>
+                                ${requirements.map((req, index) => {
+                                    let requirementText = req;
+                                    let downloadButton = '';
+                                    
+                                    // Check each form type to see if this requirement matches
+                                    for (const [formKey, formConfig] of Object.entries(DOWNLOAD_FORMS)) {
+                                        if (formConfig.keyPattern.test(req)) {
+                                            // Handle sworn statement with parentheses
+                                            if (formKey === FORM_TYPES.SWORN_STATEMENT) {
+                                                requirementText = req.replace(/\s*\(Download Sworn Statement\)/i, '').trim();
+                                                downloadButton = `<button class="download-btn" style="padding: 4px 8px; font-size: 12px;" onclick="downloadForm('${formKey}')" title="Click to download ${formConfig.title}">
+                                                    <i class="fas fa-download"></i> Download Sworn Statement
+                                                </button>`;
+                                            }
+                                            // Handle correction form (standalone)
+                                            else if (formKey === FORM_TYPES.CORRECTION_FORM) {
+                                                requirementText = 'Correction Form';
+                                                downloadButton = `<button class="download-btn" style="padding: 4px 8px; font-size: 12px;" onclick="downloadForm('${formKey}')" title="Click to download ${formConfig.title}">
+                                                    <i class="fas fa-download"></i> Download Correction Form
+                                                </button>`;
+                                            }
+                                            // Handle untagging form (embedded in text)
+                                            else if (formKey === FORM_TYPES.UNTAGGING_FORM) {
+                                                requirementText = req.replace(/Download Untagging Idle Land Form/i, '').trim();
+                                                downloadButton = `<button class="download-btn" style="padding: 4px 8px; font-size: 12px;" onclick="downloadForm('${formKey}')" title="Click to download ${formConfig.title}">
+                                                    <i class="fas fa-download"></i> Download Untagging Form
+                                                </button>`;
+                                            }
+                                            break;
+                                        }
+                                    }
+                                    
+                                    let rows = `<tr style="line-height: 1.3;">
+                                        <td style="width: 20px; padding: 8px 4px; vertical-align: top;"><span style="color: #003366; font-weight: bold;">•</span></td>
+                                        <td style="padding: 8px; vertical-align: top;" colspan="2">${requirementText}</td>
+                                    </tr>`;
+                                    
+                                    // Add download button row if there's a download button
+                                    if (downloadButton) {
+                                        rows += `<tr style="line-height: 1.2;">
+                                            <td style="width: 20px; padding: 2px 4px;"></td>
+                                            <td style="padding: 4px 8px;" colspan="2">${downloadButton}</td>
+                                        </tr>`;
+                                    }
+                                    
+                                    return rows;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
                     ${transactionType !== 'certification' ? `
                         <p><strong>Please bring all necessary documents on your scheduled appointment date.</strong></p>
                         <p><strong>Incomplete documents will not be processed.</strong></p>
@@ -2277,5 +2394,67 @@
         if (typeof loadTransactions === 'function') {
             loadTransactions();
         }
+    }
+
+    // Download form function
+    function downloadForm(formKey) {
+        const formData = DOWNLOAD_FORMS[formKey];
+        if (!formData) {
+            console.error('Form not found:', formKey);
+            if (typeof showAdvancedNotification === 'function') {
+                showAdvancedNotification('Download form not found. Please contact support.', 'error');
+            }
+            return;
+        }
+
+        try {
+            let downloadUrl = formData.url;
+
+            // Convert Google Drive sharing link to direct download
+            if (downloadUrl.includes('drive.google.com/file/d/')) {
+                const fileId = downloadUrl.split('/d/')[1].split('/')[0];
+                downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
+            }
+
+            // Create and trigger download
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = formData.filename;
+            link.target = '_blank';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(link);
+            }, 100);
+            
+            // Show success notification
+            if (typeof showAdvancedNotification === 'function') {
+                showAdvancedNotification(`Downloading ${formData.title}...`, 'success', 3000);
+            }
+            
+            // Log download action
+            console.log(`Downloaded form: ${formData.title} (${formKey})`);
+            
+        } catch (error) {
+            console.error('Download error:', error);
+            if (typeof showAdvancedNotification === 'function') {
+                showAdvancedNotification('Download failed. Please try again or contact support.', 'error');
+            }
+        }
+    }
+
+    // Helper function to get form data by key
+    function getFormData(formKey) {
+        return DOWNLOAD_FORMS[formKey] || null;
+    }
+
+    // Helper function to check if a requirement has a downloadable form
+    function hasDownloadableForm(requirementText) {
+        return Object.values(DOWNLOAD_FORMS).some(form => 
+            form.keyPattern.test(requirementText)
+        );
     }
 </script>

@@ -636,7 +636,7 @@
         // Do not override dashboard cards here; they are set using aggregate stats from the API response
 
         tbody.innerHTML = transactions.map((transaction, index) => `
-                        <tr class="transaction-row ${theme.bgClass}" data-transaction-id="${transaction.id}" data-assigned-to="${transaction.assigned_to || ''}" onclick="if(window.RequestDetailModal){RequestDetailModal.open();}" style="cursor: pointer;">
+                        <tr class="transaction-row ${theme.bgClass}" data-transaction-id="${transaction.id}" data-assigned-to="${transaction.assigned_to || ''}" onclick="if(window.RequestDetailModal){RequestDetailModal.open(${transaction.id});}" style="cursor: pointer;">
                             <td onclick="event.stopPropagation();">
                                 <div class="form-check">
                                     <input class="form-check-input transaction-checkbox" type="checkbox" 
@@ -673,7 +673,7 @@
                                 <small class="text-muted ${theme.textClass}">${transaction.assigned_to_name || 'Unassigned'}</small>
                             </td>
                             <td>
-                                <span class="badge bg-${getStatusColor(transaction.status)}">${transaction.status || '-'}</span>
+                                <span class="badge bg-${getStatusColor(transaction.status)}" style="background-color: ${getStatusColorHex(transaction.status)} !important; color: ${getStatusTextColor(transaction.status)} !important;">${transaction.status || '-'}</span>
                             </td>
                             <td>
                                 <span class="badge bg-${getPriorityColor(transaction.priority)}">${transaction.priority || '-'}</span>
@@ -728,6 +728,30 @@
             'on_hold': 'on_hold'
         };
         return colors[status] || 'pending';
+    }
+
+    function getStatusColorHex(status) {
+        const colors = {
+            'pending': '#F59E0B',
+            'processing': '#6366F1',
+            'approved': '#10B981',
+            'completed': '#10B981',
+            'rejected': '#EF4444',
+            'on_hold': '#fd7e14'
+        };
+        return colors[status] || '#F59E0B';
+    }
+
+    function getStatusTextColor(status) {
+        const colors = {
+            'pending': '#92400E',
+            'processing': '#FFFFFF',
+            'approved': '#FFFFFF',
+            'completed': '#FFFFFF',
+            'rejected': '#FFFFFF',
+            'on_hold': '#FFFFFF'
+        };
+        return colors[status] || '#92400E';
     }
 
     function getStatusIcon(status) {
@@ -1106,7 +1130,7 @@
                                 <table class="table table-sm">
                                     <tr><td><strong>Transaction ID:</strong></td><td>${transaction.transaction_id}</td></tr>
                                     <tr><td><strong>Type:</strong></td><td>${transaction.transaction_type}</td></tr>
-                                    <tr><td><strong>Status:</strong></td><td><span class="badge bg-${getStatusColor(transaction.status)}">${transaction.status}</span></td></tr>
+                                    <tr><td><strong>Status:</strong></td><td><span class="badge bg-${getStatusColor(transaction.status)}" style="background-color: ${getStatusColorHex(transaction.status)} !important; color: ${getStatusTextColor(transaction.status)} !important;">${transaction.status}</span></td></tr>
                                     <tr><td><strong>Priority:</strong></td><td><span class="badge bg-${getPriorityColor(transaction.priority)}">${transaction.priority}</span></td></tr>
                                     <tr><td><strong>Created:</strong></td><td>${formatDate(transaction.created_at)}</td></tr>
                                 </table>

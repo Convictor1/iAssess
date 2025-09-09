@@ -10,7 +10,7 @@
     <link rel="shortcut icon" type="image/x-icon" href="<?= base_url('public/favicon.ico') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/base.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/base.css') ?>?v=<?= time() ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/header.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/sidebar.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/assessor.css') ?>">
@@ -291,7 +291,7 @@
                         '>': '&gt;',
                         '"': '&quot;',
                         '\'': '&#39;'
-                    } [c]));
+                    }[c]));
                 }
 
                 function formatTime(ts) {
@@ -469,11 +469,11 @@
                 function loadTransactionData() {
                     // Load transaction statistics from dashboard data
                     fetch('<?= base_url('assessor/dashboard-data') ?>', {
-                            method: 'GET',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            }
-                        })
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -489,11 +489,11 @@
 
                     // Load recent transactions from dedicated endpoint
                     fetch('<?= base_url('assessor/recent-transactions') ?>', {
-                            method: 'GET',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            }
-                        })
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -514,11 +514,11 @@
                 function loadAppointmentData() {
                     // Load appointment statistics from dashboard data
                     fetch('<?= base_url('assessor/dashboard-data') ?>', {
-                            method: 'GET',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            }
-                        })
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -534,11 +534,11 @@
 
                     // Load recent appointments from dedicated endpoint
                     fetch('<?= base_url('assessor/recent-appointments') ?>', {
-                            method: 'GET',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            }
-                        })
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -566,11 +566,11 @@
                  */
                 function loadRecentActivity() {
                     fetch('<?= base_url('assessor/recent-activity') ?>', {
-                            method: 'GET',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            }
-                        })
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -593,10 +593,10 @@
                         // Prefer properties_needing_assessment (property-level backlog); else pending_assessments (record-level); else assessments.pending
                         'pendingAssessments': (
                             typeof stats.properties_needing_assessment === 'number' ?
-                            stats.properties_needing_assessment :
-                            (typeof stats.pending_assessments === 'number' ?
-                                stats.pending_assessments :
-                                (stats.assessments?.pending || 0))
+                                stats.properties_needing_assessment :
+                                (typeof stats.pending_assessments === 'number' ?
+                                    stats.pending_assessments :
+                                    (stats.assessments?.pending || 0))
                         ),
                         'activeTransactions': stats.transactions?.total || 0,
                         'totalTransactionsCount': stats.transactions?.total || 0,
@@ -1125,23 +1125,23 @@
                             data: {
                                 labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                                 datasets: [{
-                                        label: 'Assessments Completed',
-                                        data: [12, 19, 15, 25, 22, 18, 14],
-                                        backgroundColor: '#007bff',
-                                        borderColor: '#0056b3',
-                                        borderWidth: 2,
-                                        borderRadius: 8,
-                                        borderSkipped: false,
-                                    },
-                                    {
-                                        label: 'Processing Time (hours)',
-                                        data: [2.5, 3.1, 2.8, 1.9, 2.2, 2.7, 3.0],
-                                        backgroundColor: '#ffc107',
-                                        borderColor: '#e0a800',
-                                        borderWidth: 2,
-                                        type: 'line',
-                                        yAxisID: 'y1'
-                                    }
+                                    label: 'Assessments Completed',
+                                    data: [12, 19, 15, 25, 22, 18, 14],
+                                    backgroundColor: '#007bff',
+                                    borderColor: '#0056b3',
+                                    borderWidth: 2,
+                                    borderRadius: 8,
+                                    borderSkipped: false,
+                                },
+                                {
+                                    label: 'Processing Time (hours)',
+                                    data: [2.5, 3.1, 2.8, 1.9, 2.2, 2.7, 3.0],
+                                    backgroundColor: '#ffc107',
+                                    borderColor: '#e0a800',
+                                    borderWidth: 2,
+                                    type: 'line',
+                                    yAxisID: 'y1'
+                                }
                                 ]
                             },
                             options: {
@@ -1417,9 +1417,9 @@
 
                 //     return imagePaths.map((imagePath, index) => `
                 //         <div class="carousel-item ${index === 0 ? 'active' : ''}">
-                //             <img src="<?= base_url() ?>/${imagePath}" 
-                //                  class="d-block w-100 property-card-image" 
-                //                  style="height: 180px; object-fit: cover;" 
+                //             <img src="<?= base_url() ?>/${imagePath}"
+                //                  class="d-block w-100 property-card-image"
+                //                  style="height: 180px; object-fit: cover;"
                 //                  alt="${imageFilenames[index] || 'Property Image'}"
                 //                  onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'d-flex align-items-center justify-content-center h-100 bg-light\'><div class=\'text-center text-muted\'><i class=\'fas fa-exclamation-triangle fa-2x mb-2\'></i><div class=\'small\'>Image Error</div></div></div>';">
                 //         </div>
@@ -1904,7 +1904,7 @@
                 //                         <div class="col-12">
                 //                             <div class="alert alert-warning">
                 //                                 <i class="fas fa-exclamation-triangle me-2"></i>
-                //                                 <strong>Important:</strong> All fields marked with <span class="text-danger">*</span> are required. 
+                //                                 <strong>Important:</strong> All fields marked with <span class="text-danger">*</span> are required.
                 //                                 Review all information before saving.
                 //                             </div>
                 //                 </div>
@@ -2507,17 +2507,17 @@
                 fetch(endpoint, {
                     method: 'HEAD'
                 })
-                .then(response => ({
-                    endpoint,
-                    status: response.status,
-                    ok: response.ok
-                }))
-                .catch(error => ({
-                    endpoint,
-                    status: 0,
-                    ok: false,
-                    error: error.message
-                }))
+                    .then(response => ({
+                        endpoint,
+                        status: response.status,
+                        ok: response.ok
+                    }))
+                    .catch(error => ({
+                        endpoint,
+                        status: 0,
+                        ok: false,
+                        error: error.message
+                    }))
             );
 
             return Promise.all(checks).then(results => {
@@ -2742,8 +2742,8 @@
 
             // Create and show popup
             const popup = new mapboxgl.Popup({
-                    closeButton: true
-                })
+                closeButton: true
+            })
                 .setLngLat(position)
                 .setHTML(popupContent)
                 .addTo(lotMap);
@@ -3246,10 +3246,10 @@
         }
 
         // Enhanced form submission
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const lotForm = document.getElementById('lotPlottingForm');
             if (lotForm) {
-                lotForm.addEventListener('submit', function(e) {
+                lotForm.addEventListener('submit', function (e) {
                     e.preventDefault();
                     submitLotPlotting();
                 });
@@ -3281,13 +3281,13 @@
             showLoading('Saving lot...');
 
             fetch('/assessor/save-lot-plotting', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify(formData)
-                })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(formData)
+            })
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -4266,13 +4266,13 @@
 
             // Make API call to update status
             fetch(`<?= base_url('assessor/bulk-update-status') ?>`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify(updateData)
-                })
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(updateData)
+            })
                 .then(response => response.json())
                 .then(data => {
                     // Reset button
@@ -4304,7 +4304,7 @@
         }
 
         // Add event listeners for checkboxes
-        document.addEventListener('change', function(e) {
+        document.addEventListener('change', function (e) {
             if (e.target.classList.contains('transaction-checkbox')) {
                 updateBulkActions();
             }
