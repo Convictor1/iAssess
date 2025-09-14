@@ -146,7 +146,7 @@
 
     /* Print Styles */
     --print-color-adjust: exact;
-}
+
 
     /* Text Colors */
     --text-primary: #202124;
@@ -194,8 +194,8 @@
     --status-review: #FFB020;
 
     /* Button Colors */
-    --btn-primary-bg: #5A6ACF;
-    --btn-primary-hover: #4A5BC0;
+    --btn-primary-bg: #800020;
+    --btn-primary-hover: #660019;
     --btn-primary-text: #FFFFFF;
     --btn-secondary-bg: #80868B;
     --btn-secondary-hover: #5F6368;
