@@ -126,24 +126,378 @@
         },
 
         initMap: function () {
+            // Initialize Leaflet map
+            this.map = L.map('map', {
+                center: [this.config.defaultCenter.lat, this.config.defaultCenter.lng],
+                zoom: this.config.defaultZoom,
+                zoomControl: true,
+                gestureHandling: true
+            });
+
+            // Add Google Maps layers using Leaflet.GridLayer.GoogleMutant
             const type = (window.DEFAULT_BASEMAP || 'satellite').toLowerCase();
             const mapTypeId = ({ satellite: 'satellite', hybrid: 'hybrid', terrain: 'terrain', roadmap: 'roadmap', streets: 'roadmap' })[type] || 'satellite';
-            this.map = new google.maps.Map(document.getElementById('map'), {
-                center: this.config.defaultCenter,
-                zoom: this.config.defaultZoom,
-                mapTypeId,
-                disableDefaultUI: false,
-                gestureHandling: 'greedy'
+            
+            const googleLayer = L.gridLayer.googleMutant({
+                type: mapTypeId,
+                maxZoom: this.config.maxZoom,
+                minZoom: this.config.minZoom
             });
-            this._activeBaseKey = mapTypeId;
+            googleLayer.addTo(this.map);
+
+            // Initialize Geoman controls
+            this.map.pm.addControls({
+                position: 'topleft',
+                drawCircle: true,
+                drawMarker: true,
+                drawPolygon: true,
+                drawPolyline: true,
+                drawRectangle: true,
+                editMode: true,
+                dragMode: true,
+                cutPolygon: true,
+                removalMode: true,
+                rotateMode: true,
+            });
+
+            // Style options for drawn shapes
+            this.map.pm.setGlobalOptions({
+                layerStyle: {
+                    color: '#00aaff',
+                    fillColor: '#00aaff',
+                    fillOpacity: 0.2,
+                    weight: 2
+                },
+                templineStyle: {
+                    color: '#00aaff',
+                },
+                hintlineStyle: {
+                    color: '#00aaff',
+                    dashArray: [5, 5],
+                }
+            });
+
+            // Event handlers for drawn and edited shapes
+            this.map.on('pm:create', (e) => {
+                const layer = e.layer;
+                this.handleNewShape(layer);
+            });
+
+            this.map.on('pm:edit', (e) => {
+                const layer = e.layer;
+                this.handleShapeEdit(layer);
+            });
+
+            // Initialize other controls
             this.addMapControls();
 
-            // Prepare optional Google layers (off by default)
-            this.trafficLayer = new google.maps.TrafficLayer();
-            this.transitLayer = new google.maps.TransitLayer();
-            this.bicyclingLayer = new google.maps.BicyclingLayer();
+            // Initialize traffic and other layers (if needed)
+            this.trafficLayer = null; // Will implement if needed
+            this.transitLayer = null;
+            this.bicyclingLayer = null;
 
-            this.infoWindow = new google.maps.InfoWindow();
+            // Create info window functionality using Leaflet popup
+            this.infoWindow = L.popup();
+
+            // Add double-click handler to show modal
+            // Initialize property modal and drawing manager
+            this.propertyModal = new bootstrap.Modal(document.getElementById('propertyInfoModal'));
+            this.initDrawingManager();
+
+            this.map.addListener('dblclick', (e) => {
+                // Update modal content with clicked location info
+                const lat = e.latLng.lat();
+                const lng = e.latLng.lng();
+                document.getElementById('modalCoordinates').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                
+                // Get location info using Geocoding service
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ location: e.latLng }, (results, status) => {
+                    if (status === 'OK' && results[0]) {
+                        document.getElementById('modalLocation').textContent = results[0].formatted_address;
+                    } else {
+                        document.getElementById('modalLocation').textContent = 'Location information not available';
+                    }
+                });
+
+                this.updateModalWithShapeInfo();
+                this.propertyModal.show();
+            });
+
+            // Set up drawing tool buttons
+            document.querySelectorAll('[data-draw-tool]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const drawingType = button.getAttribute('data-draw-tool');
+                    this.startDrawing(drawingType);
+                    this.propertyModal.hide();
+                });
+            });
+
+            // Set up style control handlers
+            document.getElementById('modalStrokeColor').addEventListener('input', (e) => {
+                if (this.selectedOverlay) {
+                    this.selectedOverlay.setOptions({ strokeColor: e.target.value });
+                }
+            });
+
+            document.getElementById('modalStrokeWidth').addEventListener('input', (e) => {
+                if (this.selectedOverlay) {
+                    this.selectedOverlay.setOptions({ strokeWeight: parseInt(e.target.value) });
+                }
+            });
+
+            document.getElementById('modalFillColor').addEventListener('input', (e) => {
+                if (this.selectedOverlay) {
+                    this.selectedOverlay.setOptions({ fillColor: e.target.value });
+                }
+            });
+
+            document.getElementById('modalFillOpacity').addEventListener('input', (e) => {
+                if (this.selectedOverlay) {
+                    this.selectedOverlay.setOptions({ fillOpacity: parseFloat(e.target.value) });
+                }
+            });
+
+            // Delete shape button handler
+            document.getElementById('modalDeleteShape').addEventListener('click', () => {
+                if (this.selectedOverlay) {
+                    this.selectedOverlay.setMap(null);
+                    this.selectedOverlay = null;
+                    this.propertyModal.hide();
+                }
+            });
+        },
+
+        initDrawingManager: function() {
+            if (!this.drawingManager) {
+                this.drawingManager = new google.maps.drawing.DrawingManager({
+                    drawingMode: null,
+                    drawingControl: false,
+                    drawingControlOptions: {
+                        position: google.maps.ControlPosition.TOP_CENTER,
+                        drawingModes: [
+                            google.maps.drawing.OverlayType.MARKER,
+                            google.maps.drawing.OverlayType.POLYGON,
+                            google.maps.drawing.OverlayType.RECTANGLE,
+                            google.maps.drawing.OverlayType.CIRCLE
+                        ]
+                    },
+                    markerOptions: { draggable: true },
+                    polygonOptions: {
+                        strokeColor: '#00aaff',
+                        strokeWeight: 2,
+                        fillColor: '#00aaff',
+                        fillOpacity: 0.2,
+                        editable: true,
+                        draggable: true
+                    },
+                    rectangleOptions: {
+                        strokeColor: '#00aaff',
+                        strokeWeight: 2,
+                        fillColor: '#00aaff',
+                        fillOpacity: 0.2,
+                        editable: true,
+                        draggable: true
+                    },
+                    circleOptions: {
+                        strokeColor: '#00aaff',
+                        strokeWeight: 2,
+                        fillColor: '#00aaff',
+                        fillOpacity: 0.2,
+                        editable: true,
+                        draggable: true
+                    }
+                });
+                
+                this.drawingManager.setMap(this.map);
+
+                // Handle completed shapes
+                google.maps.event.addListener(this.drawingManager, 'overlaycomplete', (e) => {
+                    const shape = e.overlay;
+                    this.selectedOverlay = shape;
+                    
+                    // Add click listener to select shape
+                    google.maps.event.addListener(shape, 'click', () => {
+                        this.selectShape(shape);
+                        this.updateModalWithShapeInfo();
+                        this.propertyModal.show();
+                    });
+
+                    // Turn off drawing mode after shape is complete
+                    this.drawingManager.setDrawingMode(null);
+                    
+                    // Show shape info in modal
+                    this.updateModalWithShapeInfo();
+                    this.propertyModal.show();
+                });
+            }
+        },
+
+        startDrawing: function(type) {
+            const drawingMode = google.maps.drawing.OverlayType[type.toUpperCase()];
+            this.drawingManager.setDrawingMode(drawingMode);
+        },
+
+        selectShape: function(shape) {
+            if (this.selectedOverlay) {
+                this.selectedOverlay.setEditable(false);
+            }
+            this.selectedOverlay = shape;
+            shape.setEditable(true);
+        },
+
+        updateModalWithShapeInfo: function() {
+            const deleteBtn = document.getElementById('modalDeleteShape');
+            const styleControls = document.getElementById('styleControls');
+
+            if (this.selectedOverlay) {
+                const type = this.getShapeType(this.selectedOverlay);
+                document.getElementById('modalPropertyType').textContent = type;
+
+                // Update area calculation
+                const area = this.calculateShapeArea(this.selectedOverlay);
+                document.getElementById('modalArea').textContent = area ? `${area.toFixed(2)} hectares` : 'N/A';
+
+                // Show style controls and delete button for shapes
+                deleteBtn.style.display = '';
+                styleControls.style.display = '';
+
+                // Update style controls with current values
+                if (this.selectedOverlay.strokeColor) {
+                    document.getElementById('modalStrokeColor').value = this.selectedOverlay.strokeColor;
+                }
+                if (this.selectedOverlay.strokeWeight) {
+                    document.getElementById('modalStrokeWidth').value = this.selectedOverlay.strokeWeight;
+                }
+                if (this.selectedOverlay.fillColor) {
+                    document.getElementById('modalFillColor').value = this.selectedOverlay.fillColor;
+                }
+                if (this.selectedOverlay.fillOpacity != null) {
+                    document.getElementById('modalFillOpacity').value = this.selectedOverlay.fillOpacity;
+                }
+            } else {
+                document.getElementById('modalPropertyType').textContent = 'Unspecified';
+                document.getElementById('modalArea').textContent = 'N/A';
+                deleteBtn.style.display = 'none';
+                styleControls.style.display = 'none';
+            }
+        },
+
+        getShapeType: function(shape) {
+            if (shape instanceof google.maps.Marker) return 'Marker';
+            if (shape instanceof google.maps.Polygon) return 'Polygon';
+            if (shape instanceof google.maps.Rectangle) return 'Rectangle';
+            if (shape instanceof google.maps.Circle) return 'Circle';
+            return 'Unknown Shape';
+        },
+
+        calculateShapeArea: function(shape) {
+            if (shape instanceof google.maps.Polygon) {
+                return google.maps.geometry.spherical.computeArea(shape.getPath()) / 10000; // Convert to hectares
+            }
+            if (shape instanceof google.maps.Rectangle) {
+                const bounds = shape.getBounds();
+                const ne = bounds.getNorthEast();
+                const sw = bounds.getSouthWest();
+                const path = [
+                    { lat: ne.lat(), lng: ne.lng() },
+                    { lat: ne.lat(), lng: sw.lng() },
+                    { lat: sw.lat(), lng: sw.lng() },
+                    { lat: sw.lat(), lng: ne.lng() }
+                ];
+                return google.maps.geometry.spherical.computeArea(path) / 10000;
+            }
+            if (shape instanceof google.maps.Circle) {
+                return Math.PI * Math.pow(shape.getRadius(), 2) / 10000;
+            }
+            return null;
+        },
+
+        handleNewShape: function(layer) {
+            // Get shape type
+            let shapeType = this.getLayerType(layer);
+            
+            // Calculate area if applicable
+            let area = this.calculateLayerArea(layer);
+            
+            // Add popup with information
+            layer.bindPopup(this.createShapePopup(shapeType, area));
+            
+            // Store the shape in our layers collection
+            if (!this.drawnItems) {
+                this.drawnItems = new L.FeatureGroup().addTo(this.map);
+            }
+            this.drawnItems.addLayer(layer);
+            
+            // Add click handler for shape selection
+            layer.on('click', (e) => {
+                this.selectShape(layer);
+                L.DomEvent.stopPropagation(e);
+            });
+        },
+
+        handleShapeEdit: function(layer) {
+            // Update area calculation and popup content
+            let area = this.calculateLayerArea(layer);
+            let shapeType = this.getLayerType(layer);
+            layer.setPopupContent(this.createShapePopup(shapeType, area));
+        },
+
+        getLayerType: function(layer) {
+            if (layer instanceof L.Marker) return 'Marker';
+            if (layer instanceof L.Polygon) return 'Polygon';
+            if (layer instanceof L.Rectangle) return 'Rectangle';
+            if (layer instanceof L.Circle) return 'Circle';
+            if (layer instanceof L.Polyline) return 'Line';
+            return 'Shape';
+        },
+
+        calculateLayerArea: function(layer) {
+            if (layer instanceof L.Polygon) {
+                return L.GeometryUtil.geodesicArea(layer.getLatLngs()[0]) / 10000; // Convert to hectares
+            }
+            if (layer instanceof L.Circle) {
+                return Math.PI * Math.pow(layer.getRadius(), 2) / 10000;
+            }
+            return null;
+        },
+
+        createShapePopup: function(type, area) {
+            let content = `<div class="shape-popup">
+                <strong>${type}</strong><br>`;
+            if (area !== null) {
+                content += `Area: ${area.toFixed(2)} hectares<br>`;
+            }
+            content += `<button class="btn btn-sm btn-outline-primary mt-2" onclick="TaxMapping.editShape(this)">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+                <button class="btn btn-sm btn-outline-danger mt-2 ms-2" onclick="TaxMapping.deleteShape(this)">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>`;
+            return content;
+        },
+
+        editShape: function(btn) {
+            const layer = btn.closest('.leaflet-popup').layer;
+            if (layer) {
+                layer.pm.enable();
+            }
+        },
+
+        deleteShape: function(btn) {
+            const layer = btn.closest('.leaflet-popup').layer;
+            if (layer && this.drawnItems) {
+                this.drawnItems.removeLayer(layer);
+            }
+        },
+
+        selectShape: function(layer) {
+            if (this.selectedLayer) {
+                this.selectedLayer.pm.disable();
+            }
+            this.selectedLayer = layer;
+            layer.pm.enable();
         },
 
         addMapControls: function () {

@@ -276,25 +276,6 @@
     </div>
 </div>
 
-<!-- Document View Modal -->
-<div id="viewDocumentModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3><i class="fas fa-file-alt"></i> Document Details</h3>
-            <button class="modal-close" onclick="closeModal('viewDocumentModal')">&times;</button>
-        </div>
-        <div class="modal-body">
-            <div id="documentDetails"></div>
-            <div id="documentPreview" class="mt-3"></div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary btn-sm" onclick="closeModal('viewDocumentModal')">Close</button>
-            <button class="btn btn-primary btn-sm" onclick="downloadDocument(currentDocumentId)">
-                <i class="fas fa-download"></i> Download
-            </button>
-        </div>
-    </div>
-</div>
 
 <!-- Edit/Resubmit Document Modal -->
 <div id="editDocumentModal" class="modal">

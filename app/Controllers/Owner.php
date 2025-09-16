@@ -63,12 +63,12 @@ class Owner extends BaseController
     private function getDashboardStats($userId)
     {
         try {
-            // Get properties count and status from assessments table
+            // Get properties count and status from assessments table with correct status values
             $propertyStats = $this->db->query("
                 SELECT 
                     COUNT(DISTINCT p.id) as total_properties,
                     SUM(CASE WHEN a.status = 'approved' THEN 1 ELSE 0 END) as active_properties,
-                    SUM(CASE WHEN a.status = 'pending_approval' OR a.status IS NULL THEN 1 ELSE 0 END) as pending_properties
+                    SUM(CASE WHEN a.status IN ('draft', 'pending_approval', 'revised') OR a.status IS NULL THEN 1 ELSE 0 END) as pending_properties
                 FROM properties p
                 LEFT JOIN (
                     SELECT property_id, status
@@ -80,7 +80,9 @@ class Owner extends BaseController
                     )
                 ) a ON p.id = a.property_id
                 WHERE p.user_id = ?
-            ", [$userId])->getRowArray();               // Get transaction stats  
+            ", [$userId])->getRowArray();               
+            
+            // Get transaction stats  
             $transactionStats = $this->db->table('transactions')
                 ->select('  
                     COUNT(*) as total_transactions,  
@@ -90,7 +92,9 @@ class Owner extends BaseController
                 ')
                 ->where('user_id', $userId)
                 ->get()
-                ->getRowArray();               // Get appointment stats  
+                ->getRowArray();               
+            
+            // Get appointment stats  
             $appointmentStats = $this->db->table('appointments')
                 ->select('  
                     COUNT(*) as total_appointments,  
@@ -100,7 +104,9 @@ class Owner extends BaseController
                 ')
                 ->where('user_id', $userId)
                 ->get()
-                ->getRowArray();               // Get document stats  
+                ->getRowArray();               
+            
+            // Get document stats  
             $documentStats = $this->db->table('documents')
                 ->select('  
                     COUNT(*) as total_documents,  
@@ -111,6 +117,7 @@ class Owner extends BaseController
                 ->where('user_id', $userId)
                 ->get()
                 ->getRowArray();
+            
             return [
                 'properties_count' => $propertyStats['total_properties'] ?? 0,
                 'active_properties' => $propertyStats['active_properties'] ?? 0,
@@ -907,6 +914,10 @@ class Owner extends BaseController
                 $transactionId = $this->transactionModel->insert($transactionData);
                 if ($transactionId) {
                     log_message('info', "Transaction saved successfully. ID: {$transactionId}, Code: {$transactionData['transaction_code']}");
+
+                    // Auto-generate appointment for this transaction
+                    $this->autoGenerateAppointment($transactionId, $transactionData);
+
                     return $transactionId;
                 }
                 throw new \Exception('Database insert returned false');
@@ -920,6 +931,247 @@ class Owner extends BaseController
             }
         }
         throw new \Exception("Failed to save transaction after {$maxRetries} attempts");
+    }
+
+    /**
+     * Auto-generate appointment for transaction or assessment
+     */
+    private function autoGenerateAppointment(int $transactionId, array $transactionData): void
+    {
+        try {
+            // Check if appointment already exists for this transaction to prevent duplication
+            $existingAppointment = $this->appointmentModel
+                ->where('transaction_id', $transactionId)
+                ->first();
+
+            if ($existingAppointment) {
+                log_message('info', "Appointment already exists for transaction ID: {$transactionId}");
+                return;
+            }
+
+            // Get the next available appointment slot
+            $appointmentSlot = $this->getNextAvailableAppointmentSlot($transactionData['assigned_to'] ?? null);
+
+            if (!$appointmentSlot) {
+                log_message('warning', "No available appointment slot found for transaction ID: {$transactionId}");
+                return;
+            }
+
+            // Determine appointment type based on transaction type
+            $appointmentType = $this->mapTransactionToAppointmentType($transactionData['transaction_type']);
+
+            // Create appointment data
+            $appointmentData = [
+                'user_id' => $transactionData['user_id'],
+                'transaction_id' => $transactionId,
+                'appointment_type' => $appointmentType,
+                'appointment_date' => $appointmentSlot['date'],
+                'appointment_time' => $appointmentSlot['time'],
+                'duration_minutes' => 60, // Default 1 hour
+                'title' => $this->generateAppointmentTitle($transactionData),
+                'description' => $this->generateAppointmentDescription($transactionData),
+                'assigned_to' => $transactionData['assigned_to'] ?? null,
+                'status' => 'pending',
+                'priority' => $transactionData['priority'] ?? 'normal'
+            ];
+
+            // Insert the appointment
+            $appointmentId = $this->appointmentModel->insert($appointmentData);
+
+            if ($appointmentId) {
+                log_message('info', "Auto-generated appointment ID: {$appointmentId} for transaction ID: {$transactionId}");
+
+                // Create notification for the user about the auto-generated appointment
+                $this->createAppointmentNotification($transactionData['user_id'], $appointmentId, $appointmentData);
+            } else {
+                log_message('error', "Failed to auto-generate appointment for transaction ID: {$transactionId}");
+            }
+        } catch (\Exception $e) {
+            log_message('error', "Error auto-generating appointment for transaction ID: {$transactionId} - " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Get the next available appointment slot (1 day ahead, avoiding holidays and weekends)
+     */
+    private function getNextAvailableAppointmentSlot(?int $assessorId = null): ?array
+    {
+        $schedule = config('Schedule');
+        $workingHours = $schedule->workingHours ?? ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];
+
+        // Start from tomorrow (1 day ahead)
+        $currentDate = Time::now($schedule->timezone ?? 'Asia/Manila')->addDays(1);
+        $maxDaysToCheck = 30; // Check up to 30 days ahead
+        $daysChecked = 0;
+
+        while ($daysChecked < $maxDaysToCheck) {
+            $dateString = $currentDate->toDateString();
+
+            // Check if this date is available (not weekend/holiday)
+            $dayBlackoutReason = $this->getDayBlackoutReason($dateString);
+
+            if ($dayBlackoutReason === null) {
+                // Day is available, check for time slots
+                foreach ($workingHours as $time) {
+                    // Check if this time slot is available
+                    $isAvailable = $this->appointmentModel->checkAvailability($dateString, $time, 60);
+
+                    if ($isAvailable) {
+                        // If assessor is specified, check their availability
+                        if ($assessorId) {
+                            $assessorAvailable = $this->checkAssessorAvailability($assessorId, $dateString, $time);
+                            if (!$assessorAvailable) {
+                                continue; // Try next time slot
+                            }
+                        }
+
+                        return [
+                            'date' => $dateString,
+                            'time' => $time
+                        ];
+                    }
+                }
+            }
+
+            // Move to next day
+            $currentDate = $currentDate->addDays(1);
+            $daysChecked++;
+        }
+
+        return null; // No available slot found
+    }
+
+    /**
+     * Check if day is blacked out (weekend/holiday)
+     */
+    private function getDayBlackoutReason(string $date): ?string
+    {
+        $schedule = config('Schedule');
+        $tz = $schedule->timezone ?? 'Asia/Manila';
+        $day = Time::parse($date, $tz);
+
+        if (!$day) {
+            return 'blackout'; // invalid date treated as blocked
+        }
+
+        // Weekday check (1..7 Mon..Sun)
+        $isoDow = (int) $day->format('N');
+        if (in_array($isoDow, $schedule->disabledWeekdays ?? [])) {
+            return 'weekend';
+        }
+
+        // Recurring MD check
+        $md = $day->format('m-d');
+        if (in_array($md, $schedule->recurringBlackoutMd ?? [])) {
+            // Special-case Tinagba comment or local festival label
+            if ($md === '02-11') {
+                return 'municipal';
+            }
+            return 'holiday';
+        }
+
+        // One-off Y-m-d proclamations
+        $ymd = $day->toDateString();
+        if (in_array($ymd, $schedule->oneOffBlackoutYmd ?? [])) {
+            return 'holiday';
+        }
+
+        return null;
+    }
+
+    /**
+     * Check if assessor is available at specific date/time
+     */
+    private function checkAssessorAvailability(int $assessorId, string $date, string $time): bool
+    {
+        // Check if assessor has any conflicting appointments
+        $conflictingAppointments = $this->appointmentModel
+            ->where('assigned_to', $assessorId)
+            ->where('appointment_date', $date)
+            ->where('appointment_time', $time)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->countAllResults();
+
+        return $conflictingAppointments === 0;
+    }
+
+    /**
+     * Map transaction type to appointment type
+     */
+    private function mapTransactionToAppointmentType(string $transactionType): string
+    {
+        $mapping = [
+            'Assessment' => 'property_inspection',
+            'Certification' => 'document_submission',
+            'Certificate of No Property' => 'consultation',
+            'Property Transfer' => 'consultation'
+        ];
+
+        return $mapping[$transactionType] ?? 'consultation';
+    }
+
+    /**
+     * Generate appointment title based on transaction data
+     */
+    private function generateAppointmentTitle(array $transactionData): string
+    {
+        $transactionType = $transactionData['transaction_type'];
+        $transactionCode = $transactionData['transaction_code'];
+
+        return "Auto-scheduled: {$transactionType} - {$transactionCode}";
+    }
+
+    /**
+     * Generate appointment description based on transaction data
+     */
+    private function generateAppointmentDescription(array $transactionData): string
+    {
+        $transactionType = $transactionData['transaction_type'];
+        $transactionCode = $transactionData['transaction_code'];
+        $ownerName = $transactionData['owner_name'] ?? $transactionData['requestor_name'] ?? 'N/A';
+
+        $description = "Automatically scheduled appointment for {$transactionType} transaction.\n\n";
+        $description .= "Transaction Code: {$transactionCode}\n";
+        $description .= "Property Owner: {$ownerName}\n";
+
+        if (!empty($transactionData['location'])) {
+            $description .= "Location: {$transactionData['location']}\n";
+        }
+
+        if (!empty($transactionData['tax_declaration_nos'])) {
+            $description .= "Tax Declaration No: {$transactionData['tax_declaration_nos']}\n";
+        }
+
+        $description .= "\nThis appointment was automatically generated. Please contact the office if you need to reschedule.";
+
+        return $description;
+    }
+
+    /**
+     * Create notification for auto-generated appointment
+     */
+    private function createAppointmentNotification(int $userId, int $appointmentId, array $appointmentData): void
+    {
+        try {
+            $appointmentDate = date('F j, Y', strtotime($appointmentData['appointment_date']));
+            $appointmentTime = date('g:i A', strtotime($appointmentData['appointment_time']));
+
+            $notificationData = [
+                'user_id' => $userId,
+                'type' => 'appointment_reminder',
+                'title' => 'Appointment Automatically Scheduled',
+                'message' => "An appointment has been automatically scheduled for your transaction on {$appointmentDate} at {$appointmentTime}. Please check your appointments section for details.",
+                'related_id' => $appointmentId,
+                'related_type' => 'appointment',
+                'priority' => 'normal',
+                'is_read' => 0
+            ];
+
+            $this->notificationModel->insert($notificationData);
+            log_message('info', "Created notification for auto-generated appointment ID: {$appointmentId}");
+        } catch (\Exception $e) {
+            log_message('error', "Failed to create notification for auto-generated appointment: " . $e->getMessage());
+        }
     }
     /**  
      * Handle email notification without blocking submission  
@@ -1817,7 +2069,9 @@ class Owner extends BaseController
                     'success' => false,
                     'message' => 'Property not found or not authorized.'
                 ]);
-            }               // Update property fields (only allow fields defined in model)  
+            }
+            
+            // Update property fields (only allow fields defined in model)  
             $allowedFields = [
                 'tax_declaration_no',
                 'title_number',
@@ -1833,39 +2087,23 @@ class Owner extends BaseController
                 'zip_code',
                 'land_area',
                 'floor_area',
-                'market_value',
                 'year_constructed',
-                'boundaries_north',
-                'boundaries_south',
-                'boundaries_east',
-                'boundaries_west',
                 'notes'
             ];
             $updateData = [];
             foreach ($allowedFields as $field) {
-                if (isset($input[$field]) && !empty($input[$field])) {
+                if (isset($input[$field])) {
                     $updateData[$field] = $input[$field];
                 }
-            }               // Validate required fields  
-            $requiredFields = ['tax_declaration_no', 'property_type', 'street', 'barangay'];
-            $missingFields = [];
-            foreach ($requiredFields as $field) {
-                if (!isset($updateData[$field]) || empty($updateData[$field])) {
-                    $missingFields[] = $field;
-                }
             }
-            if (!empty($missingFields)) {
-                return $this->response->setJSON([
-                    'success' => false,
-                    'message' => 'Required fields missing: ' . implode(', ', $missingFields)
-                ]);
-            }
+            
             if (empty($updateData)) {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => 'No valid fields to update.'
                 ]);
             }
+            
             $updated = $propertyModel->update($id, $updateData);
             if ($updated) {
                 return $this->response->setJSON([
@@ -2874,6 +3112,53 @@ class Owner extends BaseController
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Failed to mark notification as read'
+            ]);
+        }
+    }
+
+    /**  
+     * Mark notification as unread  
+     */
+    public function markNotificationAsUnreadById($notificationId = null)
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+        if (!$notificationId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Notification ID is required'
+            ]);
+        }
+        try {
+            $userId = $this->session->get('user_id');               // Verify notification belongs to user  
+            $notification = $this->notificationModel
+                ->where('id', $notificationId)
+                ->where('user_id', $userId)
+                ->first();
+            if (!$notification) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Notification not found'
+                ]);
+            }               // Mark as unread  
+            $this->notificationModel->update($notificationId, [
+                'is_read' => 0,
+                'read_at' => null
+            ]);
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => 'Notification marked as unread',
+                'unread_count' => $this->getUnreadNotificationCount($userId)
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Mark notification as unread error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to mark notification as unread'
             ]);
         }
     }

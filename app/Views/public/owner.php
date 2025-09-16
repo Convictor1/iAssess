@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="<?= base_url('public/asset/css/modal-assessor.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/notifications.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/transaction-modal.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/theme-maroon.css') ?>">
+
     <style>
         /* Owner page: normalize Bootstrap base size to look like 100% on 1366x768 */
         html {
@@ -36,16 +38,16 @@
 <body class="owner-page">
     <script>
         // Silence console noise as early as possible; re-enabled later if DEBUG_LOG is set
-        (function () {
+        (function() {
             try {
                 if (!window.DEBUG_LOG) {
-                    const noop = function () { };
+                    const noop = function() {};
                     console.log = noop;
                     console.info = noop;
                     console.debug = noop;
                     console.warn = noop;
                 }
-            } catch (e) { }
+            } catch (e) {}
         })();
     </script>
 
@@ -110,21 +112,22 @@
 
         /* Close button fix */
         .btn-close {
-            background: none;
+            background-color: transparent;
+            /* preserve Bootstrap's default close icon background-image */
             border: none;
-            font-size: 1.2rem;
-            color: var(--text-muted);
+            width: 1em;
+            height: 1em;
             padding: 0.5rem;
-            opacity: 1;
+            opacity: .85;
         }
 
         .btn-close:hover {
-            color: var(--text-primary);
             opacity: 1;
         }
 
+        /* Hide any inner <i> icons to avoid conflicts; rely on Bootstrap's close icon */
         .btn-close i {
-            font-size: 1rem;
+            display: none;
         }
 
         .user-info {
@@ -522,7 +525,18 @@
             margin-top: 8px;
             z-index: 1000;
             backdrop-filter: blur(10px);
-            display: none;
+            /* Transition-friendly hidden state */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+        }
+
+        .notification-dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            transition: opacity .2s ease, transform .2s ease, visibility 0s;
         }
 
         .notification-header {
@@ -601,10 +615,20 @@
     <!-- Removed duplicate <body> tag -->
     <!-- Notification Center -->
     <div class="notification-center" id="notificationCenter"></div>
-    <div class="dashboard-container">
+    <div class="dashboard-container fixed-layout">
         <!-- Header -->
         <header class="header">
-            <?php /* Title removed per request */ ?>
+
+            <!-- Header Left: brand logo and page title -->
+            <div class="header-left">
+                <a href="<?= base_url('/') ?>" class="brand" aria-label="iAssess Home">
+                    <img src="<?= base_url('public/asset/img/iassess_icon.png') ?>" alt="iAssess" class="brand-logo" />
+                </a>
+                <div class="header-title">
+                    <h2 class="brand-title">Owner Dashboard</h2>
+                </div>
+            </div>
+
             <div class="header-center">
                 <div class="header-clock" id="headerClock">
                     Loading...
@@ -729,7 +753,8 @@
 
         <!-- Main Content -->
         <main class="main-content">
-            <?php /* Dashboard removed intentionally */ // include APPPATH . 'Views/sections/dashboard.php'; ?>
+            <?php /* Dashboard removed intentionally */ // include APPPATH . 'Views/sections/dashboard.php'; 
+            ?>
 
             <?php include APPPATH . 'Views/sections/properties.php'; ?>
 
@@ -752,22 +777,28 @@
     <script>
         // Fallback: expose showSection globally if scripts that define it didn't run
         if (typeof window.showSection !== 'function') {
-            window.showSection = function (name) {
+            window.showSection = function(name) {
                 try {
                     var sections = document.querySelectorAll('.content-section');
-                    sections.forEach(function (el) { el.classList.remove('active'); });
+                    sections.forEach(function(el) {
+                        el.classList.remove('active');
+                    });
                     var el = document.getElementById(name + '-section') || document.getElementById(name);
-                    if (el) { el.classList.add('active'); }
-                } catch (e) { console.error('showSection fallback error:', e); }
+                    if (el) {
+                        el.classList.add('active');
+                    }
+                } catch (e) {
+                    console.error('showSection fallback error:', e);
+                }
             };
         }
         // Ensure Transactions section is shown by default after refresh
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             try {
                 if (typeof showSection === 'function') {
                     showSection('transactions');
                 }
-            } catch (e) { }
+            } catch (e) {}
         });
         // CSRF and Sanitization Helpers
         const csrfHeaderName = document.querySelector('meta[name="csrf-header"]')?.content || 'X-CSRF-TOKEN';
@@ -789,7 +820,7 @@
                     const meta = document.querySelector('meta[name="csrf-token"]');
                     if (meta) meta.setAttribute('content', newToken);
                 }
-            } catch (_) { }
+            } catch (_) {}
         }
 
         function escapeHTML(str) {
@@ -825,7 +856,7 @@
         }
 
         // Close dropdown when clicking outside
-        document.addEventListener('click', function (event) {
+        document.addEventListener('click', function(event) {
             const profileDropdown = document.querySelector('.profile-dropdown');
             const dropdown = document.getElementById('profileDropdownMenu');
             const notificationDropdown = document.querySelector('.notification-dropdown');
@@ -841,7 +872,7 @@
 
             // Close notification dropdown when clicking outside
             if (notificationDropdown && !notificationDropdown.contains(event.target) && notificationMenu) {
-                notificationMenu.style.display = 'none';
+                notificationMenu.classList.remove('show');
                 const bell = document.getElementById('notificationBell');
                 if (bell) bell.setAttribute('aria-expanded', 'false');
             }
@@ -850,7 +881,7 @@
         // Notification Bell Functions
         function toggleNotificationDropdown() {
             const dropdown = document.getElementById('notificationDropdownMenu');
-            const isVisible = dropdown.style.display === 'block';
+            const isVisible = dropdown.classList.contains('show');
 
             // Close other dropdowns first
             const profileMenu = document.getElementById('profileDropdownMenu');
@@ -858,7 +889,7 @@
                 profileMenu.classList.remove('show');
             }
 
-            dropdown.style.display = isVisible ? 'none' : 'block';
+            dropdown.classList.toggle('show', !isVisible);
             const bell = document.getElementById('notificationBell');
             if (bell) bell.setAttribute('aria-expanded', (!isVisible).toString());
 
@@ -869,7 +900,7 @@
                 // Add ESC to close
                 const escHandler = (e) => {
                     if (e.key === 'Escape') {
-                        dropdown.style.display = 'none';
+                        dropdown.classList.remove('show');
                         if (bell) bell.setAttribute('aria-expanded', 'false');
                         document.removeEventListener('keydown', escHandler);
                         bell?.focus();
@@ -893,11 +924,11 @@
 
             // Fetch notifications from API with lightweight payload
             fetch('<?= base_url('owner/notifications') ?>', {
-                method: 'GET',
-                headers: getCsrfHeaders({
-                    'Content-Type': 'application/json'
+                    method: 'GET',
+                    headers: getCsrfHeaders({
+                        'Content-Type': 'application/json'
+                    })
                 })
-            })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -932,11 +963,12 @@
 
             if (notifications.length === 0) {
                 notificationList.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-bell-slash fa-2x text-muted mb-2"></i>
-                            <p class="text-muted">No notifications</p>
-                        </div>
-                    `;
+                    <div class="notification-empty">
+                        <i class="fas fa-bell-slash"></i>
+                        <h6>No notifications</h6>
+                        <p>You're all caught up!</p>
+                    </div>
+                `;
                 return;
             }
 
@@ -945,41 +977,45 @@
                 // Cache for click handling and deep-linking
                 try {
                     latestNotifications.set(notification.id, notification);
-                } catch (_) { }
+                } catch (_) {}
+
                 const iconClass = getNotificationTypeIcon(notification.type);
+                const iconType = getNotificationIconType(notification.type);
 
                 // Build enhanced message with related entity details
-                let enhancedMessage = notification.message;
+                let enhancedMessage = escapeHTML(notification.message);
                 let entityDetails = '';
 
                 if (notification.property) {
-                    entityDetails += `<br><small class="text-muted"><i class="fas fa-map-marker-alt"></i> ${notification.property.address}</small>`;
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-map-marker-alt"></i> ${escapeHTML(notification.property.address)}</div>`;
                 }
 
                 if (notification.transaction) {
-                    entityDetails += `<br><small class="text-muted"><i class="fas fa-file-alt"></i> ${notification.transaction.code} - ${notification.transaction.status}</small>`;
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-file-alt"></i> ${escapeHTML(notification.transaction.code)} - ${escapeHTML(notification.transaction.status)}`;
                     if (notification.transaction.progress) {
                         entityDetails += ` (${notification.transaction.progress}% complete)`;
                     }
+                    entityDetails += `</div>`;
                 }
 
                 if (notification.appointment) {
-                    entityDetails += `<br><small class="text-muted"><i class="fas fa-calendar"></i> ${notification.appointment.date} at ${notification.appointment.time}</small>`;
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-calendar"></i> ${escapeHTML(notification.appointment.date)} at ${escapeHTML(notification.appointment.time)}</div>`;
                 }
 
                 if (notification.assessment) {
-                    entityDetails += `<br><small class="text-muted"><i class="fas fa-clipboard-check"></i> Status: ${notification.assessment.status}</small>`;
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-clipboard-check"></i> Status: ${escapeHTML(notification.assessment.status)}`;
                     if (notification.assessment.assessed_value) {
                         entityDetails += ` - Value: ₱${parseFloat(notification.assessment.assessed_value).toLocaleString()}`;
                     }
+                    entityDetails += `</div>`;
                 }
 
                 if (notification.document) {
-                    entityDetails += `<br><small class="text-muted"><i class="fas fa-file"></i> ${notification.document.type} - ${notification.document.verification_status}</small>`;
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-file"></i> ${escapeHTML(notification.document.type)} - ${escapeHTML(notification.document.verification_status)}</div>`;
                 }
 
                 if (notification.assessor) {
-                    entityDetails += `<br><small class="text-muted"><i class="fas fa-user"></i> Assessor: ${notification.assessor.name}</small>`;
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-user"></i> Assessor: ${escapeHTML(notification.assessor.name)}</div>`;
                 }
 
                 // Fallback if no embedded details but related_type/id present
@@ -992,23 +1028,24 @@
                         'appointment': 'fa-calendar',
                         'assessment': 'fa-clipboard-check',
                         'property': 'fa-home'
-                    }[rt] || 'fa-link';
+                    } [rt] || 'fa-link';
                     const label = rt.charAt(0).toUpperCase() + rt.slice(1).replace('_', ' ');
-                    entityDetails = `<br><small class="text-muted"><i class="fas ${typeIcon}"></i> ${label} ${rid ? '#' + rid : ''}</small>`;
+                    entityDetails = `<div class="notification-meta"><i class="fas ${typeIcon}"></i> ${label} ${rid ? '#' + rid : ''}</div>`;
                 }
 
                 html += `
-            <div class="notification-item ${!notification.is_read ? 'unread' : ''}" onclick="handleNotificationClick(${notification.id})">
-                            <div class="notification-icon">
-                                <i class="fas ${iconClass}" style="color: ${getNotificationTypeColor(notification.type)}"></i>
-                            </div>
-                            <div class="notification-content">
-                                <div class="notification-title">${notification.title}</div>
-                                <div class="notification-message">${enhancedMessage}${entityDetails}</div>
-                                <div class="notification-time">${notification.time_ago}</div>
-                            </div>
+                    <div class="notification-item ${!notification.is_read ? 'unread' : 'read'}" onclick="handleNotificationClick(${notification.id})">
+                        <div class="notification-icon ${iconType}">
+                            <i class="fas ${iconClass}"></i>
                         </div>
-                    `;
+                        <div class="notification-content-wrapper">
+                            <div class="notification-title">${escapeHTML(notification.title)}</div>
+                            <div class="notification-message">${enhancedMessage}</div>
+                            ${entityDetails}
+                            <div class="notification-time">${escapeHTML(notification.time_ago)}</div>
+                        </div>
+                    </div>
+                `;
             });
 
             notificationList.innerHTML = html;
@@ -1048,6 +1085,26 @@
                 'property_update': '#22c55e'
             };
             return map[type] || '#6b7280';
+        }
+
+        function getNotificationIconType(type) {
+            const map = {
+                // Generic
+                'success': 'success',
+                'info': 'info',
+                'warning': 'warning',
+                'error': 'error',
+                // Domain-specific
+                'document_verification': 'document',
+                'transaction_update': 'transaction',
+                'appointment_reminder': 'appointment',
+                'appointment_update': 'appointment',
+                'assessment_update': 'info',
+                'property_update': 'success',
+                'system_announcement': 'info',
+                'payment_reminder': 'warning'
+            };
+            return map[type] || 'info';
         }
 
         async function handleNotificationClick(notificationId) {
@@ -1174,19 +1231,27 @@
         }
 
         function markNotificationAsRead(notificationId) {
-            // Update UI immediately
+            // Update UI immediately - mark as read but don't remove
             const notificationItem = document.querySelector(`[onclick="handleNotificationClick(${notificationId})"]`);
             if (notificationItem) {
                 notificationItem.classList.remove('unread');
+                notificationItem.classList.add('read');
+            }
+
+            // Also update in modal if open
+            const modalItem = document.querySelector(`[data-id="${notificationId}"]`);
+            if (modalItem) {
+                modalItem.classList.remove('unread');
+                modalItem.classList.add('read');
             }
 
             // Send to backend
             fetch(`<?= base_url('owner/notification/mark-as-read/') ?>${notificationId}`, {
-                method: 'POST',
-                headers: getCsrfHeaders({
-                    'Content-Type': 'application/json'
+                    method: 'POST',
+                    headers: getCsrfHeaders({
+                        'Content-Type': 'application/json'
+                    })
                 })
-            })
                 .then(response => {
                     refreshCsrfFromResponse(response);
                     return response.json();
@@ -1204,19 +1269,20 @@
         }
 
         function markAllNotificationsRead() {
-            // Update UI
+            // Update UI - mark all as read but don't remove
             const unreadNotifications = document.querySelectorAll('.notification-item.unread');
             unreadNotifications.forEach(item => {
                 item.classList.remove('unread');
+                item.classList.add('read');
             });
 
             // Send to backend
             fetch('<?= base_url('owner/notification/mark-all-as-read') ?>', {
-                method: 'POST',
-                headers: getCsrfHeaders({
-                    'Content-Type': 'application/json'
+                    method: 'POST',
+                    headers: getCsrfHeaders({
+                        'Content-Type': 'application/json'
+                    })
                 })
-            })
                 .then(response => {
                     refreshCsrfFromResponse(response);
                     return response.json();
@@ -1245,11 +1311,11 @@
                     return;
                 }
                 fetch('<?= base_url('owner/notifications/count') ?>', {
-                    method: 'GET',
-                    headers: getCsrfHeaders({
-                        'Content-Type': 'application/json'
+                        method: 'GET',
+                        headers: getCsrfHeaders({
+                            'Content-Type': 'application/json'
+                        })
                     })
-                })
                     .then(response => {
                         refreshCsrfFromResponse(response);
                         return response.json();
@@ -1279,7 +1345,8 @@
 
         function openNotificationsModal() {
             // Close notification dropdown
-            document.getElementById('notificationDropdownMenu').style.display = 'none';
+            const ndm = document.getElementById('notificationDropdownMenu');
+            if (ndm) ndm.classList.remove('show');
 
             // Create and show notifications modal
             const modal = document.createElement('div');
@@ -1328,7 +1395,7 @@
             }, 500);
 
             // Remove modal when closed
-            modal.addEventListener('hidden.bs.modal', function () {
+            modal.addEventListener('hidden.bs.modal', function() {
                 document.body.removeChild(modal);
             });
         }
@@ -1336,11 +1403,11 @@
         function loadAllNotifications() {
             // Fetch all notifications with enhanced details from API
             fetch('<?= base_url('owner/notifications/all') ?>?with_details=1', {
-                method: 'GET',
-                headers: getCsrfHeaders({
-                    'Content-Type': 'application/json'
+                    method: 'GET',
+                    headers: getCsrfHeaders({
+                        'Content-Type': 'application/json'
+                    })
                 })
-            })
                 .then(response => {
                     refreshCsrfFromResponse(response);
                     return response.json();
@@ -1376,42 +1443,64 @@
 
             if (notifications.length === 0) {
                 container.innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
-                            <h5>No notifications</h5>
-                            <p class="text-muted">You're all caught up!</p>
-                        </div>
-                    `;
+                    <div class="notification-empty">
+                        <i class="fas fa-bell-slash"></i>
+                        <h6>No notifications</h6>
+                        <p>You're all caught up!</p>
+                    </div>
+                `;
                 return;
             }
 
             let html = '';
             notifications.forEach(notification => {
+                // Cache for click handling
+                try {
+                    latestNotifications.set(notification.id, notification);
+                } catch (_) {}
+
                 const iconClass = getNotificationTypeIcon(notification.type);
+                const iconType = getNotificationIconType(notification.type);
                 const title = escapeHTML(notification.title);
                 const message = escapeHTML(notification.message);
                 const timeAgo = escapeHTML(notification.time_ago);
+
+                // Build enhanced message with related entity details
+                let entityDetails = '';
+                if (notification.property) {
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-map-marker-alt"></i> ${escapeHTML(notification.property.address)}</div>`;
+                }
+                if (notification.transaction) {
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-file-alt"></i> ${escapeHTML(notification.transaction.code)} - ${escapeHTML(notification.transaction.status)}</div>`;
+                }
+                if (notification.appointment) {
+                    entityDetails += `<div class="notification-meta"><i class="fas fa-calendar"></i> ${escapeHTML(notification.appointment.date)} at ${escapeHTML(notification.appointment.time)}</div>`;
+                }
+
                 html += `
-                        <div class="notification-item ${!notification.is_read ? 'unread' : ''}" data-id="${notification.id}">
-                            <div class="notification-icon">
-                                <i class="fas ${iconClass}" style="color: ${getNotificationTypeColor(notification.type)}"></i>
-                            </div>
-                            <div class="notification-content">
-                                <div class="notification-title">${title}</div>
-                                <div class="notification-message">${message}</div>
-                                <div class="notification-time">${timeAgo}</div>
-                            </div>
+                    <div class="notification-item ${!notification.is_read ? 'unread' : 'read'}" data-id="${notification.id}" onclick="handleNotificationClick(${notification.id})">
+                        <div class="notification-icon ${iconType}">
+                            <i class="fas ${iconClass}"></i>
+                        </div>
+                        <div class="notification-content-wrapper">
+                            <div class="notification-title">${title}</div>
+                            <div class="notification-message">${message}</div>
+                            ${entityDetails}
+                            <div class="notification-time">${timeAgo}</div>
+                        </div>
+                        <div class="notification-actions" onclick="event.stopPropagation()">
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    ${!notification.is_read ? '<li><a class="dropdown-item" href="#" onclick="markNotificationAsRead(' + notification.id + ')"><i class="fas fa-check me-2"></i>Mark as read</a></li>' : ''}
+                                    ${!notification.is_read ? '<li><a class="dropdown-item" href="#" onclick="markNotificationAsRead(' + notification.id + ')"><i class="fas fa-check me-2"></i>Mark as read</a></li>' : '<li><a class="dropdown-item" href="#" onclick="markNotificationAsUnread(' + notification.id + ')"><i class="fas fa-envelope me-2"></i>Mark as unread</a></li>'}
                                     <li><a class="dropdown-item text-danger" href="#" onclick="deleteNotification(' + notification.id + ')"><i class="fas fa-trash me-2"></i>Delete</a></li>
                                 </ul>
                             </div>
                         </div>
-                    `;
+                    </div>
+                `;
             });
 
             container.innerHTML = html;
@@ -1442,15 +1531,56 @@
             });
         }
 
-        function deleteNotification(notificationId) {
-            if (confirm('Are you sure you want to delete this notification?')) {
-                // Send to backend
-                fetch(`<?= base_url('owner/notification/delete/') ?>${notificationId}`, {
-                    method: 'DELETE',
+        function markNotificationAsUnread(notificationId) {
+            // Update UI immediately - mark as unread
+            const notificationItem = document.querySelector(`[onclick="handleNotificationClick(${notificationId})"]`);
+            if (notificationItem) {
+                notificationItem.classList.remove('read');
+                notificationItem.classList.add('unread');
+            }
+
+            // Also update in modal if open
+            const modalItem = document.querySelector(`[data-id="${notificationId}"]`);
+            if (modalItem) {
+                modalItem.classList.remove('read');
+                modalItem.classList.add('unread');
+            }
+
+            // Send to backend (we'll need to create this endpoint)
+            fetch(`<?= base_url('owner/notification/mark-as-unread/') ?>${notificationId}`, {
+                    method: 'POST',
                     headers: getCsrfHeaders({
                         'Content-Type': 'application/json'
                     })
                 })
+                .then(response => {
+                    refreshCsrfFromResponse(response);
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        updateNotificationCount(data.unread_count);
+                        showAdvancedNotification('Success', 'Notification marked as unread', 'success', 2000);
+                    } else {
+                        console.error('Failed to mark notification as unread:', data.message);
+                        showAdvancedNotification('Error', 'Failed to mark as unread', 'error', 3000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error marking notification as unread:', error);
+                    showAdvancedNotification('Error', 'Failed to mark as unread', 'error', 3000);
+                });
+        }
+
+        function deleteNotification(notificationId) {
+            if (confirm('Are you sure you want to delete this notification?')) {
+                // Send to backend
+                fetch(`<?= base_url('owner/notification/delete/') ?>${notificationId}`, {
+                        method: 'DELETE',
+                        headers: getCsrfHeaders({
+                            'Content-Type': 'application/json'
+                        })
+                    })
                     .then(response => {
                         refreshCsrfFromResponse(response);
                         return response.json();
@@ -1480,7 +1610,7 @@
         }
 
         // Initialize notifications on page load
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             // Load initial notification count
             updateNotificationCount();
 
@@ -1490,7 +1620,17 @@
             }, 30000);
 
             const bell = document.getElementById('notificationBell');
-            if (bell) bell.addEventListener('click', toggleNotificationDropdown);
+            if (bell) bell.addEventListener('click', function(e) {
+                // Prevent the global document click handler from immediately closing the menu
+                e.stopPropagation();
+                toggleNotificationDropdown();
+            });
+
+            // Prevent clicks inside the dropdown menu from bubbling to the document and closing it
+            const ndm = document.getElementById('notificationDropdownMenu');
+            if (ndm) ndm.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
         });
 
         function viewAllNotifications() {
@@ -1504,7 +1644,7 @@
 
             // Create and show profile settings modal
             const modal = document.createElement('div');
-            modal.className = 'modal';
+            modal.className = 'modal fade';
             modal.innerHTML = `
                 <div class="modal-dialog modal-xl modal-dialog-centered">
                     <div class="modal-content profile-modal">
@@ -1714,7 +1854,7 @@
             }, 100);
 
             // Remove modal from DOM when closed
-            modal.addEventListener('hidden.bs.modal', function () {
+            modal.addEventListener('hidden.bs.modal', function() {
                 document.body.removeChild(modal);
             });
         }
@@ -1723,7 +1863,7 @@
             toggleProfileDropdown();
 
             const modal = document.createElement('div');
-            modal.className = 'modal';
+            modal.className = 'modal fade';
             modal.innerHTML = `
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content">
@@ -1792,7 +1932,7 @@
             const bootstrapModal = new bootstrap.Modal(modal);
             bootstrapModal.show();
 
-            modal.addEventListener('hidden.bs.modal', function () {
+            modal.addEventListener('hidden.bs.modal', function() {
                 document.body.removeChild(modal);
             });
         }
@@ -1896,20 +2036,20 @@
             const currentPasswordInput = modal.querySelector('#currentPassword');
             const submitBtn = modal.querySelector('#changePasswordSubmit');
 
-            newPasswordInput.addEventListener('input', function () {
+            newPasswordInput.addEventListener('input', function() {
                 checkPasswordStrength(this.value);
                 checkPasswordMatch();
                 updateSubmitState();
             });
 
-            confirmPasswordInput.addEventListener('input', function () {
+            confirmPasswordInput.addEventListener('input', function() {
                 checkPasswordMatch();
                 updateSubmitState();
             });
 
             currentPasswordInput.addEventListener('input', updateSubmitState);
 
-            modal.addEventListener('hidden.bs.modal', function () {
+            modal.addEventListener('hidden.bs.modal', function() {
                 document.body.removeChild(modal);
             });
         }
@@ -1989,7 +2129,7 @@
             const bootstrapModal = new bootstrap.Modal(modal);
             bootstrapModal.show();
 
-            modal.addEventListener('hidden.bs.modal', function () {
+            modal.addEventListener('hidden.bs.modal', function() {
                 document.body.removeChild(modal);
             });
         }
@@ -2021,7 +2161,7 @@
         // Profile picture functions
         function selectProfilePicture() {
             const input = document.getElementById('profilePictureInput');
-            input.onchange = function (event) {
+            input.onchange = function(event) {
                 const file = event.target.files[0];
                 if (file) {
                     handleProfilePictureUpload(file);
@@ -2077,7 +2217,7 @@
 
             // Create preview
             const reader = new FileReader();
-            reader.onload = function (e) {
+            reader.onload = function(e) {
                 // Update preview
                 container.innerHTML = `
                     <img src="${e.target.result}" alt="Profile Picture" class="profile-img">
@@ -2101,7 +2241,7 @@
                 );
             };
 
-            reader.onerror = function () {
+            reader.onerror = function() {
                 container.innerHTML = originalContent;
                 showAdvancedNotification(
                     'Upload Error',
@@ -2285,23 +2425,23 @@
 
             // Validate required fields
             const requiredFields = [{
-                field: 'firstName',
-                name: 'First Name'
-            },
-            {
-                field: 'lastName',
-                name: 'Last Name'
-            },
-            {
-                field: 'email',
-                name: 'Email Address'
-            }
+                    field: 'firstName',
+                    name: 'First Name'
+                },
+                {
+                    field: 'lastName',
+                    name: 'Last Name'
+                },
+                {
+                    field: 'email',
+                    name: 'Email Address'
+                }
             ];
 
             for (const {
-                field,
-                name
-            }
+                    field,
+                    name
+                }
                 of requiredFields) {
                 if (!formData[field]) {
                     showAdvancedNotification(
@@ -2497,7 +2637,7 @@
             const bootstrapToast = new bootstrap.Toast(toast);
             bootstrapToast.show();
 
-            toast.addEventListener('hidden.bs.toast', function () {
+            toast.addEventListener('hidden.bs.toast', function() {
                 document.body.removeChild(toast);
             });
         }

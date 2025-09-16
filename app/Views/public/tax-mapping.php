@@ -15,9 +15,14 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Leaflet and Geoman CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css" />
+
     <!-- App CSS -->
     <link rel="stylesheet" href="<?= base_url('public/asset/css/tax-mapping-enhanced.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/tax-mapping-page.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/tax-mapping-basemap.css') ?>">
 
     <script>
         // Runtime config
@@ -95,11 +100,6 @@
                         class="fas fa-bars"></i></button>
             </div>
 
-            <div class="d-grid gap-2">
-                <button id="menuDrawShapes" class="btn btn-primary btn-sm"><i class="fas fa-draw-polygon me-1"></i> Draw
-                    Shapes</button>
-            </div>
-
         </div>
 
         <!-- Map Container -->
@@ -110,82 +110,6 @@
                 <span id="coordLat">0.00000</span>, <span id="coordLng">0.00000</span>
                 <span class="text-muted ms-2">|</span>
                 <span class="text-muted ms-2">~<span id="coordScale">0</span> m / 100 px</span>
-            </div>
-
-            <!-- Draw Shapes Floating Panel -->
-            <div id="drawShapesPanel" class="draw-shapes-panel" style="display:none;">
-                <div class="draw-shapes-header" id="drawShapesHeader">
-                    <strong>Draw Shapes</strong>
-                    <div class="d-flex align-items-center gap-1">
-                        <button class="btn btn-sm btn-light" id="minimizeDrawShapesPanel" title="Minimize"><i
-                                class="fas fa-window-minimize"></i></button>
-                        <button class="btn btn-sm btn-light" id="closeDrawShapesPanel" title="Close"><i
-                                class="fas fa-times"></i></button>
-                    </div>
-                </div>
-                <div class="draw-shapes-body">
-                    <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
-                        <!-- draw tools -->
-                        <div class="btn-group" role="group">
-                            <button class="btn btn-sm btn-outline-dark" data-draw="Marker" title="Point"><i
-                                    class="fas fa-map-marker-alt"></i></button>
-                            <button class="btn btn-sm btn-outline-dark" data-draw="Line" title="Line"><i
-                                    class="fas fa-slash"></i></button>
-                            <button class="btn btn-sm btn-outline-dark" data-draw="Rectangle" title="Rectangle"><i
-                                    class="far fa-square"></i></button>
-                            <button class="btn btn-sm btn-outline-dark" data-draw="Circle" title="Circle"><i
-                                    class="far fa-circle"></i></button>
-                            <button class="btn btn-sm btn-outline-dark" data-draw="Polygon" title="Polygon"><i
-                                    class="fas fa-draw-polygon"></i></button>
-                        </div>
-                        <div class="vr"></div>
-                        <!-- edit tools -->
-                        <div class="btn-group" role="group">
-                            <button class="btn btn-sm btn-outline-secondary" id="btnEditMode" title="Edit Mode"><i
-                                    class="fas fa-pen"></i></button>
-                            <button class="btn btn-sm btn-outline-secondary" id="btnFinishMode" title="Finish Edit"><i
-                                    class="fas fa-check"></i></button>
-                            <button class="btn btn-sm btn-outline-danger" id="btnDeleteSelected"
-                                title="Delete Selected"><i class="fas fa-trash"></i></button>
-                            <button class="btn btn-sm btn-outline-danger" id="btnDeleteAll" title="Delete All">Delete
-                                All</button>
-                        </div>
-                        <div class="vr"></div>
-                        <!-- style controls -->
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <div class="input-group input-group-sm" style="width:110px;">
-                                <span class="input-group-text">Width</span>
-                                <input type="number" id="strokeWidthInput" class="form-control" min="1" value="3" />
-                            </div>
-                            <div class="input-group input-group-sm" style="width:160px;">
-                                <span class="input-group-text">Dash</span>
-                                <input type="text" id="dashArrayInput" class="form-control" placeholder="e.g. 6,4" />
-                            </div>
-                            <div class="d-flex align-items-center gap-1">
-                                <label class="small me-1">Stroke</label>
-                                <input id="strokeColorInput" type="color"
-                                    class="form-control form-control-color color-input" value="#00aaff" />
-                            </div>
-                            <div class="d-flex align-items-center gap-1">
-                                <label class="small me-1">Fill</label>
-                                <input id="fillColorInput" type="color"
-                                    class="form-control form-control-color color-input" value="#00aaff" />
-                            </div>
-                            <div class="input-group input-group-sm" style="width:170px;">
-                                <span class="input-group-text">Transparency</span>
-                                <input type="range" id="fillOpacityInput" class="form-range" min="0" max="1" step="0.05"
-                                    value="0.2" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="draw-shapes-footer">
-                    <button class="btn btn-sm btn-outline-secondary" id="btnLoadKml">Load KML</button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btnSaveKml">Save KML</button>
-                    <input type="file" id="kmlFileInput" accept=".kml,.kmz" style="display:none;" />
-                    <div class="ms-auto small text-muted">Click tool, then draw on map. Double‑click to finish polygon.
-                    </div>
-                </div>
             </div>
 
 
@@ -200,11 +124,94 @@
         </div>
     </div>
 
+    <!-- Property Info Modal -->
+    <div class="modal fade" id="propertyInfoModal" tabindex="-1" aria-labelledby="propertyInfoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="propertyInfoModalLabel">Property Information</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Location</label>
+                                <p id="modalLocation" class="form-control-static mb-0"></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Coordinates</label>
+                                <p id="modalCoordinates" class="form-control-static mb-0 font-monospace"></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Area</label>
+                                <p id="modalArea" class="form-control-static mb-0"></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Property Type</label>
+                                <p id="modalPropertyType" class="form-control-static mb-0"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drawing Tools -->
+                    <div class="mt-3 border-top pt-3">
+                        <label class="form-label fw-bold">Drawing Tools</label>
+                        <div class="btn-group w-100">
+                            <button class="btn btn-outline-secondary btn-sm" data-draw-tool="Marker">
+                                <i class="fas fa-map-marker-alt"></i> Marker
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" data-draw-tool="Polygon">
+                                <i class="fas fa-draw-polygon"></i> Polygon
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" data-draw-tool="Rectangle">
+                                <i class="far fa-square"></i> Rectangle
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" data-draw-tool="Circle">
+                                <i class="far fa-circle"></i> Circle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Style Controls -->
+                    <div class="mt-3" id="styleControls">
+                        <label class="form-label fw-bold">Style Options</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">Stroke</span>
+                                    <input type="color" class="form-control form-control-color" id="modalStrokeColor" value="#00aaff">
+                                    <input type="number" class="form-control" id="modalStrokeWidth" value="2" min="1" max="10">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">Fill</span>
+                                    <input type="color" class="form-control form-control-color" id="modalFillColor" value="#00aaff">
+                                    <input type="range" class="form-range" id="modalFillOpacity" min="0" max="1" step="0.1" value="0.2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" id="modalDeleteShape" style="display:none;">Delete Shape</button>
+                    <button type="button" class="btn btn-primary" id="modalEditProperty">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- JavaScript Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.min.js"></script>
+    <script src="https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js"></script>
+    <script src="<?= base_url('public/asset/js/taxmap.js') ?>"></script>
 
 </body>
 
 </html>
-
-<script src="<?= base_url('public/asset/js/taxmap.js') ?>"></script>

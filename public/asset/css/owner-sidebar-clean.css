@@ -1,0 +1,328 @@
+/* Clean Owner Sidebar CSS - Assessor Style */
+:root {
+    --owner-maroon: #7f2224;
+    --owner-maroon-dark: #5f191b;
+    --owner-maroon-tint: rgba(127,34,36,0.06);
+    --owner-maroon-tint-strong: rgba(127,34,36,0.12);
+    --header-height: 80px;
+    --sidebar-width: 280px;
+    --owner-fixed-main-padding-x: 0.75rem;
+}
+
+/* ==========================================================================
+   BASE SIDEBAR STYLES
+   ========================================================================== */
+
+.sidebar {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.sidebar-header {
+    padding: 8px 4px 14px 4px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.sidebar-header p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   NAVIGATION MENU
+   ========================================================================== */
+
+.nav-menu {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0 0;
+    display: grid;
+    gap: 4px;
+}
+
+.nav-item .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.nav-item .nav-link i {
+    color: inherit;
+    width: 16px;
+    text-align: center;
+}
+
+/* Hover and Focus States */
+.nav-item .nav-link:hover,
+.nav-item .nav-link:focus,
+.nav-item .nav-link:focus-visible {
+    background: var(--owner-maroon-tint);
+    color: var(--owner-maroon);
+    outline: none;
+}
+
+.nav-item .nav-link:hover i,
+.nav-item .nav-link:focus i,
+.nav-item .nav-link:focus-visible i {
+    color: var(--owner-maroon);
+}
+
+/* Active State */
+.nav-item .nav-link.active {
+    background: var(--owner-maroon);
+    color: #fff;
+}
+
+/* Non-fixed layout specific hover */
+.dashboard-container:not(.fixed-layout) .sidebar .nav-menu .nav-item .nav-link:hover,
+.dashboard-container:not(.fixed-layout) .sidebar .nav-menu .nav-item .nav-link:hover *,
+.dashboard-container:not(.fixed-layout) .sidebar .nav-menu .nav-item .nav-link:focus,
+.dashboard-container:not(.fixed-layout) .sidebar .nav-menu .nav-item .nav-link:focus * {
+    color: var(--owner-maroon) !important;
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .sidebar {
+        padding: 12px;
+    }
+    
+    .nav-item .nav-link {
+        padding: 9px 10px;
+    }
+}
+
+/* ==========================================================================
+   FIXED LAYOUT (DESKTOP) - ASSESSOR STYLE
+   ========================================================================== */
+
+@media (min-width: 1025px) {
+    
+    /* Header Styles */
+    .dashboard-container.fixed-layout .assessor-header,
+    .dashboard-container.fixed-layout .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--header-height);
+        background: linear-gradient(135deg, rgba(128,34,36,0.96) 0%, rgba(95,25,30,0.96) 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+    }
+
+    /* Header Sections */
+    .dashboard-container.fixed-layout .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 260px;
+    }
+
+    .dashboard-container.fixed-layout .header-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .dashboard-container.fixed-layout .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 220px;
+        justify-content: flex-end;
+    }
+
+    /* Brand Elements */
+    .dashboard-container.fixed-layout .brand-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #ffffff;
+        padding: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .dashboard-container.fixed-layout .brand-title {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: white;
+        text-shadow: 0 1px 0 rgba(0,0,0,0.12);
+    }
+
+    .dashboard-container.fixed-layout .brand-subtitle {
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.92);
+        margin-top: -4px;
+        font-weight: 500;
+    }
+
+    /* Header Clock */
+    .dashboard-container.fixed-layout .header-clock {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: white;
+        text-align: center;
+        min-width: 160px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transition: all 0.2s ease;
+    }
+
+    .dashboard-container.fixed-layout .header-clock:hover {
+        background: rgba(255,255,255,0.12);
+        transform: translateY(-1px);
+    }
+
+    /* Header Action Buttons */
+    .dashboard-container.fixed-layout .notification-btn,
+    .dashboard-container.fixed-layout .tax-mapping-btn,
+    .dashboard-container.fixed-layout .theme-toggle {
+        background: transparent;
+        border: none;
+        color: white;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .dashboard-container.fixed-layout .notification-btn:hover,
+    .dashboard-container.fixed-layout .tax-mapping-btn:hover,
+    .dashboard-container.fixed-layout .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+    }
+
+    /* User Profile */
+    .dashboard-container.fixed-layout .user-profile {
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    .dashboard-container.fixed-layout .user-profile .user-name {
+        color: white;
+        font-weight: 700;
+    }
+
+    .dashboard-container.fixed-layout .user-profile .user-role {
+        color: rgba(255,255,255,0.85);
+        font-size: 12px;
+    }
+
+    /* Fixed Sidebar */
+    .dashboard-container.fixed-layout .assessor-sidebar,
+    .dashboard-container.fixed-layout .sidebar {
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-width);
+        background: var(--sidebar-bg, #ffffff);
+        border-right: 1px solid var(--sidebar-border, #e5e7eb);
+        box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+        z-index: 999;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    /* Fixed Layout Navigation */
+    .dashboard-container.fixed-layout .nav-item .nav-link.active {
+        background: var(--owner-maroon);
+        color: #ffffff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .dashboard-container.fixed-layout .nav-item .nav-link:hover {
+        background: var(--owner-maroon-tint-strong);
+        color: var(--owner-maroon);
+    }
+
+    /* Layout Grid */
+    .dashboard-container.fixed-layout {
+        grid-template-columns: var(--sidebar-width) 1fr;
+    }
+
+    /* Main Content Offset */
+    .dashboard-container.fixed-layout .main-content {
+        padding-top: calc(var(--header-height) + 1rem);
+        padding-left: var(--owner-fixed-main-padding-x);
+        padding-right: var(--owner-fixed-main-padding-x);
+    }
+
+    /* Content Container Adjustments */
+    .dashboard-container.fixed-layout .table-container,
+    .dashboard-container.fixed-layout .documents-container,
+    .dashboard-container.fixed-layout .transactions-container,
+    .dashboard-container.fixed-layout .properties-container {
+        margin-left: 0;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .dashboard-container.fixed-layout .card,
+    .dashboard-container.fixed-layout .card-body {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+.notification-badge {
+    animation: pulse 2s infinite;
+}

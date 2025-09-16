@@ -227,30 +227,6 @@
         }, 1000);
     }
 
-    // Navigation functions
-    function showSection(sectionName) {
-        // Hide all sections
-        document.querySelectorAll('.content-section').forEach(section => {
-            section.classList.remove('active');
-        });
-
-        // Show selected section
-        document.getElementById(sectionName).classList.add('active');
-
-        // Update navigation active states
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.classList.remove('active');
-        });
-        document.querySelectorAll('.bottom-nav-item').forEach(item => {
-            item.classList.remove('active');
-        });
-
-        // Set active navigation item
-        if (event && event.target) {
-            event.target.classList.add('active');
-        }
-        currentSection = sectionName;
-    }
 
     // Modal functions
     function openModal(modalId) {
@@ -415,29 +391,41 @@
     // TRANSACTIONS JAVASCRIPT FUNCTIONS
     // ================================
 
-    // Transaction filtering
-    function filterTransactions(status = null) {
+    // Transaction filtering (unified for both table and grid views)
+    function filterTransactions(statusShortcut = null) {
         const searchText = document.getElementById('transactionSearch')?.value?.toLowerCase() || '';
-        // Update active filter tab
-        document.querySelectorAll('.transactions-controls .filter-tab').forEach(tab => {
-            tab.classList.remove('active');
-            const filterType = tab.getAttribute('data-filter');
-            if ((status === null && filterType === 'all') || filterType === status) {
-                tab.classList.add('active');
-            }
+        const statusFilter = document.getElementById('transactionStatusFilter')?.value || '';
+        const typeFilter = document.getElementById('transactionTypeFilter')?.value || '';
+        const priorityFilter = document.getElementById('transactionPriorityFilter')?.value || '';
+
+        const effectiveStatus = statusShortcut || statusFilter;
+
+        // Filter table rows (list view)
+        document.querySelectorAll('#transactionsTable tbody tr').forEach(row => {
+            const rowStatus = row.getAttribute('data-status');
+            const rowType = row.getAttribute('data-type');
+            const rowPriority = row.getAttribute('data-priority');
+
+            const matchesStatus = !effectiveStatus || rowStatus === effectiveStatus;
+            const matchesType = !typeFilter || rowType === typeFilter;
+            const matchesPriority = !priorityFilter || rowPriority === priorityFilter;
+            const matchesSearch = !searchText || row.textContent.toLowerCase().includes(searchText);
+
+            row.style.display = (matchesStatus && matchesType && matchesPriority && matchesSearch) ? '' : 'none';
         });
 
-        // Filter transaction cards
-        document.querySelectorAll('.transaction-card').forEach(card => {
+        // Filter grid view cards
+        document.querySelectorAll('.transaction-grid-card').forEach(card => {
             const cardStatus = card.getAttribute('data-status');
-            let matchesStatus = true;
+            const cardType = card.getAttribute('data-type');
+            const cardPriority = card.getAttribute('data-priority');
 
-            if (status && status !== 'all') {
-                matchesStatus = (cardStatus === status);
-            }
-
+            const matchesStatus = !effectiveStatus || cardStatus === effectiveStatus;
+            const matchesType = !typeFilter || cardType === typeFilter;
+            const matchesPriority = !priorityFilter || cardPriority === priorityFilter;
             const matchesSearch = !searchText || card.textContent.toLowerCase().includes(searchText);
-            card.style.display = (matchesStatus && matchesSearch) ? '' : 'none';
+
+            card.style.display = (matchesStatus && matchesType && matchesPriority && matchesSearch) ? '' : 'none';
         });
     }
 
@@ -951,117 +939,116 @@
             });
     }
 
-    // Document view function
+    // Document view function (delegates to new implementation; no legacy modal)
     function viewDocument(documentId) {
-        currentDocumentId = documentId;
-        if (!documentId) {
-            showAdvancedNotification('Error', 'Invalid document ID', 'error');
-            return;
+        try {
+            if (window.ownerDocs && typeof window.ownerDocs.view === 'function') {
+                return window.ownerDocs.view(documentId);
+            }
+        } catch (e) {
+            /* no-op */
         }
+        // Fallback: inline modal preview (no new tab)
+        try {
+            var modalEl = document.getElementById('documentDetailsModal');
+            var container = document.getElementById('docPreviewContainer');
+            var dlBtn = document.getElementById('docDownloadBtn');
+            var openRaw = document.getElementById('docOpenRawBtn');
+            var url = '<?= base_url('owner/documents/serve/') ?>' + documentId;
 
-        showLoading();
-
-        fetch(`<?= base_url('owner/documents/view/') ?>${documentId}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/json'
-                }
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                hideLoading();
-                if (data.status === 'success' && data.data) {
-                    const doc = data.data;
-                    const details = document.getElementById('documentDetails');
-                    const preview = document.getElementById('documentPreview');
-
-                    // Format document details
-                    details.innerHTML = `
-                        <div class="document-details">
-                            <h4 class="mb-3">${escapeHtml(doc.document_name)}</h4>
-                            <div class="document-meta-grid">
-                                <div class="meta-item">
-                                    <strong>Type:</strong> ${doc.document_type.replace(/_/g, ' ').toUpperCase()}
-                                </div>
-                                <div class="meta-item">
-                                    <strong>Status:</strong> 
-                                    <span class="badge badge-${doc.verification_status}">
-                                        ${doc.verification_status.toUpperCase()}
-                                    </span>
-                                </div>
-                                <div class="meta-item">
-                                    <strong>Uploaded:</strong> ${formatDate(doc.created_at)}
-                                </div>
-                                <div class="meta-item">
-                                    <strong>File Size:</strong> ${formatBytes(doc.file_size)}
-                                </div>
-                                ${doc.property_id ? `
-                                <div class="meta-item">
-                                    <strong>Related Property:</strong> ${escapeHtml(doc.property_name || 'N/A')}
-                                </div>
-                                ` : ''}
-                            </div>
-                            ${doc.notes ? `
-                            <div class="document-notes mt-3">
-                                <strong>Notes:</strong>
-                                <p class="text-muted">${escapeHtml(doc.notes)}</p>
-                            </div>
-                            ` : ''}
-                        </div>
-                    `;
-
-                    // Setup preview
-                    if (doc.preview_url) {
-                        let previewUrl = doc.preview_url;
-                        if (!previewUrl.startsWith('http') && !previewUrl.startsWith('/')) {
-                            previewUrl = `<?= base_url() ?>${previewUrl}`;
-                        } else if (previewUrl.startsWith('/') && !previewUrl.startsWith('//')) {
-                            previewUrl = `<?= base_url() ?>${previewUrl.substring(1)}`;
-                        }
-
-                        const cacheBuster = new Date().getTime();
-                        previewUrl += (previewUrl.includes('?') ? '&' : '?') + `t=${cacheBuster}`;
-
-                        preview.innerHTML = `
-                            <div class="preview-container">
-                                ${doc.mime_type && doc.mime_type.startsWith('image/')
-                                ? `<img src="${previewUrl}" alt="Document Preview" class="img-fluid">`
-                                : doc.mime_type === 'application/pdf'
-                                    ? `<iframe src="${previewUrl}" class="document-preview-frame"></iframe>`
-                                    : `<div class="file-download-preview">
-                                            <i class="fas fa-file-alt fa-3x"></i>
-                                            <p>Preview not available for this file type</p>
-                                            <a href="${previewUrl}" target="_blank" class="btn btn-primary">
-                                                <i class="fas fa-download"></i> Download File
-                                            </a>
-                                        </div>`
+            if (container) {
+                container.innerHTML = '<div class="text-center text-muted"><div class="spinner-border text-primary mb-2" role="status"></div><div>Loading preview...</div></div>';
+                (function () {
+                    var headCT = '';
+                    fetch(url, { method: 'HEAD', credentials: 'include' })
+                        .then(function (hr) { headCT = (hr.headers.get('Content-Type') || '').toLowerCase(); })
+                        .catch(function () { headCT = ''; })
+                        .finally(function () {
+                            if (headCT.indexOf('image/') === 0) {
+                                container.innerHTML = '<img src="' + url + '" alt="preview" style="max-width:100%;max-height:100%;object-fit:contain;">';
+                                return;
                             }
-                            </div>
-                        `;
-                    } else {
-                        preview.innerHTML = `
-                            <div class="no-preview">
-                                <i class="fas fa-file-alt fa-3x"></i>
-                                <p>Preview not available for this document</p>
-                            </div>
-                        `;
+                            fetch(url, { credentials: 'include' })
+                                .then(function (r) { return r.blob(); })
+                                .then(function (blob) {
+                                    var objectUrl = URL.createObjectURL(blob);
+                                    // keep a global ref for cleanup on modal close
+                                    try { window.__docPreviewObjectURL = objectUrl; } catch (e) { /* no-op */ }
+                                    container.innerHTML = '<iframe src="' + objectUrl + '#toolbar=1" style="width:100%;height:520px;border:0;" allow="fullscreen"></iframe>';
+                                })
+                                .catch(function () {
+                                    container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-file fa-2x mb-2"></i><p>Preview not available. Use Download.</p></div>';
+                                });
+                        });
+                })();
+            }
+            if (dlBtn) {
+                dlBtn.onclick = function() {
+                    try {
+                        window.downloadDocument(documentId);
+                    } catch (_) {
+                        window.location.href = '<?= base_url('owner/documents/download/') ?>' + documentId;
                     }
+                };
+            }
+            if (openRaw) {
+                openRaw.href = url;
+            }
 
-                    openModal('viewDocumentModal');
-                } else {
-                    showAdvancedNotification('Error', data.message || 'Failed to load document details', 'error');
-                }
-            })
-            .catch(error => {
-                hideLoading();
-                showAdvancedNotification('Error', 'Failed to load document details. Please try again.', 'error');
-            });
+            // Populate Info table from API to avoid empty details
+            try {
+                var metaUrl = '<?= base_url('owner/documents/view/') ?>' + documentId;
+                fetch(metaUrl, {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        },
+                        credentials: 'include'
+                    })
+                    .then(function(r) {
+                        return r && r.ok ? r.json() : null;
+                    })
+                    .then(function(res) {
+                        if (!res) return;
+                        var doc = res.data || res.document || null;
+                        if (!doc && res.status === 'success' && res.data) {
+                            doc = res.data;
+                        }
+                        var tbody = document.getElementById('docMetaTable');
+                        if (doc && tbody) {
+                            var name = doc.document_name || doc.original_filename || '';
+                            var typeText = (doc.document_type || doc.file_type || '').toString().replace(/_/g, ' ');
+                            var status = (doc.verification_status || 'pending').toLowerCase();
+                            var badge = status === 'verified' ? 'success' : (status === 'rejected' ? 'danger' : 'secondary');
+                            var uploadedAt = doc.updated_at || doc.created_at || '';
+                            var size = doc.file_size ? Number(doc.file_size) : null;
+                            var related = 'N/A';
+                            if (doc.property && (doc.property.tax_declaration_no || doc.property.street)) {
+                                related = 'TD: ' + (doc.property.tax_declaration_no || 'N/A') + ' • ' + ((doc.property.street || '') + (doc.property.barangay ? ', ' + doc.property.barangay : ''));
+                            } else if (doc.property_id) {
+                                related = 'Property ID #' + doc.property_id;
+                            }
+                            tbody.innerHTML =
+                                '<tr><th class="text-muted w-25">Name</th><td>' + escapeHtml(name) + '</td></tr>' +
+                                '<tr><th class="text-muted">Type</th><td>' + escapeHtml(typeText) + '</td></tr>' +
+                                '<tr><th class="text-muted">Status</th><td><span class="badge bg-' + badge + '">' + escapeHtml(status.toUpperCase()) + '</span></td></tr>' +
+                                '<tr><th class="text-muted">Uploaded</th><td>' + escapeHtml(uploadedAt) + '</td></tr>' +
+                                '<tr><th class="text-muted">File Size</th><td>' + (size !== null ? formatBytes(size) : 'N/A') + '</td></tr>' +
+                                '<tr><th class="text-muted">Related Property</th><td>' + escapeHtml(related) + '</td></tr>';
+                        }
+                    })
+                    .catch(function() {
+                        /* no-op */ });
+            } catch (e2) {
+                /* no-op */ }
+
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal && modalEl) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        } catch (e) {
+            /* no-op */
+        }
     }
 
     // Document edit function
@@ -1184,40 +1171,21 @@
         }
     }
 
-    // Document download function
+    // Document download function (delegates to new implementation)
     function downloadDocument(documentId) {
-        if (!documentId) {
-            showAdvancedNotification('Error', 'Invalid document ID', 'error');
-            return;
+        try {
+            if (window.ownerDocs && typeof window.ownerDocs.download === 'function') {
+                return window.ownerDocs.download(documentId);
+            }
+        } catch (e) {
+            /* no-op */
         }
-
-        showLoading();
-
-        fetch(`<?= base_url('owner/documents/download/') ?>${documentId}`, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => {
-                if (response.ok) return response.blob();
-                throw new Error('Download failed');
-            })
-            .then(blob => {
-                hideLoading();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `document-${documentId}`;
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                a.remove();
-            })
-            .catch(error => {
-                hideLoading();
-                showAdvancedNotification('Error', 'Failed to download document', 'error');
-            });
+        // Fallback: open download URL
+        try {
+            window.open('<?= base_url('owner/documents/download/') ?>' + documentId, '_blank');
+        } catch (e) {
+            /* no-op */
+        }
     }
 
     // File selection handling for document upload
@@ -3366,4 +3334,146 @@
     }
 
     // Add Property Modal JS
+
+    // ================================
+    // DOCUMENT HANDLER DELEGATION (avoid duplicate/legacy modal)
+    // ================================
+    (function() {
+        try {
+            // Keep a namespace to expose "new" handlers from owner-documents.js
+            window.ownerDocs = window.ownerDocs || {};
+
+            // Wrap global handlers to always delegate to new implementation if available
+            window.viewDocument = (function(orig) {
+                return function(id) {
+                    if (window.ownerDocs && typeof window.ownerDocs.view === 'function') {
+                        return window.ownerDocs.view(id);
+                    }
+                    if (orig && typeof orig === 'function') {
+                        // Legacy fallback
+                        return orig(id);
+                    }
+                    // Ultimate fallback: inline modal preview (no new tab) + populate Info
+                    try {
+                        var modalEl = document.getElementById('documentDetailsModal');
+                        var container = document.getElementById('docPreviewContainer');
+                        var dlBtn = document.getElementById('docDownloadBtn');
+                        var openRaw = document.getElementById('docOpenRawBtn');
+                        var url = '<?= base_url('owner/documents/serve/') ?>' + id;
+
+                        if (container) {
+                            container.innerHTML = '<div class="text-center text-muted"><div class="spinner-border text-primary mb-2" role="status"></div><div>Loading preview...</div></div>';
+                            (function () {
+                                var headCT = '';
+                                fetch(url, { method: 'HEAD', credentials: 'include' })
+                                    .then(function (hr) { headCT = (hr.headers.get('Content-Type') || '').toLowerCase(); })
+                                    .catch(function () { headCT = ''; })
+                                    .finally(function () {
+                                        if (headCT.indexOf('image/') === 0) {
+                                            container.innerHTML = '<img src="' + url + '" alt="preview" style="max-width:100%;max-height:100%;object-fit:contain;">';
+                                            return;
+                                        }
+                                        fetch(url, { credentials: 'include' })
+                                            .then(function (r) { return r.blob(); })
+                                            .then(function (blob) {
+                                                var objectUrl = URL.createObjectURL(blob);
+                                                container.innerHTML = '<iframe src="' + objectUrl + '#toolbar=1" style="width:100%;height:520px;border:0;" allow="fullscreen"></iframe>';
+                                            })
+                                            .catch(function () {
+                                                container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-file fa-2x mb-2"></i><p>Preview not available. Use Download.</p></div>';
+                                            });
+                                    });
+                            })();
+                        }
+                        if (dlBtn) {
+                            dlBtn.onclick = function() {
+                                try {
+                                    window.downloadDocument(id);
+                                } catch (_) {
+                                    window.location.href = '<?= base_url('owner/documents/download/') ?>' + id;
+                                }
+                            };
+                        }
+                        if (openRaw) {
+                            openRaw.href = url;
+                        }
+
+                        // Populate Info table via API
+                        try {
+                            var metaUrl = '<?= base_url('owner/documents/view/') ?>' + id;
+                            fetch(metaUrl, {
+                                    method: 'GET',
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'Accept': 'application/json'
+                                    },
+                                    credentials: 'include'
+                                })
+                                .then(function(r) {
+                                    return r && r.ok ? r.json() : null;
+                                })
+                                .then(function(res) {
+                                    if (!res) return;
+                                    var doc = res.data || res.document || null;
+                                    if (!doc && res.status === 'success' && res.data) {
+                                        doc = res.data;
+                                    }
+                                    var tbody = document.getElementById('docMetaTable');
+                                    if (doc && tbody) {
+                                        var name = doc.document_name || doc.original_filename || '';
+                                        var typeText = (doc.document_type || doc.file_type || '').toString().replace(/_/g, ' ');
+                                        var status = (doc.verification_status || 'pending').toLowerCase();
+                                        var badge = status === 'verified' ? 'success' : (status === 'rejected' ? 'danger' : 'secondary');
+                                        var uploadedAt = doc.updated_at || doc.created_at || '';
+                                        var size = doc.file_size ? Number(doc.file_size) : null;
+                                        var related = 'N/A';
+                                        if (doc.property && (doc.property.tax_declaration_no || doc.property.street)) {
+                                            related = 'TD: ' + (doc.property.tax_declaration_no || 'N/A') + ' • ' + ((doc.property.street || '') + (doc.property.barangay ? ', ' + doc.property.barangay : ''));
+                                        } else if (doc.property_id) {
+                                            related = 'Property ID #' + doc.property_id;
+                                        }
+                                        tbody.innerHTML =
+                                            '<tr><th class="text-muted w-25">Name</th><td>' + escapeHtml(name) + '</td></tr>' +
+                                            '<tr><th class="text-muted">Type</th><td>' + escapeHtml(typeText) + '</td></tr>' +
+                                            '<tr><th class="text-muted">Status</th><td><span class="badge bg-' + badge + '">' + escapeHtml(status.toUpperCase()) + '</span></td></tr>' +
+                                            '<tr><th class="text-muted">Uploaded</th><td>' + escapeHtml(uploadedAt) + '</td></tr>' +
+                                            '<tr><th class="text-muted">File Size</th><td>' + (size !== null ? formatBytes(size) : 'N/A') + '</td></tr>' +
+                                            '<tr><th class="text-muted">Related Property</th><td>' + escapeHtml(related) + '</td></tr>';
+                                    }
+                                })
+                                .catch(function() {
+                                    /* no-op */ });
+                        } catch (e2) {
+                            /* no-op */ }
+
+                        if (typeof bootstrap !== 'undefined' && bootstrap.Modal && modalEl) {
+                            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                        }
+                    } catch (e) {
+                        /* no-op */
+                    }
+                };
+            })(window.viewDocument);
+
+            window.downloadDocument = (function(orig) {
+                return function(id) {
+                    if (window.ownerDocs && typeof window.ownerDocs.download === 'function') {
+                        return window.ownerDocs.download(id);
+                    }
+                    if (orig && typeof orig === 'function') {
+                        // Legacy fallback
+                        return orig(id);
+                    }
+                    // Ultimate fallback: open raw download in a new tab
+                    try {
+                        window.open('<?= base_url('owner/documents/download/') ?>' + id, '_blank');
+                    } catch (e) {
+                        /* no-op */
+                    }
+                };
+            })(window.downloadDocument);
+        } catch (e) {
+            // no-op
+        }
+    })();
 </script>

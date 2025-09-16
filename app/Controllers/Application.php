@@ -577,24 +577,40 @@ class Application extends BaseController
 
     public function downloadForm($formType = 'sworn_statement')
     {
-        // Define available forms
-        $forms = [
-            'sworn_statement' => 'Sworn Statement Form',
-            'correction_form' => 'Correction Form',
-            'untagging_form' => 'Untagging Idle Land Form'
+        $map = [
+            'sworn_statement' => [
+                'path' => FCPATH . 'public' . DIRECTORY_SEPARATOR . 'SWORN-STATEMENT.pdf',
+                'filename' => 'Sworn-Statement.pdf',
+            ],
+            'untagging_form' => [
+                'path' => FCPATH . 'public' . DIRECTORY_SEPARATOR . 'Untagging-of-Idle-Land.pdf',
+                'filename' => 'Untagging-of-Idle-Land.pdf',
+            ],
+            // 'correction_form' has no static PDF; handled below.
         ];
 
-        if (!array_key_exists($formType, $forms)) {
+        if (!array_key_exists($formType, ['sworn_statement' => 1, 'untagging_form' => 1, 'correction_form' => 1])) {
             throw new \CodeIgniter\Exceptions\PageNotFoundException('Form not found');
         }
 
-        // In a real application, you would serve the actual PDF file
-        // For now, we'll return a message
-        return $this->response->setJSON([
-            'success' => true,
-            'message' => "Download would start for: {$forms[$formType]}",
-            'form_type' => $formType
-        ]);
+        // If correction_form requested but no static file, return 404 for now.
+        if ($formType === 'correction_form') {
+            throw new \CodeIgniter\Exceptions\PageNotFoundException('Correction form download not available.');
+        }
+
+        $entry = $map[$formType] ?? null;
+        if (!$entry) {
+            throw new \CodeIgniter\Exceptions\PageNotFoundException('Form not found');
+        }
+
+        $path = $entry['path'];
+        $filename = $entry['filename'];
+
+        if (!is_file($path) || !is_readable($path)) {
+            throw new \CodeIgniter\Exceptions\PageNotFoundException('Form file not found');
+        }
+
+        return $this->response->download($path, null)->setFileName($filename);
     }
     public function searchApplication()
     {

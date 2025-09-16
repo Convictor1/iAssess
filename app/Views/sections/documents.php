@@ -2,7 +2,7 @@
 <section id="documents" class="content-section">
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center bg-transparent">
-            <span class="text-primary fw-semibold"><i class="fas fa-folder-open"></i> Document Management</span>
+            <span class="text-dark fw-semibold"><i class="fas fa-folder-open"></i> Document Management</span>
             <div class="d-flex gap-2">
                 <button class="btn btn-primary btn-sm" onclick="openModal('uploadDocumentModal')">
                     <i class="fas fa-cloud-upload-alt"></i> Upload Document
@@ -17,19 +17,22 @@
                 <button class="btn btn-sm btn-outline-primary" onclick="openModal('uploadDocumentModal')"><i class="fas fa-upload"></i> Upload</button>
                 <div class="btn-group">
                     <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-magic"></i> Generate
+                        <i class="fas fa-download"></i> Download Forms
                     </button>
                     <ul class="dropdown-menu">
                         <li>
-                            <a class="dropdown-item" href="<?= base_url('owner/documents/generate/sworn-statement/raw') ?>" target="_blank">
-                                Sworn Statement (HTML)
+                            <a class="dropdown-item" href="<?= base_url('download/sworn_statement') ?>" target="_blank">
+                                Sworn Statement
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="<?= base_url('download/untagging_form') ?>" target="_blank">
+                                Untagging of Idle Land
                             </a>
                         </li>
                     </ul>
                 </div>
 
-                <button class="btn btn-sm btn-outline-secondary" onclick="toggleQuickEdit()"><i class="fas fa-pen"></i> Quick edit</button>
-                <button class="btn btn-sm btn-outline-secondary" onclick="syncDocuments()"><i class="fas fa-sync"></i> Sync</button>
                 <!-- Hidden bulk action buttons (appear when items are selected) -->
                 <div id="bulkActionsBar" class="ms-2 d-none">
                     <div class="btn-group">
@@ -113,64 +116,6 @@
                     renderDocTable();
                 }
 
-                // Quick edit rename
-                let quickEdit = false;
-
-                function toggleQuickEdit() {
-                    quickEdit = !quickEdit;
-                    document.getElementById('docListTable').classList.toggle('table-bordered', quickEdit);
-                    document.querySelectorAll('[data-editable="name"]').forEach(el => {
-                        el.contentEditable = quickEdit;
-                        el.classList.toggle('border', quickEdit);
-                        el.classList.toggle('rounded', quickEdit);
-                        el.addEventListener('keydown', e => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                                el.blur();
-                            }
-                        });
-                        el.addEventListener('blur', () => commitRename(el));
-                    });
-                }
-
-                function commitRename(el) {
-                    const row = el.closest('tr');
-                    const type = row?.dataset.kind;
-                    const oldVal = el.dataset.oldValue || '';
-                    const newVal = el.textContent.trim();
-                    if (!newVal || newVal === oldVal) return;
-                    if (type === 'folder') {
-                        renameFolder(oldVal, newVal);
-                        el.dataset.oldValue = newVal;
-                        notify('Folder renamed');
-                    } else {
-                        const id = row?.dataset.id;
-                        const docType = row?.dataset.docType;
-                        if (!id || !docType) return;
-                        renameDocumentOnServer(id, newVal, docType).then(ok => {
-                            if (ok) {
-                                el.dataset.oldValue = newVal;
-                                notify('Document renamed');
-                            } else {
-                                el.textContent = oldVal;
-                            }
-                        });
-                    }
-                }
-
-                function renameDocumentOnServer(id, newName, docType) {
-                    const fd = new FormData();
-                    fd.append('document_name', newName);
-                    fd.append('document_type', docType);
-                    return fetch(`<?= base_url('owner/documents/update/') ?>${id}`, {
-                            method: 'POST',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            },
-                            body: fd
-                        })
-                        .then(r => r.json()).then(res => !!(res && (res.success || res.status === 'success'))).catch(() => false);
-                }
 
                 // Search / selection
                 function applyDocSearch() {
@@ -202,9 +147,6 @@
                     }
                 }
 
-                function syncDocuments() {
-                    notify('Sync complete');
-                }
 
                 // Bulk actions - Refactored for better UX and maintainability
                 function getSelectedIds() {
@@ -551,13 +493,136 @@
                     (window.__documentsData || []).forEach(d => rows.push(rowHtmlForDoc(d)));
                     tbody.innerHTML = rows.join('');
                     tbody.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', selectionChanged));
-                    if (quickEdit) toggleQuickEdit();
                     applyDocSearch();
                     selectionChanged();
                 }
                 // Data bootstrap and init
                 window.__documentsData = <?php echo json_encode($documents ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
                 document.addEventListener('DOMContentLoaded', renderDocTable);
+            </script>
+
+            <!-- Document Details Modal (Preview + Info) -->
+            <div class="modal fade" id="documentDetailsModal" tabindex="-1" aria-labelledby="documentDetailsLabel" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="documentDetailsLabel">
+                                <i class="fas fa-file me-2"></i>Document Details
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-lg-8">
+                                    <div class="position-relative">
+                                        <div id="docPreviewContainer" style="min-height:420px;border:1px solid var(--border-color,#dee2e6);border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+                                            <div class="text-center text-muted">
+                                                <div class="spinner-border text-primary mb-2" role="status"></div>
+                                                <div>Loading preview...</div>
+                                            </div>
+                                        </div>
+                                        <button id="fullSizeBtn" class="btn btn-sm btn-outline-primary position-absolute" style="top:10px;right:10px;z-index:10;display:none;" title="View Full Size">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="card border-0 shadow-sm">
+                                        <div class="card-body">
+                                            <h6 class="mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Info</h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm align-middle mb-0">
+                                                    <tbody id="docMetaTable">
+                                                        <!-- populated in JS -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-grid gap-2 mt-3">
+                                        <button id="docDownloadBtn" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-download me-1"></i>Download
+                                        </button>
+                                        <a id="docOpenRawBtn" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                            <i class="fas fa-external-link-alt me-1"></i>Open Raw
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <small class="text-muted me-auto" id="docHintText"></small>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCX offline preview (Mammoth.js) -->
+            <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+            <script>
+                // Expose routes for external JS with '/public' fallback when base_url lacks it
+                (function() {
+                    var base = '<?= rtrim(base_url(), '/') ?>';
+                    var serve = '<?= base_url('owner/documents/serve/') ?>';
+                    var download = '<?= base_url('owner/documents/download/') ?>';
+
+                    function ensurePublic(url, path) {
+                        try {
+                            // Just return the original URL - don't add /public/
+                            return url;
+                        } catch (e) {
+                            return url;
+                        }
+                    }
+
+                    window.__docsRoutes = {
+                        serveBase: serve,
+                        downloadBase: download
+                    };
+                })();
+            </script>
+            <!-- Load owner-documents.js with fallback to /public path if base_url is set without /public -->
+            <script>
+                (function() {
+                    var head = document.getElementsByTagName('head')[0];
+                    var primary = '<?= base_url('asset/js/owner-documents.js?v=1') ?>';
+                    var s1 = document.createElement('script');
+                    s1.src = primary;
+                    s1.async = true;
+                    s1.onerror = function() {
+                        try {
+                            var base = '<?= rtrim(base_url(), '/') ?>';
+                            var alt = base + (base.endsWith('/public') ? '' : '/public') + '/asset/js/owner-documents.js?v=1';
+                            var s2 = document.createElement('script');
+                            s2.src = alt;
+                            s2.async = true;
+                            head.appendChild(s2);
+                        } catch (e) {}
+                    };
+                    head.appendChild(s1);
+                })();
+            </script>
+            <!-- Minimal inline fallbacks if external JS fails to load -->
+            <script>
+                (function() {
+                    var serveBase = '<?= base_url('owner/documents/serve/') ?>';
+                    var downloadBase = '<?= base_url('owner/documents/download/') ?>';
+                    if (typeof window.viewDocument !== 'function') {
+                        window.viewDocument = function(id) {
+                            try {
+                                window.open(serveBase + id, '_blank');
+                            } catch (e) {}
+                        };
+                    }
+                    if (typeof window.downloadDocument !== 'function') {
+                        window.downloadDocument = function(id) {
+                            try {
+                                window.open(downloadBase + id, '_blank');
+                            } catch (e) {}
+                        };
+                    }
+                })();
             </script>
         </div>
     </div>

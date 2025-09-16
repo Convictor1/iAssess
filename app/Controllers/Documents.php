@@ -187,23 +187,8 @@ class Documents extends BaseController
         }
 
         try {
-            // Your document retrieval logic here
             if (!empty($document['file_path'])) {
                 $document['preview_url'] = base_url("owner/documents/serve/{$document['id']}");
-            }
-
-            return $this->response->setJSON([
-                'status' => 'success',
-                'data' => $document
-            ]);
-
-            // Ensure preview_url is properly formatted
-            if (!empty($document['file_path'])) {
-                // Option 1: Direct file serving
-                $document['preview_url'] = base_url("owner/documents/serve/{$document['id']}");
-
-                // Option 2: If files are in public directory
-                // $document['preview_url'] = base_url("uploads/documents/" . $document['file_name']);
             }
 
             return $this->response->setJSON([
@@ -221,54 +206,62 @@ class Documents extends BaseController
     public function serve($documentId = null)
     {
         if (!$documentId) {
+            log_message('error', 'Document serve: No document ID provided');
             return $this->response->setStatusCode(404)->setBody('Document not found');
         }
 
+        // Check authentication
+        if (!$this->session->get('logged_in')) {
+            log_message('error', 'Document serve: User not logged in');
+            return $this->response->setStatusCode(401)->setBody('Unauthorized');
+        }
+
         try {
-            $documentModel = new \App\Models\DocumentModel();
-            $document = $documentModel->find($documentId);
+            $document = $this->documentModel->find($documentId);
 
             if (!$document) {
-                throw new \CodeIgniter\Exceptions\PageNotFoundException('Document not found');
+                log_message('error', "Document serve: Document ID {$documentId} not found in database");
+                return $this->response->setStatusCode(404)->setBody('Document not found');
+            }
+
+            // Verify user ownership or admin/assessor access
+            $userId = $this->session->get('user_id');
+            $userRole = $this->session->get('role');
+            
+            if ($document['user_id'] != $userId && !in_array($userRole, ['admin', 'assessor'])) {
+                log_message('error', "Document serve: User {$userId} denied access to document {$documentId} owned by {$document['user_id']}");
+                return $this->response->setStatusCode(403)->setBody('Access denied');
             }
 
             // Build file path from stored relative path
             $filePath = $this->resolveAbsolutePathFromDocument($document);
 
             if (!$filePath || !file_exists($filePath)) {
+                log_message('error', "Document serve: File not found for document ID {$documentId}. Tried path: " . ($filePath ?: 'null'));
                 return $this->response->setStatusCode(404)->setBody('File not found');
             }
 
-            // Set appropriate headers
-            // Harmonize file_path if we found a better canonical location
-            try {
-                $relativePath = ltrim($document['file_path'] ?? '', '/');
-                $basename = basename($relativePath);
-                $canonicalRel = null;
-                $publicDocs = FCPATH . 'documents/' . $basename;
-                $writableDocs = WRITEPATH . 'uploads/documents/' . $basename;
-                if (is_file($writableDocs)) {
-                    $canonicalRel = 'documents/' . $basename; // relative to writable/uploads
-                } elseif (is_file($publicDocs)) {
-                    $canonicalRel = 'documents/' . $basename; // keep same rel
+            $mimeType = function_exists('mime_content_type') ? (mime_content_type($filePath) ?: 'application/octet-stream') : 'application/octet-stream';
+            $fileName = $this->determineFileName($document, $filePath, $mimeType);
+
+            // Ensure clean output buffer to avoid corrupting binary streams
+            if (function_exists('ob_get_level')) {
+                while (ob_get_level() > 0) {
+                    @ob_end_clean();
                 }
-                if ($canonicalRel && ($document['file_path'] ?? '') !== $canonicalRel) {
-                    $this->documentModel->update($documentId, ['file_path' => $canonicalRel]);
-                }
-            } catch (\Throwable $e) {
-                // ignore
             }
 
-            $mimeType = function_exists('mime_content_type') ? (mime_content_type($filePath) ?: 'application/octet-stream') : 'application/octet-stream';
-
+            // Stream inline for preview
             return $this->response
                 ->setHeader('Content-Type', $mimeType)
-                ->setHeader('Content-Length', filesize($filePath))
-                ->setHeader('Content-Disposition', 'inline; filename="' . ($document['original_filename'] ?? $document['document_name'] ?? basename($filePath)) . '"')
+                ->setHeader('Content-Length', (string) filesize($filePath))
+                ->setHeader('Content-Transfer-Encoding', 'binary')
+                ->setHeader('Content-Disposition', 'inline; filename="' . $fileName . '"')
+                ->setHeader('Cache-Control', 'private, max-age=3600')
                 ->setBody(file_get_contents($filePath));
         } catch (\Exception $e) {
             log_message('error', 'Document serve error: ' . $e->getMessage());
-            return $this->response->setStatusCode(404)->setBody('Document not found');
+            return $this->response->setStatusCode(500)->setBody('Internal server error');
         }
     }
 
@@ -293,6 +286,50 @@ class Documents extends BaseController
                 return $c;
         }
         return null;
+    }
+
+    /**
+     * Determine a safe filename with appropriate extension for streaming/downloading.
+     */
+    private function determineFileName(array $document, string $filePath, string $mimeType): string
+    {
+        $fileName = trim($document['original_filename'] ?? '');
+        if ($fileName === '') {
+            $fileName = trim($document['document_name'] ?? '');
+        }
+        if ($fileName === '') {
+            $fileName = basename($filePath);
+        }
+
+        $extFromOrig = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        $extFromPath = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        // If no extension on original name, use the path's extension
+        if (!$extFromOrig && $extFromPath) {
+            $fileName .= '.' . $extFromPath;
+            $extFromOrig = $extFromPath;
+        }
+
+        // If still no extension, map from MIME
+        if (!$extFromOrig) {
+            $map = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/gif'  => 'gif',
+                'application/pdf' => 'pdf',
+                'application/msword' => 'doc',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+                'application/vnd.ms-excel' => 'xls',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+            ];
+            if (isset($map[$mimeType])) {
+                $fileName .= '.' . $map[$mimeType];
+            }
+        }
+
+        // Sanitize
+        $fileName = str_replace(["\r", "\n", '"'], '', $fileName);
+        return $fileName;
     }
 
     public function convertToPdf($id)
@@ -418,10 +455,10 @@ class Documents extends BaseController
         }
 
         try {
-            // Delete file
-            $filePath = WRITEPATH . 'uploads/' . $document['file_path'];
-            if (file_exists($filePath)) {
-                unlink($filePath);
+            // Delete file (resolve absolute path robustly)
+            $filePath = $this->resolveAbsolutePathFromDocument($document);
+            if ($filePath && is_file($filePath)) {
+                @unlink($filePath);
             }
 
             $this->documentModel->delete($id);
@@ -451,13 +488,58 @@ class Documents extends BaseController
                 return $this->failNotFound('Document not found');
             }
 
-            $filePath = WRITEPATH . 'uploads/' . $document['file_path'];
-            if (!file_exists($filePath)) {
+            // Resolve absolute file path robustly
+            $filePath = $this->resolveAbsolutePathFromDocument($document);
+            if (!$filePath || !is_file($filePath)) {
                 return $this->failNotFound('File not found');
             }
 
-            return $this->response->download($filePath, null)
-                ->setFileName($document['original_filename']);
+            // Determine Content-Type
+            $mimeType = function_exists('mime_content_type') ? (mime_content_type($filePath) ?: 'application/octet-stream') : 'application/octet-stream';
+
+            // Determine safe filename (prefer original; ensure it has an extension)
+            $fileName = trim($document['original_filename'] ?? '');
+            if ($fileName === '') {
+                $fileName = trim($document['document_name'] ?? '');
+            }
+            if ($fileName === '') {
+                $fileName = basename($filePath);
+            }
+
+            $extFromOrig = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+            $extFromPath = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+            // If no extension on original name, use the path's extension
+            if (!$extFromOrig && $extFromPath) {
+                $fileName .= '.' . $extFromPath;
+                $extFromOrig = $extFromPath;
+            }
+
+            // If still no extension, try to map from MIME
+            if (!$extFromOrig) {
+                $map = [
+                    'image/jpeg' => 'jpg',
+                    'image/png'  => 'png',
+                    'image/gif'  => 'gif',
+                    'application/pdf' => 'pdf',
+                    'application/msword' => 'doc',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+                    'application/vnd.ms-excel' => 'xls',
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+                ];
+                if (isset($map[$mimeType])) {
+                    $fileName .= '.' . $map[$mimeType];
+                }
+            }
+
+            // Sanitize filename for headers
+            $fileName = str_replace(["\r", "\n", '"'], '', $fileName);
+
+            // Stream download via framework (avoids memory pressure and header issues)
+            return $this->response
+                ->download($filePath, null)
+                ->setFileName($fileName)
+                ->setContentType($mimeType);
         } catch (\Exception $e) {
             log_message('error', 'Document download error: ' . $e->getMessage());
             return $this->fail('Download failed: ' . $e->getMessage());
@@ -1070,224 +1152,5 @@ class Documents extends BaseController
         return round($bytes / (1024 ** $pow), $precision) . ' ' . $units[$pow];
     }
 
-    /**
-     * Render a Sworn Statement as HTML (2 pages, landscape) with print CSS.
-     * No template images; uses semantic layout approximating the provided form.
-     */
-    public function swornStatementHtml()
-    {
-        if (!$this->session->get('logged_in')) {
-            return redirect()->to(base_url('login'));
-        }
-        // Redirect legacy embed endpoint to the raw HTML version
-        return redirect()->to(base_url('owner/documents/generate/sworn-statement/raw'));
-    }
 
-    /**
-     * Serve the provided SWORN-STATEMENT.html raw document for embedding/printing.
-     */
-    public function swornStatementRaw()
-    {
-        if (!$this->session->get('logged_in')) {
-            return redirect()->to(base_url('login'));
-        }
-        $path = APPPATH . 'Views' . DIRECTORY_SEPARATOR . 'SWORN-STATEMENT.html';
-        if (!is_file($path)) {
-            return $this->response->setStatusCode(404)->setBody('SWORN-STATEMENT.html not found');
-        }
-        $html = file_get_contents($path);
-        return $this->response->setHeader('Content-Type', 'text/html; charset=UTF-8')->setBody($html);
-    }
-
-    /**
-     * Generate a Sworn Statement PDF (2 pages, landscape) using image templates
-     * and auto-fill with current user's basic info.
-     * Expected image files (place your templates here):
-     *  - public/asset/forms/sworn_statement_p1.png
-     *  - public/asset/forms/sworn_statement_p2.png
-     */
-    public function generateSwornStatement()
-    {
-        if (!$this->session->get('logged_in')) {
-            return $this->response->setStatusCode(401)->setBody('Unauthorized');
-        }
-
-        // Get current user info for autofill
-        $user = $this->userModel->find($this->session->get('user_id')) ?: [];
-        $fullName = trim(($user['firstname'] ?? '') . ' ' . ($user['lastname'] ?? ''));
-        $addressParts = array_filter([
-            $user['address_line1'] ?? null,
-            $user['address_line2'] ?? null,
-            $user['barangay'] ?? null,
-            $user['city'] ?? null,
-            $user['province'] ?? null,
-            $user['zip_code'] ?? null,
-        ]);
-        $postalAddress = implode(', ', $addressParts);
-
-        // Template images
-        $img1 = FCPATH . 'asset/forms/sworn_statement_p1.png';
-        $img2 = FCPATH . 'asset/forms/sworn_statement_p2.png';
-
-        // Fallback if images missing
-        $img1Exists = is_file($img1);
-        $img2Exists = is_file($img2);
-
-        // Create PDF (Landscape A4)
-        try {
-            // TCPDF namespace is global class in vendor
-            $pdf = new \TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
-            $pdf->SetCreator('iAssess');
-            $pdf->SetAuthor('iAssess');
-            $pdf->SetTitle('Sworn Statement');
-            $pdf->SetSubject('Sworn Statement');
-            $pdf->SetPrintHeader(false);
-            $pdf->SetPrintFooter(false);
-            $pdf->SetMargins(5, 5, 5);
-            $pdf->SetAutoPageBreak(true, 5);
-
-            // Page 1
-            $pdf->AddPage('L', 'A4');
-            if ($img1Exists) {
-                // Full-bleed background
-                $pageW = $pdf->getPageWidth();
-                $pageH = $pdf->getPageHeight();
-                $pdf->Image($img1, 0, 0, $pageW, $pageH, '', '', '', false, 300, '', false, false, 0);
-            } else {
-                $pdf->SetFont('helvetica', 'B', 20);
-                $pdf->Cell(0, 10, 'Sworn Statement (Template image missing: p1)', 0, 1, 'C');
-                $pdf->Ln(4);
-            }
-
-            // Autofill fields (approximate positions based on landscape A4)
-            $pdf->SetFont('helvetica', '', 11);
-            $pdf->SetTextColor(0, 0, 0);
-            // Name field line near the top (adjust if needed)
-            if ($fullName) {
-                $pdf->SetXY(30, 40); // x,y in mm
-                $pdf->Cell(150, 6, $fullName, 0, 1, 'L');
-            }
-            // Postal address field
-            if ($postalAddress) {
-                $pdf->SetXY(170, 40);
-                $pdf->MultiCell(120, 6, $postalAddress, 0, 'L');
-            }
-
-            // Page 2
-            $pdf->AddPage('L', 'A4');
-            if ($img2Exists) {
-                $pageW = $pdf->getPageWidth();
-                $pageH = $pdf->getPageHeight();
-                $pdf->Image($img2, 0, 0, $pageW, $pageH, '', '', '', false, 300, '', false, false, 0);
-            } else {
-                $pdf->SetFont('helvetica', 'B', 20);
-                $pdf->Cell(0, 10, 'Sworn Statement (Template image missing: p2)', 0, 1, 'C');
-            }
-
-            // Output inline so user can print/download
-            return $this->response
-                ->setHeader('Content-Type', 'application/pdf')
-                ->setBody($pdf->Output('sworn-statement.pdf', 'S'));
-        } catch (\Throwable $e) {
-            log_message('error', 'Sworn statement generation error: ' . $e->getMessage());
-            return $this->response->setStatusCode(500)->setBody('Failed to generate PDF: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Generate an Untagging Idle Land form PDF (portrait) using optional image template
-     * and auto-fill current user's basic info.
-     * Expected template: public/asset/forms/untagging_form_p1.png (optional)
-     */
-    public function generateUntaggingForm()
-    {
-        if (!$this->session->get('logged_in')) {
-            return $this->response->setStatusCode(401)->setBody('Unauthorized');
-        }
-        $user = $this->userModel->find($this->session->get('user_id')) ?: [];
-        $fullName = trim(($user['firstname'] ?? '') . ' ' . ($user['lastname'] ?? ''));
-        $address = implode(', ', array_filter([
-            $user['address_line1'] ?? null,
-            $user['address_line2'] ?? null,
-            $user['barangay'] ?? null,
-            $user['city'] ?? null,
-            $user['province'] ?? null,
-            $user['zip_code'] ?? null,
-        ]));
-        $img = FCPATH . 'asset/forms/untagging_form_p1.png';
-        try {
-            $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-            $pdf->SetPrintHeader(false);
-            $pdf->SetPrintFooter(false);
-            $pdf->SetMargins(10, 10, 10);
-            $pdf->AddPage('P', 'A4');
-            if (is_file($img)) {
-                $pdf->Image($img, 0, 0, $pdf->getPageWidth(), $pdf->getPageHeight(), '', '', '', false, 300, '', false, false, 0);
-            } else {
-                $pdf->SetFont('helvetica', 'B', 18);
-                $pdf->Cell(0, 10, 'Untagging Idle Land Form', 0, 1, 'C');
-            }
-            $pdf->SetFont('helvetica', '', 11);
-            if ($fullName) {
-                $pdf->SetXY(20, 30);
-                $pdf->Cell(170, 6, $fullName, 0, 1, 'L');
-            }
-            if ($address) {
-                $pdf->SetXY(20, 38);
-                $pdf->MultiCell(170, 6, $address, 0, 'L');
-            }
-            return $this->response->setHeader('Content-Type', 'application/pdf')->setBody($pdf->Output('untagging-form.pdf', 'S'));
-        } catch (\Throwable $e) {
-            log_message('error', 'Untagging form generation error: ' . $e->getMessage());
-            return $this->response->setStatusCode(500)->setBody('Failed to generate PDF');
-        }
-    }
-
-    /**
-     * Generate a Correction form PDF (portrait) with optional template and autofill
-     * Expected template: public/asset/forms/correction_form_p1.png (optional)
-     */
-    public function generateCorrectionForm()
-    {
-        if (!$this->session->get('logged_in')) {
-            return $this->response->setStatusCode(401)->setBody('Unauthorized');
-        }
-        $user = $this->userModel->find($this->session->get('user_id')) ?: [];
-        $fullName = trim(($user['firstname'] ?? '') . ' ' . ($user['lastname'] ?? ''));
-        $address = implode(', ', array_filter([
-            $user['address_line1'] ?? null,
-            $user['address_line2'] ?? null,
-            $user['barangay'] ?? null,
-            $user['city'] ?? null,
-            $user['province'] ?? null,
-            $user['zip_code'] ?? null,
-        ]));
-        $img = FCPATH . 'asset/forms/correction_form_p1.png';
-        try {
-            $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-            $pdf->SetPrintHeader(false);
-            $pdf->SetPrintFooter(false);
-            $pdf->SetMargins(10, 10, 10);
-            $pdf->AddPage('P', 'A4');
-            if (is_file($img)) {
-                $pdf->Image($img, 0, 0, $pdf->getPageWidth(), $pdf->getPageHeight(), '', '', '', false, 300, '', false, false, 0);
-            } else {
-                $pdf->SetFont('helvetica', 'B', 18);
-                $pdf->Cell(0, 10, 'Correction Form', 0, 1, 'C');
-            }
-            $pdf->SetFont('helvetica', '', 11);
-            if ($fullName) {
-                $pdf->SetXY(20, 30);
-                $pdf->Cell(170, 6, $fullName, 0, 1, 'L');
-            }
-            if ($address) {
-                $pdf->SetXY(20, 38);
-                $pdf->MultiCell(170, 6, $address, 0, 'L');
-            }
-            return $this->response->setHeader('Content-Type', 'application/pdf')->setBody($pdf->Output('correction-form.pdf', 'S'));
-        } catch (\Throwable $e) {
-            log_message('error', 'Correction form generation error: ' . $e->getMessage());
-            return $this->response->setStatusCode(500)->setBody('Failed to generate PDF');
-        }
-    }
 }

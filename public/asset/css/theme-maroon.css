@@ -1,0 +1,342 @@
+/*
+  Owner Dashboard Maroon Theme Overrides
+  Scope: Only affects Owner page (body.owner-page) so other pages remain unchanged.
+  Target: Convert Bootstrap primary and outline-primary buttons to maroon theme.
+  Notes:
+  - Uses !important to override inline section-level styles (e.g., transactions.php).
+  - Includes hover, focus, active, disabled states for consistency and accessibility.
+*/
+
+.owner-page .btn-primary {
+  background-color: #800000 !important; /* maroon */
+  border-color: #5a0000 !important;
+  color: #ffffff !important;
+}
+
+.owner-page .btn-primary:hover,
+.owner-page .btn-primary:focus {
+  background-color: #6a0000 !important;
+  border-color: #4a0000 !important;
+  color: #ffffff !important;
+}
+
+.owner-page .btn-primary:active,
+.owner-page .btn-primary.active,
+.owner-page .show > .btn-primary.dropdown-toggle {
+  background-color: #5e0000 !important;
+  border-color: #420000 !important;
+  color: #ffffff !important;
+}
+
+.owner-page .btn-primary:focus {
+  /* Accessible focus ring */
+  box-shadow: 0 0 0 0.2rem rgba(128, 0, 0, 0.25) !important;
+}
+
+.owner-page .btn-primary:disabled,
+.owner-page .btn-primary.disabled {
+  background-color: #800000 !important;
+  border-color: #5a0000 !important;
+  color: #ffffff !important;
+  opacity: 0.65 !important;
+}
+
+/* Outline Primary -> Maroon outline and maroon-filled on hover */
+.owner-page .btn-outline-primary {
+  color: #ffffff !important;
+  border-color: #800000 !important;
+  background-color: #800000 !important; /* filled by default */
+}
+
+.owner-page .btn-outline-primary:hover,
+.owner-page .btn-outline-primary:focus {
+  color: #ffffff !important;
+  background-color: #800000 !important;
+  border-color: #5a0000 !important;
+}
+
+.owner-page .btn-outline-primary:active,
+.owner-page .btn-outline-primary.active,
+.owner-page .show > .btn-outline-primary.dropdown-toggle {
+  color: #ffffff !important;
+  background-color: #5e0000 !important;
+  border-color: #420000 !important;
+}
+
+.owner-page .btn-outline-primary:focus {
+  box-shadow: 0 0 0 0.2rem rgba(128, 0, 0, 0.25) !important;
+}
+
+.owner-page .btn-outline-primary:disabled,
+.owner-page .btn-outline-primary.disabled {
+  color: #ffffff !important;
+  border-color: #800000 !important;
+  background-color: #800000 !important;
+  opacity: 0.65 !important;
+}
+
+/* Small buttons maintain color consistency */
+.owner-page .btn.btn-sm.btn-primary,
+.owner-page .btn.btn-sm.btn-outline-primary {
+  /* inherit from above; explicit line-height for compact buttons */
+  line-height: 1.2 !important;
+}
+
+/* Optional: primary button groups and toggles */
+.owner-page .btn-group .btn-primary,
+.owner-page .btn-group .btn-outline-primary {
+  /* ensure consistent borders in groups */
+  border-color: #5a0000 !important;
+}
+
+/* Dropdown menu items with .btn-outline-primary inside toolbars */
+.owner-page .dropdown-menu .btn-outline-primary {
+  color: #800000 !important;
+  border-color: #800000 !important;
+}
+.owner-page .dropdown-menu .btn-outline-primary:hover,
+.owner-page .dropdown-menu .btn-outline-primary:focus {
+  background-color: #800000 !important;
+  color: #ffffff !important;
+  border-color: #5a0000 !important;
+}
+
+/* Ensure in any modal context inside owner page, colors remain maroon */
+.owner-page .modal .btn-primary,
+.owner-page .modal .btn-outline-primary {
+  /* already covered by scope, retained for clarity */
+}
+
+/* Accessibility: ensure sufficient contrast of text-primary on maroon buttons (white text enforced above) */
+
+/* Profile & settings modal headers: switch Bootstrap bg-primary (blue) to maroon */
+.owner-page .modal .modal-header.bg-primary,
+.owner-page .modal .modal-header.bg-primary.text-white {
+  background-color: #800000 !important;
+  border-bottom-color: #5a0000 !important;
+  background-image: none !important;
+}
+
+/* Optional: profile modal header if targeted via profile-modal */
+.owner-page .profile-modal .modal-header.bg-primary {
+  background-color: #800000 !important;
+  border-bottom-color: #5a0000 !important;
+  background-image: none !important;
+}
+
+/* Profile dropdown header (the panel opened from the avatar) */
+.owner-page .profile-dropdown-menu .dropdown-header {
+  background-color: #800000 !important;
+  color: #ffffff !important;
+  border-bottom-color: #5a0000 !important;
+}
+
+.owner-page .profile-dropdown-menu .dropdown-header .dropdown-name,
+.owner-page .profile-dropdown-menu .dropdown-header .dropdown-email {
+  color: #ffffff !important;
+}
+
+.owner-page .profile-dropdown-menu .dropdown-header .dropdown-avatar {
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  background: rgba(255,255,255,0.15);
+}
+
+/* Slight maroon hover tint for items in the profile dropdown for consistency */
+.owner-page .profile-dropdown-menu .dropdown-item:hover {
+  background: rgba(127, 0, 0, 0.08) !important;
+}
+
+/* Force profile dropdown header to maroon (override any gradients) */
+.owner-page .profile-dropdown-menu .dropdown-header,
+.owner-page .modern-dropdown .dropdown-header {
+  background: #800000 !important;            /* override gradient background */
+  background-image: none !important;         /* remove gradient layer if applied */
+  color: #ffffff !important;
+  border-bottom-color: #5a0000 !important;
+}
+
+/* In case a pseudo-element provides the gradient */
+.owner-page .profile-dropdown-menu .dropdown-header::before,
+.owner-page .profile-dropdown-menu .dropdown-header::after,
+.owner-page .modern-dropdown .dropdown-header::before,
+.owner-page .modern-dropdown .dropdown-header::after {
+  background: none !important;
+  background-image: none !important;
+  content: none !important;
+}
+
+/* Increase specificity to beat any existing !important gradients */
+.owner-page #profileDropdownMenu .dropdown-header,
+.owner-page .profile-dropdown .profile-dropdown-menu .dropdown-header,
+.owner-page .profile-dropdown .modern-dropdown .dropdown-header {
+  background: #800000 !important;            /* solid maroon */
+  background-image: none !important;         /* remove any gradient */
+  color: #ffffff !important;
+  border-bottom-color: #5a0000 !important;
+}
+
+/* Ensure text inside header stays white */
+.owner-page #profileDropdownMenu .dropdown-header *,
+.owner-page .profile-dropdown-menu .dropdown-header *,
+.owner-page .modern-dropdown .dropdown-header * {
+  color: #ffffff !important;
+}
+
+/* ------------------------------------------------------------------
+   Profile dropdown icon visibility
+   Some global styles force header icons to white; user requested
+   black for the profile dropdown arrow and dropdown item icons.
+-------------------------------------------------------------------*/
+
+/* 1) Header chevron (profile dropdown toggle arrow) -> black */
+.owner-page .header .profile-dropdown .profile-dropdown-arrow,
+.owner-page .profile-dropdown .profile-dropdown-arrow,
+.owner-page .user-profile .profile-dropdown-arrow {
+  color: #000000 !important;
+}
+
+/* 2) Icons inside dropdown items -> black */
+.owner-page .profile-dropdown-menu .dropdown-item i {
+  color: #000000 !important;
+}
+
+/* Keep icons black on hover/focus as well */
+.owner-page .profile-dropdown-menu .dropdown-item:hover i,
+.owner-page .profile-dropdown-menu .dropdown-item:focus i {
+  color: #000000 !important;
+}
+
+/* ============================================================
+   Properties view toggle — align style with Transactions/Appts
+   ============================================================ */
+.owner-page #properties .view-toggle {
+  display: flex;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.owner-page #properties .view-toggle .view-btn {
+  background: #ffffff;
+  border: none !important;           /* override .btn-outline-* borders */
+  padding: 8px 12px;
+  color: #6c757d;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font-size: 13px;
+  border-radius: 0;
+  border-right: 1px solid #dee2e6;
+}
+
+.owner-page #properties .view-toggle .view-btn:last-child {
+  border-right: none;
+}
+
+.owner-page #properties .view-toggle .view-btn:hover {
+  background: #f8f9fa;
+  color: #495057;
+}
+
+/* Global: make all Owner section view-toggle actives maroon */
+.owner-page .view-toggle .view-btn.active {
+  background: #800000 !important;
+  border-color: #5a0000 !important;
+  color: #ffffff !important;
+}
+
+/* Documents section: toggles often use btn-outline-secondary within a btn-group */
+.owner-page #documents .btn-group .btn-outline-secondary.active,
+.owner-page #documents .view-toggle .view-btn.active {
+  background: #800000 !important;
+  border-color: #5a0000 !important;
+  color: #ffffff !important;
+}
+
+/* Ensure icons within active toggle buttons are visible on maroon */
+.owner-page .view-toggle .view-btn.active i {
+  color: #ffffff !important;
+}
+
+/* =========================
+   Transitions - Owner UI
+   ========================= */
+
+/* View toggles: smooth color change and tap feedback */
+.owner-page .view-toggle .view-btn {
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.owner-page .view-toggle .view-btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary/outline buttons: subtle feedback */
+.owner-page .btn {
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .2s ease, transform .12s ease;
+}
+.owner-page .btn:active {
+  transform: translateY(1px);
+}
+
+/* Profile dropdown menu open/close (opacity + translateY) */
+.owner-page .profile-dropdown-menu {
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+/* Properties grid cards and action buttons */
+.owner-page .property-card {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.owner-page .property-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.owner-page .property-card .action-btn {
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.owner-page .property-card .action-btn:active {
+  transform: translateY(1px);
+}
+
+/* Sidebar/nav link hover/active */
+.owner-page .sidebar .nav-link {
+  transition: background-color .16s ease, color .16s ease;
+}
+
+/* Notification dropdown open/close */
+.owner-page #notificationDropdownMenu {
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+/* Modal close buttons */
+.owner-page .btn-close {
+  /* Force black Bootstrap close icon and keep default SVG background-image */
+  --bs-btn-close-color: #000 !important;
+  filter: none !important;
+  transition: opacity .16s ease, color .16s ease;
+  opacity: .9;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .owner-page * {
+    transition: none !important;
+  }
+}
+
+/* Modal close button - force black icon even when btn-close-white is present */
+.owner-page .modal .modal-header .btn-close,
+.owner-page .profile-modal .modal-header .btn-close,
+.owner-page .modal .modal-header .btn-close.btn-close-white,
+.owner-page .profile-modal .modal-header .btn-close.btn-close-white {
+  /* Force black icon */
+  --bs-btn-close-color: #000 !important;
+  /* Neutralize Bootstrap's white filter */
+  filter: none !important;
+  /* Ensure default icon is visible */
+  opacity: .9;
+  background-color: transparent; /* don't remove icon background-image */
+}
+.owner-page .modal .modal-header .btn-close:hover,
+.owner-page .profile-modal .modal-header .btn-close:hover {
+  opacity: 1;
+}

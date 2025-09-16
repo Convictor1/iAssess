@@ -947,20 +947,6 @@ function getRequirementsTitle($subTransactionType, $transactionType)
                         <option value="urgent">Urgent</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label class="form-label small mb-1">From</label>
-                            <input type="date" id="transactionDateFrom" class="form-control form-control-sm"
-                                onchange="filterTransactions()">
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small mb-1">To</label>
-                            <input type="date" id="transactionDateTo" class="form-control form-control-sm"
-                                onchange="filterTransactions()">
-                        </div>
-                    </div>
-                </div>
                 <div class="col-12 d-flex justify-content-end mt-2">
                     <button class="btn btn-outline-secondary btn-sm" onclick="clearTransactionFilters()"><i
                             class="fas fa-eraser me-1"></i>Clear Filters</button>
@@ -2934,61 +2920,9 @@ function getRequirementsTitle($subTransactionType, $transactionType)
 </style>
 
 <script>
-    // Transaction filtering
-    function filterTransactions(statusShortcut = null) {
-        const searchText = document.getElementById('transactionSearch')?.value?.toLowerCase() || '';
-        const statusFilter = document.getElementById('transactionStatusFilter')?.value || '';
-        const typeFilter = document.getElementById('transactionTypeFilter')?.value || '';
-        const priorityFilter = document.getElementById('transactionPriorityFilter')?.value || '';
-        const dateFrom = document.getElementById('transactionDateFrom')?.value || '';
-        const dateTo = document.getElementById('transactionDateTo')?.value || '';
-
-        const effectiveStatus = statusShortcut || statusFilter; // allow quick buttons to override
-
-        const inDateRange = (dateStr) => {
-            if (!dateFrom && !dateTo) return true;
-            if (!dateStr) return false;
-            const d = dateStr;
-            if (dateFrom && d < dateFrom) return false;
-            if (dateTo && d > dateTo) return false;
-            return true;
-        };
-
-        // Filter table rows
-        document.querySelectorAll('#transactionsTable tbody tr').forEach(row => {
-            const rowStatus = row.getAttribute('data-status');
-            const rowType = row.getAttribute('data-type');
-            const rowPriority = row.getAttribute('data-priority');
-            const rowDate = row.getAttribute('data-date'); // YYYY-MM-DD
-
-            const matchesStatus = !effectiveStatus || rowStatus === effectiveStatus;
-            const matchesType = !typeFilter || rowType === typeFilter;
-            const matchesPriority = !priorityFilter || rowPriority === priorityFilter;
-            const matchesDate = inDateRange(rowDate);
-            const matchesSearch = !searchText || row.textContent.toLowerCase().includes(searchText);
-
-            row.style.display = (matchesStatus && matchesType && matchesPriority && matchesDate && matchesSearch) ? '' : 'none';
-        });
-
-        // Filter grid view cards
-        document.querySelectorAll('.transaction-grid-card').forEach(card => {
-            const cardStatus = card.getAttribute('data-status');
-            const cardType = card.getAttribute('data-type');
-            const cardPriority = card.getAttribute('data-priority');
-            const cardDate = card.getAttribute('data-date');
-
-            const matchesStatus = !effectiveStatus || cardStatus === effectiveStatus;
-            const matchesType = !typeFilter || cardType === typeFilter;
-            const matchesPriority = !priorityFilter || cardPriority === priorityFilter;
-            const matchesDate = inDateRange(cardDate);
-            const matchesSearch = !searchText || card.textContent.toLowerCase().includes(searchText);
-
-            card.style.display = (matchesStatus && matchesType && matchesPriority && matchesDate && matchesSearch) ? '' : 'none';
-        });
-    }
 
     function clearTransactionFilters() {
-        const ids = ['transactionSearch', 'transactionStatusFilter', 'transactionTypeFilter', 'transactionPriorityFilter', 'transactionDateFrom', 'transactionDateTo'];
+        const ids = ['transactionSearch', 'transactionStatusFilter', 'transactionTypeFilter', 'transactionPriorityFilter'];
         ids.forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;

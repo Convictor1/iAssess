@@ -23,6 +23,8 @@ $routes->match(['get', 'post'], 'bulk-download/(:segment)', 'Documents::bulkDown
 $routes->get('bulk-debug/(:segment)', 'Documents::bulkDownloadDebug/$1');
 // Generatorsing functionality
 $routes->post('/home/track', 'Home::track');
+// Static asset passthrough (fixes /asset/* when base_url lacks /public)
+$routes->get('asset/(.*)', 'Asset::serve/$1');
 // Authentication Routes
 $routes->get('auth/login', 'Auth::login');
 $routes->post('auth/login', 'Auth::login_ac');
@@ -92,6 +94,7 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
     $routes->get('notifications/unread', 'Owner::getUnreadNotifications');
     $routes->get('notifications/read', 'Owner::getReadNotifications');
     $routes->post('notification/mark-as-read/(:num)', 'Owner::markNotificationAsReadById/$1');
+    $routes->post('notification/mark-as-unread/(:num)', 'Owner::markNotificationAsUnreadById/$1');
     $routes->post('notification/mark-as-read', 'Owner::markNotificationAsRead');
     $routes->post('notification/mark-all-as-read', 'Owner::markAllNotificationsAsRead');
     $routes->post('notification/delete', 'Owner::deleteNotification');
@@ -127,12 +130,8 @@ $routes->group('owner', ['filter' => 'auth'], function ($routes) {
         // Bulk download as ZIP
         $routes->match(['get', 'post'], 'bulk-download', 'Documents::bulkDownload');
         $routes->match(['get', 'post'], 'bulk-download/(:segment)', 'Documents::bulkDownload/$1');
-        // Generators
-        $routes->get('generate/sworn-statement/html', 'Documents::swornStatementHtml');
-        $routes->get('generate/sworn-statement/raw', 'Documents::swornStatementRaw');
-        $routes->get('generate/sworn-statement', 'Documents::generateSwornStatement');
-        $routes->get('generate/untagging-form', 'Documents::generateUntaggingForm');
-        $routes->get('generate/correction-form', 'Documents::generateCorrectionForm');
+        $routes->get('generate/sworn-statement', 'Application::downloadForm/sworn_statement');
+        $routes->get('generate/untagging-form', 'Application::downloadForm/untagging_form');
     });
 });
 // Assessor Dashboard Routes
@@ -188,7 +187,7 @@ $routes->group('assessor', ['filter' => 'auth'], function ($routes) {
     $routes->post('assessment/create', 'Assessor::createAssessment');
     $routes->post('assessment/update-status', 'Assessor::updateAssessmentStatus');
     // Property Assessment Management (removed; rebuilding later)
-// Notifications
+    // Notifications
     $routes->get('notifications', 'Assessor::getNotifications');
     // Profile & Settings
     $routes->get('profile', 'Assessor::getProfile');
@@ -205,6 +204,7 @@ $routes->group('tax-mapping', ['filter' => 'auth'], function ($routes) {
     $routes->get('barangay-boundaries', 'TaxMapping::getBarangayBoundaries');
     $routes->get('neighborhoods', 'TaxMapping::getIrigaNeighborhoods');
     $routes->get('city-boundary', 'TaxMapping::getIrigaCityBoundary');
+    $routes->get('subdivision-boundaries', 'TaxMapping::getSubdivisionBoundaries');
     $routes->get('boundaries/(:segment)', 'TaxMapping::getBoundaries/$1');
     $routes->post('property/create', 'TaxMapping::createProperty');
     $routes->post('boundary/register', 'TaxMapping::registerBoundary');

@@ -58,7 +58,14 @@ class TaxMapping extends BaseController
 
             if ($bounds) {
                 // Get parcels within map bounds for performance
-                $boundsArray = json_decode($bounds, true);
+                $decoded = json_decode($bounds, true);
+                // Normalize bounds structure to keys expected by ParcelModel::getByBounds
+                $boundsArray = [
+                    'sw_lat' => $decoded['sw']['lat'] ?? null,
+                    'sw_lng' => $decoded['sw']['lng'] ?? null,
+                    'ne_lat' => $decoded['ne']['lat'] ?? null,
+                    'ne_lng' => $decoded['ne']['lng'] ?? null,
+                ];
                 $parcels = $this->parcelModel->getByBounds($boundsArray);
             } else {
                 // Get all parcels with owner information
@@ -793,32 +800,32 @@ class TaxMapping extends BaseController
     {
         try {
             $barangays = $this->getIrigaBarangays();
-            $boundaries = [];
-
+            // Build GeoJSON FeatureCollection (required by google.maps.Data.addGeoJson)
+            $features = [];
             foreach ($barangays as $code => $data) {
-                $coordinates = $this->getBarangayCoordinates($code);
-                $boundaries[] = [
-                    'code' => $code,
-                    'name' => $data['name'],
-                    'district' => $data['district'],
-                    'coordinates' => $coordinates,
-                    'center' => [
-                        ($coordinates[0][0] + $coordinates[2][0]) / 2, // Average lat
-                        ($coordinates[0][1] + $coordinates[2][1]) / 2  // Average lng
+                $rectLatLng = $this->getBarangayCoordinates($code); // [[lat,lng] ...]
+                // Convert to [lng,lat] for GeoJSON
+                $ring = array_map(function ($pair) {
+                    return [(float) $pair[1], (float) $pair[0]]; }, $rectLatLng);
+                $features[] = [
+                    'type' => 'Feature',
+                    'properties' => [
+                        'code' => $code,
+                        'name' => $data['name'],
+                        'district' => $data['district'],
+                        'type' => 'barangay'
+                    ],
+                    'geometry' => [
+                        'type' => 'Polygon',
+                        'coordinates' => [$ring]
                     ]
                 ];
             }
 
-            return $this->response->setJSON([
-                'success' => true,
-                'data' => $boundaries,
-                'total' => count($boundaries)
-            ]);
+            $fc = ['type' => 'FeatureCollection', 'features' => $features];
+            return $this->response->setJSON($fc);
         } catch (\Exception $e) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error loading barangay boundaries: ' . $e->getMessage()
-            ]);
+            return $this->response->setJSON(['type' => 'FeatureCollection', 'features' => []]);
         }
     }
 
@@ -1295,21 +1302,43 @@ class TaxMapping extends BaseController
             ]
         ];
 
-        return $this->response->setJSON([
-            'success' => true,
-            'geojson' => $geojson,
-            'type' => 'city_boundary',
-            'bounding_box' => [
-                'north' => 13.536057,
-                'south' => 13.339812,
-                'east' => 123.489654,
-                'west' => 123.390195
-            ],
-            'city_center' => [
-                'lat' => 13.431197,
-                'lng' => 123.415946
-            ]
-        ]);
+        // Return pure GeoJSON FeatureCollection for google.maps.Data.addGeoJson
+        return $this->response->setJSON($geojson);
+    }
+
+    /**
+     * Subdivision boundaries (demo/static) as GeoJSON
+     */
+    public function getSubdivisionBoundaries()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        // Create a few demo subdivision polygons near city center
+        $subs = [];
+        $makeRect = function ($lat, $lng, $dLat, $dLng, $name) {
+            $ringLatLng = [
+                [$lat, $lng],
+                [$lat, $lng + $dLng],
+                [$lat + $dLat, $lng + $dLng],
+                [$lat + $dLat, $lng],
+                [$lat, $lng]
+            ];
+            $ring = array_map(fn($p) => [$p[1], $p[0]], $ringLatLng); // [lng,lat]
+            return [
+                'type' => 'Feature',
+                'properties' => ['name' => $name, 'type' => 'subdivision'],
+                'geometry' => ['type' => 'Polygon', 'coordinates' => [$ring]]
+            ];
+        };
+
+        $subs[] = $makeRect(13.4308, 123.4145, 0.0010, 0.0012, 'Subdivision A');
+        $subs[] = $makeRect(13.4322, 123.4162, 0.0009, 0.0010, 'Subdivision B');
+        $subs[] = $makeRect(13.4289, 123.4180, 0.0011, 0.0009, 'Subdivision C');
+
+        $fc = ['type' => 'FeatureCollection', 'features' => $subs];
+        return $this->response->setJSON($fc);
     }
 
     /**

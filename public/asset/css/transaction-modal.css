@@ -985,6 +985,50 @@
     border-color: #004080;
 }
 
+/* Maroon theme for Add / Upload actions */
+.btn-add,
+.btn-upload,
+.btn--add,
+.btn--upload,
+.btn-file-label,
+.file-upload-btn {
+    background-color: #7f2224; /* maroon */
+    border-color: #7f2224;
+    color: #ffffff;
+}
+
+.btn-add:hover,
+.btn-upload:hover,
+.btn--add:hover,
+.btn--upload:hover,
+.btn-file-label:hover,
+.file-upload-btn:hover {
+    background-color: #5f191b; /* darker maroon */
+    border-color: #5f191b;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* File input label styling (if using hidden input + label pattern) */
+input[type="file"] + .btn-file-label,
+label.btn-file-label {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background-color: #7f2224;
+    color: #fff;
+    border: 1px solid #7f2224;
+}
+
+input[type="file"] + .btn-file-label:hover,
+label.btn-file-label:hover {
+    background-color: #5f191b;
+    border-color: #5f191b;
+}
+
 .btn-outline-primary {
     background-color: #003366;
     border-color: #003366;
