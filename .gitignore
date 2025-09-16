@@ -1,1 +1,7 @@
 .env
+.vscode/mcp.json
+*.log
+writable/debugbar/
+writable/logs/
+writable/session/
+writable/uploads/
