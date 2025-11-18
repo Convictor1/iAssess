@@ -11,6 +11,7 @@ class PropertyImagesModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType = 'array';
     protected $useSoftDeletes = false;
+    protected $protectFields = true;
 
     protected $allowedFields = [
         'property_id',
@@ -38,118 +39,108 @@ class PropertyImagesModel extends Model
         'image_filename' => 'required|max_length[255]',
         'original_filename' => 'required|max_length[255]',
         'image_path' => 'required|max_length[500]',
-        'image_category' => 'required|in_list[exterior,interior,documents,aerial,other]',
+        'image_category' => 'permit_empty|in_list[exterior,interior,documents,aerial,other]',
+        'image_order' => 'permit_empty|integer|greater_than_equal_to[0]|less_than[10]',
+        'file_size' => 'permit_empty|integer|greater_than[0]',
+        'image_dimensions' => 'permit_empty|max_length[50]',
+        'is_approved' => 'permit_empty|in_list[0,1]',
+        'approved_by' => 'permit_empty|integer|is_not_unique[users.user_id]',
+        'rejection_reason' => 'permit_empty|max_length[255]',
         'uploaded_by' => 'required|integer|is_not_unique[users.user_id]'
     ];
 
     protected $validationMessages = [
         'property_id' => [
             'required' => 'Property ID is required',
-            'is_not_unique' => 'Property does not exist'
+            'is_not_unique' => 'Invalid property selected'
+        ],
+        'image_filename' => [
+            'required' => 'Image filename is required'
+        ],
+        'original_filename' => [
+            'required' => 'Original filename is required'
+        ],
+        'image_path' => [
+            'required' => 'Image path is required'
         ],
         'uploaded_by' => [
-            'required' => 'Uploader ID is required',
-            'is_not_unique' => 'User does not exist'
+            'required' => 'Uploader information is required',
+            'is_not_unique' => 'Invalid uploader'
+        ],
+        'approved_by' => [
+            'is_not_unique' => 'Invalid approver'
         ]
     ];
 
-    protected $skipValidation = false;
-    protected $cleanValidationRules = true;
-
-    /**
-     * Get all images for a property
-     */
-    public function getPropertyImages($propertyId, $approvedOnly = false)
+    // Get images by property ID
+    public function getByProperty($propertyId, $approvedOnly = false)
     {
-        $builder = $this->where('property_id', $propertyId);
+        $builder = $this->db->table($this->table . ' pi')
+            ->select('pi.*, u.firstname, u.lastname, u.email as uploader_email')
+            ->join('users u', 'pi.uploaded_by = u.user_id', 'left')
+            ->where('pi.property_id', $propertyId);
 
         if ($approvedOnly) {
-            $builder->where('is_approved', true);
+            $builder->where('pi.is_approved', 1);
         }
 
-        return $builder->orderBy('image_order', 'ASC')
-            ->orderBy('created_at', 'ASC')
-            ->findAll();
+        return $builder->orderBy('pi.image_order', 'ASC')
+            ->orderBy('pi.created_at', 'ASC')
+            ->get()
+            ->getResultArray();
     }
 
-    /**
-     * Get approved images for a property
-     */
-    public function getApprovedPropertyImages($propertyId)
+    // Get approved images by property ID
+    public function getApprovedByProperty($propertyId)
     {
-        return $this->getPropertyImages($propertyId, true);
+        return $this->getByProperty($propertyId, true);
     }
 
-    /**
-     * Get pending approval images for a property
-     */
-    public function getPendingApprovalImages($propertyId)
+    // Get primary image for a property (first approved image)
+    public function getPrimaryImage($propertyId)
     {
-        return $this->where('property_id', $propertyId)
-            ->where('is_approved', false)
-            ->orderBy('created_at', 'ASC')
-            ->findAll();
-    }
-
-    /**
-     * Get images by category for a property
-     */
-    public function getImagesByCategory($propertyId, $category)
-    {
-        return $this->where('property_id', $propertyId)
-            ->where('image_category', $category)
-            ->where('is_approved', true)
+        $builder = $this->db->table($this->table)
+            ->where('property_id', $propertyId)
+            ->where('is_approved', 1)
             ->orderBy('image_order', 'ASC')
-            ->findAll();
+            ->orderBy('created_at', 'ASC')
+            ->limit(1);
+
+        return $builder->get()->getRowArray();
     }
 
-    /**
-     * Check if property has reached image limit
-     */
-    public function hasReachedImageLimit($propertyId)
+    // Get images by category
+    public function getByCategory($propertyId, $category)
     {
-        $count = $this->where('property_id', $propertyId)->countAllResults();
-        return $count >= 10;
+        return $this->db->table($this->table)
+            ->where('property_id', $propertyId)
+            ->where('image_category', $category)
+            ->where('is_approved', 1)
+            ->orderBy('image_order', 'ASC')
+            ->orderBy('created_at', 'ASC')
+            ->get()
+            ->getResultArray();
     }
 
-    /**
-     * Get next available image order for a property
-     */
-    public function getNextImageOrder($propertyId)
+    // Get pending approval images
+    public function getPendingApproval()
     {
-        $maxOrder = $this->where('property_id', $propertyId)
-            ->selectMax('image_order')
-            ->first();
-
-        return ($maxOrder['image_order'] ?? -1) + 1;
+        return $this->db->table($this->table . ' pi')
+            ->select('pi.*, p.tax_declaration_no, p.title_number, u.firstname, u.lastname')
+            ->join('properties p', 'pi.property_id = p.id', 'left')
+            ->join('users u', 'pi.uploaded_by = u.user_id', 'left')
+            ->where('pi.is_approved', 0)
+            ->orderBy('pi.created_at', 'ASC')
+            ->get()
+            ->getResultArray();
     }
 
-    /**
-     * Approve an image
-     */
-    public function approveImage($imageId, $assessorId, $rejectionReason = null)
-    {
-        $data = [
-            'is_approved' => true,
-            'approved_by' => $assessorId,
-            'approved_at' => date('Y-m-d H:i:s')
-        ];
-
-        if ($rejectionReason) {
-            $data['rejection_reason'] = $rejectionReason;
-        }
-
-        return $this->update($imageId, $data);
-    }
-
-    /**
-     * Reject an image
-     */
-    public function rejectImage($imageId, $assessorId, $rejectionReason)
+    // Approve image
+    public function approveImage($imageId, $approvedBy, $rejectionReason = null)
     {
         $data = [
-            'is_approved' => false,
-            'approved_by' => $assessorId,
+            'is_approved' => $rejectionReason ? 0 : 1,
+            'approved_by' => $approvedBy,
             'approved_at' => date('Y-m-d H:i:s'),
             'rejection_reason' => $rejectionReason
         ];
@@ -157,97 +148,244 @@ class PropertyImagesModel extends Model
         return $this->update($imageId, $data);
     }
 
-    /**
-     * Update image order
-     */
+    // Reject image
+    public function rejectImage($imageId, $approvedBy, $rejectionReason)
+    {
+        return $this->approveImage($imageId, $approvedBy, $rejectionReason);
+    }
+
+    // Bulk approve images
+    public function bulkApprove($imageIds, $approvedBy)
+    {
+        if (empty($imageIds)) {
+            return false;
+        }
+
+        $data = [
+            'is_approved' => 1,
+            'approved_by' => $approvedBy,
+            'approved_at' => date('Y-m-d H:i:s'),
+            'rejection_reason' => null
+        ];
+
+        return $this->whereIn('id', $imageIds)->update(null, $data);
+    }
+
+    // Bulk reject images
+    public function bulkReject($imageIds, $approvedBy, $rejectionReason)
+    {
+        if (empty($imageIds)) {
+            return false;
+        }
+
+        $data = [
+            'is_approved' => 0,
+            'approved_by' => $approvedBy,
+            'approved_at' => date('Y-m-d H:i:s'),
+            'rejection_reason' => $rejectionReason
+        ];
+
+        return $this->whereIn('id', $imageIds)->update(null, $data);
+    }
+
+    // Update image order
     public function updateImageOrder($imageId, $newOrder)
     {
         return $this->update($imageId, ['image_order' => $newOrder]);
     }
 
-    /**
-     * Get image statistics for a property
-     */
-    public function getImageStats($propertyId)
+    // Get image statistics
+    public function getStatistics($propertyId = null)
     {
-        $stats = $this->select('
-            COUNT(*) as total_images,
-            SUM(CASE WHEN is_approved = 1 THEN 1 ELSE 0 END) as approved_images,
-            SUM(CASE WHEN is_approved = 0 THEN 1 ELSE 0 END) as pending_images,
-            image_category,
-            COUNT(*) as category_count
-        ')
-            ->where('property_id', $propertyId)
-            ->groupBy('image_category')
-            ->findAll();
+        $builder = $this->db->table($this->table);
 
-        $totalStats = [
-            'total_images' => 0,
-            'approved_images' => 0,
-            'pending_images' => 0,
-            'categories' => []
-        ];
-
-        foreach ($stats as $stat) {
-            $totalStats['total_images'] += $stat['total_images'];
-            $totalStats['approved_images'] += $stat['approved_images'];
-            $totalStats['pending_images'] += $stat['pending_images'];
-            $totalStats['categories'][$stat['image_category']] = $stat['category_count'];
+        if ($propertyId) {
+            $builder->where('property_id', $propertyId);
         }
 
-        return $totalStats;
+        return $builder->select('
+                COUNT(*) as total_images,
+                SUM(CASE WHEN is_approved = 1 THEN 1 ELSE 0 END) as approved_images,
+                SUM(CASE WHEN is_approved = 0 THEN 1 ELSE 0 END) as pending_images,
+                AVG(file_size) as avg_file_size,
+                SUM(file_size) as total_file_size
+            ')
+            ->get()
+            ->getRowArray();
     }
 
-    /**
-     * Delete image and reorder remaining images
-     */
-    public function deleteImageAndReorder($imageId)
+    // Get images by uploader
+    public function getByUploader($uploaderId, $approvedOnly = false)
+    {
+        $builder = $this->db->table($this->table . ' pi')
+            ->select('pi.*, p.tax_declaration_no, p.title_number')
+            ->join('properties p', 'pi.property_id = p.id', 'left')
+            ->where('pi.uploaded_by', $uploaderId);
+
+        if ($approvedOnly) {
+            $builder->where('pi.is_approved', 1);
+        }
+
+        return $builder->orderBy('pi.created_at', 'DESC')
+            ->get()
+            ->getResultArray();
+    }
+
+    // Get images by approver
+    public function getByApprover($approverId)
+    {
+        return $this->db->table($this->table . ' pi')
+            ->select('pi.*, p.tax_declaration_no, p.title_number, u.firstname, u.lastname as uploader_lastname')
+            ->join('properties p', 'pi.property_id = p.id', 'left')
+            ->join('users u', 'pi.uploaded_by = u.user_id', 'left')
+            ->where('pi.approved_by', $approverId)
+            ->orderBy('pi.approved_at', 'DESC')
+            ->get()
+            ->getResultArray();
+    }
+
+    // Delete image and clean up file
+    public function deleteImage($imageId)
     {
         $image = $this->find($imageId);
         if (!$image) {
             return false;
         }
 
-        $propertyId = $image['property_id'];
-        $deletedOrder = $image['image_order'];
-
-        // Delete the image
-        $this->delete($imageId);
-
-        // Reorder remaining images
-        $remainingImages = $this->where('property_id', $propertyId)
-            ->where('image_order >', $deletedOrder)
-            ->orderBy('image_order', 'ASC')
-            ->findAll();
-
-        foreach ($remainingImages as $img) {
-            $this->update($img['id'], ['image_order' => $img['image_order'] - 1]);
+        // Delete file if it exists
+        $filePath = FCPATH . $image['image_path'];
+        if (file_exists($filePath)) {
+            unlink($filePath);
         }
 
-        return true;
+        return $this->delete($imageId);
     }
 
-    /**
-     * Get images that need assessor review
-     */
-    public function getImagesForReview($assessorId = null)
+    // Get orphaned images (images without valid property_id)
+    public function getOrphanedImages()
     {
-        $builder = $this->select('
-            pi.*, 
-            p.tax_declaration_no, 
-            p.full_address,
-            u.firstname, 
-            u.lastname
-        ')
-            ->from('property_images pi')
-            ->join('properties p', 'p.id = pi.property_id')
-            ->join('users u', 'u.user_id = pi.uploaded_by')
-            ->where('pi.is_approved', false);
+        return $this->db->table($this->table . ' pi')
+            ->select('pi.*')
+            ->join('properties p', 'pi.property_id = p.id', 'left')
+            ->where('p.id IS NULL')
+            ->get()
+            ->getResultArray();
+    }
 
-        if ($assessorId) {
-            $builder->where('pi.approved_by', $assessorId);
+    // Clean up orphaned images
+    public function cleanupOrphanedImages()
+    {
+        $orphanedImages = $this->getOrphanedImages();
+        $deletedCount = 0;
+
+        foreach ($orphanedImages as $image) {
+            if ($this->deleteImage($image['id'])) {
+                $deletedCount++;
+            }
         }
 
-        return $builder->orderBy('pi.created_at', 'ASC')->findAll();
+        return $deletedCount;
+    }
+
+    // Get images with full details including property and user info
+    public function getWithDetails($imageId = null, $filters = [])
+    {
+        $builder = $this->db->table($this->table . ' pi')
+            ->select('
+                pi.*,
+                p.tax_declaration_no,
+                p.title_number,
+                p.property_type,
+                p.barangay,
+                p.street,
+                u.firstname as uploader_firstname,
+                u.lastname as uploader_lastname,
+                u.email as uploader_email,
+                approver.firstname as approver_firstname,
+                approver.lastname as approver_lastname,
+                approver.email as approver_email
+            ')
+            ->join('properties p', 'pi.property_id = p.id', 'left')
+            ->join('users u', 'pi.uploaded_by = u.user_id', 'left')
+            ->join('users approver', 'pi.approved_by = approver.user_id', 'left');
+
+        if ($imageId) {
+            return $builder->where('pi.id', $imageId)->get()->getRowArray();
+        }
+
+        // Apply filters
+        if (!empty($filters['property_id'])) {
+            $builder->where('pi.property_id', $filters['property_id']);
+        }
+        if (!empty($filters['category'])) {
+            $builder->where('pi.image_category', $filters['category']);
+        }
+        if (!empty($filters['is_approved'])) {
+            $builder->where('pi.is_approved', $filters['is_approved']);
+        }
+        if (!empty($filters['uploaded_by'])) {
+            $builder->where('pi.uploaded_by', $filters['uploaded_by']);
+        }
+        if (!empty($filters['approved_by'])) {
+            $builder->where('pi.approved_by', $filters['approved_by']);
+        }
+        if (!empty($filters['date_from'])) {
+            $builder->where('pi.created_at >=', $filters['date_from']);
+        }
+        if (!empty($filters['date_to'])) {
+            $builder->where('pi.created_at <=', $filters['date_to']);
+        }
+
+        return $builder->orderBy('pi.created_at', 'DESC')
+            ->get()
+            ->getResultArray();
+    }
+
+    // Validate image file
+    public function validateImageFile($file)
+    {
+        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+        $maxSize = 5 * 1024 * 1024; // 5MB
+
+        if (!in_array($file['type'], $allowedTypes)) {
+            return ['success' => false, 'message' => 'Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.'];
+        }
+
+        if ($file['size'] > $maxSize) {
+            return ['success' => false, 'message' => 'File size too large. Maximum size is 5MB.'];
+        }
+
+        return ['success' => true];
+    }
+
+    // Generate unique filename
+    public function generateUniqueFilename($originalFilename, $propertyId)
+    {
+        $extension = pathinfo($originalFilename, PATHINFO_EXTENSION);
+        $timestamp = time();
+        $randomString = bin2hex(random_bytes(4));
+
+        return "{$timestamp}_{$randomString}.{$extension}";
+    }
+
+    // Get image categories with counts
+    public function getCategoriesWithCounts($propertyId = null)
+    {
+        $builder = $this->db->table($this->table);
+
+        if ($propertyId) {
+            $builder->where('property_id', $propertyId);
+        }
+
+        return $builder->select('
+                image_category,
+                COUNT(*) as total_count,
+                SUM(CASE WHEN is_approved = 1 THEN 1 ELSE 0 END) as approved_count,
+                SUM(CASE WHEN is_approved = 0 THEN 1 ELSE 0 END) as pending_count
+            ')
+            ->groupBy('image_category')
+            ->orderBy('image_category')
+            ->get()
+            ->getResultArray();
     }
 }

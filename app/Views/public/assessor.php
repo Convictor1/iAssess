@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/header.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/sidebar.css') ?>">
     <link rel="stylesheet" href="<?= base_url('public/asset/css/assessor/assessor.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/chat-sidebar.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('public/asset/css/request-detail-modal.css') ?>">
 
     <!-- Mapbox API -->
     <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
@@ -38,19 +40,25 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
     <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
 
+    <script src="<?= base_url('public/asset/js/no-console.js') ?>?v=<?= time() ?>"></script>
+    <script>
+        // Ensure global baseUrl for assessor scripts (used by logout)
+        window.baseUrl = '<?= rtrim(base_url(), '/') ?>/'
+    </script>
+
 </head>
 
 <body>
     <div class="notification-center" id="notificationCenter"></div>
 
-    <!-- Global Loading Overlay -->
-    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
-        <div class="loading-content">
-            <div class="loading-spinner"></div>
-            <div class="loading-text">Loading...</div>
-            <div class="loading-subtext" style="display:none;"></div>
-        </div>
-    </div>
+    <script>
+        // Inject explicit app base for client-side API URL construction
+        try {
+            window.__APP_BASE__ = '<?= rtrim(base_url(), "/") ?>';
+        } catch (e) {}
+    </script>
+
+
 
     <div class="dashboard-container">
         <!-- Header -->
@@ -68,6 +76,10 @@
                 <div class="header-clock" id="headerClock">Loading...</div>
             </div>
             <div class="header-actions">
+                <button class="messages-btn" onclick="toggleChatSidebar()" title="Messages">
+                    <i class="fas fa-comment-dots"></i>
+                    <span class="unread-badge-main visually-hidden" id="messagesUnreadBadge">0</span>
+                </button>
                 <button class="tax-mapping-btn" onclick="openTaxMapping()" title="Tax Mapping">
                     <i class="fas fa-map"></i>
                 </button>
@@ -153,12 +165,6 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link" onclick="showSection('tools-section')">
-                            <i class="fas fa-tools"></i>
-                            Assessor Tools
-                        </a>
-                    </li>
-                    <li class="nav-item">
                         <a href="#" class="nav-link" onclick="showSection('reports-section')">
                             <i class="fas fa-chart-bar"></i>
                             Reports & Analytics
@@ -195,41 +201,6 @@
             <!-- Dashboard Section -->
             <?php include 'app/Views/section_2/dashboard.php'; ?>
 
-            <!-- Owner Chat Modal (headerless) -->
-            <div class="modal fade" id="ownerChatModal" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content" style="border:1px solid #e9ecef; border-radius:12px; overflow:hidden;">
-                        <div class="modal-body p-0">
-                            <div class="d-flex flex-column" style="height: 70vh;">
-                                <div class="px-3 pt-3 pb-2 border-bottom bg-light">
-                                    <div class="d-flex align-items-center justify-content-between">
-                                        <div class="fw-semibold" id="ownerChatTitle">Owner</div>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                            data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
-                                    </div>
-                                </div>
-                                <div id="ownerChatMessages" class="flex-grow-1 overflow-auto p-3"
-                                    style="background:#fafafa;"></div>
-                                <div class="p-3 border-top">
-                                    <div class="d-flex gap-2 align-items-center">
-                                        <input id="ownerChatInput" type="text" class="form-control"
-                                            placeholder="Type a message..."
-                                            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendOwnerChatMessage();}">
-                                        <label class="btn btn-outline-secondary mb-0">
-                                            <i class="fas fa-paperclip"></i>
-                                            <input id="ownerChatFile" type="file"
-                                                accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" multiple
-                                                style="display:none;">
-                                        </label>
-                                        <button class="btn btn-primary" onclick="sendOwnerChatMessage()"><i
-                                                class="fas fa-paper-plane me-1"></i>Send</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
             <!-- Transactions Section -->
             <?php include 'app/Views/section_2/transactions.php'; ?>
             <!-- Document Verification Section -->
@@ -239,49 +210,89 @@
             <!-- Appointments Section -->
             <?php include 'app/Views/section_2/appointments.php'; ?>
             <script>
-                // ===== Owner Chat JS (modal + basic WS send/receive) =====
+                // ===== Owner Chat JS (AJAX-backed using ChatController) =====
                 let currentOwnerChat = {
                     ownerId: null,
-                    ownerName: '',
-                    messages: []
+                    conversationId: null
                 };
-                const ownerChats = new Map();
 
-                function openOwnerChat(ownerId, ownerName) {
+                async function openOwnerChat(ownerId, ownerName, propertyId = null) {
                     currentOwnerChat.ownerId = ownerId;
-                    currentOwnerChat.ownerName = ownerName || '';
-                    const title = document.getElementById('ownerChatTitle');
-                    if (title) title.textContent = ownerName || 'Owner';
-                    renderOwnerChatMessages();
-                    const modal = new bootstrap.Modal(document.getElementById('ownerChatModal'));
-                    modal.show();
-                }
+                    document.getElementById('ownerChatTitle').textContent = ownerName || 'Owner';
 
-                function renderOwnerChatMessages() {
-                    const wrap = document.getElementById('ownerChatMessages');
-                    if (!wrap) return;
-                    const msgs = ownerChats.get(currentOwnerChat.ownerId) || [];
-                    wrap.innerHTML = msgs.map(m => `
-                        <div class="d-flex ${m.mine ? 'justify-content-end' : 'justify-content-start'} mb-2">
-                            <div class="p-2 rounded-3 ${m.mine ? 'bg-primary text-white' : 'bg-light'}" style="max-width: 75%;">
-                                ${m.text ? `<div class="mb-1">${escapeHtml(m.text)}</div>` : ''}
-                                ${Array.isArray(m.attachments) ? m.attachments.map(a => renderAttachment(a)).join('') : ''}
-                                <div class="small text-muted mt-1">${formatTime(m.ts)}</div>
-                            </div>
-                        </div>
-                    `).join('');
-                    wrap.scrollTop = wrap.scrollHeight;
-                }
+                    try {
+                        // Try to get or create a conversation scoped to this owner and optional property context
+                        const payload = {
+                            participant_id: ownerId,
+                            context_type: propertyId ? 'property' : 'general',
+                            context_id: propertyId || null,
+                            subject: propertyId ? 'Property Discussion' : 'Conversation'
+                        };
 
-                function renderAttachment(att) {
-                    const name = att?.name || 'file';
-                    const mime = (att?.mime || '').toLowerCase();
-                    const data = att?.dataUrl || att?.data || '';
-                    if (mime.startsWith('image/') && data) {
-                        return `<img src="${data}" alt="${escapeHtml(name)}" class="img-fluid rounded mb-1"/>`;
+                        const response = await fetch('<?= base_url('assessor/chat/conversations') ?>', {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const data = await response.json();
+                        if (!data.success) {
+                            showNotification(data.message || 'Failed to open conversation', 'error');
+                            return;
+                        }
+
+                        currentOwnerChat.conversationId = data.conversation_id;
+
+                        // Load messages
+                        await loadOwnerChatMessages();
+
+                        // Show modal
+                        const modal = new bootstrap.Modal(document.getElementById('ownerChatModal'));
+                        modal.show();
+                    } catch (err) {
+                        console.error('openOwnerChat error', err);
+                        showNotification('Failed to open chat', 'error');
                     }
-                    if (!data) return '';
-                    return `<a href="${data}" download="${escapeHtml(name)}" class="btn btn-sm btn-outline-secondary">${escapeHtml(name)}</a>`;
+                }
+
+                async function loadOwnerChatMessages() {
+                    const wrap = document.getElementById('ownerChatMessages');
+                    if (!wrap || !currentOwnerChat.conversationId) return;
+                    wrap.innerHTML = '<div class="text-center py-3"><div class="spinner-border spinner-border-sm" role="status"></div></div>';
+
+                    try {
+                        const res = await fetch(`<?= base_url('assessor/chat/conversations') ?>/${currentOwnerChat.conversationId}/messages`, {
+                            method: 'GET',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            }
+                        });
+                        const json = await res.json();
+                        if (!json.success) {
+                            wrap.innerHTML = '<div class="text-muted p-3">Failed to load messages</div>';
+                            return;
+                        }
+
+                        wrap.innerHTML = (json.messages || []).map(m => `
+                            <div class="d-flex ${m.is_own_message ? 'justify-content-end' : 'justify-content-start'} mb-2">
+                                <div class="p-2 rounded-3 ${m.is_own_message ? 'bg-primary text-white' : 'bg-light'}" style="max-width: 75%;">
+                                    ${m.body ? `<div class="mb-1">${escapeHtml(m.body)}</div>` : ''}
+                                    ${(m.attachments || []).map(a => renderAttachment(a)).join('')}
+                                    <div class="small text-muted mt-1">${m.time_ago}</div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        wrap.scrollTop = wrap.scrollHeight;
+                    } catch (err) {
+                        console.error('loadOwnerChatMessages', err);
+                        wrap.innerHTML = '<div class="text-muted p-3">Failed to load messages</div>';
+                    }
                 }
 
                 function escapeHtml(s) {
@@ -290,40 +301,19 @@
                         '<': '&lt;',
                         '>': '&gt;',
                         '"': '&quot;',
-                        '\'': '&#39;'
-                    }[c]));
+                        "'": '&#39;'
+                    } [c]));
                 }
 
-                function formatTime(ts) {
-                    try {
-                        const d = ts ? new Date(ts) : new Date();
-                        return d.toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit'
-                        });
-                    } catch (_) {
-                        return '';
+                function renderAttachment(att) {
+                    if (!att) return '';
+                    const name = att.original_name || att.name || 'file';
+                    const mime = (att.mime || '').toLowerCase();
+                    const url = att.url || att.path || '#';
+                    if (mime.startsWith('image/')) {
+                        return `<img src="${url}" alt="${escapeHtml(name)}" class="img-fluid rounded mb-1"/>`;
                     }
-                }
-
-                async function readFilesToDataUrls(files) {
-                    const results = [];
-                    for (const f of files) {
-                        if (f.size > 5 * 1024 * 1024) {
-                            continue;
-                        }
-                        const dataUrl = await new Promise(res => {
-                            const r = new FileReader();
-                            r.onload = () => res(r.result);
-                            r.readAsDataURL(f);
-                        });
-                        results.push({
-                            name: f.name,
-                            mime: f.type,
-                            dataUrl
-                        });
-                    }
-                    return results;
+                    return `<a href="${url}" download class="btn btn-sm btn-outline-secondary me-1">${escapeHtml(name)}</a>`;
                 }
 
                 async function sendOwnerChatMessage() {
@@ -331,55 +321,60 @@
                     const fileInput = document.getElementById('ownerChatFile');
                     const text = (ta?.value || '').trim();
                     const files = Array.from(fileInput?.files || []);
-                    const atts = await readFilesToDataUrls(files);
-                    if (fileInput) fileInput.value = '';
-                    if (!text && atts.length === 0) return;
+                    if (!text && files.length === 0) return;
 
-                    const msg = {
-                        mine: true,
-                        text,
-                        attachments: atts,
-                        ts: Date.now()
-                    };
-                    const list = ownerChats.get(currentOwnerChat.ownerId) || [];
-                    list.push(msg);
-                    ownerChats.set(currentOwnerChat.ownerId, list);
-                    if (ta) ta.value = '';
-                    renderOwnerChatMessages();
-
-                    const payload = {
-                        to_role: 'owner',
-                        to_user_id: currentOwnerChat.ownerId,
-                        text,
-                        attachments: atts.map(a => ({
-                            name: a.name,
-                            mime: a.mime,
-                            data: a.dataUrl
-                        }))
-                    };
-                    if (window.__assessorWS && window.__assessorWS.isOpen()) {
-                        window.__assessorWS.send('chat.send', payload);
+                    // Optimistic UI
+                    const wrap = document.getElementById('ownerChatMessages');
+                    const tempHtml = `<div class="d-flex justify-content-end mb-2"><div class="p-2 rounded-3 bg-primary text-white" style="max-width: 75%;">${escapeHtml(text)}<div class="small text-muted mt-1">Just now</div></div></div>`;
+                    if (wrap) {
+                        wrap.insertAdjacentHTML('beforeend', tempHtml);
+                        wrap.scrollTop = wrap.scrollHeight;
                     }
-                }
 
-                function handleIncomingChatMessage(msg) {
-                    const ownerId = msg.owner_id || (msg.from_role === 'owner' ? msg.from_user_id : (msg.to_role === 'owner' ? msg.to_user_id : null));
-                    if (!ownerId) return;
-                    const entry = {
-                        mine: false,
-                        text: msg.text || '',
-                        attachments: (msg.attachments || []).map(a => ({
-                            name: a.name,
-                            mime: a.mime,
-                            dataUrl: a.data
-                        })),
-                        ts: msg.ts || Date.now()
-                    };
-                    const list = ownerChats.get(ownerId) || [];
-                    list.push(entry);
-                    ownerChats.set(ownerId, list);
-                    if (currentOwnerChat.ownerId === ownerId) {
-                        renderOwnerChatMessages();
+                    try {
+                        // If files present, upload via multipart to assessor/chat/upload route
+                        if (files.length > 0) {
+                            const form = new FormData();
+                            form.append('conversation_id', currentOwnerChat.conversationId);
+                            files.forEach(f => form.append('file', f));
+
+                            const up = await fetch('<?= base_url('assessor/chat/upload') ?>', {
+                                method: 'POST',
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                },
+                                body: form
+                            });
+                            const j = await up.json();
+                            if (!j.success) throw new Error(j.message || 'Upload failed');
+                        }
+
+                        // Send text message if present
+                        if (text) {
+                            const res = await fetch(`<?= base_url('assessor/chat/conversations') ?>/${currentOwnerChat.conversationId}/messages`, {
+                                method: 'POST',
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                },
+                                body: JSON.stringify({
+                                    conversation_id: currentOwnerChat.conversationId,
+                                    body: text,
+                                    type: 'text'
+                                })
+                            });
+                            const jr = await res.json();
+                            if (!jr.success) throw new Error(jr.message || 'Failed to send message');
+                        }
+
+                        if (ta) ta.value = '';
+                        if (fileInput) fileInput.value = '';
+                        await loadOwnerChatMessages();
+                    } catch (err) {
+                        console.error('sendOwnerChatMessage', err);
+                        showNotification('Failed to send message', 'error');
                     }
                 }
 
@@ -469,11 +464,11 @@
                 function loadTransactionData() {
                     // Load transaction statistics from dashboard data
                     fetch('<?= base_url('assessor/dashboard-data') ?>', {
-                        method: 'GET',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
+                            method: 'GET',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -489,11 +484,11 @@
 
                     // Load recent transactions from dedicated endpoint
                     fetch('<?= base_url('assessor/recent-transactions') ?>', {
-                        method: 'GET',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
+                            method: 'GET',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -514,11 +509,11 @@
                 function loadAppointmentData() {
                     // Load appointment statistics from dashboard data
                     fetch('<?= base_url('assessor/dashboard-data') ?>', {
-                        method: 'GET',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
+                            method: 'GET',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -534,11 +529,11 @@
 
                     // Load recent appointments from dedicated endpoint
                     fetch('<?= base_url('assessor/recent-appointments') ?>', {
-                        method: 'GET',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
+                            method: 'GET',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -566,11 +561,11 @@
                  */
                 function loadRecentActivity() {
                     fetch('<?= base_url('assessor/recent-activity') ?>', {
-                        method: 'GET',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
+                            method: 'GET',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                         .then(response => response.json())
                         .then(data => {
                             if (data.error) {
@@ -593,10 +588,10 @@
                         // Prefer properties_needing_assessment (property-level backlog); else pending_assessments (record-level); else assessments.pending
                         'pendingAssessments': (
                             typeof stats.properties_needing_assessment === 'number' ?
-                                stats.properties_needing_assessment :
-                                (typeof stats.pending_assessments === 'number' ?
-                                    stats.pending_assessments :
-                                    (stats.assessments?.pending || 0))
+                            stats.properties_needing_assessment :
+                            (typeof stats.pending_assessments === 'number' ?
+                                stats.pending_assessments :
+                                (stats.assessments?.pending || 0))
                         ),
                         'activeTransactions': stats.transactions?.total || 0,
                         'totalTransactionsCount': stats.transactions?.total || 0,
@@ -1125,23 +1120,23 @@
                             data: {
                                 labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                                 datasets: [{
-                                    label: 'Assessments Completed',
-                                    data: [12, 19, 15, 25, 22, 18, 14],
-                                    backgroundColor: '#007bff',
-                                    borderColor: '#0056b3',
-                                    borderWidth: 2,
-                                    borderRadius: 8,
-                                    borderSkipped: false,
-                                },
-                                {
-                                    label: 'Processing Time (hours)',
-                                    data: [2.5, 3.1, 2.8, 1.9, 2.2, 2.7, 3.0],
-                                    backgroundColor: '#ffc107',
-                                    borderColor: '#e0a800',
-                                    borderWidth: 2,
-                                    type: 'line',
-                                    yAxisID: 'y1'
-                                }
+                                        label: 'Assessments Completed',
+                                        data: [12, 19, 15, 25, 22, 18, 14],
+                                        backgroundColor: '#007bff',
+                                        borderColor: '#0056b3',
+                                        borderWidth: 2,
+                                        borderRadius: 8,
+                                        borderSkipped: false,
+                                    },
+                                    {
+                                        label: 'Processing Time (hours)',
+                                        data: [2.5, 3.1, 2.8, 1.9, 2.2, 2.7, 3.0],
+                                        backgroundColor: '#ffc107',
+                                        borderColor: '#e0a800',
+                                        borderWidth: 2,
+                                        type: 'line',
+                                        yAxisID: 'y1'
+                                    }
                                 ]
                             },
                             options: {
@@ -2388,8 +2383,8 @@
             </script>
             <!-- Property Assessments Section -->
             <?php include 'app/Views/section_2/assessments.php'; ?>
-            <!-- Assessor Tools Section -->
-            <?php include 'app/Views/section_2/tools.php'; ?>
+            <!-- Reports & Analytics Section -->
+            <?php include 'app/Views/section_2/reports.php'; ?>
             <!-- Notifications Section -->
             <?php include 'app/Views/section_2/notifications.php'; ?>
         </main>
@@ -2398,6 +2393,7 @@
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?= base_url('public/asset/js/debugbar-fix.js') ?>"></script>
 
     <script>
         // Global Loading Functions (consistent with other files)
@@ -2507,17 +2503,17 @@
                 fetch(endpoint, {
                     method: 'HEAD'
                 })
-                    .then(response => ({
-                        endpoint,
-                        status: response.status,
-                        ok: response.ok
-                    }))
-                    .catch(error => ({
-                        endpoint,
-                        status: 0,
-                        ok: false,
-                        error: error.message
-                    }))
+                .then(response => ({
+                    endpoint,
+                    status: response.status,
+                    ok: response.ok
+                }))
+                .catch(error => ({
+                    endpoint,
+                    status: 0,
+                    ok: false,
+                    error: error.message
+                }))
             );
 
             return Promise.all(checks).then(results => {
@@ -2713,7 +2709,7 @@
                 source: sourceId,
                 paint: {
                     'line-color': getPropertyTypeColor(property.property_type),
-                    'line-width': 2,
+                    'line-width': 1,
                     'line-opacity': 0.8
                 }
             });
@@ -2742,8 +2738,8 @@
 
             // Create and show popup
             const popup = new mapboxgl.Popup({
-                closeButton: true
-            })
+                    closeButton: true
+                })
                 .setLngLat(position)
                 .setHTML(popupContent)
                 .addTo(lotMap);
@@ -2995,7 +2991,7 @@
                     "paint": {
                         "line-color": "#3b82f6",
                         "line-dasharray": [0.2, 2],
-                        "line-width": 2
+                        "line-width": 1
                     }
                 },
                 // Inactive polygon
@@ -3024,7 +3020,7 @@
                     },
                     "paint": {
                         "line-color": "#3b82f6",
-                        "line-width": 2
+                        "line-width": 1
                     }
                 },
                 // Point markers
@@ -3246,10 +3242,10 @@
         }
 
         // Enhanced form submission
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const lotForm = document.getElementById('lotPlottingForm');
             if (lotForm) {
-                lotForm.addEventListener('submit', function (e) {
+                lotForm.addEventListener('submit', function(e) {
                     e.preventDefault();
                     submitLotPlotting();
                 });
@@ -3281,13 +3277,13 @@
             showLoading('Saving lot...');
 
             fetch('/assessor/save-lot-plotting', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(formData)
-            })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(formData)
+                })
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -3336,7 +3332,7 @@
 
             showLoading('Applying filters...');
 
-            fetch(`/assessor/properties-for-mapping?${queryParams.toString()}`)
+            fetch(`<?= base_url('assessor/properties-for-mapping') ?>?${queryParams.toString()}`)
                 .then(response => response.json())
                 .then(data => {
                     hideLoading();
@@ -3978,6 +3974,919 @@
 
     <script src="<?= base_url('public/asset/js/assessor.js') ?>"></script>
 
+    <!-- Chat Sidebar -->
+    <?php include APPPATH . 'Views/includes/chat_sidebar.php'; ?>
+
+    <!-- Chat Sidebar JavaScript -->
+    <script src="<?= base_url('public/asset/js/chat-modal.js') ?>"></script>
+
+    <style>
+        /* Messages button styling - moved to chat-sidebar.css */
+
+        /* Dark mode support */
+        [data-theme="dark"] .messages-btn {
+            color: #e9ecef;
+        }
+
+        [data-theme="dark"] .messages-btn:hover {
+            background: rgba(0, 123, 255, 0.2);
+            color: #007bff;
+        }
+
+        /* Assessor Chat Theme - Messages button styling matching notification */
+        .messages-btn {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: var(--radius-full) !important;
+            color: var(--text-white) !important;
+            width: 44px !important;
+            height: 44px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            font-size: 1.1rem !important;
+            margin-right: 0.5rem !important;
+            position: relative !important;
+        }
+
+        .messages-btn:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            transform: scale(1.05) !important;
+        }
+
+        .messages-btn i {
+            font-size: 1.1rem !important;
+            transition: all 0.3s ease !important;
+        }
+
+        /* Assessor Chat Badge Styling - Matching notification style */
+        .unread-badge-main {
+            position: absolute !important;
+            top: -8px !important;
+            right: -8px !important;
+            background: #ffd700 !important;
+            color: #2d5016 !important;
+            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+            border-radius: 50% !important;
+            min-width: 18px !important;
+            height: 18px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            z-index: 1002 !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+            padding: 0.2em 0.4em !important;
+            font-size: 0.7em !important;
+            font-weight: 700 !important;
+            line-height: 1;
+        }
+
+        /* Assessor Chat Sidebar Theme */
+        .chat-sidebar-assessor {
+            --chat-bg-primary: #ffffff;
+            --chat-bg-secondary: #f8f9fa;
+            --chat-text-primary: #212529;
+            --chat-text-secondary: #6c757d;
+            --chat-border: #dee2e6;
+            --chat-accent: #28a745;
+            --chat-accent-light: rgba(40, 167, 69, 0.1);
+            --chat-success: #28a745;
+            --chat-danger: #dc3545;
+            --chat-warning: #ffc107;
+        }
+
+        .chat-sidebar-assessor .conversation-item-sidebar {
+            background: var(--chat-bg-primary);
+            border: 1px solid var(--chat-border);
+            color: var(--chat-text-primary);
+        }
+
+        .chat-sidebar-assessor .conversation-item-sidebar:hover {
+            background: var(--chat-accent-light);
+            border-color: var(--chat-accent);
+        }
+
+        .chat-sidebar-assessor .conversation-item-sidebar.unread {
+            background: var(--chat-accent-light);
+            border-color: var(--chat-accent);
+            font-weight: 500;
+        }
+
+        .chat-sidebar-assessor .conversation-item-sidebar.unread .conversation-name-sidebar {
+            font-weight: 600;
+            color: var(--chat-accent);
+        }
+
+        .chat-sidebar-assessor .unread-badge-sidebar {
+            background: var(--chat-accent);
+            color: white;
+        }
+
+        /* Dark theme for assessor chat */
+        [data-theme="dark"] .chat-sidebar-assessor {
+            --chat-bg-primary: #2d3748;
+            --chat-bg-secondary: #1a202c;
+            --chat-text-primary: #e2e8f0;
+            --chat-text-secondary: #a0aec0;
+            --chat-border: #4a5568;
+            --chat-accent: #68d391;
+            --chat-accent-light: rgba(104, 211, 145, 0.1);
+        }
+    </style>
+
+    <script>
+        // Chat sidebar variables
+        let currentConversationId = null;
+        let currentOwner = null;
+        let owners = [];
+
+        // Chat sidebar toggle and unread count management
+        function toggleChatSidebar() {
+            const sidebar = document.getElementById('chatSidebarDropdown');
+            if (sidebar) {
+                sidebar.classList.toggle('show');
+                if (sidebar.classList.contains('show')) {
+                    loadChatConversations();
+                }
+            }
+        }
+
+        // Load conversations for the chat sidebar
+        async function loadChatConversations() {
+            try {
+                const response = await fetch('<?= base_url('assessor/chat/conversations') ?>', {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    updateChatSidebarConversations(data.conversations || []);
+                    updateUnreadBadge(); // Update badge after loading conversations
+                    // Context menu functionality removed - conversations auto-mark as read when opened
+                }
+            } catch (error) {
+                console.error('Failed to load chat conversations:', error);
+            }
+        }
+
+        // Add context menu for conversation items
+        // Note: Right-click functionality removed - conversations auto-mark as read when opened
+        function addContextMenuToConversations() {
+            // Context menu functionality removed - conversations are automatically marked as read when opened
+            console.log('Context menu functionality disabled - conversations auto-mark as read when opened');
+        }
+
+        // Show context menu for conversation
+        // Note: Right-click functionality removed - conversations auto-mark as read when opened
+        function showConversationContextMenu(event, conversationElement) {
+            // Context menu functionality removed - conversations are automatically marked as read when opened
+            console.log('Context menu functionality disabled');
+        }
+
+        // Load owners for new conversation
+        async function loadOwners() {
+            try {
+                const response = await fetch('<?= base_url('assessor/chat/owners') ?>', {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    owners = data.owners || [];
+                    updateOwnerSelect();
+                }
+            } catch (error) {
+                console.error('Failed to load owners:', error);
+            }
+        }
+
+        // Update owner select dropdown
+        function updateOwnerSelect() {
+            const select = document.getElementById('ownerSelectSidebar');
+            if (!select) return;
+
+            select.innerHTML = '<option value="">Choose an owner...</option>' +
+                owners.map(owner => `<option value="${owner.user_id}">${escapeHtml(owner.firstname)} ${escapeHtml(owner.lastname)}</option>`).join('');
+        }
+
+        // Update chat sidebar conversations list
+        function updateChatSidebarConversations(conversations) {
+            const container = document.getElementById('conversationsListSidebar');
+            if (!container) return;
+
+            if (conversations.length === 0) {
+                container.innerHTML = '<div class="text-center py-3"><p class="text-muted">No conversations yet</p></div>';
+                return;
+            }
+
+            container.innerHTML = conversations.map(conv => {
+                // Create display name: use subject if available, otherwise use owner name
+                let displayName = conv.subject;
+                if (!displayName && conv.participant) {
+                    displayName = `${conv.participant.firstname || ''} ${conv.participant.lastname || ''}`.trim();
+                }
+                if (!displayName) {
+                    displayName = `Conversation #${conv.id}`;
+                }
+
+                // Create owner name for the conversation title
+                let ownerName = '';
+                if (conv.participant) {
+                    ownerName = `${conv.participant.firstname || ''} ${conv.participant.lastname || ''}`.trim();
+                }
+
+                const unreadCount = conv.unread_count || 0;
+                const unreadClass = unreadCount > 0 ? 'unread' : '';
+                const unreadBadge = unreadCount > 0 ? `<span class="unread-badge-sidebar">${unreadCount}</span>` : '';
+
+                return `
+                <div class="conversation-item-sidebar ${unreadClass}" onclick="openChatConversationEncoded(${conv.id}, '${encodeURIComponent(displayName)}', '${encodeURIComponent(JSON.stringify(conv.participant || null))}')">
+                    <div class="conversation-avatar-sidebar">
+                        ${conv.participant && conv.participant.profile_picture ?
+                        `<img src="<?= base_url('uploads/profile_pictures/') ?>${conv.participant.profile_picture}" alt="${conv.participant.firstname} ${conv.participant.lastname}" class="avatar-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                             <div class="avatar-fallback" style="display: none;">${(conv.participant.firstname?.[0] || '') + (conv.participant.lastname?.[0] || '')}</div>` :
+                        `<div class="avatar-fallback">${conv.participant ? (conv.participant.firstname?.[0] || '') + (conv.participant.lastname?.[0] || '') : '?'}</div>`
+                    }
+                    </div>
+                    <div class="conversation-info-sidebar">
+                        <div class="conversation-name-sidebar">${escapeHtml(displayName)}</div>
+                        <div class="conversation-last-message-sidebar">${conv.last_message ? escapeHtml(conv.last_message.substring(0, 50)) : 'No messages yet'}</div>
+                        ${ownerName ? `<div class="conversation-owner-sidebar text-muted small">with ${escapeHtml(ownerName)}</div>` : ''}
+                    </div>
+                    <div class="conversation-meta-sidebar">
+                        <div class="conversation-time-sidebar">${conv.last_message_at ? formatTime(conv.last_message_at) : ''}</div>
+                        ${unreadBadge}
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Helper: safely decode params and open conversation
+        function openChatConversationEncoded(conversationId, subjectEncoded, participantEncoded) {
+            const subject = subjectEncoded ? decodeURIComponent(subjectEncoded) : '';
+            let participant = null;
+            try {
+                participant = participantEncoded ? JSON.parse(decodeURIComponent(participantEncoded)) : null;
+            } catch (e) {
+                participant = null;
+            }
+            openChatConversation(conversationId, subject, participant);
+        }
+
+        // Open specific conversation
+        function openChatConversation(conversationId, subject, participant) {
+            currentConversationId = conversationId;
+            currentOwner = participant;
+
+            // Hide conversations list and show chat messages area
+            document.getElementById('conversationsListSidebar').style.display = 'none';
+            document.getElementById('chatMessagesSidebar').style.display = 'flex';
+            document.getElementById('chatInputSidebar').style.display = 'block';
+
+            // Update conversation title with owner name
+            let title = subject;
+            if (participant && participant.firstname && participant.lastname) {
+                const ownerName = `${participant.firstname} ${participant.lastname}`.trim();
+                if (!subject.includes(ownerName)) {
+                    title = `${subject} - ${ownerName}`;
+                }
+            }
+            document.getElementById('conversationTitleSidebar').textContent = title;
+
+            // Optimistic UI: hide unread badge on this conversation immediately
+            const item = document.querySelector(`.conversation-item-sidebar[data-conversation-id="${conversationId}"]`);
+            if (item) {
+                item.classList.remove('unread');
+                const badge = item.querySelector('.unread-badge-sidebar');
+                if (badge) badge.remove();
+            }
+
+            // Load messages for this conversation first (like Messenger)
+            loadConversationMessages(conversationId);
+        }
+
+        // Load messages for a conversation with pagination
+        async function loadConversationMessages(conversationId, page = 1, append = false) {
+            try {
+                const response = await fetch(`<?= base_url('assessor/chat/conversations') ?>/${conversationId}/messages?page=${page}&per_page=20`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    displayMessages(data.messages || [], data.pagination || {}, append);
+                    // Messages are automatically marked as read by the API when conversation is opened
+                    console.log('Messages loaded and conversation marked as read automatically');
+
+                    // Refresh conversations list and header badge
+                    loadChatConversations();
+                    updateUnreadBadge();
+                } else {
+                    console.error('Failed to load messages:', data.message);
+                    showNotification('Failed to load messages: ' + (data.message || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Failed to load messages:', error);
+                showNotification('Failed to load messages: ' + error.message, 'error');
+            }
+        }
+
+        // Display messages in the chat area with pagination support
+        function displayMessages(messages, pagination = {}, append = false) {
+            const container = document.getElementById('chatMessagesContentSidebar');
+            if (!container) return;
+
+            if (messages.length === 0 && !append) {
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-comment-dots fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No messages yet</p>
+                    </div>
+                    <button class="scroll-to-bottom-btn" id="scrollToBottomBtn" title="Scroll to bottom">
+                        <i class="fas fa-arrow-down"></i>
+                    </button>
+                `;
+                return;
+            }
+
+            // If appending, prepend to existing messages
+            if (append && messages.length > 0) {
+                const existingMessages = container.querySelectorAll('.message-item');
+                const lastMessage = existingMessages[existingMessages.length - 1];
+                if (lastMessage) {
+                    lastMessage.insertAdjacentHTML('beforebegin', messages.map(msg => createMessageHTML(msg)).join(''));
+                }
+                return;
+            }
+
+            // Create pagination controls if needed
+            let paginationHtml = '';
+            if (pagination.has_more && pagination.current_page > 1) {
+                paginationHtml = `
+                    <div class="text-center py-2">
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadOlderMessages(${currentConversationId}, ${pagination.current_page - 1})">
+                            <i class="fas fa-arrow-up me-1"></i>Load Older Messages
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = paginationHtml + messages.map(msg => createMessageHTML(msg)).join('') + `
+                <button class="scroll-to-bottom-btn" id="scrollToBottomBtn" title="Scroll to bottom">
+                    <i class="fas fa-arrow-down"></i>
+                </button>
+            `;
+
+            // Scroll to bottom
+            scrollToBottom();
+            setupScrollToBottom();
+        }
+
+        // Create message HTML
+        function createMessageHTML(msg) {
+            const isSent = msg.sender_id == <?= $user['user_id'] ?>;
+            const time = formatTime(msg.created_at);
+
+            // Handle multiple attachments
+            let attachmentsHtml = '';
+            if (msg.attachments && msg.attachments.length > 0) {
+                attachmentsHtml = msg.attachments.map(attachment => `
+                    <div class="attachment-preview">
+                        <i class="fas fa-paperclip attachment-icon"></i>
+                        <div class="attachment-info">
+                            <div class="attachment-name">${escapeHtml(attachment.original_name || 'File')}</div>
+                            <div class="attachment-size">${formatFileSize(attachment.size || 0)}</div>
+                        </div>
+                        <a href="${attachment.url}" target="_blank" class="attachment-download">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </div>
+                `).join('');
+            } else if (msg.attachment_url) {
+                // Backward compatibility for single attachment
+                attachmentsHtml = `
+                    <div class="attachment-preview">
+                        <i class="fas fa-paperclip attachment-icon"></i>
+                        <div class="attachment-info">
+                            <div class="attachment-name">${escapeHtml(msg.attachment_name || 'File')}</div>
+                            <div class="attachment-size">${formatFileSize(msg.attachment_size || 0)}</div>
+                        </div>
+                        <a href="${msg.attachment_url}" target="_blank" class="attachment-download">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </div>
+                `;
+            }
+
+            // Get sender avatar
+            const senderAvatar = msg.profile_picture ?
+                `<img src="<?= base_url('uploads/profile_pictures/') ?>${msg.profile_picture}" alt="${msg.firstname} ${msg.lastname}" class="message-avatar-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                 <div class="message-avatar-fallback" style="display: none;">${(msg.firstname?.[0] || '') + (msg.lastname?.[0] || '')}</div>` :
+                `<div class="message-avatar-fallback">${(msg.firstname?.[0] || '') + (msg.lastname?.[0] || '')}</div>`;
+
+            return `
+                <div class="message-item ${isSent ? 'sent' : 'received'}" data-message-id="${msg.id}">
+                    ${!isSent ? `<div class="message-avatar">${senderAvatar}</div>` : ''}
+                    <div class="message-bubble">
+                        ${msg.body ? escapeHtml(msg.body) : ''}
+                        ${attachmentsHtml}
+                        <div class="message-time">${time}</div>
+                        <div class="message-status">
+                            <i class="fas fa-check${isSent ? '-double' : ''}"></i>
+                            ${isSent ? 'Sent' : 'Received'}
+                        </div>
+                    </div>
+                    ${isSent ? `<div class="message-avatar">${senderAvatar}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Load older messages
+        async function loadOlderMessages(conversationId, page) {
+            try {
+                await loadConversationMessages(conversationId, page, true);
+            } catch (error) {
+                console.error('Failed to load older messages:', error);
+                showNotification('Failed to load older messages', 'error');
+            }
+        }
+
+        // Send message with typing indicator
+        async function sendMessage() {
+            const input = document.getElementById('messageInputSidebar');
+            const fileInput = document.getElementById('fileInputSidebar');
+            const message = input.value.trim();
+            const files = fileInput.files;
+
+            if ((!message && files.length === 0) || !currentConversationId) {
+                return;
+            }
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                // If there are files, use FormData for mixed content
+                if (files.length > 0) {
+                    const formData = new FormData();
+                    if (message) {
+                        formData.append('body', message);
+                    }
+                    formData.append('conversation_id', currentConversationId);
+
+                    // Add all selected files
+                    for (let i = 0; i < files.length; i++) {
+                        formData.append('files[]', files[i]);
+                    }
+
+                    const response = await fetch('<?= base_url('assessor/chat/upload') ?>', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        input.value = '';
+                        fileInput.value = '';
+                        hideTypingIndicator();
+                        loadConversationMessages(currentConversationId);
+                        setTimeout(() => {
+                            scrollToBottom();
+                        }, 100);
+                        // Refresh conversations to update unread count
+                        loadChatConversations();
+                    } else {
+                        hideTypingIndicator();
+                        console.error('Failed to send message with files:', data.message);
+                        alert('Failed to send message: ' + (data.message || 'Unknown error'));
+                    }
+                } else {
+                    // Text only - use JSON for better performance
+                    const response = await fetch(`<?= base_url('assessor/chat/conversations') ?>/${currentConversationId}/messages`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            body: message
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        input.value = '';
+                        hideTypingIndicator();
+                        loadConversationMessages(currentConversationId);
+                        setTimeout(() => {
+                            scrollToBottom();
+                        }, 100);
+                        // Refresh conversations to update unread count
+                        loadChatConversations();
+                    } else {
+                        hideTypingIndicator();
+                        console.error('Failed to send message:', data.message);
+                        alert('Failed to send message: ' + (data.message || 'Unknown error'));
+                    }
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('Failed to send message:', error);
+                alert('Failed to send message: ' + error.message);
+            }
+        }
+
+        // Typing indicator functions
+        function showTypingIndicator() {
+            const container = document.getElementById('chatMessagesContentSidebar');
+            if (!container) return;
+
+            // Remove existing typing indicator
+            hideTypingIndicator();
+
+            const typingHtml = `
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span class="typing-text">Sending message...</span>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', typingHtml);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Create new conversation
+        async function createConversation() {
+            const ownerId = document.getElementById('ownerSelectSidebar').value;
+            const subject = document.getElementById('conversationSubjectSidebar').value;
+            const contextType = document.getElementById('contextTypeSidebar').value;
+            const initialMessage = document.getElementById('initialMessageSidebar').value;
+
+            if (!ownerId || !subject) {
+                alert('Please select an owner and enter a subject');
+                return;
+            }
+
+            try {
+                const response = await fetch('<?= base_url('assessor/chat/conversations') ?>', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        owner_id: ownerId,
+                        subject: subject,
+                        context_type: contextType,
+                        initial_message: initialMessage || ''
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('newConversationModalSidebar'));
+                    modal.hide();
+
+                    // Clear form
+                    document.getElementById('ownerSelectSidebar').value = '';
+                    document.getElementById('conversationSubjectSidebar').value = '';
+                    document.getElementById('initialMessageSidebar').value = '';
+
+                    // Get the selected owner info
+                    const selectedOwner = owners.find(o => o.user_id == ownerId);
+
+                    // Show loading state briefly
+                    const conversationsContainer = document.getElementById('conversationsListSidebar');
+                    if (conversationsContainer) {
+                        conversationsContainer.innerHTML = `
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted small mt-2">Opening conversation...</p>
+                            </div>
+                        `;
+                    }
+
+                    // Reload conversations first to get the latest data
+                    await loadChatConversations();
+
+                    // Automatically open the new conversation
+                    if (data.conversation_id && selectedOwner) {
+                        // Create participant object for the conversation
+                        const participant = {
+                            user_id: selectedOwner.user_id,
+                            firstname: selectedOwner.firstname,
+                            lastname: selectedOwner.lastname,
+                            email: selectedOwner.email
+                        };
+
+                        // Open the conversation directly
+                        openChatConversation(data.conversation_id, subject, participant);
+                    }
+                } else {
+                    alert('Failed to create conversation: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Failed to create conversation:', error);
+                alert('Failed to create conversation');
+            }
+        }
+
+        // Back to conversations list
+        function backToConversations() {
+            // Show conversations list and hide chat messages area
+            document.getElementById('conversationsListSidebar').style.display = 'block';
+            document.getElementById('chatMessagesSidebar').style.display = 'none';
+            currentConversationId = null;
+            currentOwner = null;
+        }
+
+        // Show conversation details
+        async function showConversationDetails() {
+            if (!currentConversationId) return;
+
+            try {
+                const response = await fetch(`<?= base_url('assessor/chat/conversations') ?>/${currentConversationId}/details`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    // Populate conversation details
+                    document.getElementById('conversationSubject').textContent = data.conversation.subject || 'No subject';
+                    document.getElementById('conversationContext').textContent = data.conversation.context_type || 'General';
+                    document.getElementById('conversationCreated').textContent = formatTime(data.conversation.created_at);
+                    document.getElementById('conversationLastActivity').textContent = formatTime(data.conversation.updated_at);
+
+                    // Populate owner details
+                    if (data.owner) {
+                        document.getElementById('conversationOwner').textContent = `${data.owner.firstname} ${data.owner.lastname}`;
+                        document.getElementById('conversationEmail').textContent = data.owner.email || 'N/A';
+                        document.getElementById('conversationPhone').textContent = data.owner.phone || 'N/A';
+                        document.getElementById('conversationAddress').textContent = data.owner.address || 'N/A';
+                    } else {
+                        document.getElementById('conversationOwner').textContent = 'Unknown';
+                        document.getElementById('conversationEmail').textContent = 'N/A';
+                        document.getElementById('conversationPhone').textContent = 'N/A';
+                        document.getElementById('conversationAddress').textContent = 'N/A';
+                    }
+
+                    // Populate statistics
+                    document.getElementById('totalMessages').textContent = data.statistics.total_messages;
+                    document.getElementById('totalAttachments').textContent = data.statistics.total_attachments;
+                    document.getElementById('unreadMessages').textContent = data.statistics.unread_messages;
+
+                    // Show modal
+                    const modal = new bootstrap.Modal(document.getElementById('conversationDetailsModal'));
+                    modal.show();
+                } else {
+                    console.error('Failed to load conversation details:', data.message);
+                    alert('Failed to load conversation details: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Failed to load conversation details:', error);
+                alert('Failed to load conversation details: ' + error.message);
+            }
+        }
+
+        // Delete conversation
+        async function deleteConversation() {
+            if (!currentConversationId) return;
+
+            if (!confirm('Are you sure you want to delete this conversation? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`<?= base_url('assessor/chat/conversations') ?>/${currentConversationId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('conversationDetailsModal'));
+                    modal.hide();
+
+                    // Go back to conversations list
+                    backToConversations();
+
+                    // Reload conversations
+                    loadChatConversations();
+
+                    // Show success message
+                    showNotification('Conversation deleted successfully', 'success');
+                } else {
+                    console.error('Failed to delete conversation:', data.message);
+                    alert('Failed to delete conversation: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Failed to delete conversation:', error);
+                alert('Failed to delete conversation: ' + error.message);
+            }
+        }
+
+        // Mark conversation as read
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            const container = document.getElementById('chatMessagesContentSidebar');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // Setup scroll to bottom button
+        function setupScrollToBottom() {
+            const btn = document.getElementById('scrollToBottomBtn');
+            if (btn) {
+                btn.addEventListener('click', scrollToBottom);
+            }
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+
+        // Update unread badge in main UI
+        async function updateUnreadBadge() {
+            try {
+                const response = await fetch('<?= base_url('assessor/chat/unread-count') ?>', {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const unreadCount = data.unread_count || 0;
+                    const badge = document.getElementById('messagesUnreadBadge');
+
+                    if (badge) {
+                        if (unreadCount > 0) {
+                            badge.textContent = unreadCount;
+                            badge.classList.remove('visually-hidden');
+                        } else {
+                            badge.classList.add('visually-hidden');
+                        }
+                    } else {
+                        console.error('❌ Badge element not found!');
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Failed to update unread badge:', error);
+            }
+        }
+
+        // Format time helper
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const date = new Date(timeStr);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return date.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            return date.toLocaleDateString();
+        }
+
+        // Escape HTML helper
+        function escapeHtml(s) {
+            return (s || '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                '\'': '&#39;'
+            } [c]));
+        }
+
+        // Show notification helper
+        function showNotification(message, type = 'info') {
+            // You can implement a notification system here
+            console.log(`${type.toUpperCase()}: ${message}`);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Send message on Enter key
+            document.getElementById('messageInputSidebar')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Send button click
+            document.getElementById('sendBtnSidebar')?.addEventListener('click', sendMessage);
+
+            // File input change
+            document.getElementById('fileInputSidebar')?.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    // Validate file types before sending
+                    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'];
+                    const invalidFiles = [];
+
+                    for (let i = 0; i < this.files.length; i++) {
+                        if (!allowedTypes.includes(this.files[i].type)) {
+                            invalidFiles.push(this.files[i].name);
+                        }
+                    }
+
+                    if (invalidFiles.length > 0) {
+                        alert('Invalid file type(s): ' + invalidFiles.join(', ') + '\n\nOnly PDF, DOC, DOCX, JPEG, and PNG files are allowed.');
+                        this.value = ''; // Clear the input
+                        return;
+                    }
+
+                    sendMessage(); // Auto-send when files are selected
+                }
+            });
+
+            // Attach button click
+            document.getElementById('attachBtnSidebar')?.addEventListener('click', function() {
+                document.getElementById('fileInputSidebar').click();
+            });
+
+            // Back to conversations button
+            document.getElementById('backToConversationsBtn')?.addEventListener('click', backToConversations);
+
+            // Conversation info button
+            document.getElementById('conversationInfoBtn')?.addEventListener('click', showConversationDetails);
+
+            // Delete conversation button
+            document.getElementById('deleteConversationBtn')?.addEventListener('click', deleteConversation);
+
+            // Create conversation button
+            document.getElementById('createConversationBtnSidebar')?.addEventListener('click', createConversation);
+
+            // New conversation button
+            document.getElementById('newConversationBtn')?.addEventListener('click', function() {
+                loadOwners(); // Load owners when opening modal
+                const modal = new bootstrap.Modal(document.getElementById('newConversationModalSidebar'));
+                modal.show();
+            });
+
+            // Close chat sidebar button
+            document.getElementById('closeChatSidebarBtn')?.addEventListener('click', function() {
+                document.getElementById('chatSidebarDropdown').classList.remove('show');
+            });
+
+            // Refresh conversations button
+            document.getElementById('refreshChatBtn')?.addEventListener('click', loadChatConversations);
+        });
+
+        // Poll for new messages every 30 seconds
+        setInterval(loadChatConversations, 30000);
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadChatConversations();
+            updateUnreadBadge(); // Initialize badge on page load
+        });
+    </script>
+
+
     <script>
         // Sorting and Bulk Actions Functions
         let currentSort = {
@@ -4266,13 +5175,13 @@
 
             // Make API call to update status
             fetch(`<?= base_url('assessor/bulk-update-status') ?>`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(updateData)
-            })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(updateData)
+                })
                 .then(response => response.json())
                 .then(data => {
                     // Reset button
@@ -4304,12 +5213,17 @@
         }
 
         // Add event listeners for checkboxes
-        document.addEventListener('change', function (e) {
+        document.addEventListener('change', function(e) {
             if (e.target.classList.contains('transaction-checkbox')) {
                 updateBulkActions();
             }
         });
+
+
+        // Load notifications on page load
+        document.addEventListener('DOMContentLoaded', function() {});
     </script>
+    <?php include APPPATH . 'Views/includes/modals.php'; ?>
 </body>
 
 </html>

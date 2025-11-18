@@ -41,6 +41,124 @@
             width: 100%;
         }
 
+        /* Enhanced Dropdown Styling */
+        .form-select, select {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-select:hover, select:hover {
+            background-color: #e9ecef;
+            border-color: #3498db;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-select:focus, select:focus {
+            background-color: #ffffff;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            outline: none;
+        }
+
+        .form-select option, select option {
+            background-color: #ffffff;
+            color: #2c3e50;
+            padding: 10px 15px;
+            transition: background-color 0.2s ease;
+        }
+
+        .form-select option:hover, select option:hover {
+            background-color: #3498db;
+            color: white;
+        }
+
+        /* Owner Search Results Styling */
+        #ownerSearchResults {
+            background-color: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        #ownerSearchResults .list-group-item {
+            border: none;
+            border-bottom: 1px solid #f1f3f4;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        #ownerSearchResults .list-group-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+            border-left: 4px solid #3498db;
+        }
+
+        #ownerSearchResults .list-group-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Modal Dropdown Styling */
+        .modal .form-select, .modal select {
+            background-color: #ffffff;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            width: 100%;
+        }
+
+        .modal .form-select:hover, .modal select:hover {
+            background-color: #f8f9fa;
+            border-color: #007bff;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .modal .form-select:focus, .modal select:focus {
+            background-color: #ffffff;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            outline: none;
+        }
+
+        .modal .form-select option, .modal select option {
+            background-color: #ffffff;
+            color: #495057;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .modal .form-select option:hover, .modal select option:hover {
+            background-color: #007bff;
+            color: white;
+        }
+
+        /* Selected Owner/Property Display Styling */
+        .selected-display {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .selected-display:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.1);
+        }
+
         .control-panel {
             position: absolute;
             top: 20px;
@@ -2171,3 +2289,601 @@
             border: 1px solid #dee2e6;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
+
+        /* Property Popup Styling */
+        .custom-property-popup .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 2px solid #3498db;
+            overflow: hidden;
+        }
+
+        .custom-property-popup .leaflet-popup-content {
+            margin: 0;
+            padding: 0;
+            min-width: 280px;
+        }
+
+        .property-popup-content {
+            background: white;
+        }
+
+        .popup-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 12px 16px;
+            margin: 0;
+        }
+
+        .popup-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .popup-title i {
+            font-size: 18px;
+        }
+
+        .popup-body {
+            padding: 16px;
+        }
+
+        .property-info .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .property-info .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 13px;
+            min-width: 100px;
+        }
+
+        .info-value {
+            color: #34495e;
+            font-size: 13px;
+            text-align: right;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .popup-footer {
+            padding: 12px 16px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .popup-footer .btn {
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .popup-footer .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Property Details Modal Styling */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border-bottom: none;
+            padding: 20px 25px;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 20px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .modal-title i {
+            font-size: 22px;
+            margin-right: 10px;
+        }
+
+        .modal-body {
+            padding: 25px;
+            background-color: #f8f9fa;
+        }
+
+        .modal-footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            border-radius: 0 0 15px 15px;
+            padding: 20px 25px;
+        }
+
+        /* Card-based Property Details Styling */
+        .property-details-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .property-details-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .property-details-card .card-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            border: none;
+            padding: 15px 20px;
+        }
+
+        .property-details-card .card-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .property-details-card .card-title i {
+            font-size: 18px;
+            margin-right: 8px;
+        }
+
+        .property-details-card .card-body {
+            padding: 0;
+            background: white;
+        }
+
+        .property-details-card .table {
+            margin-bottom: 0;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .property-details-card .table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .property-details-card .table tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: translateX(2px);
+        }
+
+        .property-details-card .table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .property-details-card .table tbody td {
+            padding: 12px 15px;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .property-details-card .table tbody td:first-child {
+            font-weight: 600;
+            color: #2c3e50;
+            background-color: #f8f9fa;
+            width: 40%;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .property-details-card .table tbody td:last-child {
+            color: #34495e;
+            background-color: white;
+        }
+
+        /* Badge styling for cards */
+        .property-details-card .badge {
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: 500;
+        }
+
+        .property-details-card .badge.bg-primary {
+            background-color: #3498db !important;
+        }
+
+        .property-details-card .badge.bg-success {
+            background-color: #27ae60 !important;
+        }
+
+        .property-details-card .badge.bg-warning {
+            background-color: #f39c12 !important;
+        }
+
+        .property-details-card .badge.bg-danger {
+            background-color: #e74c3c !important;
+        }
+
+        .property-details-card .badge.bg-info {
+            background-color: #17a2b8 !important;
+        }
+
+        .property-details-card .badge.bg-secondary {
+            background-color: #6c757d !important;
+        }
+
+        /* Text color classes for values */
+        .text-success {
+            color: #27ae60 !important;
+        }
+
+        .text-primary {
+            color: #3498db !important;
+        }
+
+        .text-warning {
+            color: #f39c12 !important;
+        }
+
+        .text-danger {
+            color: #e74c3c !important;
+        }
+
+        /* Table responsive adjustments */
+        .property-details-card .table-responsive {
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* Icon styling in table cells */
+        .property-details-card .table tbody td i {
+            color: #3498db;
+            width: 16px;
+        }
+
+        /* Card grid layout */
+        .modal-body .row {
+            margin: 0;
+        }
+
+        .modal-body .row > [class*="col-"] {
+            padding: 0 15px;
+            margin-bottom: 20px;
+        }
+
+        /* System Information Card - Full Width */
+        .property-details-card:last-child .table tbody td {
+            width: 25%;
+        }
+
+        .property-details-card:last-child .table tbody td:first-child,
+        .property-details-card:last-child .table tbody td:nth-child(3) {
+            background-color: #f8f9fa;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .property-details-card:last-child .table tbody td:nth-child(2),
+        .property-details-card:last-child .table tbody td:nth-child(4) {
+            background-color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .modal-dialog {
+                margin: 10px;
+            }
+            
+            .custom-property-popup .leaflet-popup-content {
+                min-width: 250px;
+            }
+            
+            .property-details-card .table tbody td:first-child {
+                width: 40%;
+                font-size: 13px;
+            }
+            
+            .property-details-card .table tbody td:last-child {
+                font-size: 13px;
+            }
+            
+            .property-details-card .card-title {
+                font-size: 14px;
+            }
+            
+            .property-details-card .card-title i {
+                font-size: 16px;
+            }
+            
+            .modal-body .row > [class*="col-"] {
+                padding: 0 10px;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .modal-dialog {
+                margin: 5px;
+            }
+            
+            .modal-body {
+                padding: 15px;
+            }
+            
+            .property-details-card {
+                margin-bottom: 15px;
+            }
+            
+            .property-details-card .table tbody td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            
+            .property-details-card .table tbody td:first-child {
+                width: 45%;
+                font-size: 12px;
+            }
+            
+            .property-details-card .card-title {
+                font-size: 13px;
+            }
+            
+            .property-details-card .card-title i {
+                font-size: 15px;
+            }
+            
+            .property-details-card .badge {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+            
+            .modal-body .row > [class*="col-"] {
+                padding: 0 5px;
+                margin-bottom: 10px;
+            }
+            
+            /* Stack cards vertically on mobile */
+            .modal-body .row > [class*="col-md-6"] {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+
+        /* Image Gallery Styling */
+        .image-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #3498db;
+        }
+
+        .image-card img {
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-card .badge {
+            font-size: 10px;
+            padding: 4px 8px;
+        }
+
+        .image-card .card-body {
+            font-size: 11px;
+        }
+
+        .image-card .card-body small {
+            font-size: 10px;
+        }
+
+        /* Image Modal Styling */
+        #imageModal .modal-body img {
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+/* Mobile responsive for image gallery */
+@media (max-width: 768px) {
+    .image-card {
+        height: 150px !important;
+    }
+    
+    .image-card .card-body {
+        font-size: 10px;
+    }
+}
+
+/* Image Management Styling */
+.image-manager-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.image-manager-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    border-color: #3498db;
+}
+
+.image-manager-card .card-img-top {
+    transition: transform 0.3s ease;
+}
+
+.image-manager-card:hover .card-img-top {
+    transform: scale(1.02);
+}
+
+.image-manager-card .form-check-input {
+    background-color: white;
+    border: 2px solid #dee2e6;
+}
+
+.image-manager-card .form-check-input:checked {
+    background-color: #3498db;
+    border-color: #3498db;
+}
+
+.image-manager-card .btn-group .btn {
+    font-size: 11px;
+    padding: 0.25rem 0.5rem;
+}
+
+.image-manager-card .btn-group .btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Upload Modal Styling */
+#imageUploadModal .form-control,
+#imageUploadModal .form-select {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+#imageUploadModal .form-control:focus,
+#imageUploadModal .form-select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+#imageUploadModal .progress {
+    height: 8px;
+    border-radius: 10px;
+    background-color: #e9ecef;
+}
+
+#imageUploadModal .progress-bar {
+    background: linear-gradient(90deg, #3498db, #2ecc71);
+    border-radius: 10px;
+}
+
+#imageUploadModal .list-group-item {
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.3s ease;
+}
+
+#imageUploadModal .list-group-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+}
+
+/* Image Manager Modal Styling */
+#imageManagerModal .btn-group .btn {
+    transition: all 0.3s ease;
+}
+
+#imageManagerModal .btn-group .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+#imageManagerActions .card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+}
+
+#imageManagerActions .btn-group .btn {
+    border-radius: 8px;
+    margin: 0 2px;
+    font-weight: 500;
+}
+
+/* Notification Styling */
+.alert {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    font-weight: 500;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    color: white;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+}
+
+/* Property Details Modal Button Styling */
+.modal-footer .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.modal-footer .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.modal-footer .btn-info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    border: none;
+}
+
+.modal-footer .btn-success {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    border: none;
+}
+
+/* Responsive adjustments for image management */
+@media (max-width: 768px) {
+    .image-manager-card .btn-group {
+        flex-direction: column;
+    }
+    
+    .image-manager-card .btn-group .btn {
+        margin: 1px 0;
+        font-size: 10px;
+        padding: 0.2rem 0.4rem;
+    }
+    
+    .modal-footer .d-flex {
+        flex-direction: column;
+    }
+    
+    .modal-footer .d-flex > div {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .modal-footer .d-flex > div:last-child {
+        margin-bottom: 0;
+    }
+}

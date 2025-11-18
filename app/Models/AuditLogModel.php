@@ -15,13 +15,21 @@ class AuditLogModel extends Model
 
     protected $allowedFields = [
         'user_id',
+        'action',
         'table_name',
         'record_id',
-        'action',
         'old_values',
         'new_values',
+        'affected_columns',
+        'description',
+        'severity',
+        'category',
         'ip_address',
-        'user_agent'
+        'user_agent',
+        'request_method',
+        'request_url',
+        'session_id',
+        'metadata'
     ];
 
     protected $useTimestamps = true;
@@ -31,9 +39,14 @@ class AuditLogModel extends Model
 
     protected $validationRules = [
         'user_id' => 'required|integer',
-        'table_name' => 'required|max_length[50]',
+        'table_name' => 'permit_empty|max_length[100]',
         'action' => 'required|in_list[create,read,update,delete,login,logout]',
-        'ip_address' => 'permit_empty|max_length[45]'
+        'severity' => 'permit_empty|in_list[low,medium,high,critical]',
+        'category' => 'permit_empty|in_list[authentication,authorization,data_modification,system_access,configuration,security]',
+        'ip_address' => 'permit_empty|max_length[45]',
+        'request_method' => 'permit_empty|max_length[10]',
+        'request_url' => 'permit_empty|max_length[500]',
+        'session_id' => 'permit_empty|max_length[128]'
     ];
 
     protected $validationMessages = [
@@ -50,21 +63,108 @@ class AuditLogModel extends Model
         ]
     ];
 
-    // Log user activity
-    public function logActivity($userId, $tableName, $recordId, $action, $oldValues = null, $newValues = null, $ipAddress = null, $userAgent = null)
-    {
+    // Log user activity (full context)
+    public function logActivity(
+        int $userId,
+        ?string $tableName,
+        ?int $recordId,
+        string $action,
+        $oldValues = null,
+        $newValues = null,
+        array $affectedColumns = null,
+        ?string $description = null,
+        string $severity = 'medium',
+        string $category = 'data_modification',
+        ?string $ipAddress = null,
+        ?string $userAgent = null,
+        ?string $requestMethod = null,
+        ?string $requestUrl = null,
+        ?string $sessionId = null,
+        $metadata = null
+    ) {
         $data = [
             'user_id' => $userId,
             'table_name' => $tableName,
             'record_id' => $recordId,
             'action' => $action,
-            'old_values' => $oldValues ? json_encode($oldValues) : null,
-            'new_values' => $newValues ? json_encode($newValues) : null,
+            'old_values' => $oldValues !== null ? json_encode($oldValues) : null,
+            'new_values' => $newValues !== null ? json_encode($newValues) : null,
+            'affected_columns' => $affectedColumns !== null ? json_encode($affectedColumns) : null,
+            'description' => $description,
+            'severity' => $severity,
+            'category' => $category,
             'ip_address' => $ipAddress,
-            'user_agent' => $userAgent
+            'user_agent' => $userAgent,
+            'request_method' => $requestMethod,
+            'request_url' => $requestUrl,
+            'session_id' => $sessionId,
+            'metadata' => $metadata !== null ? json_encode($metadata) : null
         ];
 
         return $this->insert($data);
+    }
+
+    // Auto-capture request context and log
+    public function logWithRequestContext(
+        int $userId,
+        string $action,
+        ?string $tableName = null,
+        ?int $recordId = null,
+        $oldValues = null,
+        $newValues = null,
+        array $affectedColumns = null,
+        ?string $description = null,
+        string $severity = 'medium',
+        string $category = 'data_modification',
+        $metadata = null
+    ) {
+        $request = service('request');
+        $session = session();
+
+        return $this->logActivity(
+            $userId,
+            $tableName,
+            $recordId,
+            $action,
+            $oldValues,
+            $newValues,
+            $affectedColumns,
+            $description,
+            $severity,
+            $category,
+            $request ? $request->getIPAddress() : null,
+            $request ? $request->getUserAgent()->getAgentString() : null,
+            $request ? $request->getMethod() : null,
+            $request ? current_url() : null,
+            (method_exists($session, 'sessionID') ? $session->sessionID : (method_exists($session, 'getId') ? $session->getId() : null)),
+            $metadata
+        );
+    }
+
+    // Convenience helpers
+    public function logCreate(int $userId, string $tableName, int $recordId, $newValues, array $affectedColumns = null, ?string $description = null)
+    {
+        return $this->logWithRequestContext($userId, 'create', $tableName, $recordId, null, $newValues, $affectedColumns, $description);
+    }
+
+    public function logUpdate(int $userId, string $tableName, int $recordId, $oldValues, $newValues, array $affectedColumns = null, ?string $description = null)
+    {
+        return $this->logWithRequestContext($userId, 'update', $tableName, $recordId, $oldValues, $newValues, $affectedColumns, $description);
+    }
+
+    public function logDelete(int $userId, string $tableName, int $recordId, $oldValues, array $affectedColumns = null, ?string $description = null)
+    {
+        return $this->logWithRequestContext($userId, 'delete', $tableName, $recordId, $oldValues, null, $affectedColumns, $description, 'high');
+    }
+
+    public function logLogin(int $userId)
+    {
+        return $this->logWithRequestContext($userId, 'login', 'users', $userId, null, null, null, 'User logged in', 'low', 'authentication');
+    }
+
+    public function logLogout(int $userId)
+    {
+        return $this->logWithRequestContext($userId, 'logout', 'users', $userId, null, null, null, 'User logged out', 'low', 'authentication');
     }
 
     // Get audit trail for a specific record

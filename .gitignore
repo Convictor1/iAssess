@@ -5,3 +5,6 @@ writable/debugbar/
 writable/logs/
 writable/session/
 writable/uploads/
+iassess_db.sql
+iassess.sql
+node_modules

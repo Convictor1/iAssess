@@ -237,17 +237,8 @@ class DocumentModel extends Model
 
     protected function afterInsert(array $data): array
     {
-        // Create notification for document upload
-        $document = $this->find($data['id']);
-        if ($document) {
-            $notificationModel = new NotificationModel();
-            $notificationModel->createDocumentNotification(
-                $document['user_id'],
-                $data['id'],
-                'Document Uploaded',
-                "Your document '{$document['document_name']}' has been uploaded successfully."
-            );
-        }
+        // Don't notify users about their own document uploads
+        // Notifications will be created when assessors verify/reject documents
 
         return $data;
     }

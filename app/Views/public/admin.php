@@ -682,6 +682,7 @@
             border: 1px solid #dc3545;
         }
     </style>
+    <script src="<?= base_url('public/asset/js/no-console.js') ?>?v=<?= time() ?>"></script>
 </head>
 
 <body>
@@ -848,7 +849,8 @@
                             <?php if (!empty($alerts)): ?>
                                 <?php foreach ($alerts as $alert): ?>
                                     <div class="alert alert-<?= $alert['type'] ?>">
-                                        <i class="fas fa-<?= $alert['type'] == 'warning' ? 'exclamation-triangle' : ($alert['type'] == 'info' ? 'info-circle' : 'check-circle') ?>"></i>
+                                        <i
+                                            class="fas fa-<?= $alert['type'] == 'warning' ? 'exclamation-triangle' : ($alert['type'] == 'info' ? 'info-circle' : 'check-circle') ?>"></i>
                                         <div>
                                             <strong><?= $alert['title'] ?>:</strong> <?= $alert['message'] ?>
                                         </div>
@@ -857,7 +859,8 @@
                             <?php else: ?>
                                 <div class="alert alert-warning">
                                     <i class="fas fa-database"></i>
-                                    <div><strong>Database Maintenance:</strong> Scheduled backup will run tonight at 2:00 AM</div>
+                                    <div><strong>Database Maintenance:</strong> Scheduled backup will run tonight at 2:00 AM
+                                    </div>
                                 </div>
                                 <div class="alert alert-info">
                                     <i class="fas fa-users"></i>
@@ -929,7 +932,8 @@
                                 </div>
                                 <div class="filter-group">
                                     <label>Search:</label>
-                                    <input type="text" class="form-control" placeholder="Search users..." onkeyup="searchUsers(this.value)">
+                                    <input type="text" class="form-control" placeholder="Search users..."
+                                        onkeyup="searchUsers(this.value)">
                                 </div>
                             </div>
 
@@ -958,7 +962,8 @@
                                         <td>2 hours ago</td>
                                         <td>
                                             <button class="btn btn-sm btn-primary" onclick="editUser(1)">Edit</button>
-                                            <button class="btn btn-sm btn-warning" onclick="suspendUser(1)">Suspend</button>
+                                            <button class="btn btn-sm btn-warning"
+                                                onclick="suspendUser(1)">Suspend</button>
                                         </td>
                                     </tr>
                                     <tr>
@@ -971,7 +976,8 @@
                                         <td>1 day ago</td>
                                         <td>
                                             <button class="btn btn-sm btn-primary" onclick="editUser(2)">Edit</button>
-                                            <button class="btn btn-sm btn-info" onclick="viewUserActivity(2)">Activity</button>
+                                            <button class="btn btn-sm btn-info"
+                                                onclick="viewUserActivity(2)">Activity</button>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -1093,7 +1099,18 @@
         }
 
         function openModal(modalId) {
-            showAdvancedNotification('Feature Coming Soon', `${modalId} functionality will be available in the next update.`, 'info');
+            const modalElement = document.getElementById(modalId);
+            if (modalElement) {
+                modalElement.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+
+                // Auto-fill user data when opening profile edit modal
+                if (modalId === 'profileEditModal') {
+                    loadProfileData();
+                }
+            } else {
+                showAdvancedNotification('Feature Coming Soon', `${modalId} functionality will be available in the next update.`, 'info');
+            }
         }
 
         function showNotifications() {
@@ -1207,7 +1224,7 @@
         }
 
         // Close dropdown when clicking outside
-        document.addEventListener('click', function(event) {
+        document.addEventListener('click', function (event) {
             const dropdown = document.getElementById('profileDropdownMenu');
             const profile = document.querySelector('.user-profile');
 
@@ -1224,7 +1241,169 @@
         setTimeout(() => {
             // Removed dashboard loaded success toast per request
         }, 1000);
+
+        // Profile modal functions
+        function loadProfileData() {
+            showLoading();
+
+            fetch('/admin/user-data', {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+
+                    if (data.success && data.data) {
+                        const userData = data.data;
+
+                        // Populate profile edit form fields
+                        const firstNameField = document.getElementById('modalFirstName');
+                        const lastNameField = document.getElementById('modalLastName');
+                        const emailField = document.getElementById('modalEmail');
+                        const phoneField = document.getElementById('modalPhone');
+                        const addressField = document.getElementById('modalAddress');
+                        const profilePicturePreview = document.getElementById('profilePicturePreview');
+                        const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+
+                        if (firstNameField && userData.firstname) {
+                            firstNameField.value = userData.firstname;
+                        }
+
+                        if (lastNameField && userData.lastname) {
+                            lastNameField.value = userData.lastname;
+                        }
+
+                        if (emailField && userData.email) {
+                            emailField.value = userData.email;
+                        }
+
+                        if (phoneField && userData.phone) {
+                            phoneField.value = userData.phone;
+                        }
+
+                        if (addressField && userData.address) {
+                            addressField.value = userData.address;
+                        }
+
+                        // Handle profile picture
+                        if (userData.profile_picture) {
+                            profilePicturePreview.src = userData.profile_picture;
+                            profilePicturePreview.style.display = 'block';
+                            profilePicturePlaceholder.style.display = 'none';
+                            document.getElementById('removePictureBtn').style.display = 'inline-block';
+                        } else {
+                            profilePicturePreview.style.display = 'none';
+                            profilePicturePlaceholder.style.display = 'flex';
+                            document.getElementById('removePictureBtn').style.display = 'none';
+                        }
+
+                        // Set up profile picture upload handler
+                        const profilePictureInput = document.getElementById('profilePictureInput');
+                        if (profilePictureInput) {
+                            profilePictureInput.onchange = function (e) {
+                                const file = e.target.files[0];
+                                if (file) {
+                                    const reader = new FileReader();
+                                    reader.onload = function (e) {
+                                        profilePicturePreview.src = e.target.result;
+                                        profilePicturePreview.style.display = 'block';
+                                        profilePicturePlaceholder.style.display = 'none';
+                                        document.getElementById('removePictureBtn').style.display = 'inline-block';
+                                    };
+                                    reader.readAsDataURL(file);
+                                }
+                            };
+                        }
+                    } else {
+                        showAdvancedNotification('Profile Load Error',
+                            'Unable to load your profile information. Please try again.',
+                            'warning');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showAdvancedNotification('Profile Load Error',
+                        'Failed to load your profile information. Please try again.',
+                        'error');
+                });
+        }
+
+        function saveProfileModal() {
+            const firstName = document.getElementById('modalFirstName').value.trim();
+            const lastName = document.getElementById('modalLastName').value.trim();
+            const email = document.getElementById('modalEmail').value.trim();
+            const phone = document.getElementById('modalPhone').value.trim();
+            const address = document.getElementById('modalAddress').value.trim();
+
+            if (!firstName || !lastName || !email) {
+                showAdvancedNotification('Validation Error', 'Please fill in all required fields', 'error');
+                return;
+            }
+
+            const profileData = {
+                firstname: firstName,
+                lastname: lastName,
+                email: email,
+                phone: phone,
+                address: address
+            };
+
+            showLoading();
+
+            fetch('/admin/profile/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(profileData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        showAdvancedNotification('Success', 'Profile updated successfully', 'success');
+                        closeModal('profileEditModal');
+                        setTimeout(() => window.location.reload(), 1500);
+                    } else {
+                        showAdvancedNotification('Error', data.message || 'Failed to update profile', 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showAdvancedNotification('Error', 'Failed to update profile', 'error');
+                });
+        }
+
+        function removeProfilePicture() {
+            const profilePicturePreview = document.getElementById('profilePicturePreview');
+            const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+            const profilePictureInput = document.getElementById('profilePictureInput');
+            const removePictureBtn = document.getElementById('removePictureBtn');
+
+            // Reset the file input
+            if (profilePictureInput) {
+                profilePictureInput.value = '';
+            }
+
+            // Hide preview and show placeholder
+            profilePicturePreview.style.display = 'none';
+            profilePicturePlaceholder.style.display = 'flex';
+            removePictureBtn.style.display = 'none';
+        }
+
+        function closeModal(modalId) {
+            const modalElement = document.getElementById(modalId);
+            if (modalElement) {
+                modalElement.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
     </script>
+    <?php include APPPATH . 'Views/includes/modals.php'; ?>
 </body>
 
 </html>

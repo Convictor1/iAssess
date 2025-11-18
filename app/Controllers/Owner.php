@@ -10,6 +10,8 @@ use App\Models\AppointmentModel;
 use App\Models\DocumentModel;
 use App\Models\NotificationModel;
 use App\Models\AssessmentModel;
+use App\Services\NotificationBroadcastService;
+use App\Services\NotificationService;
 use CodeIgniter\I18n\Time;
 use App\Models\PropertyOwnerImagesModel;
 
@@ -24,6 +26,8 @@ class Owner extends BaseController
     protected $assessmentModel;
     protected $session;
     protected $db;
+    protected $notificationBroadcastService;
+    protected $notificationService;
     public function __construct()
     {
         $this->userModel = new UserModel();
@@ -33,7 +37,21 @@ class Owner extends BaseController
         $this->documentModel = new DocumentModel();
         $this->notificationModel = new NotificationModel();
         $this->assessmentModel = new AssessmentModel();
-        $this->session = \Config\Services::session();
+        $this->notificationBroadcastService = new NotificationBroadcastService();
+        $this->notificationService = new NotificationService();
+
+        // Initialize session with error handling
+        try {
+            $this->session = \Config\Services::session();
+        } catch (\Exception $e) {
+            // If session is corrupted, destroy it and start fresh
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+            $this->session = \Config\Services::session();
+            log_message('warning', 'Session was corrupted and restarted: ' . $e->getMessage());
+        }
+
         $this->db = \Config\Database::connect();
     }
     public function index()
@@ -43,7 +61,7 @@ class Owner extends BaseController
             return redirect()->to('/auth/login');
         }
         $userId = $this->session->get('user_id');           // Get user data  
-        $user = $this->userModel->find($userId);           // Get dashboard statistics  
+        $user = $this->userModel->getSafeUserData($userId);           // Get dashboard statistics  
         $data = [
             'user' => $user,
             'stats' => $this->getDashboardStats($userId),
@@ -80,8 +98,8 @@ class Owner extends BaseController
                     )
                 ) a ON p.id = a.property_id
                 WHERE p.user_id = ?
-            ", [$userId])->getRowArray();               
-            
+            ", [$userId])->getRowArray();
+
             // Get transaction stats  
             $transactionStats = $this->db->table('transactions')
                 ->select('  
@@ -92,8 +110,8 @@ class Owner extends BaseController
                 ')
                 ->where('user_id', $userId)
                 ->get()
-                ->getRowArray();               
-            
+                ->getRowArray();
+
             // Get appointment stats  
             $appointmentStats = $this->db->table('appointments')
                 ->select('  
@@ -104,8 +122,8 @@ class Owner extends BaseController
                 ')
                 ->where('user_id', $userId)
                 ->get()
-                ->getRowArray();               
-            
+                ->getRowArray();
+
             // Get document stats  
             $documentStats = $this->db->table('documents')
                 ->select('  
@@ -117,7 +135,7 @@ class Owner extends BaseController
                 ->where('user_id', $userId)
                 ->get()
                 ->getRowArray();
-            
+
             return [
                 'properties_count' => $propertyStats['total_properties'] ?? 0,
                 'active_properties' => $propertyStats['active_properties'] ?? 0,
@@ -605,16 +623,47 @@ class Owner extends BaseController
                     'property_id' => $propertyId
                 ]);
             } else {
+                $errors = $this->propertyModel->errors();
+                $errorMessage = 'Failed to add property';
+
+                if (!empty($errors)) {
+                    $errorMessage .= ': ' . implode(', ', $errors);
+                }
+
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => 'Failed to add property',
-                    'errors' => $this->propertyModel->errors()
+                    'message' => $errorMessage,
+                    'errors' => $errors
                 ]);
             }
         } catch (\Exception $e) {
+            log_message('error', 'Property creation error: ' . $e->getMessage());
             return $this->response->setJSON([
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Check if tax declaration number already exists
+     */
+    public function checkTaxDeclaration($taxDeclarationNo)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        try {
+            $exists = $this->propertyModel->getByTaxDeclarationNo($taxDeclarationNo) !== null;
+
+            return $this->response->setJSON([
+                'exists' => $exists
+            ]);
+        } catch (\Exception $e) {
+            return $this->response->setJSON([
+                'exists' => false,
+                'error' => $e->getMessage()
             ]);
         }
     }
@@ -846,19 +895,58 @@ class Owner extends BaseController
         try {
             $department = $this->mapTransactionToDepartment($transactionType, $subTransaction);
             if (!$department) {
+                log_message('info', 'Auto-assignment: No department mapped for transaction type: ' . $transactionType);
                 return null;
-            }               // Get available assessors from the mapped department  
+            }
+
+            log_message('info', 'Auto-assignment: Looking for assessors in department: ' . $department);
+
+            // Get available assessors from the mapped department  
             $assessors = $this->userModel
                 ->where('role', 'assessor')
                 ->where('status', 'active')
                 ->where('department', $department)
                 ->findAll();
+
+            log_message('info', 'Auto-assignment: Found ' . count($assessors) . ' assessors in department ' . $department);
+
             if (empty($assessors)) {
+                log_message('warning', 'Auto-assignment: No assessors found in department ' . $department);
                 return null;
-            }               // For now, return a random assessor from the department  
-            // You could implement more sophisticated logic like round-robin or workload-based assignment  
-            $randomIndex = array_rand($assessors);
-            return $assessors[$randomIndex]['user_id'];
+            }
+
+            // Implement workload-based assignment (least busy assessor gets the task)
+            $lowestLoadAssessor = null;
+            $lowestLoad = PHP_INT_MAX;
+
+            foreach ($assessors as $assessor) {
+                $assessorId = $assessor['user_id'];
+
+                // Count pending transactions for this assessor
+                $pendingTransactions = $this->transactionModel
+                    ->where('assigned_to', $assessorId)
+                    ->whereIn('status', ['pending', 'in_progress'])
+                    ->countAllResults();
+
+                // Count pending appointments for this assessor
+                $pendingAppointments = $this->appointmentModel
+                    ->where('assigned_to', $assessorId)
+                    ->whereIn('status', ['pending', 'scheduled'])
+                    ->countAllResults();
+
+                $totalLoad = $pendingTransactions + $pendingAppointments;
+
+                if ($totalLoad < $lowestLoad) {
+                    $lowestLoad = $totalLoad;
+                    $lowestLoadAssessor = $assessorId;
+                }
+            }
+
+            $selectedUserId = $lowestLoadAssessor;
+
+            log_message('info', 'Auto-assignment: Selected assessor ID ' . $selectedUserId . ' with load ' . $lowestLoad . ' for department ' . $department . ' (from ' . count($assessors) . ' assessors)');
+
+            return $selectedUserId;
         } catch (\Exception $e) {
             log_message('error', 'Auto-assignment failed: ' . $e->getMessage());
             return null;
@@ -1153,21 +1241,12 @@ class Owner extends BaseController
     private function createAppointmentNotification(int $userId, int $appointmentId, array $appointmentData): void
     {
         try {
-            $appointmentDate = date('F j, Y', strtotime($appointmentData['appointment_date']));
-            $appointmentTime = date('g:i A', strtotime($appointmentData['appointment_time']));
-
-            $notificationData = [
-                'user_id' => $userId,
-                'type' => 'appointment_reminder',
-                'title' => 'Appointment Automatically Scheduled',
-                'message' => "An appointment has been automatically scheduled for your transaction on {$appointmentDate} at {$appointmentTime}. Please check your appointments section for details.",
-                'related_id' => $appointmentId,
-                'related_type' => 'appointment',
-                'priority' => 'normal',
-                'is_read' => 0
-            ];
-
-            $this->notificationModel->insert($notificationData);
+            $this->notificationService->appointmentScheduled(
+                $userId,
+                $appointmentData['appointment_date'],
+                $appointmentData['appointment_time'],
+                $appointmentId
+            );
             log_message('info', "Created notification for auto-generated appointment ID: {$appointmentId}");
         } catch (\Exception $e) {
             log_message('error', "Failed to create notification for auto-generated appointment: " . $e->getMessage());
@@ -1444,6 +1523,15 @@ class Owner extends BaseController
             if ($appointmentId) {
                 // Generate appointment reference  
                 $appointmentRef = 'APT' . date('Y') . str_pad($appointmentId, 6, '0', STR_PAD_LEFT);
+
+                // Create notification for the scheduled appointment
+                $this->notificationService->appointmentScheduled(
+                    $userId,
+                    $appointmentData['appointment_date'],
+                    $appointmentData['appointment_time'],
+                    $appointmentId
+                );
+
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => 'Appointment scheduled successfully!',
@@ -1650,7 +1738,7 @@ class Owner extends BaseController
             return $this->response->setStatusCode(403);
         }
         $userId = $this->session->get('user_id');
-        $user = $this->userModel->find($userId);
+        $user = $this->userModel->getSafeUserData($userId);
         if ($user) {
             return $this->response->setJSON([
                 'success' => true,
@@ -1850,6 +1938,249 @@ class Owner extends BaseController
             ]);
         }
     }
+    /**
+     * Get detailed information for a related entity (transaction, appointment, document, etc.)
+     */
+    public function getRelatedDetails($relatedType, $relatedId)
+    {
+        if (!$this->request->isAJAX() || !$this->checkAuth()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        if (!$relatedType || !$relatedId) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Related type and ID are required'
+            ]);
+        }
+
+        $userId = $this->session->get('user_id');
+
+        try {
+            switch ($relatedType) {
+                case 'transaction':
+                    return $this->getTransactionDetails($relatedId, $userId);
+                case 'appointment':
+                    return $this->getRelatedAppointmentDetails($relatedId, $userId);
+                case 'document':
+                    return $this->getRelatedDocumentDetails($relatedId, $userId);
+                case 'property':
+                    return $this->getRelatedPropertyDetails($relatedId, $userId);
+                case 'assessment':
+                    return $this->getRelatedAssessmentDetails($relatedId, $userId);
+                default:
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Unsupported related type: ' . $relatedType
+                    ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting related details: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load details'
+            ]);
+        }
+    }
+
+    /**
+     * Get transaction details with all related information
+     */
+    private function getTransactionDetails($transactionId, $userId)
+    {
+        $transaction = $this->transactionModel
+            ->select('transactions.*, 
+                     CONCAT(assessors.firstname, " ", assessors.lastname) as assessor_name,  
+                     assessors.position as assessor_position,  
+                     assessors.department as assessor_department,
+                     assessors.email as assessor_email,
+                     assessors.phone as assessor_phone,
+                     properties.tax_declaration_no,
+                     properties.title_number,
+                     properties.property_type,
+                     properties.property_classification,
+                     properties.unit_no,
+                     properties.lot_no,
+                     properties.block_no,
+                     properties.street,
+                     properties.barangay,
+                     properties.city_municipality,
+                     properties.full_address,
+                     properties.assessed_value,
+                     properties.land_area,
+                     properties.building_area')
+            ->join('users as assessors', 'assessors.user_id = transactions.assigned_to', 'left')
+            ->join('properties', 'properties.id = transactions.property_id', 'left')
+            ->where('transactions.id', $transactionId)
+            ->where('transactions.user_id', $userId)
+            ->first();
+
+        if (!$transaction) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Transaction not found'
+            ]);
+        }
+
+        // Get related documents
+        $documents = $this->documentModel
+            ->where('transaction_id', $transactionId)
+            ->findAll();
+
+        // Get transaction history
+        $history = [];
+        try {
+            $history = $this->db->table('transaction_history')
+                ->select('transaction_history.*, CONCAT(users.firstname, " ", users.lastname) as user_name')
+                ->join('users', 'users.user_id = transaction_history.user_id', 'left')
+                ->where('transaction_id', $transactionId)
+                ->orderBy('transaction_history.created_at', 'DESC')
+                ->get()
+                ->getResultArray();
+        } catch (\Exception $e) {
+            log_message('info', 'Transaction history not available: ' . $e->getMessage());
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => [
+                'transaction' => $transaction,
+                'documents' => $documents,
+                'history' => $history
+            ]
+        ]);
+    }
+
+    /**
+     * Get related appointment details
+     */
+    private function getRelatedAppointmentDetails($appointmentId, $userId)
+    {
+        $appointment = $this->appointmentModel
+            ->select('appointments.*,
+                     CONCAT(assessors.firstname, " ", assessors.lastname) as assessor_name,
+                     assessors.position as assessor_position,
+                     assessors.department as assessor_department,
+                     assessors.email as assessor_email,
+                     assessors.phone as assessor_phone,
+                     properties.tax_declaration_no,
+                     properties.property_type,
+                     properties.full_address')
+            ->join('users as assessors', 'assessors.user_id = appointments.assigned_to', 'left')
+            ->join('properties', 'properties.id = appointments.property_id', 'left')
+            ->where('appointments.id', $appointmentId)
+            ->where('appointments.user_id', $userId)
+            ->first();
+
+        if (!$appointment) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Appointment not found'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => ['appointment' => $appointment]
+        ]);
+    }
+
+    /**
+     * Get related document details
+     */
+    private function getRelatedDocumentDetails($documentId, $userId)
+    {
+        $document = $this->documentModel
+            ->select('documents.*,
+                     CONCAT(verifiers.firstname, " ", verifiers.lastname) as verified_by_name,
+                     verifiers.position as verified_by_position,
+                     properties.tax_declaration_no,
+                     properties.property_type,
+                     properties.full_address')
+            ->join('users as verifiers', 'verifiers.user_id = documents.verified_by', 'left')
+            ->join('properties', 'properties.id = documents.property_id', 'left')
+            ->where('documents.id', $documentId)
+            ->where('documents.user_id', $userId)
+            ->first();
+
+        if (!$document) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Document not found'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => ['document' => $document]
+        ]);
+    }
+
+    /**
+     * Get related property details
+     */
+    private function getRelatedPropertyDetails($propertyId, $userId)
+    {
+        $property = $this->propertyModel
+            ->where('id', $propertyId)
+            ->where('user_id', $userId)
+            ->first();
+
+        if (!$property) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Property not found'
+            ]);
+        }
+
+        // Get property images
+        $images = $this->db->table('property_images')
+            ->where('property_id', $propertyId)
+            ->get()
+            ->getResultArray();
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => [
+                'property' => $property,
+                'images' => $images
+            ]
+        ]);
+    }
+
+    /**
+     * Get related assessment details
+     */
+    private function getRelatedAssessmentDetails($assessmentId, $userId)
+    {
+        $assessment = $this->db->table('assessments a')
+            ->select('a.*,
+                     CONCAT(assessors.firstname, " ", assessors.lastname) as assessor_name,
+                     assessors.position as assessor_position,
+                     assessors.department as assessor_department,
+                     properties.tax_declaration_no,
+                     properties.property_type,
+                     properties.full_address')
+            ->join('users as assessors', 'assessors.user_id = a.assessor_id', 'left')
+            ->join('properties', 'properties.id = a.property_id', 'left')
+            ->where('a.id', $assessmentId)
+            ->where('a.user_id', $userId)
+            ->get()
+            ->getRowArray();
+
+        if (!$assessment) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Assessment not found'
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'data' => ['assessment' => $assessment]
+        ]);
+    }
+
     /**  
      * Update transaction  
      */
@@ -2070,7 +2401,7 @@ class Owner extends BaseController
                     'message' => 'Property not found or not authorized.'
                 ]);
             }
-            
+
             // Update property fields (only allow fields defined in model)  
             $allowedFields = [
                 'tax_declaration_no',
@@ -2096,14 +2427,14 @@ class Owner extends BaseController
                     $updateData[$field] = $input[$field];
                 }
             }
-            
+
             if (empty($updateData)) {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => 'No valid fields to update.'
                 ]);
             }
-            
+
             $updated = $propertyModel->update($id, $updateData);
             if ($updated) {
                 return $this->response->setJSON([
@@ -2181,7 +2512,7 @@ class Owner extends BaseController
             if ($assessment) {
                 // Get assessor information  
                 $userModel = new \App\Models\UserModel();
-                $assessor = $userModel->find($assessment['assigned_to'] ?? null);
+                $assessor = $userModel->getSafeUserData($assessment['assigned_to'] ?? null);
                 $assessmentData = [
                     'id' => $assessment['id'],
                     'assessment_number' => $assessment['assessment_number'],
@@ -2257,7 +2588,7 @@ class Owner extends BaseController
                 // Get assessor information for each assessment  
                 $userModel = new \App\Models\UserModel();
                 foreach ($assessments as &$assessment) {
-                    $assessor = $userModel->find($assessment['assigned_to'] ?? null);
+                    $assessor = $userModel->getSafeUserData($assessment['assigned_to'] ?? null);
                     $assessment['assessor_name'] = $assessor ? $assessor['firstname'] . ' ' . $assessor['lastname'] : 'N/A';
                     $assessment['assessor_role'] = $assessor ? $assessor['role'] : 'N/A';
                 }
@@ -2355,7 +2686,7 @@ class Owner extends BaseController
         $targetUserId = $userId ?: $this->session->get('user_id');
         try {
             // Get user details  
-            $user = $this->userModel->find($targetUserId);
+            $user = $this->userModel->getSafeUserData($targetUserId);
             if (!$user) {
                 return $this->response->setJSON([
                     'success' => false,
@@ -2442,7 +2773,7 @@ class Owner extends BaseController
         $targetUserId = $userId ?: $this->session->get('user_id');
         try {
             return [
-                'user' => $this->userModel->find($targetUserId),
+                'user' => $this->userModel->getSafeUserData($targetUserId),
                 'stats' => $this->getDashboardStats($targetUserId),
                 'properties' => $this->getOwnerProperties($targetUserId),
                 'transactions' => [
@@ -2507,7 +2838,7 @@ class Owner extends BaseController
             }               // Generate unique filename  
             $extension = $file->getExtension();
             $filename = 'profile_' . $userId . '_' . time() . '.' . $extension;               // Remove old profile picture if exists  
-            $user = $this->userModel->find($userId);
+            $user = $this->userModel->getSafeUserData($userId);
             if (!empty($user['profile_picture'])) {
                 $oldFile = $uploadPath . $user['profile_picture'];
                 if (file_exists($oldFile)) {
@@ -2552,7 +2883,7 @@ class Owner extends BaseController
         }
         $userId = $this->session->get('user_id');
         try {
-            $user = $this->userModel->find($userId);
+            $user = $this->userModel->getSafeUserData($userId);
             if (!empty($user['profile_picture'])) {
                 // Remove file from filesystem  
                 $uploadPath = FCPATH . 'uploads/profile_pictures/';
@@ -2645,7 +2976,7 @@ class Owner extends BaseController
                 'updated_at' => date('Y-m-d H:i:s')
             ];               // Handle profile picture removal if requested  
             if (isset($data['remove_profile_picture']) && $data['remove_profile_picture']) {
-                $user = $this->userModel->find($userId);
+                $user = $this->userModel->getSafeUserData($userId);
                 if (!empty($user['profile_picture'])) {
                     $uploadPath = FCPATH . 'uploads/profile_pictures/';
                     $filePath = $uploadPath . $user['profile_picture'];
@@ -2667,7 +2998,7 @@ class Owner extends BaseController
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Profile updated successfully',
-                'user' => $this->userModel->find($userId)
+                'user' => $this->userModel->getSafeUserData($userId)
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Profile update error: ' . $e->getMessage());
@@ -2753,7 +3084,7 @@ class Owner extends BaseController
                     'errors' => $validation->getErrors()
                 ]);
             }               // Get current user  
-            $user = $this->userModel->find($userId);
+            $user = $this->userModel->getSafeUserData($userId);
             if (!$user) {
                 return $this->response->setJSON([
                     'success' => false,
@@ -2807,28 +3138,66 @@ class Owner extends BaseController
             $limit = $this->request->getGet('limit') ?? 10;
             $includeRead = $this->request->getGet('include_read') ?? false;
             $withDetails = $this->request->getGet('with_details') ?? false;
+            $type = $this->request->getGet('type') ?? null; // Filter by notification type
+            $priority = $this->request->getGet('priority') ?? null; // Filter by priority
 
             // Use enhanced method if details are requested
             if ($withDetails) {
-                $notifications = $this->notificationModel->getUserNotificationsWithDetails($userId, !$includeRead, $limit);
-            } else {
-                $query = $this->notificationModel->where('user_id', $userId);
-                if (!$includeRead) {
-                    $query->where('is_read', 0);
+                try {
+                    $notifications = $this->notificationModel->getUserNotificationsWithDetails($userId, !$includeRead, $limit);
+                } catch (\Exception $e) {
+                    log_message('error', 'Get notifications with details error: ' . $e->getMessage());
+                    $notifications = [];
                 }
-                $notifications = $query
-                    ->orderBy('created_at', 'DESC')
-                    ->limit($limit)
-                    ->findAll();
+            } else {
+                try {
+                    $query = $this->notificationModel->where('user_id', $userId);
+                    if (!$includeRead) {
+                        $query->where('is_read', 0);
+                    }
+                    if ($type) {
+                        $query->where('type', $type);
+                    }
+                    if ($priority) {
+                        $query->where('priority', $priority);
+                    }
+                    $notifications = $query
+                        ->orderBy('priority', 'DESC')
+                        ->orderBy('created_at', 'DESC')
+                        ->limit($limit)
+                        ->findAll();
+                } catch (\Exception $e) {
+                    log_message('error', 'Get notifications error: ' . $e->getMessage());
+                    // Fallback to direct database query
+                    $builder = $this->db->table('notifications')->where('user_id', $userId);
+                    if (!$includeRead) {
+                        $builder->where('is_read', 0);
+                    }
+                    if ($type) {
+                        $builder->where('type', $type);
+                    }
+                    if ($priority) {
+                        $builder->where('priority', $priority);
+                    }
+                    $notifications = $builder
+                        ->orderBy('priority', 'DESC')
+                        ->orderBy('created_at', 'DESC')
+                        ->limit($limit)
+                        ->get()
+                        ->getResultArray();
+                }
             }
 
             // Filter out self-initiated creation notifications (legacy or still queued)
             $notifications = array_values(array_filter($notifications, function ($n) {
                 $title = strtolower($n['title'] ?? '');
                 $type = strtolower($n['type'] ?? '');
-                if ($type === 'appointment_reminder' && strpos($title, 'appointment created') !== false) return false;
-                if ($title === 'property assessment created' || strpos($title, 'assessment created') !== false) return false;
-                if ($type === 'success' && strpos($title, 'transaction submitted') !== false) return false;
+                if ($type === 'appointment_reminder' && strpos($title, 'appointment created') !== false)
+                    return false;
+                if ($title === 'property assessment created' || strpos($title, 'assessment created') !== false)
+                    return false;
+                if ($type === 'success' && strpos($title, 'transaction submitted') !== false)
+                    return false;
                 return true;
             }));
 
@@ -2842,8 +3211,11 @@ class Owner extends BaseController
                     'is_read' => (bool) $notification['is_read'],
                     'created_at' => $notification['created_at'],
                     'time_ago' => $this->getTimeAgo($notification['created_at']),
+                    'priority' => $notification['priority'] ?? 'normal',
                     'related_type' => $notification['related_type'] ?? null,
-                    'related_id' => $notification['related_id'] ?? null
+                    'related_id' => $notification['related_id'] ?? null,
+                    'icon' => $this->getNotificationIcon($notification['type']),
+                    'color' => $this->getNotificationColor($notification['type'], $notification['priority'] ?? 'normal')
                 ];
 
                 // Add related entity details if available
@@ -2901,14 +3273,16 @@ class Owner extends BaseController
             return $this->response->setJSON([
                 'success' => true,
                 'notifications' => $formattedNotifications,
+                'total' => count($formattedNotifications),
                 'unread_count' => $this->getUnreadNotificationCount($userId)
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Get notifications error: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Failed to load notifications'
-            ]);
+                'message' => 'Failed to load notifications: ' . $e->getMessage()
+            ])->setStatusCode(500);
         }
     }
     /**  
@@ -2927,15 +3301,29 @@ class Owner extends BaseController
             $filter = $this->request->getGet('filter') ?? 'all';
             $withDetails = true; // Always include details for the full notifications view
 
-            $notifications = $this->notificationModel->getUserNotificationsWithDetails($userId, false, 100);
+            try {
+                $notifications = $this->notificationModel->getUserNotificationsWithDetails($userId, false, 100);
+            } catch (\Exception $e) {
+                log_message('error', 'Get all notifications error: ' . $e->getMessage());
+                // Fallback to direct database query
+                $notifications = $this->db->table('notifications')
+                    ->where('user_id', $userId)
+                    ->orderBy('created_at', 'DESC')
+                    ->limit(100)
+                    ->get()
+                    ->getResultArray();
+            }
 
             // Filter out self-initiated creation notifications
             $notifications = array_values(array_filter($notifications, function ($n) {
                 $title = strtolower($n['title'] ?? '');
                 $type = strtolower($n['type'] ?? '');
-                if ($type === 'appointment_reminder' && strpos($title, 'appointment created') !== false) return false;
-                if ($title === 'property assessment created' || strpos($title, 'assessment created') !== false) return false;
-                if ($type === 'success' && strpos($title, 'transaction submitted') !== false) return false;
+                if ($type === 'appointment_reminder' && strpos($title, 'appointment created') !== false)
+                    return false;
+                if ($title === 'property assessment created' || strpos($title, 'assessment created') !== false)
+                    return false;
+                if ($type === 'success' && strpos($title, 'transaction submitted') !== false)
+                    return false;
                 return true;
             }));
 
@@ -3024,10 +3412,11 @@ class Owner extends BaseController
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Get all notifications error: ' . $e->getMessage());
+            log_message('error', 'Stack trace: ' . $e->getTraceAsString());
             return $this->response->setJSON([
                 'success' => false,
-                'message' => 'Failed to load all notifications'
-            ]);
+                'message' => 'Failed to load all notifications: ' . $e->getMessage()
+            ])->setStatusCode(500);
         }
     }
 
@@ -3102,10 +3491,16 @@ class Owner extends BaseController
                 'is_read' => 1,
                 'read_at' => date('Y-m-d H:i:s')
             ]);
+
+            $unreadCount = $this->getUnreadNotificationCount($userId);
+
+            // Broadcast notification count update via WebSocket
+            $this->notificationBroadcastService->updateNotificationCount($userId);
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Notification marked as read',
-                'unread_count' => $this->getUnreadNotificationCount($userId)
+                'unread_count' => $unreadCount
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Mark notification as read error: ' . $e->getMessage());
@@ -3183,6 +3578,10 @@ class Owner extends BaseController
                     'read_at' => date('Y-m-d H:i:s')
                 ])
                 ->update();
+
+            // Broadcast notification count update via WebSocket
+            $this->notificationBroadcastService->updateNotificationCount($userId);
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'All notifications marked as read',
@@ -3275,10 +3674,80 @@ class Owner extends BaseController
      */
     private function getUnreadNotificationCount($userId)
     {
-        return $this->notificationModel
-            ->where('user_id', $userId)
-            ->where('is_read', 0)
-            ->countAllResults();
+        try {
+            // Use direct database query as fallback
+            $result = $this->db->table('notifications')
+                ->where('user_id', $userId)
+                ->where('is_read', 0)
+                ->countAllResults();
+            return $result;
+        } catch (\Exception $e) {
+            log_message('error', 'Get unread count error: ' . $e->getMessage());
+            return 0; // Return 0 if there's an error
+        }
+    }
+
+    /**
+     * Server-Sent Events stream for notifications updates (unread count + ping)
+     */
+    public function notificationsStream()
+    {
+        // Authenticate owner
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setStatusCode(401);
+        }
+
+        $userId = (int) $this->session->get('user_id');
+
+        // Prepare SSE headers (send immediately via native header to avoid framework wrappers)
+        if (!headers_sent()) {
+            header('Content-Type: text/event-stream');
+            header('Cache-Control: no-cache, no-transform');
+            header('Connection: keep-alive');
+        }
+
+        // Increase script execution time for streaming
+        @set_time_limit(0);
+        ignore_user_abort(true);
+
+        $startTime = time();
+        $maxSeconds = 300; // keep stream ~5 minutes per connection
+        $lastCount = null;
+
+        // Kickstart the stream (avoid proxies buffering)
+        echo ":\n\n"; // SSE comment line
+        @ob_flush();
+        flush();
+
+        while (!connection_aborted()) {
+            // Safety stop
+            if ((time() - $startTime) > $maxSeconds) {
+                break;
+            }
+
+            // Current unread count
+            $unread = $this->getUnreadNotificationCount($userId);
+
+            // Emit event when count changes or every 25s as keepalive
+            $shouldPing = ($lastCount === null) || ($unread !== $lastCount) || ((time() - $startTime) % 25 === 0);
+            if ($shouldPing) {
+                $payload = json_encode([
+                    'unread_count' => (int) $unread,
+                    'timestamp' => date('c')
+                ]);
+                echo "event: notifications\n";
+                echo "data: {$payload}\n\n";
+                @ob_flush();
+                flush();
+                $lastCount = $unread;
+            }
+
+            // Sleep briefly to reduce load
+            usleep(800000); // 0.8s
+        }
+
+        // Ensure no further output gets appended
+        exit;
     }
     /**  
      * Helper method to format time ago  
@@ -3327,7 +3796,8 @@ class Owner extends BaseController
             case 'property':
                 // Prefer property_id from contexts
                 $pid = $n['appointment_property_id'] ?? $n['assessment_property_id'] ?? ($n['related_type'] === 'property' ? $id : null);
-                if (!$pid && !empty($n['property_id'])) $pid = $n['property_id'];
+                if (!$pid && !empty($n['property_id']))
+                    $pid = $n['property_id'];
                 return [
                     'section' => 'properties',
                     'route' => $pid ? base_url('owner/property/view/' . $pid) : base_url('owner/properties'),
@@ -3446,7 +3916,19 @@ class Owner extends BaseController
         if (!$this->request->isAJAX()) {
             return $this->response->setStatusCode(403);
         }
-        $userId = $this->session->get('user_id');           // Verify property ownership  
+
+        $userId = $this->session->get('user_id');
+
+        // Check if user is authenticated
+        if (!$userId || !$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required',
+                'redirect' => '/auth/login'
+            ])->setStatusCode(401);
+        }
+
+        // Verify property ownership  
         $property = $this->propertyModel->where('id', $propertyId)
             ->where('user_id', $userId)
             ->first();
@@ -3459,7 +3941,7 @@ class Owner extends BaseController
         try {
             // Get property images using the model  
             $propertyImagesModel = new \App\Models\PropertyImagesModel();
-            $images = $propertyImagesModel->getPropertyImages($propertyId);               // Log the results for debugging  
+            $images = $propertyImagesModel->getByProperty($propertyId);               // Log the results for debugging  
             log_message('info', 'Retrieved ' . count($images) . ' images for property ' . $propertyId);               // Get image statistics  
             $stats = [
                 'total_images' => count($images),
@@ -3676,6 +4158,15 @@ class Owner extends BaseController
 
         $userId = $this->session->get('user_id');
 
+        // Check if user is authenticated
+        if (!$userId || !$this->session->get('logged_in')) {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Authentication required',
+                'redirect' => '/auth/login'
+            ])->setStatusCode(401);
+        }
+
         // Verify property ownership
         $property = $this->propertyModel->where('id', $propertyId)
             ->where('user_id', $userId)
@@ -3796,7 +4287,7 @@ class Owner extends BaseController
             return redirect()->to('/auth/login');
         }
 
-        if (!$id || !ctype_digit((string)$id)) {
+        if (!$id || !ctype_digit((string) $id)) {
             $fallback = ($role === 'assessor') ? '/public/assessor' : '/public/owner';
             return redirect()->to($fallback)->with('error', 'Invalid property ID');
         }
@@ -3804,7 +4295,7 @@ class Owner extends BaseController
         $userId = $this->session->get('user_id');
 
         // Fetch property: owners restricted to their own; assessors can view any
-        $builder = $this->propertyModel->where('id', (int)$id);
+        $builder = $this->propertyModel->where('id', (int) $id);
         if ($role === 'owner') {
             $builder = $builder->where('user_id', $userId);
         }
@@ -3818,19 +4309,19 @@ class Owner extends BaseController
         // Latest assessment (if any)
         $latestAssessment = null;
         try {
-            $latestAssessment = $this->assessmentModel->getLatestAssessment((int)$id);
+            $latestAssessment = $this->assessmentModel->getLatestAssessment((int) $id);
         } catch (\Throwable $e) {
             $latestAssessment = null;
         }
 
         // Property images (approved and all with stats)
         $imagesModel = new \App\Models\PropertyImagesModel();
-        $images = $imagesModel->getPropertyImages((int)$id);
-        $approvedImages = $imagesModel->getApprovedPropertyImages((int)$id);
-        $imageStats = $imagesModel->getImageStats((int)$id);
+        $images = $imagesModel->getByProperty((int) $id);
+        $approvedImages = $imagesModel->getByProperty((int) $id, true);
+        $imageStats = $imagesModel->getStatistics((int) $id);
 
         // Owner info
-        $owner = $this->userModel->find($userId);
+        $owner = $this->userModel->getSafeUserData($userId);
 
         // Compose data for view
         $data = [
@@ -3844,5 +4335,415 @@ class Owner extends BaseController
         ];
 
         return view('public/owner_property_details', $data);
+    }
+
+    /**
+     * Get notification icon based on type
+     */
+    private function getNotificationIcon($type)
+    {
+        $icons = [
+            'transaction_update' => 'fas fa-exchange-alt',
+            'appointment_reminder' => 'fas fa-calendar-check',
+            'appointment_update' => 'fas fa-calendar-alt',
+            'document_verification' => 'fas fa-file-check',
+            'system_announcement' => 'fas fa-bullhorn',
+            'payment_reminder' => 'fas fa-credit-card',
+            'assessment' => 'fas fa-chart-line',
+            'property' => 'fas fa-home',
+            'other' => 'fas fa-bell'
+        ];
+        return $icons[$type] ?? 'fas fa-bell';
+    }
+
+    /**
+     * Get notification color based on type and priority
+     */
+    private function getNotificationColor($type, $priority)
+    {
+        $colors = [
+            'urgent' => 'text-danger',
+            'high' => 'text-warning',
+            'normal' => 'text-primary',
+            'low' => 'text-muted'
+        ];
+
+        $typeColors = [
+            'transaction_update' => 'text-info',
+            'appointment_reminder' => 'text-success',
+            'appointment_update' => 'text-primary',
+            'document_verification' => 'text-warning',
+            'system_announcement' => 'text-danger',
+            'payment_reminder' => 'text-danger',
+            'assessment' => 'text-info',
+            'property' => 'text-success'
+        ];
+
+        return $typeColors[$type] ?? $colors[$priority] ?? 'text-primary';
+    }
+
+    /**
+     * Get notification statistics
+     */
+    public function getNotificationStats()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+
+            $stats = [
+                'total' => $this->notificationModel->where('user_id', $userId)->countAllResults(),
+                'unread' => $this->notificationModel->getUnreadCount($userId),
+                'by_type' => [],
+                'by_priority' => []
+            ];
+
+            // Count by type
+            $typeCounts = $this->db->table('notifications')
+                ->select('type, COUNT(*) as count')
+                ->where('user_id', $userId)
+                ->groupBy('type')
+                ->get()
+                ->getResultArray();
+
+            foreach ($typeCounts as $typeCount) {
+                $stats['by_type'][$typeCount['type']] = (int) $typeCount['count'];
+            }
+
+            // Count by priority
+            $priorityCounts = $this->db->table('notifications')
+                ->select('priority, COUNT(*) as count')
+                ->where('user_id', $userId)
+                ->groupBy('priority')
+                ->get()
+                ->getResultArray();
+
+            foreach ($priorityCounts as $priorityCount) {
+                $stats['by_priority'][$priorityCount['priority']] = (int) $priorityCount['count'];
+            }
+
+            return $this->response->setJSON([
+                'success' => true,
+                'stats' => $stats
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Get notification stats error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to load notification statistics'
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Search notifications
+     */
+    public function searchNotifications()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+            $query = $this->request->getGet('q') ?? '';
+            $type = $this->request->getGet('type') ?? '';
+            $priority = $this->request->getGet('priority') ?? '';
+            $isRead = $this->request->getGet('is_read') ?? '';
+            $limit = $this->request->getGet('limit') ?? 20;
+
+            $builder = $this->db->table('notifications')
+                ->where('user_id', $userId);
+
+            if (!empty($query)) {
+                $builder->groupStart()
+                    ->like('title', $query)
+                    ->orLike('message', $query)
+                    ->groupEnd();
+            }
+
+            if (!empty($type)) {
+                $builder->where('type', $type);
+            }
+
+            if (!empty($priority)) {
+                $builder->where('priority', $priority);
+            }
+
+            if ($isRead !== '') {
+                $builder->where('is_read', (bool) $isRead);
+            }
+
+            $notifications = $builder->orderBy('created_at', 'DESC')
+                ->limit($limit)
+                ->get()
+                ->getResultArray();
+
+            // Format notifications
+            $formattedNotifications = array_map(function ($notification) {
+                return [
+                    'id' => $notification['id'],
+                    'type' => $notification['type'],
+                    'title' => $notification['title'],
+                    'message' => $notification['message'],
+                    'is_read' => (bool) $notification['is_read'],
+                    'created_at' => $notification['created_at'],
+                    'time_ago' => $this->getTimeAgo($notification['created_at']),
+                    'priority' => $notification['priority'] ?? 'normal',
+                    'icon' => $this->getNotificationIcon($notification['type']),
+                    'color' => $this->getNotificationColor($notification['type'], $notification['priority'] ?? 'normal')
+                ];
+            }, $notifications);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'notifications' => $formattedNotifications,
+                'total' => count($formattedNotifications),
+                'query' => $query
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Search notifications error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to search notifications'
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Archive notification
+     */
+    public function archiveNotification($notificationId)
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+
+            // Verify notification belongs to user
+            $notification = $this->notificationModel->where('id', $notificationId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if (!$notification) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Notification not found'
+                ])->setStatusCode(404);
+            }
+
+            $result = $this->notificationModel->archiveNotification($notificationId);
+
+            return $this->response->setJSON([
+                'success' => $result,
+                'message' => $result ? 'Notification archived successfully' : 'Failed to archive notification'
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Archive notification error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to archive notification'
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Bulk operations on notifications
+     */
+    public function bulkNotificationAction()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+            $action = $this->request->getPost('action');
+            $notificationIds = $this->request->getPost('notification_ids') ?? [];
+
+            if (empty($notificationIds) || !is_array($notificationIds)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'No notifications selected'
+                ])->setStatusCode(400);
+            }
+
+            $successCount = 0;
+            $errors = [];
+
+            foreach ($notificationIds as $notificationId) {
+                try {
+                    // Verify notification belongs to user
+                    $notification = $this->notificationModel->where('id', $notificationId)
+                        ->where('user_id', $userId)
+                        ->first();
+
+                    if (!$notification) {
+                        $errors[] = "Notification {$notificationId} not found";
+                        continue;
+                    }
+
+                    switch ($action) {
+                        case 'mark_read':
+                            if ($this->notificationModel->markAsRead($notificationId)) {
+                                $successCount++;
+                            }
+                            break;
+                        case 'mark_unread':
+                            if ($this->notificationModel->update($notificationId, ['is_read' => 0, 'read_at' => null])) {
+                                $successCount++;
+                            }
+                            break;
+                        case 'archive':
+                            if ($this->notificationModel->archiveNotification($notificationId)) {
+                                $successCount++;
+                            }
+                            break;
+                        case 'delete':
+                            if ($this->notificationModel->delete($notificationId)) {
+                                $successCount++;
+                            }
+                            break;
+                        default:
+                            $errors[] = "Invalid action: {$action}";
+                    }
+                } catch (\Exception $e) {
+                    $errors[] = "Error processing notification {$notificationId}: " . $e->getMessage();
+                }
+            }
+
+            return $this->response->setJSON([
+                'success' => $successCount > 0,
+                'message' => "Processed {$successCount} notifications successfully",
+                'success_count' => $successCount,
+                'errors' => $errors
+            ]);
+        } catch (\Exception $e) {
+            log_message('error', 'Bulk notification action error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to process bulk action'
+            ])->setStatusCode(500);
+        }
+    }
+
+    /**
+     * Get notification preferences (placeholder for future implementation)
+     */
+    public function getNotificationPreferences()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        // For now, return default preferences
+        // In the future, this could be stored in user preferences table
+        $preferences = [
+            'email_notifications' => true,
+            'push_notifications' => true,
+            'transaction_updates' => true,
+            'appointment_reminders' => true,
+            'document_verification' => true,
+            'system_announcements' => true,
+            'quiet_hours' => [
+                'enabled' => false,
+                'start' => '22:00',
+                'end' => '08:00'
+            ]
+        ];
+
+        return $this->response->setJSON([
+            'success' => true,
+            'preferences' => $preferences
+        ]);
+    }
+
+    /**
+     * Update notification preferences (placeholder for future implementation)
+     */
+    public function updateNotificationPreferences()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        // For now, just return success
+        // In the future, this would save preferences to database
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => 'Preferences updated successfully'
+        ]);
+    }
+
+    /**
+     * Create a test notification (for debugging)
+     */
+    public function createTestNotification()
+    {
+        if (!$this->session->get('logged_in') || $this->session->get('role') !== 'owner') {
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
+        }
+
+        try {
+            $userId = $this->session->get('user_id');
+
+            // Create a test notification directly in database
+            $testNotification = [
+                'user_id' => $userId,
+                'type' => 'system_announcement',
+                'title' => 'Test Notification',
+                'message' => 'This is a test notification to verify the system is working.',
+                'is_read' => 0,
+                'priority' => 'normal',
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $result = $this->db->table('notifications')->insert($testNotification);
+
+            if ($result) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => 'Test notification created successfully',
+                    'notification_id' => $this->db->insertID()
+                ]);
+            } else {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Failed to create test notification'
+                ]);
+            }
+        } catch (\Exception $e) {
+            log_message('error', 'Create test notification error: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to create test notification: ' . $e->getMessage()
+            ])->setStatusCode(500);
+        }
     }
 }

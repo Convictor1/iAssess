@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\DocumentModel;
 use App\Models\UserModel;
+use App\Models\AuditLogModel;
 
 class AssessorDocuments extends BaseController
 {
@@ -12,6 +13,7 @@ class AssessorDocuments extends BaseController
     protected $userModel;
     protected $session;
     protected $db;
+    protected $auditLogModel;
 
     public function __construct()
     {
@@ -19,6 +21,7 @@ class AssessorDocuments extends BaseController
         $this->userModel = new UserModel();
         $this->session = \Config\Services::session();
         $this->db = \Config\Database::connect();
+        $this->auditLogModel = new AuditLogModel();
     }
 
     private function ensureAssessor()
@@ -140,6 +143,30 @@ class AssessorDocuments extends BaseController
                 ])->setStatusCode(500);
             }
 
+            // Audit log
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $verifiedBy,
+                    'update',
+                    'documents',
+                    (int) $id,
+                    null,
+                    [
+                        'verification_status' => 'verified',
+                        'verified_by' => $verifiedBy,
+                        'verified_at' => date('Y-m-d H:i:s'),
+                        'notes' => $notes
+                    ],
+                    ['verification_status', 'verified_by', 'verified_at', 'notes'],
+                    'Verified document (assessor portal)',
+                    'medium',
+                    'data_modification',
+                    ['action' => 'document_verify']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (assessor verify) failed: ' . $e->getMessage());
+            }
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => 'Document verified successfully',
@@ -198,6 +225,30 @@ class AssessorDocuments extends BaseController
                     'message' => 'Failed to reject document',
                     'current_status' => $updated['verification_status'] ?? null
                 ])->setStatusCode(500);
+            }
+
+            // Audit log
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $verifiedBy,
+                    'update',
+                    'documents',
+                    (int) $id,
+                    null,
+                    [
+                        'verification_status' => 'rejected',
+                        'rejection_reason' => $reason,
+                        'verified_by' => $verifiedBy,
+                        'verified_at' => date('Y-m-d H:i:s')
+                    ],
+                    ['verification_status', 'rejection_reason', 'verified_by', 'verified_at'],
+                    'Rejected document (assessor portal)',
+                    'medium',
+                    'data_modification',
+                    ['action' => 'document_reject']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (assessor reject) failed: ' . $e->getMessage());
             }
 
             return $this->response->setJSON([

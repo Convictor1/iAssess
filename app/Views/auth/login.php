@@ -35,10 +35,12 @@
     }
 
     .logo {
-      width: 200px;
-      height: 100px;
+      width: 120px;
+      height: 120px;
       margin-top: 20px;
       margin-left: 35px;
+      object-fit: contain;
+      border-radius: 50%;
     }
 
     .image {
@@ -175,7 +177,7 @@
         <div class="col-lg-6">
           <div class="card1 pb-5">
             <div class="row">
-              <img src="https://i.imgur.com/CXQmsmF.png" class="logo" alt="Logo">
+              <img src="<?= base_url('public/asset/img/iassess_icon.png') ?>" class="logo" alt="Logo">
             </div>
             <div class="row px-3 justify-content-center mt-4 mb-5 border-line">
               <img src="https://i.imgur.com/uNGdWHi.png" class="image" alt="Illustration">
@@ -229,24 +231,15 @@
                 <label class="mb-1">
                   <h6 class="mb-0 text-sm">Email Address</h6>
                 </label>
-                <input
-                  class="mb-4"
-                  type="email"
-                  name="email"
-                  placeholder="Enter a valid email address"
-                  value="<?= old('email') ?>"
-                  required>
+                <input class="mb-4" type="email" name="email" placeholder="Enter a valid email address"
+                  value="<?= old('email') ?>" required>
               </div>
 
               <div class="row px-3">
                 <label class="mb-1">
                   <h6 class="mb-0 text-sm">Password</h6>
                 </label>
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Enter password"
-                  required>
+                <input type="password" name="password" placeholder="Enter password" required>
               </div>
 
               <div class="row px-3 mb-4">
@@ -254,12 +247,13 @@
                   <input id="chk1" type="checkbox" name="remember" class="custom-control-input" />
                   <label for="chk1" class="custom-control-label text-sm">Remember me</label>
                 </div>
-                <a href="#" class="ml-auto mb-0 text-sm">Forgot Password?</a>
+                <a href="<?= base_url('auth/forgot-password') ?>" class="ml-auto mb-0 text-sm">Forgot Password?</a>
               </div>
 
               <div class="row mb-3 px-3">
                 <button type="submit" class="btn btn-blue text-center">Login</button>
-                <button type="button" class="btn btn-secondary ml-3" onclick="window.location.href='/iassess'">Cancel</button>
+                <button type="button" class="btn btn-secondary ml-3"
+                  onclick="window.location.href='/iassess'">Cancel</button>
               </div>
             </form>
 

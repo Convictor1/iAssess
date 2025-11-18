@@ -1,0 +1,82 @@
+/* Lot Plotter CSV Upload Styling Fix */
+
+/* Remove the blue border/outline from file input */
+input[type="file"],
+input[type="file"]:focus,
+input[type="file"]:active {
+    border: 1px solid #ced4da !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Style the file input container */
+.csv-upload-container input[type="file"] {
+    padding: 8px 12px;
+    border-radius: 4px;
+    background-color: #fff;
+    transition: border-color 0.15s ease-in-out;
+}
+
+/* Hover state */
+.csv-upload-container input[type="file"]:hover {
+    border-color: #86b7fe !important;
+}
+
+/* Remove focus outline */
+.csv-upload-container input[type="file"]:focus {
+    border-color: #ced4da !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Style for the "Choose File" button part */
+.csv-upload-container input[type="file"]::file-selector-button {
+    padding: 6px 12px;
+    margin-right: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+}
+
+.csv-upload-container input[type="file"]::file-selector-button:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+/* For webkit browsers (Chrome, Edge) */
+.csv-upload-container input[type="file"]::-webkit-file-upload-button {
+    padding: 6px 12px;
+    margin-right: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+}
+
+.csv-upload-container input[type="file"]::-webkit-file-upload-button:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+/* CSV format helper text */
+.csv-format-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 4px;
+}
+
+/* Upload section spacing */
+.csv-upload-section {
+    margin-bottom: 1.5rem;
+}
+
+.csv-upload-section label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+

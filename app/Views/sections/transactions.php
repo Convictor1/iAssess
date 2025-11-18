@@ -1449,8 +1449,8 @@ function getRequirementsTitle($subTransactionType, $transactionType)
     }
 
     .status-pending {
-        background: #fff3cd;
-        color: #856404;
+        background:rgb(207, 4, 4);
+        color:rgb(221, 221, 221);
     }
 
     .status-processing {

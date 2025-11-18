@@ -6,12 +6,14 @@ use App\Controllers\BaseController;
 use App\Models\TransactionModel;
 use App\Models\UserModel;
 use App\Models\NotificationModel;
+use App\Models\AuditLogModel;
 
 class TransactionController extends BaseController
 {
     protected $transactionModel;
     protected $userModel;
     protected $notificationModel;
+    protected $auditLogModel;
     protected $session;
 
     public function __construct()
@@ -20,6 +22,7 @@ class TransactionController extends BaseController
         $this->userModel = new UserModel();
         $this->notificationModel = new NotificationModel();
         $this->session = \Config\Services::session();
+        $this->auditLogModel = new AuditLogModel();
     }
 
     /**
@@ -154,6 +157,21 @@ class TransactionController extends BaseController
             $result = $this->transactionModel->updateStatus($transactionId, $status, $remarks, $assessorId);
 
             if ($result) {
+                // Audit log
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $assessorId,
+                    'update',
+                    'transactions',
+                    (int) $transactionId,
+                    null,
+                    ['status' => $status, 'remarks' => $remarks],
+                    ['status', 'remarks'],
+                    "Transaction status set to {$status}",
+                    'medium',
+                    'data_modification',
+                    ['action' => 'transaction_status_update']
+                );
+
                 // Create notification for property owner
                 $transaction = $this->transactionModel->getTransactionById($transactionId);
                 if ($transaction) {
@@ -208,6 +226,20 @@ class TransactionController extends BaseController
             $result = $this->transactionModel->assignToAssessor($transactionId, $assessorId);
 
             if ($result) {
+                // Audit log
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $assessorId,
+                    'update',
+                    'transactions',
+                    (int) $transactionId,
+                    null,
+                    ['assigned_to' => $assessorId],
+                    ['assigned_to'],
+                    'Assigned transaction to assessor',
+                    'low',
+                    'authorization',
+                    ['action' => 'transaction_assign']
+                );
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => 'Transaction assigned successfully'
@@ -447,6 +479,20 @@ class TransactionController extends BaseController
             $transactionId = $this->transactionModel->insert($transactionData);
 
             if ($transactionId) {
+                // Audit log
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $userId,
+                    'create',
+                    'transactions',
+                    (int) $transactionId,
+                    null,
+                    $transactionData,
+                    array_keys($transactionData),
+                    'Created new transaction',
+                    'medium',
+                    'data_modification',
+                    ['action' => 'transaction_create']
+                );
                 // Create notification
                 $this->notificationModel->insert([
                     'user_id' => $userId,

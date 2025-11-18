@@ -122,24 +122,27 @@
                             <option value="disputed">Disputed</option>
                         </select>
                     </div>
-                    <div class="col-12 col-sm-6 col-lg-2">
-                        <label class="form-label">Sort By</label>
-                        <select id="propertySortFilter" class="form-select" onchange="sortProperties()">
-                            <option value="date_desc">Newest First</option>
-                            <option value="date_asc">Oldest First</option>
-                            <option value="value_desc">Highest Value</option>
-                            <option value="value_asc">Lowest Value</option>
-                            <option value="name_asc">Name A-Z</option>
-                            <option value="name_desc">Name Z-A</option>
-                        </select>
+                    <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-end gap-2">
+                        <div class="flex-grow-1">
+                            <label class="form-label">Sort By</label>
+                            <select id="propertySortFilter" class="form-select" onchange="sortProperties()">
+                                <option value="date_desc">Newest First</option>
+                                <option value="date_asc">Oldest First</option>
+                                <option value="value_desc">Highest Value</option>
+                                <option value="value_asc">Lowest Value</option>
+                                <option value="name_asc">Name A-Z</option>
+                                <option value="name_desc">Name Z-A</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline-secondary mb-1" style="white-space: nowrap; height: 38px;"
+                            onclick="clearPropertyFilters()">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </button>
                     </div>
                 </div>
                 <!-- Action buttons moved below filters -->
                 <div class="row mt-3">
                     <div class="col-12 d-flex gap-2 justify-content-center justify-content-lg-end">
-                        <button class="btn btn-outline-secondary" onclick="clearPropertyFilters()">
-                            <i class="fas fa-times me-1"></i>Clear
-                        </button>
                         <button class="btn btn-outline-info" onclick="showPropertyMapPlotter()">
                             <i class="fas fa-map me-1"></i>Map Plotter
                         </button>
@@ -242,7 +245,7 @@
         <!-- Edit Property Modal -->
         <div class="modal fade" id="propertyEditModal" tabindex="-1" aria-labelledby="propertyEditModalLabel"
             aria-hidden="true" data-bs-backdrop="static">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-dialog modal-fullscreen modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header bg-warning text-dark">
                         <h5 class="modal-title" id="propertyEditModalLabel">
@@ -367,7 +370,7 @@
             <?php foreach ($properties as $property): ?>
                 <div class="modal fade" id="viewPropertyModal-<?= $property['id'] ?>" tabindex="-1"
                     aria-labelledby="viewPropertyModalLabel-<?= $property['id'] ?>" aria-hidden="true">
-                    <div class="modal-dialog modal-fullscreen modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-dialog property-view-modal modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content">
                             <div class="modal-header bg-primary text-white">
                                 <div class="d-flex align-items-center">
@@ -1637,9 +1640,9 @@
 
     function showPropertyMapPlotter() {
         showAdvancedNotification(
-            'Map Plotter', 
-            'Map Plotter will display the location of assessed properties with polygons from the iAssess map. This feature is coming soon!', 
-            'info', 
+            'Map Plotter',
+            'Map Plotter will display the location of assessed properties with polygons from the iAssess map. This feature is coming soon!',
+            'info',
             5000
         );
         // TODO: Implement map plotter functionality
@@ -1650,7 +1653,7 @@
     function savePropertyEdit() {
         const propertyId = document.getElementById('editPropertyId').value;
         const formData = new FormData(document.getElementById('editPropertyForm'));
-        
+
         // Convert FormData to JSON
         const data = {};
         formData.forEach((value, key) => {
@@ -1664,39 +1667,39 @@
         saveBtn.disabled = true;
 
         fetch(`<?= base_url('owner/property/update') ?>/${propertyId}`, {
-            method: 'POST',
-            headers: getCsrfHeaders({
-                'Content-Type': 'application/json'
-            }),
-            body: JSON.stringify(data)
-        })
-        .then(response => {
-            refreshCsrfFromResponse(response);
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                showAdvancedNotification('Success', 'Property updated successfully!', 'success', 3000);
-                
-                // Close modal
-                const modal = bootstrap.Modal.getInstance(document.getElementById('propertyEditModal'));
-                if (modal) modal.hide();
-                
-                // Refresh page to show updated data
-                location.reload();
-            } else {
-                throw new Error(data.message || 'Failed to update property');
-            }
-        })
-        .catch(error => {
-            console.error('Error updating property:', error);
-            showAdvancedNotification('Error', `Failed to update property: ${error.message}`, 'error', 5000);
-        })
-        .finally(() => {
-            // Reset button state
-            saveBtn.innerHTML = originalText;
-            saveBtn.disabled = false;
-        });
+                method: 'POST',
+                headers: getCsrfHeaders({
+                    'Content-Type': 'application/json'
+                }),
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                refreshCsrfFromResponse(response);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showAdvancedNotification('Success', 'Property updated successfully!', 'success', 3000);
+
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('propertyEditModal'));
+                    if (modal) modal.hide();
+
+                    // Refresh page to show updated data
+                    location.reload();
+                } else {
+                    throw new Error(data.message || 'Failed to update property');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating property:', error);
+                showAdvancedNotification('Error', `Failed to update property: ${error.message}`, 'error', 5000);
+            })
+            .finally(() => {
+                // Reset button state
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            });
     }
 
     function editProperty(propertyId) {
@@ -1704,14 +1707,14 @@
         checkPropertyEditability(propertyId).then(canEdit => {
             if (!canEdit.allowed) {
                 showAdvancedNotification(
-                    'Cannot Edit Property', 
-                    canEdit.reason, 
-                    'warning', 
+                    'Cannot Edit Property',
+                    canEdit.reason,
+                    'warning',
                     6000
                 );
                 return;
             }
-            
+
             // Load property data and show edit modal
             loadPropertyForEdit(propertyId);
         });
@@ -1719,72 +1722,72 @@
 
     function checkPropertyEditability(propertyId) {
         return fetch(`<?= base_url('owner/property/assessment-status') ?>/${propertyId}`, {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const status = data.assessment_status;
-                
-                // Property cannot be edited if it has been assessed (approved status)
-                if (status === 'approved') {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const status = data.assessment_status;
+
+                    // Property cannot be edited if it has been assessed (approved status)
+                    if (status === 'approved') {
+                        return {
+                            allowed: false,
+                            reason: 'This property cannot be edited because it has already been assessed and approved. Contact the assessor\'s office if you need to make changes.',
+                            status: status
+                        };
+                    }
+
+                    // Property can be edited if no assessment or still in draft/pending
                     return {
-                        allowed: false,
-                        reason: 'This property cannot be edited because it has already been assessed and approved. Contact the assessor\'s office if you need to make changes.',
+                        allowed: true,
+                        reason: 'Property can be edited',
                         status: status
                     };
+                } else {
+                    // If we can't determine status, allow editing but warn
+                    return {
+                        allowed: true,
+                        reason: 'Could not determine assessment status',
+                        status: 'unknown'
+                    };
                 }
-                
-                // Property can be edited if no assessment or still in draft/pending
+            })
+            .catch(error => {
+                console.error('Error checking property editability:', error);
+                // If there's an error, allow editing but warn
                 return {
                     allowed: true,
-                    reason: 'Property can be edited',
-                    status: status
+                    reason: 'Could not verify assessment status',
+                    status: 'error'
                 };
-            } else {
-                // If we can't determine status, allow editing but warn
-                return {
-                    allowed: true,
-                    reason: 'Could not determine assessment status',
-                    status: 'unknown'
-                };
-            }
-        })
-        .catch(error => {
-            console.error('Error checking property editability:', error);
-            // If there's an error, allow editing but warn
-            return {
-                allowed: true,
-                reason: 'Could not verify assessment status',
-                status: 'error'
-            };
-        });
+            });
     }
 
     function loadPropertyForEdit(propertyId) {
         fetch(`<?= base_url('owner/property/edit') ?>/${propertyId}`, {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                populateEditForm(data.property);
-                const modal = new bootstrap.Modal(document.getElementById('propertyEditModal'));
-                modal.show();
-            } else {
-                showAdvancedNotification('Error', 'Failed to load property data for editing', 'error', 5000);
-            }
-        })
-        .catch(error => {
-            console.error('Error loading property for edit:', error);
-            showAdvancedNotification('Error', 'Failed to load property data', 'error', 5000);
-        });
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    populateEditForm(data.property);
+                    const modal = new bootstrap.Modal(document.getElementById('propertyEditModal'));
+                    modal.show();
+                } else {
+                    showAdvancedNotification('Error', 'Failed to load property data for editing', 'error', 5000);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading property for edit:', error);
+                showAdvancedNotification('Error', 'Failed to load property data', 'error', 5000);
+            });
     }
 
     function populateEditForm(property) {
@@ -1812,14 +1815,14 @@
         checkPropertyEditability(propertyId).then(canEdit => {
             if (!canEdit.allowed) {
                 showAdvancedNotification(
-                    'Cannot Delete Property', 
-                    'This property cannot be deleted because it has already been assessed and approved. Contact the assessor\'s office for assistance.', 
-                    'warning', 
+                    'Cannot Delete Property',
+                    'This property cannot be deleted because it has already been assessed and approved. Contact the assessor\'s office for assistance.',
+                    'warning',
                     6000
                 );
                 return;
             }
-            
+
             if (confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
                 performPropertyDeletion(propertyId);
             }
@@ -1828,36 +1831,36 @@
 
     function performPropertyDeletion(propertyId) {
         fetch(`<?= base_url('owner/property/delete') ?>/${propertyId}`, {
-            method: 'DELETE',
-            headers: getCsrfHeaders({
-                'Content-Type': 'application/json'
+                method: 'DELETE',
+                headers: getCsrfHeaders({
+                    'Content-Type': 'application/json'
+                })
             })
-        })
-        .then(response => {
-            refreshCsrfFromResponse(response);
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                showAdvancedNotification('Success', 'Property deleted successfully!', 'success', 3000);
-                
-                // Close any open modals
-                const modals = document.querySelectorAll('.modal.show');
-                modals.forEach(modal => {
-                    const instance = bootstrap.Modal.getInstance(modal);
-                    if (instance) instance.hide();
-                });
-                
-                // Refresh page to show updated data
-                location.reload();
-            } else {
-                throw new Error(data.message || 'Failed to delete property');
-            }
-        })
-        .catch(error => {
-            console.error('Error deleting property:', error);
-            showAdvancedNotification('Error', `Failed to delete property: ${error.message}`, 'error', 5000);
-        });
+            .then(response => {
+                refreshCsrfFromResponse(response);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showAdvancedNotification('Success', 'Property deleted successfully!', 'success', 3000);
+
+                    // Close any open modals
+                    const modals = document.querySelectorAll('.modal.show');
+                    modals.forEach(modal => {
+                        const instance = bootstrap.Modal.getInstance(modal);
+                        if (instance) instance.hide();
+                    });
+
+                    // Refresh page to show updated data
+                    location.reload();
+                } else {
+                    throw new Error(data.message || 'Failed to delete property');
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting property:', error);
+                showAdvancedNotification('Error', `Failed to delete property: ${error.message}`, 'error', 5000);
+            });
     }
 
     // Add missing filter and utility functions
@@ -1866,34 +1869,42 @@
         document.getElementById('propertyTypeFilter').value = '';
         document.getElementById('propertyStatusFilter').value = '';
         document.getElementById('propertySortFilter').value = 'date_desc';
-        
+
         filterProperties();
         showAdvancedNotification('Filters Cleared', 'All property filters have been reset', 'info', 2000);
+    }
+
+    function showPropertyMapPlotter() {
+        if (window.mapPlotter) {
+            window.mapPlotter.openMapPlotter();
+        } else {
+            showAdvancedNotification('Map Plotter Error', 'Map Plotter not available. Please refresh the page.', 'error', 5000);
+        }
     }
 
     function filterProperties() {
         const searchTerm = document.getElementById('propertySearch').value.toLowerCase();
         const typeFilter = document.getElementById('propertyTypeFilter').value;
         const statusFilter = document.getElementById('propertyStatusFilter').value;
-        
+
         const propertyCards = document.querySelectorAll('.property-card');
         let visibleCount = 0;
-        
+
         propertyCards.forEach(card => {
             const name = card.dataset.name?.toLowerCase() || '';
             const type = card.dataset.type?.toLowerCase() || '';
             const status = card.dataset.status?.toLowerCase() || '';
-            
+
             const matchesSearch = !searchTerm || name.includes(searchTerm);
             const matchesType = !typeFilter || type === typeFilter;
             const matchesStatus = !statusFilter || status === statusFilter;
-            
+
             const isVisible = matchesSearch && matchesType && matchesStatus;
-            
+
             card.style.display = isVisible ? 'block' : 'none';
             if (isVisible) visibleCount++;
         });
-        
+
         updateFilterResults(visibleCount);
     }
 
@@ -1909,7 +1920,7 @@
         const sortBy = document.getElementById('propertySortFilter').value;
         const container = document.getElementById('propertiesGrid');
         const cards = Array.from(container.querySelectorAll('.property-card'));
-        
+
         cards.sort((a, b) => {
             switch (sortBy) {
                 case 'date_asc':
@@ -1928,14 +1939,14 @@
                     return 0;
             }
         });
-        
+
         // Re-append sorted cards
         cards.forEach(card => container.appendChild(card));
     }
 
     function exportProperties() {
         showAdvancedNotification('Exporting', 'Preparing property export...', 'info', 2000);
-        
+
         // Create a temporary link to trigger download
         const link = document.createElement('a');
         link.href = '<?= base_url('owner/properties/export') ?>';
@@ -1943,13 +1954,15 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        
+
         setTimeout(() => {
             showAdvancedNotification('Export Complete', 'Property data has been exported successfully!', 'success', 3000);
         }, 1000);
     }
 
     function showAddPropertyModal() {
-        showAdvancedNotification('Feature Coming Soon', 'Add property functionality will be implemented soon!', 'info', 3000);
+        // Open the add property modal
+        const modal = new bootstrap.Modal(document.getElementById('addPropertyModal'));
+        modal.show();
     }
 </script>

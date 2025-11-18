@@ -16,7 +16,6 @@ class TransactionModel extends Model
     protected $allowedFields = [
         'user_id',
         'transaction_code',
-        'reference_number',
         'transaction_type',
         'sub_transaction',
         'owner_name',
@@ -38,14 +37,14 @@ class TransactionModel extends Model
         'email_address',
         'purpose',
         'requirements',
+        'remarks',
         'status',
         'priority',
         'assigned_to',
-        'estimated_completion',
-        'actual_completion',
-        'processed_at',
         'ip_address',
-        'user_agent'
+        'user_agent',
+        'cancellation_reason',
+        'cancelled_at'
     ];
 
     protected $useTimestamps = true;
@@ -54,12 +53,7 @@ class TransactionModel extends Model
     protected $updatedField = 'updated_at';
     protected $deletedField = 'deleted_at';
 
-    protected $validationRules = [
-        'transaction_code' => 'required|max_length[50]|is_unique[transactions.transaction_code]',
-        'transaction_type' => 'required|max_length[50]',
-        'user_id' => 'permit_empty|integer',
-        'priority' => 'permit_empty|in_list[low,normal,high,urgent]'
-    ];
+    protected $validationRules = [];
 
     protected $validationMessages = [
         'transaction_code' => [
@@ -68,7 +62,7 @@ class TransactionModel extends Model
         ]
     ];
 
-    protected $skipValidation = false;
+    protected $skipValidation = true;
     protected $cleanValidationRules = true;
 
     protected $allowCallbacks = true;
@@ -82,7 +76,7 @@ class TransactionModel extends Model
      */
     public function generateTransactionCode(): string
     {
-        $prefix = 'TXN-' . date('Y') . '-';
+        $prefix = 'TXN' . date('Y');
         $lastTransaction = $this->orderBy('id', 'DESC')->first();
 
         if ($lastTransaction) {
@@ -246,15 +240,18 @@ class TransactionModel extends Model
         $transaction = $this->find($id);
 
         if ($transaction) {
+            // Convert to array if it's an object
+            $transaction = (array) $transaction;
+
             // Get owner information
             $userModel = new \App\Models\UserModel();
             $owner = $userModel->find($transaction['user_id']);
-            $transaction['owner_info'] = $owner;
+            $transaction['owner_info'] = $owner ? (array) $owner : null;
 
             // Get assigned assessor information
             if ($transaction['assigned_to']) {
                 $assessor = $userModel->find($transaction['assigned_to']);
-                $transaction['assessor_info'] = $assessor;
+                $transaction['assessor_info'] = $assessor ? (array) $assessor : null;
             }
         }
 

@@ -361,7 +361,7 @@
 /* KPI Grid - Multi-channel Style */
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
     margin-bottom: 30px;
 }
@@ -405,12 +405,23 @@
     margin-bottom: 30px;
 }
 
+.chart-data-row.single-column {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.chart-data-row.single-column .chart-panel {
+    grid-column: 1 / -1;
+}
+
 .chart-panel {
     background: white;
     border-radius: 16px;
     padding: 30px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     border: 1px solid #e9ecef;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .chart-header h3 {
@@ -427,8 +438,9 @@
 }
 
 .chart-container {
-    height: 300px;
+    height: 320px;
     position: relative;
+    flex: 1 1 auto;
 }
 
 .data-panel {
@@ -437,6 +449,9 @@
     padding: 30px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     border: 1px solid #e9ecef;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .data-header h3 {
@@ -490,6 +505,14 @@
     margin-bottom: 30px;
 }
 
+/* Overview Charts Row - Reduced width to 80% */
+.overview-charts-row {
+    width: 80%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 .chart-card {
     background: #fff;
     border-radius: 12px;
@@ -526,165 +549,7 @@
     font-weight: 500;
 }
 
-/* Bottom Row */
-.bottom-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 25px;
-}
-
-.status-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.status-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.status-header h3 {
-    margin: 0;
-    color: #495057;
-    font-weight: 600;
-}
-
-.status-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.status-value {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: #007bff;
-    margin-bottom: 20px;
-}
-
-.visitor-charts {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-}
-
-.visitor-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
-
-.visitor-card h4 {
-    margin: 0 0 15px 0;
-    color: #495057;
-    font-weight: 600;
-}
-
-.donut-chart {
-    position: relative;
-    width: 150px;
-    height: 150px;
-    margin: 0 auto;
-}
-
-.chart-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-}
-
-.percentage,
-.visits {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #007bff;
-}
-
-.todo-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.todo-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.todo-header h3 {
-    margin: 0;
-    color: #495057;
-    font-weight: 600;
-}
-
-.todo-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.todo-item {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    border-left: 4px solid #dee2e6;
-}
-
-.todo-item.completed {
-    border-left-color: #28a745;
-    background: #f8fff9;
-}
-
-.todo-item.pending {
-    border-left-color: #ffc107;
-    background: #fffdf8;
-}
-
-.todo-item input[type="checkbox"] {
-    margin: 0;
-}
-
-.todo-text {
-    flex: 1;
-    color: #495057;
-    font-weight: 500;
-}
-
-.todo-date {
-    color: #6c757d;
-    font-size: 14px;
-    min-width: 80px;
-}
-
-.todo-status {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 4px;
-}
-
-.todo-status.done {
-    background: #d4edda;
-    color: #155724;
-}
-
-.todo-status.due {
-    background: #fff3cd;
-    color: #856404;
-}
+/* Deprecated dashboard row styles removed */
 
 /* Reports Grid */
 .reports-grid {

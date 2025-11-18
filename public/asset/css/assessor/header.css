@@ -121,29 +121,15 @@
     transform: scale(1.05);
 }
 
+
 .tax-mapping-btn.active {
     background: var(--assessor-secondary);
     color: var(--text-white);
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
 }
 
-.notification-badge {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    background: var(--status-rejected);
-    color: var(--text-white);
-    border-radius: var(--radius-full);
-    min-width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    border: 2px solid var(--assessor-primary);
-    animation: pulse 2s infinite;
-}
+/* Notification badge styles moved to Bootstrap classes in owner.php */
+
 
 @keyframes pulse {
     0%, 100% { transform: scale(1); }

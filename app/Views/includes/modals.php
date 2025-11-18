@@ -3,6 +3,45 @@
 ?>
 
 <!-- ================================ -->
+<!-- LOGOUT CONFIRMATION MODAL -->
+<!-- ================================ -->
+<div id="logoutConfirmModal" class="modal">
+    <div class="modal-content" style="max-width: 420px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-sign-out-alt"></i> Confirm Logout</h3>
+            <button class="modal-close" onclick="closeModal('logoutConfirmModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to log out?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('logoutConfirmModal')">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmLogoutBtn">Logout</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Compact layout for logout modal to avoid excessive whitespace */
+    #logoutConfirmModal .modal-content {
+        min-height: unset !important;
+        max-height: none !important;
+    }
+
+    #logoutConfirmModal .modal-header {
+        padding: 12px 18px !important;
+    }
+
+    #logoutConfirmModal .modal-body {
+        padding: 14px 18px !important;
+    }
+
+    #logoutConfirmModal .modal-footer {
+        padding: 12px 18px !important;
+    }
+</style>
+
+<!-- ================================ -->
 <!-- SIMPLE APPOINTMENT MODAL -->
 <!-- ================================ -->
 <div id="simpleAppointmentModal" class="modal">
@@ -82,7 +121,7 @@
 
                 <script>
                     // Set minimum date to today to prevent selecting past dates
-                    document.addEventListener('DOMContentLoaded', function() {
+                    document.addEventListener('DOMContentLoaded', function () {
                         const dateInput = document.getElementById('simpleDate');
                         if (dateInput) {
                             const today = new Date();
@@ -121,23 +160,6 @@
                                 type</small>
                         </div>
 
-                        <div class="form-group">
-                            <label class="form-label">Reminder Settings</label>
-                            <div class="reminder-options">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="reminderEmail" checked>
-                                    <label class="form-check-label" for="reminderEmail">
-                                        <i class="fas fa-envelope"></i> Email reminder (24 hours before)
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="reminderSMS">
-                                    <label class="form-check-label" for="reminderSMS">
-                                        <i class="fas fa-sms"></i> SMS reminder (2 hours before)
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
@@ -441,8 +463,7 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label class="form-label">Street *</label>
-                        <input type="text" class="form-control" id="newStreet" placeholder="Street Address"
-                            required>
+                        <input type="text" class="form-control" id="newStreet" placeholder="Street Address" required>
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -475,54 +496,7 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">Land Area (sq.m)</label>
-                        <input type="number" class="form-control" id="newLandArea" placeholder="Land Area"
-                            step="0.01">
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">Floor Area (sq.m)</label>
-                        <input type="number" class="form-control" id="newFloorArea" placeholder="Floor Area"
-                            step="0.01">
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">Year Constructed</label>
-                        <input type="number" class="form-control" id="newYearConstructed" placeholder="YYYY"
-                            min="1900" max="2025">
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Property Boundaries</label>
-                <div class="row">
-                    <div class="col-md-6">
-                        <input type="text" class="form-control" id="newBoundariesNorth"
-                            placeholder="North Boundary">
-                    </div>
-                    <div class="col-md-6">
-                        <input type="text" class="form-control" id="newBoundariesSouth"
-                            placeholder="South Boundary">
-                    </div>
-                </div>
-                <div class="row" style="margin-top: 0.5rem;">
-                    <div class="col-md-6">
-                        <input type="text" class="form-control" id="newBoundariesEast" placeholder="East Boundary">
-                    </div>
-                    <div class="col-md-6">
-                        <input type="text" class="form-control" id="newBoundariesWest" placeholder="West Boundary">
-                    </div>
-                </div>
-            </div>
+            <!-- Removed Property Boundaries fields as requested -->
 
             <div class="form-group">
                 <label class="form-label">Additional Notes</label>
@@ -771,6 +745,89 @@
     </div>
 </div>
 
+<!-- ================================ -->
+<!-- PROFILE EDIT MODAL -->
+<!-- ================================ -->
+<div id="profileEditModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+            <button class="modal-close" onclick="closeModal('profileEditModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="profileEditForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="modalFirstName">First Name *</label>
+                            <input type="text" class="form-control" id="modalFirstName" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="modalLastName">Last Name *</label>
+                            <input type="text" class="form-control" id="modalLastName" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="modalEmail">Email *</label>
+                            <input type="email" class="form-control" id="modalEmail" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="modalPhone">Phone Number</label>
+                            <input type="tel" class="form-control" id="modalPhone">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="modalAddress">Address</label>
+                    <textarea class="form-control" id="modalAddress" rows="3"
+                        placeholder="Enter your complete address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Profile Picture</label>
+                    <div class="profile-picture-upload">
+                        <div class="current-picture" id="currentProfilePicture">
+                            <img id="profilePicturePreview" src="" alt="Profile Picture"
+                                style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; display: none;">
+                            <div id="profilePicturePlaceholder"
+                                style="width: 100px; height: 100px; border-radius: 50%; background: #f8f9fa; display: flex; align-items: center; justify-content: center; border: 2px dashed #dee2e6;">
+                                <i class="fas fa-user fa-2x text-muted"></i>
+                            </div>
+                        </div>
+                        <div class="upload-controls mt-2">
+                            <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                onclick="document.getElementById('profilePictureInput').click()">
+                                <i class="fas fa-upload"></i> Upload Photo
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProfilePicture()"
+                                style="display: none;" id="removePictureBtn">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                        <small class="form-text text-muted">Supported formats: JPG, PNG, GIF. Max size: 2MB</small>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('profileEditModal')">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveProfileModal()">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
 
 <script>
 
@@ -955,3 +1012,73 @@
         transition: width 0.3s ease;
     }
 </style>
+
+<!-- ================================ -->
+<!-- PROPERTY PICKER MODAL -->
+<!-- ================================ -->
+<div id="propertyPickerModal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-home"></i> Select Related Property</h3>
+            <button class="modal-close" onclick="closeModal('propertyPickerModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="property-picker-controls">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="propertyPickerSearch">Search</label>
+                            <input type="text" id="propertyPickerSearch" class="form-control"
+                                placeholder="Search by TD No., address, or type">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="propertyPickerType">Type</label>
+                            <select id="propertyPickerType" class="form-control">
+                                <option value="">All Types</option>
+                                <option value="residential">Residential</option>
+                                <option value="commercial">Commercial</option>
+                                <option value="industrial">Industrial</option>
+                                <option value="agricultural">Agricultural</option>
+                                <option value="institutional">Institutional</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="propertyPickerStatus">Status</label>
+                            <select id="propertyPickerStatus" class="form-control">
+                                <option value="">Any</option>
+                                <option value="active">Active</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive property-picker-table-wrapper">
+                <table class="table table-hover" id="propertyPickerTable">
+                    <thead>
+                        <tr>
+                            <th>TD No.</th>
+                            <th>Address</th>
+                            <th>Type</th>
+                            <th>Barangay</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- populated by JS -->
+                    </tbody>
+                </table>
+                <div id="propertyPickerEmpty" class="text-muted" style="display:none;">No properties found.</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('propertyPickerModal')">Close</button>
+        </div>
+    </div>
+</div>

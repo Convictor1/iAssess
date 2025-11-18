@@ -189,6 +189,13 @@ const SafeAjax = {
 
             const response = await fetch(url, defaultOptions);
             
+            // Handle authentication errors
+            if (response.status === 401) {
+                console.warn('Authentication required, redirecting to login');
+                window.location.href = '/iassess/auth/login';
+                return;
+            }
+            
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
@@ -196,6 +203,14 @@ const SafeAjax = {
             return await response.json();
         } catch (error) {
             console.error('AJAX Error:', error);
+            
+            // Check if it's an authentication error
+            if (error.message.includes('401') || error.message.includes('Unauthorized')) {
+                console.warn('Authentication required, redirecting to login');
+                window.location.href = '/iassess/auth/login';
+                return;
+            }
+            
             SafeNotification.show('Network error occurred. Please try again.', 'error');
             throw error;
         }
@@ -237,6 +252,26 @@ const SafeDropdown = {
         
         SafeDOM.removeClass(dropdown, 'active');
         SafeDOM.removeClass(menu, 'show');
+    }
+};
+
+// Global fetch interceptor for 401 errors
+const originalFetch = window.fetch;
+window.fetch = async function(...args) {
+    try {
+        const response = await originalFetch.apply(this, args);
+        
+        // Check for 401 errors
+        if (response.status === 401) {
+            console.warn('Authentication required, redirecting to login');
+            window.location.href = '/iassess/auth/login';
+            return response;
+        }
+        
+        return response;
+    } catch (error) {
+        console.error('Fetch error:', error);
+        throw error;
     }
 };
 

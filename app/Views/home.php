@@ -11,8 +11,11 @@
     <title>iAssess - Property Assessment System</title>
 
     <!-- Custom fonts for this template-->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"
+        type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -21,15 +24,19 @@
 
     <style>
         :root {
-            --brand-primary: #4e73df;
-            --brand-red: #e74a3b;
-            --brand-yellow: #f6c23e;
+            --brand-primary: #8B0000;
+            /* Maroon like owner theme */
+            --brand-red: #6b0f0f;
+            /* Darker maroon */
+            --brand-yellow: #ffd700;
+            /* Gold accent */
             --brand-success: #1cc88a;
             --brand-info: #36b9cc;
             --brand-warning: #f6c23e;
-            --brand-danger: #e74a3b;
+            --brand-danger: #dc3545;
             --brand-light: #f8f9fc;
-            --brand-dark: #5a5c69;
+            --brand-dark: #5a0d0d;
+            /* Dark maroon */
         }
 
         /* Global Styles */
@@ -70,8 +77,8 @@
         }
 
         .btn-brand-primary:hover {
-            background-color: #2e59d9;
-            border-color: #2e59d9;
+            background-color: #6b0f0f;
+            border-color: #6b0f0f;
             color: white;
         }
 
@@ -82,8 +89,8 @@
         }
 
         .btn-brand-red:hover {
-            background-color: #d73425;
-            border-color: #d73425;
+            background-color: #5a0d0d;
+            border-color: #5a0d0d;
             color: white;
         }
 
@@ -131,8 +138,11 @@
 
         /* Hero Section */
         .hero-banner {
-            background: linear-gradient(rgba(78, 115, 223, 0.85), rgba(231, 74, 59, 0.85)),
-                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300"><defs><pattern id="building" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="20" height="60" x="10" y="30" fill="rgba(255,255,255,0.1)"/><rect width="20" height="80" x="40" y="10" fill="rgba(255,255,255,0.15)"/><rect width="20" height="50" x="70" y="40" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23building)"/></svg>');
+            background: linear-gradient(rgba(78, 115, 223, 0.7), rgba(231, 74, 59, 0.7)),
+                url('<?= base_url('public/asset/img/cityhall.jpg') ?>');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             padding: 8rem 0 6rem 0;
             margin-top: 76px;
             position: relative;
@@ -140,6 +150,7 @@
             color: white;
             text-align: center;
         }
+
 
         .hero-overlay {
             position: relative;
@@ -197,6 +208,18 @@
         .btn-lg {
             padding: 1rem 2rem;
             font-size: 1.1rem;
+            height: 56px;
+            /* Match form-control-lg height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-control-lg {
+            height: 56px;
+            /* Ensure consistent height */
+            font-size: 1.1rem;
+            padding: 0.75rem 1rem;
         }
 
         /* Search Section */
@@ -715,11 +738,12 @@
                             Streamlined, efficient, and transparent property assessment services
                             designed to serve citizens better with digital convenience.
                         </p>
-                        <div class="animate-fade-in-up animate-delay-3">
-                            <button class="btn btn-light btn-lg me-3" data-bs-toggle="modal" data-bs-target="#privacyModal">
+                        <div class="animate-fade-in-up animate-delay-3 d-flex flex-wrap justify-content-center gap-3">
+                            <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#privacyModal">
                                 <i class="fas fa-play me-2"></i>Get Started
                             </button>
-                            <button class="btn btn-outline-light btn-lg" onclick="document.getElementById('services').scrollIntoView({behavior: 'smooth'})">
+                            <button class="btn btn-outline-light btn-lg"
+                                onclick="document.getElementById('services').scrollIntoView({behavior: 'smooth'})">
                                 <i class="fas fa-info-circle me-2"></i>Learn More
                             </button>
                         </div>
@@ -734,10 +758,12 @@
             <div class="track-application-section">
                 <div class="text-center mb-4">
                     <h3 class="text-brand-primary mb-2">Track Your Application</h3>
-                    <p class="text-muted">Enter your transaction number to check your application status. Status updates will be sent to the email address used during application submission.</p>
+                    <p class="text-muted">Enter your transaction number to check your application status. Status updates
+                        will be sent to the email address used during application submission.</p>
                 </div>
                 <form class="row g-3 justify-content-center align-items-end" id="trackApplicationForm">
-                    <div class="col-md-7"> <input type="text" class="form-control form-control-lg" id="transactionNumber" name="transactionNumber"
+                    <div class="col-md-7"> <input type="text" class="form-control form-control-lg"
+                            id="transactionNumber" name="transactionNumber"
                             placeholder="Enter Transaction Number (e.g., IRI202506221234)" required>
                     </div>
                     <div class="col-md-3">
@@ -792,7 +818,8 @@
                 <p class="text-muted mb-4">
                     Request new property assessments or reassessments for accurate market valuation and tax computation.
                 </p>
-                <button class="btn btn-brand-primary" data-bs-toggle="modal" data-bs-target="#privacyModal" data-transaction="assessment">
+                <button class="btn btn-brand-primary" data-bs-toggle="modal" data-bs-target="#privacyModal"
+                    data-transaction="assessment">
                     Apply Now
                 </button>
             </div>
@@ -803,9 +830,11 @@
                 </div>
                 <h4 class="text-brand-primary mb-3">Certifications</h4>
                 <p class="text-muted mb-4">
-                    Obtain certified true copies of tax declarations, property certifications, and other official documents.
+                    Obtain certified true copies of tax declarations, property certifications, and other official
+                    documents.
                 </p>
-                <button class="btn btn-brand-primary" data-bs-toggle="modal" data-bs-target="#privacyModal" data-transaction="certifications">
+                <button class="btn btn-brand-primary" data-bs-toggle="modal" data-bs-target="#privacyModal"
+                    data-transaction="certifications">
                     Apply Now
                 </button>
             </div>
@@ -818,7 +847,8 @@
                 <p class="text-muted mb-4">
                     Verify property ownership, get certificates of no property, or conduct property searches.
                 </p>
-                <button class="btn btn-brand-primary" data-bs-toggle="modal" data-bs-target="#privacyModal" data-transaction="no_property">
+                <button class="btn btn-brand-primary" data-bs-toggle="modal" data-bs-target="#privacyModal"
+                    data-transaction="no_property">
                     Apply Now
                 </button>
             </div>
@@ -840,7 +870,8 @@
                             <i class="fas fa-clock"></i>
                         </div>
                         <h5 class="text-brand-primary mb-2">24/7 Availability</h5>
-                        <p class="text-muted">Submit applications anytime, anywhere. No need to visit during office hours.</p>
+                        <p class="text-muted">Submit applications anytime, anywhere. No need to visit during office
+                            hours.</p>
                     </div>
                 </div>
 
@@ -883,10 +914,14 @@
             <div class="col-lg-6 mb-4">
                 <h2 class="text-brand-primary mb-3">About iAssess</h2>
                 <p class="text-muted mb-4">
-                    iAssess is the official property assessment system of Iriga City, Camarines Sur. Our platform is designed to make property assessment services more accessible, transparent, and efficient for all Irigueños.
+                    iAssess is the official property assessment system of Iriga City, Camarines Sur. Our platform is
+                    designed to make property assessment services more accessible, transparent, and efficient for all
+                    Irigueños.
                 </p>
                 <p class="text-muted mb-4">
-                    With iAssess, you can easily track your application status, request certifications, and verify property information online—no need to visit the City Hall for basic transactions. We are committed to providing fast, reliable, and secure digital services for the community.
+                    With iAssess, you can easily track your application status, request certifications, and verify
+                    property information online—no need to visit the City Hall for basic transactions. We are committed
+                    to providing fast, reliable, and secure digital services for the community.
                 </p>
                 <div class="row">
                     <div class="col-6">
@@ -955,8 +990,7 @@
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label for="contactEmail" class="form-label">Email Address</label>
-                                        <input type="email" class="form-control" id
-                                            </div>
+                                        <input type="email" class="form-control" id </div>
                                     </div>
                                     <div class="mb-3">
                                         <label for="contactSubject" class="form-label">Subject</label>
@@ -990,12 +1024,15 @@
                 <div class="modal-body">
                     <h6 class="text-brand-primary">Introduction</h6>
                     <p class="text-muted">
-                        This Privacy Policy outlines the types of personal information that is received and collected by iAssess and how it is used.
+                        This Privacy Policy outlines the types of personal information that is received and collected by
+                        iAssess and how it is used.
                     </p>
 
                     <h6 class="text-brand-primary">Information We Collect</h6>
                     <p class="text-muted">
-                        We collect personal information that you voluntarily provide to us when registering on the iAssess platform, submitting forms, or contacting us. This information may include your name, email address, phone number, and other relevant details.
+                        We collect personal information that you voluntarily provide to us when registering on the
+                        iAssess platform, submitting forms, or contacting us. This information may include your name,
+                        email address, phone number, and other relevant details.
                     </p>
 
                     <h6 class="text-brand-primary">How We Use Your Information</h6>
@@ -1012,22 +1049,30 @@
 
                     <h6 class="text-brand-primary">Data Security</h6>
                     <p class="text-muted">
-                        We implement industry-standard security measures to protect the personal information we collect from unauthorized access, disclosure, alteration, and destruction. However, no method of transmission over the internet or electronic storage is 100% secure, and we cannot guarantee its absolute security.
+                        We implement industry-standard security measures to protect the personal information we collect
+                        from unauthorized access, disclosure, alteration, and destruction. However, no method of
+                        transmission over the internet or electronic storage is 100% secure, and we cannot guarantee its
+                        absolute security.
                     </p>
 
                     <h6 class="text-brand-primary">Your Rights</h6>
                     <p class="text-muted">
-                        You have the right to access, correct, or delete your personal information held by us. You may also object to or restrict the processing of your data, and withdraw your consent at any time where we rely on your consent to process your information.
+                        You have the right to access, correct, or delete your personal information held by us. You may
+                        also object to or restrict the processing of your data, and withdraw your consent at any time
+                        where we rely on your consent to process your information.
                     </p>
 
                     <h6 class="text-brand-primary">Changes to This Privacy Policy</h6>
                     <p class="text-muted">
-                        We may update our Privacy Policy from time to time. Any changes will be posted on this page with an updated effective date. We encourage you to review this Privacy Policy periodically for any changes.
+                        We may update our Privacy Policy from time to time. Any changes will be posted on this page with
+                        an updated effective date. We encourage you to review this Privacy Policy periodically for any
+                        changes.
                     </p>
 
                     <h6 class="text-brand-primary">Contact Us</h6>
                     <p class="text-muted">
-                        If you have any questions or concerns about this Privacy Policy or our data practices, please contact us at:
+                        If you have any questions or concerns about this Privacy Policy or our data practices, please
+                        contact us at:
                     </p>
                     <p class="text-muted">
                         <i class="fas fa-envelope me-2"></i> assessor@irigacity.gov.ph
@@ -1038,11 +1083,19 @@
                     <!-- Data Consent Disclosure Section -->
                     <div class="mb-4">
                         <h5 class="fw-bold">DISCLOSURE</h5>
-                        <p>We will treat your personal information with utmost confidentiality and shall not be disclosed to nor shared with any unauthorized person, unless necessary for any other basis for lawful processing of information under the Data Privacy Act of 2012 and in adherence to the general data principles of transparency, legitimate purpose and proportionality.</p>
-                        <p>As our data subject, we assure you that we will exert all reasonable efforts to ensure that the data collected and processed is complete, accurate and up to date. You have the right to access and to ask for a copy of your personal information, as well as to ask for its correction, erasure or blocking, and to file a complaint, if necessary.</p>
-                        <p>Exercise of any of the following data subject rights may be coursed through our Data Protection Officer through <b>dpo@irigacity.gov.ph</b>.</p>
+                        <p>We will treat your personal information with utmost confidentiality and shall not be
+                            disclosed to nor shared with any unauthorized person, unless necessary for any other basis
+                            for lawful processing of information under the Data Privacy Act of 2012 and in adherence to
+                            the general data principles of transparency, legitimate purpose and proportionality.</p>
+                        <p>As our data subject, we assure you that we will exert all reasonable efforts to ensure that
+                            the data collected and processed is complete, accurate and up to date. You have the right to
+                            access and to ask for a copy of your personal information, as well as to ask for its
+                            correction, erasure or blocking, and to file a complaint, if necessary.</p>
+                        <p>Exercise of any of the following data subject rights may be coursed through our Data
+                            Protection Officer through <b>dpo@irigacity.gov.ph</b>.</p>
                         <div class="border rounded p-3 mb-3 bg-light">
-                            <em>"I hereby give consent on using my personal information for purposes related to my transaction."</em>
+                            <em>"I hereby give consent on using my personal information for purposes related to my
+                                transaction."</em>
                             <div class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" value="1" id="consentCheckbox">
                                 <label class="form-check-label fw-bold" for="consentCheckbox">
@@ -1052,7 +1105,8 @@
                         </div>
                         <div class="d-flex justify-content-end gap-2">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
-                            <a href="<?= base_url('application') ?>" class="btn btn-brand-primary" id="consentContinueBtn" style="display: none; text-decoration: none;">Continue</a>
+                            <a href="<?= base_url('application') ?>" class="btn btn-brand-primary"
+                                id="consentContinueBtn" style="display: none; text-decoration: none;">Continue</a>
                         </div>
                     </div>
                 </div>
@@ -1067,8 +1121,8 @@
 
     <!-- Custom scripts for this template-->
     <script>
-        $(document).ready(function() { // Track Application Form Submission
-            $('#trackApplicationForm').on('submit', function(e) {
+        $(document).ready(function () { // Track Application Form Submission
+            $('#trackApplicationForm').on('submit', function (e) {
                 e.preventDefault();
                 const transactionNumber = $('#transactionNumber').val();
 
@@ -1087,7 +1141,7 @@
                             <?= csrf_token() ?>: '<?= csrf_hash() ?>'
                         },
                         dataType: 'json',
-                        success: function(response) {
+                        success: function (response) {
                             $('#trackingLoader').hide();
 
                             if (response.success) {
@@ -1103,7 +1157,7 @@
                                 alert(response.message || 'Application not found or invalid transaction number.');
                             }
                         },
-                        error: function(xhr, status, error) {
+                        error: function (xhr, status, error) {
                             $('#trackingLoader').hide();
 
                             if (xhr.responseJSON && xhr.responseJSON.message) {
@@ -1117,7 +1171,7 @@
                     alert('Please enter a transaction number.');
                 }
             }); // Enable Continue button only if consent is checked
-            $('#consentCheckbox').on('change', function() {
+            $('#consentCheckbox').on('change', function () {
                 if (this.checked) {
                     $('#consentContinueBtn').show().removeClass('disabled');
                 } else {
@@ -1126,7 +1180,7 @@
             });
 
             // Simple validation for the continue link
-            $('#consentContinueBtn').on('click', function(e) {
+            $('#consentContinueBtn').on('click', function (e) {
                 if (!$('#consentCheckbox').is(':checked')) {
                     e.preventDefault();
                     alert('Please give your consent first.');

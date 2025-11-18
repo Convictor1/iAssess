@@ -169,7 +169,7 @@ class AdministrativeDivisionModel extends Model
                     SUM(CASE WHEN payment_status = 'delinquent' THEN 1 ELSE 0 END) as delinquent_parcels,
                     AVG(assessed_value) as avg_assessed_value
                 FROM parcels 
-                WHERE barangay_code = ? AND status = 'active'
+                WHERE barangay = ? AND status = 'active'
             ", [$barangayCode])->getRowArray();
         } else {
             // For province/municipality, get aggregate statistics

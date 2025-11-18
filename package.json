@@ -1,0 +1,24 @@
+{
+  "name": "iassess-notifications",
+  "version": "1.0.0",
+  "description": "WebSocket server for iAssess real-time notifications",
+  "main": "websocket-server.js",
+  "scripts": {
+    "start": "node websocket-server.js",
+    "dev": "nodemon websocket-server.js"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@react-native-community/datetimepicker": "^8.4.5",
+    "dotenv": "^16.6.1",
+    "mysql2": "^3.15.0",
+    "react-native-maps": "^1.26.18",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

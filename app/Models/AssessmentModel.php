@@ -15,14 +15,19 @@ class AssessmentModel extends Model
     protected $allowedFields = [
         'property_id',
         'transaction_id',
+        'assessment_number',
         'assessment_type',
         'market_value',
         'assessed_value',
         'improvement_value',
         'land_value',
         'total_value',
+        'assessment_level',
+        'tax_amount',
         'assessment_date',
         'effectivity_year',
+        'assessment_method',
+        'next_reassessment_date',
         'status',
         'approved_by',
         'approved_at',
@@ -193,9 +198,7 @@ class AssessmentModel extends Model
      */
     public function getLatestAssessment($propertyId)
     {
-        return $this->select('assessments.*, users.firstname, users.lastname, users.role, users.department, users.position')
-            ->join('transactions', 'transactions.id = assessments.transaction_id')
-            ->join('users', 'users.user_id = transactions.assigned_to')
+        return $this->select('assessments.*')
             ->where('assessments.property_id', $propertyId)
             ->where('assessments.status', 'approved')
             ->orderBy('assessments.assessment_date', 'DESC')

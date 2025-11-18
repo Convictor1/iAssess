@@ -222,8 +222,9 @@ function logout() {
 
     // Redirect to logout endpoint after brief delay
     setTimeout(() => {
-        window.location.href = baseUrl + 'auth/logout';
-    }, 1000);
+        const root = (window.baseUrl || window.__APP_BASE__ || '').replace(/\/?$/, '/');
+        window.location.href = root + 'auth/logout';
+    }, 500);
 }
 
 // Modal functions
@@ -232,6 +233,11 @@ function openModal(modalId) {
     if (modalElement) {
         modalElement.style.display = 'block';
         document.body.style.overflow = 'hidden';
+        
+        // Auto-fill user data when opening profile edit modal
+        if (modalId === 'profileEditModal') {
+            loadProfileData();
+        }
     } else {
         console.warn(`Modal with ID '${modalId}' not found in the DOM`);
         // Show a notification instead
@@ -532,3 +538,156 @@ document.addEventListener('DOMContentLoaded', function () {
         generateCalendar();
     }
 });
+
+// Profile modal functions
+function loadProfileData() {
+    showLoading();
+
+    fetch('/assessor/user-data', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+
+            if (data.success && data.data) {
+                const userData = data.data;
+                
+                // Populate profile edit form fields
+                const firstNameField = document.getElementById('modalFirstName');
+                const lastNameField = document.getElementById('modalLastName');
+                const emailField = document.getElementById('modalEmail');
+                const phoneField = document.getElementById('modalPhone');
+                const addressField = document.getElementById('modalAddress');
+                const profilePicturePreview = document.getElementById('profilePicturePreview');
+                const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+
+                if (firstNameField && userData.firstname) {
+                    firstNameField.value = userData.firstname;
+                }
+                
+                if (lastNameField && userData.lastname) {
+                    lastNameField.value = userData.lastname;
+                }
+
+                if (emailField && userData.email) {
+                    emailField.value = userData.email;
+                }
+
+                if (phoneField && userData.phone) {
+                    phoneField.value = userData.phone;
+                }
+
+                if (addressField && userData.address) {
+                    addressField.value = userData.address;
+                }
+
+                // Handle profile picture
+                if (userData.profile_picture) {
+                    profilePicturePreview.src = userData.profile_picture;
+                    profilePicturePreview.style.display = 'block';
+                    profilePicturePlaceholder.style.display = 'none';
+                    document.getElementById('removePictureBtn').style.display = 'inline-block';
+                } else {
+                    profilePicturePreview.style.display = 'none';
+                    profilePicturePlaceholder.style.display = 'flex';
+                    document.getElementById('removePictureBtn').style.display = 'none';
+                }
+
+                // Set up profile picture upload handler
+                const profilePictureInput = document.getElementById('profilePictureInput');
+                if (profilePictureInput) {
+                    profilePictureInput.onchange = function(e) {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                profilePicturePreview.src = e.target.result;
+                                profilePicturePreview.style.display = 'block';
+                                profilePicturePlaceholder.style.display = 'none';
+                                document.getElementById('removePictureBtn').style.display = 'inline-block';
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                }
+            } else {
+                showAdvancedNotification('Profile Load Error',
+                    'Unable to load your profile information. Please try again.',
+                    'warning');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showAdvancedNotification('Profile Load Error',
+                'Failed to load your profile information. Please try again.',
+                'error');
+        });
+}
+
+function saveProfileModal() {
+    const firstName = document.getElementById('modalFirstName').value.trim();
+    const lastName = document.getElementById('modalLastName').value.trim();
+    const email = document.getElementById('modalEmail').value.trim();
+    const phone = document.getElementById('modalPhone').value.trim();
+    const address = document.getElementById('modalAddress').value.trim();
+
+    if (!firstName || !lastName || !email) {
+        showAdvancedNotification('Validation Error', 'Please fill in all required fields', 'error');
+        return;
+    }
+
+    const profileData = {
+        firstname: firstName,
+        lastname: lastName,
+        email: email,
+        phone: phone,
+        address: address
+    };
+
+    showLoading();
+
+    fetch('/assessor/profile/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(profileData)
+    })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                showAdvancedNotification('Success', 'Profile updated successfully', 'success');
+                closeModal('profileEditModal');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showAdvancedNotification('Error', data.message || 'Failed to update profile', 'error');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showAdvancedNotification('Error', 'Failed to update profile', 'error');
+        });
+}
+
+function removeProfilePicture() {
+    const profilePicturePreview = document.getElementById('profilePicturePreview');
+    const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+    const profilePictureInput = document.getElementById('profilePictureInput');
+    const removePictureBtn = document.getElementById('removePictureBtn');
+
+    // Reset the file input
+    if (profilePictureInput) {
+        profilePictureInput.value = '';
+    }
+
+    // Hide preview and show placeholder
+    profilePicturePreview.style.display = 'none';
+    profilePicturePlaceholder.style.display = 'flex';
+    removePictureBtn.style.display = 'none';
+}

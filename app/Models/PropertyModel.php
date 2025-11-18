@@ -30,16 +30,9 @@ class PropertyModel extends Model
         'full_address',
         'land_area',
         'floor_area',
-        'year_constructed',
-        'occupancy_date',
-        'boundaries_north',
-        'boundaries_south',
-        'boundaries_east',
-        'boundaries_west',
-        'status',
         'notes',
-        'metadata',
-        'property_image'
+        'geometry',
+        'status'
     ];
 
     protected $useTimestamps = true;
@@ -53,10 +46,9 @@ class PropertyModel extends Model
         'title_number' => 'permit_empty|max_length[100]',
         'street' => 'required|max_length[100]',
         'barangay' => 'required|max_length[100]',
-        'status' => 'permit_empty|in_list[active,inactive,disputed,under_review]',
+        'status' => 'permit_empty|in_list[active,pending,under_review,disputed,inactive]',
         'land_area' => 'permit_empty|decimal',
         'floor_area' => 'permit_empty|decimal',
-        'year_constructed' => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]'
     ];
 
     protected $validationMessages = [
@@ -342,5 +334,71 @@ class PropertyModel extends Model
     protected function afterUpdate(array $data): array
     {
         return $data;
+    }
+
+    /**
+     * Get property with geometry data
+     */
+    public function getPropertyWithGeometry(int $id): ?array
+    {
+        return $this->select('properties.*, ST_AsText(geometry) as geometry_wkt, ST_AsGeoJSON(geometry) as geometry_geojson')
+            ->where('properties.id', $id)
+            ->first();
+    }
+
+    /**
+     * Create property with geometry
+     */
+    public function createPropertyWithGeometry(array $propertyData, string $coordinatesWKT = null): int
+    {
+        if ($coordinatesWKT) {
+            $propertyData['geometry'] = "ST_GeomFromText('$coordinatesWKT')";
+        }
+
+        return $this->insert($propertyData, true);
+    }
+
+    /**
+     * Update property geometry
+     */
+    public function updatePropertyGeometry(int $id, string $coordinatesWKT): bool
+    {
+        return $this->update($id, [
+            'geometry' => "ST_GeomFromText('$coordinatesWKT')"
+        ]);
+    }
+
+    /**
+     * Get properties within bounds
+     */
+    public function getPropertiesWithinBounds(float $minLat, float $minLng, float $maxLat, float $maxLng): array
+    {
+        $boundsWKT = "POLYGON(($minLng $minLat, $maxLng $minLat, $maxLng $maxLat, $minLng $maxLat, $minLng $minLat))";
+
+        return $this->select('properties.*, ST_AsGeoJSON(geometry) as geometry_geojson')
+            ->where("ST_Intersects(geometry, ST_GeomFromText('$boundsWKT'))")
+            ->findAll();
+    }
+
+    /**
+     * Calculate area from geometry
+     */
+    public function calculateAreaFromGeometry(int $id): ?float
+    {
+        $result = $this->select('ST_Area(geometry) as area_sqm')
+            ->where('id', $id)
+            ->first();
+
+        return $result ? (float) $result['area_sqm'] : null;
+    }
+
+    /**
+     * Get properties with calculated area
+     */
+    public function getPropertiesWithArea(): array
+    {
+        return $this->select('properties.*, ST_Area(geometry) as calculated_area_sqm, ST_AsGeoJSON(geometry) as geometry_geojson')
+            ->where('geometry IS NOT NULL')
+            ->findAll();
     }
 }

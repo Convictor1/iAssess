@@ -52,7 +52,7 @@ class Admin extends BaseController
         $userId = $this->session->get('user_id');
 
         // Get user data
-        $user = $this->userModel->find($userId);
+        $user = $this->userModel->getSafeUserData($userId);
 
         // Get dashboard data
         $data = [

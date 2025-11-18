@@ -8,6 +8,8 @@ use App\Models\DocumentModel;
 use App\Models\UserModel;
 use App\Models\TransactionModel;
 use App\Models\NotificationModel;
+use App\Services\NotificationService;
+use App\Models\AuditLogModel;
 
 class Documents extends BaseController
 {
@@ -18,8 +20,10 @@ class Documents extends BaseController
     protected $userModel;
     protected $transactionModel;
     protected $notificationModel;
+    protected $notificationService;
     protected $session;
     protected $uploadPath;
+    protected $auditLogModel;
 
     public function __construct()
     {
@@ -27,8 +31,10 @@ class Documents extends BaseController
         $this->userModel = new UserModel();
         $this->transactionModel = new TransactionModel();
         $this->notificationModel = new NotificationModel();
+        $this->notificationService = new NotificationService();
         $this->session = \Config\Services::session();
         $this->uploadPath = WRITEPATH . 'uploads/documents/';
+        $this->auditLogModel = new AuditLogModel();
 
         // Create upload directory if it doesn't exist
         if (!is_dir($this->uploadPath)) {
@@ -98,24 +104,50 @@ class Documents extends BaseController
      */
     public function upload()
     {
+        // Log the incoming request for debugging
+        log_message('debug', 'Document upload request received');
+        log_message('debug', 'POST data: ' . json_encode($this->request->getPost()));
+        log_message('debug', 'Files data: ' . json_encode($this->request->getFiles()));
+
         if (!$this->session->get('logged_in')) {
+            log_message('error', 'Document upload failed: User not logged in');
             return $this->failUnauthorized('Not logged in');
         }
 
         $rules = [
             'document_type' => 'required|in_list[tax_declaration,title,survey_plan,id_document,authorization_letter,other]',
             'document_name' => 'required|min_length[3]',
-            'document_file' => 'uploaded[document_file]|max_size[document_file,5120]|ext_in[document_file,pdf,doc,docx,jpg,jpeg,png]'
+            'document_file' => 'uploaded[document_file]|max_size[document_file,10240]|mime_in[document_file,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/jpg,image/png,image/gif]'
         ];
 
         if (!$this->validate($rules)) {
-            return $this->fail($this->validator->getErrors());
+            $errors = $this->validator->getErrors();
+            log_message('error', 'Document upload validation failed: ' . json_encode($errors));
+            return $this->fail($errors);
         }
 
         $file = $this->request->getFile('document_file');
-        if (!$file->isValid()) {
-            return $this->fail('Invalid file upload');
+        if (!$file) {
+            log_message('error', 'No file uploaded with key: document_file');
+            return $this->fail('No file uploaded');
         }
+
+        if (!$file->isValid()) {
+            $error = $file->getError();
+            log_message('error', 'File upload error: ' . $error);
+            return $this->fail('Invalid file upload. Error code: ' . $error);
+        }
+
+        // Additional file type validation
+        $allowedExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'gif'];
+        $fileExtension = strtolower($file->getClientExtension());
+
+        if (!in_array($fileExtension, $allowedExtensions)) {
+            log_message('error', 'Invalid file extension: ' . $fileExtension);
+            return $this->fail('Invalid file type. Allowed types: PDF, DOC, DOCX, JPG, JPEG, PNG, GIF');
+        }
+
+        log_message('debug', 'File upload successful: ' . $file->getClientName() . ' (Extension: ' . $fileExtension . ')');
 
         try {
             // Generate unique filename
@@ -153,6 +185,24 @@ class Documents extends BaseController
             ];
 
             $this->documentModel->insert($data);
+            // Audit: document upload
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $this->session->get('user_id'),
+                    'create',
+                    'documents',
+                    (int) $this->documentModel->getInsertID(),
+                    null,
+                    $data,
+                    array_keys($data),
+                    'Uploaded document',
+                    'medium',
+                    'data_modification',
+                    ['action' => 'document_upload']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (upload) failed: ' . $e->getMessage());
+            }
 
             return $this->respondCreated([
                 'status' => 'success',
@@ -227,7 +277,7 @@ class Documents extends BaseController
             // Verify user ownership or admin/assessor access
             $userId = $this->session->get('user_id');
             $userRole = $this->session->get('role');
-            
+
             if ($document['user_id'] != $userId && !in_array($userRole, ['admin', 'assessor'])) {
                 log_message('error', "Document serve: User {$userId} denied access to document {$documentId} owned by {$document['user_id']}");
                 return $this->response->setStatusCode(403)->setBody('Access denied');
@@ -314,8 +364,8 @@ class Documents extends BaseController
         if (!$extFromOrig) {
             $map = [
                 'image/jpeg' => 'jpg',
-                'image/png'  => 'png',
-                'image/gif'  => 'gif',
+                'image/png' => 'png',
+                'image/gif' => 'gif',
                 'application/pdf' => 'pdf',
                 'application/msword' => 'doc',
                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
@@ -462,6 +512,24 @@ class Documents extends BaseController
             }
 
             $this->documentModel->delete($id);
+            // Audit: document deleted
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $userId,
+                    'delete',
+                    'documents',
+                    (int) $id,
+                    $document,
+                    null,
+                    array_keys($document),
+                    'Deleted document',
+                    'high',
+                    'data_modification',
+                    ['action' => 'document_delete']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (delete) failed: ' . $e->getMessage());
+            }
 
             return $this->respondDeleted([
                 'status' => 'success',
@@ -519,8 +587,8 @@ class Documents extends BaseController
             if (!$extFromOrig) {
                 $map = [
                     'image/jpeg' => 'jpg',
-                    'image/png'  => 'png',
-                    'image/gif'  => 'gif',
+                    'image/png' => 'png',
+                    'image/gif' => 'gif',
                     'application/pdf' => 'pdf',
                     'application/msword' => 'doc',
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
@@ -655,9 +723,10 @@ class Documents extends BaseController
         if (is_array($ids)) {
             // Clean and validate IDs
             $ids = array_values(array_unique(array_filter(array_map(function ($v) {
-                if (is_array($v)) return null; // ignore nested arrays
-                $v = trim((string)$v);
-                return (is_numeric($v) && $v > 0) ? (int)$v : null;
+                if (is_array($v))
+                    return null; // ignore nested arrays
+                $v = trim((string) $v);
+                return (is_numeric($v) && $v > 0) ? (int) $v : null;
             }, $ids))));
         }
 
@@ -924,13 +993,48 @@ class Documents extends BaseController
             ];
 
             $this->documentModel->update($id, $data);
+            // Audit: document rejected
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $this->session->get('user_id'),
+                    'update',
+                    'documents',
+                    (int) $id,
+                    null,
+                    $data,
+                    ['verification_status', 'rejection_reason', 'verified_by', 'verified_at'],
+                    'Rejected document',
+                    'medium',
+                    'data_modification',
+                    ['action' => 'document_reject']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (reject) failed: ' . $e->getMessage());
+            }
+            // Audit: document verified
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $this->session->get('user_id'),
+                    'update',
+                    'documents',
+                    (int) $id,
+                    null,
+                    $data,
+                    ['verification_status', 'verified_by', 'verified_at', 'notes'],
+                    'Verified document',
+                    'medium',
+                    'data_modification',
+                    ['action' => 'document_verify']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (verify) failed: ' . $e->getMessage());
+            }
 
             // Send notification to document owner
-            $this->notificationModel->create(
+            $this->notificationService->documentVerified(
                 $document['user_id'],
-                'Document Verified',
-                'Your document "' . $document['document_name'] . '" has been verified.',
-                'success'
+                $document['document_name'],
+                $document['id']
             );
 
             return $this->respond([
@@ -973,11 +1077,11 @@ class Documents extends BaseController
             $this->documentModel->update($id, $data);
 
             // Send notification to document owner
-            $this->notificationModel->create(
+            $this->notificationService->documentRejected(
                 $document['user_id'],
-                'Document Rejected',
-                'Your document "' . $document['document_name'] . '" was rejected. Reason: ' . $reason,
-                'error'
+                $document['document_name'],
+                $document['id'],
+                $reason
             );
 
             return $this->respond([
@@ -1085,18 +1189,27 @@ class Documents extends BaseController
             }
 
             $this->documentModel->update($id, $updateData);
-
-            // Create notification for status change
-            if (isset($updateData['verification_status']) && $updateData['verification_status'] === 'pending') {
-                $this->notificationModel->insert([
-                    'user_id' => $userId,
-                    'title' => 'Document Updated',
-                    'message' => 'Your document "' . $updateData['document_name'] . '" has been updated and is pending verification.',
-                    'type' => 'info',
-                    'is_read' => 0,
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
+            // Audit: document updated
+            try {
+                $this->auditLogModel->logWithRequestContext(
+                    (int) $this->session->get('user_id'),
+                    'update',
+                    'documents',
+                    (int) $id,
+                    null,
+                    $updateData,
+                    array_keys($updateData),
+                    'Updated document',
+                    'low',
+                    'data_modification',
+                    ['action' => 'document_update']
+                );
+            } catch (\Throwable $e) {
+                log_message('debug', 'Audit log (update) failed: ' . $e->getMessage());
             }
+
+            // Don't notify users about their own document updates
+            // Only notify when assessors make status changes
 
             return $this->respond([
                 'success' => true,

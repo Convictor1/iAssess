@@ -63,7 +63,7 @@ class PropertyOwnerModel extends Model
 
         $properties = $this->db->table('parcels p')
             ->select('p.*, ad.name as barangay_name')
-            ->join('administrative_divisions ad', 'p.barangay_code = SUBSTRING(ad.code, -3) AND ad.type = "barangay"', 'left')
+            ->join('administrative_divisions ad', 'p.barangay = ad.name AND ad.type = "barangay"', 'left')
             ->where('p.owner_id', $id)
             ->where('p.status', 'active')
             ->orderBy('p.pin')
@@ -242,7 +242,7 @@ class PropertyOwnerModel extends Model
                 GROUP_CONCAT(DISTINCT ad.name) as barangays
             ')
             ->join('parcels p', 'po.id = p.owner_id AND p.status = "active"', 'left')
-            ->join('administrative_divisions ad', 'p.barangay_code = SUBSTRING(ad.code, -3) AND ad.type = "barangay"', 'left')
+            ->join('administrative_divisions ad', 'p.barangay = ad.name AND ad.type = "barangay"', 'left')
             ->where('po.status', 'active');
 
         if (!empty($filters['owner_type'])) {

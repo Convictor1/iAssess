@@ -74,11 +74,18 @@ class TaxMapping extends BaseController
 
             // Transform parcels for mapping display
             $mappingData = [];
+            log_message('debug', 'Found ' . count($parcels) . ' parcels');
             foreach ($parcels as $parcel) {
+                log_message('debug', 'Parcel ID: ' . $parcel['id'] . ', property_id: ' . ($parcel['property_id'] ?? 'null'));
+                // Parse geometry data properly
+                $geometry = null;
+                if (isset($parcel['geojson']) && !empty($parcel['geojson'])) {
+                    $geometry = $this->parseGeometryData($parcel['geojson']);
+                }
+
                 $mappingData[] = [
                     'id' => $parcel['id'],
                     'pin' => $parcel['pin'],
-                    'td_no' => $parcel['td_no'],
                     'owner_name' => $parcel['owner_name'] ?? 'Unknown',
                     'owner_type' => $parcel['owner_type'] ?? 'individual',
                     'property_type' => $parcel['property_type'],
@@ -89,9 +96,9 @@ class TaxMapping extends BaseController
                     'payment_status' => $parcel['payment_status'],
                     'years_unpaid' => $parcel['years_unpaid'],
                     'delinquent_amount' => $parcel['delinquent_amount'],
-                    'barangay_code' => $parcel['barangay_code'],
-                    'street_address' => $parcel['street_address'],
-                    'geometry' => isset($parcel['geojson']) ? json_decode($parcel['geojson'], true) : null,
+                    'barangay' => $parcel['barangay'] ?? '',
+                    'street_address' => $parcel['street_address'] ?? '',
+                    'geometry' => $geometry,
                     'status' => $parcel['status'],
                     'created_at' => $parcel['created_at'],
                     'updated_at' => $parcel['updated_at']
@@ -478,7 +485,7 @@ class TaxMapping extends BaseController
     }
 
     /**
-     * Search properties, barangays, and districts
+     * Search parcels with comprehensive filters
      */
     public function search()
     {
@@ -486,55 +493,110 @@ class TaxMapping extends BaseController
             return $this->response->setStatusCode(403);
         }
 
-        $query = $this->request->getGet('query');
-        if (!$query || strlen($query) < 2) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Query must be at least 2 characters'
-            ]);
-        }
-
         try {
+            // Get search query (optional if only filters are used)
+            $query = trim((string) $this->request->getGet('query') ?? '');
+            
+            // Get filter parameters
+            $filters = [
+                'barangay' => $this->request->getGet('barangay') ?? null,
+                'property_type' => $this->request->getGet('property_type') ?? null,
+                'payment_status' => $this->request->getGet('payment_status') ?? null,
+                'land_use' => $this->request->getGet('land_use') ?? null,
+                'min_area' => $this->request->getGet('min_area') ? (float) $this->request->getGet('min_area') : null,
+                'max_area' => $this->request->getGet('max_area') ? (float) $this->request->getGet('max_area') : null,
+                'min_value' => $this->request->getGet('min_value') ? (float) $this->request->getGet('min_value') : null,
+                'max_value' => $this->request->getGet('max_value') ? (float) $this->request->getGet('max_value') : null,
+            ];
+
+            // Remove empty filters
+            $filters = array_filter($filters, function($value) {
+                return $value !== null && $value !== '';
+            });
+
+            // Validate: must have at least query or one filter
+            if (empty($query) && empty($filters)) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Please provide a search query or at least one filter'
+                ]);
+            }
+
+            // Validate query length if provided
+            if (!empty($query) && strlen($query) < 2) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Search query must be at least 2 characters'
+                ]);
+            }
+
+            // Search parcels using ParcelModel
+            $parcels = $this->parcelModel->searchParcels($query, $filters);
+
+            // Transform parcels for response with geometry data
             $results = [];
+            foreach ($parcels as $parcel) {
+                // Get geometry data
+                $geometry = null;
+                if (isset($parcel['geojson']) && !empty($parcel['geojson'])) {
+                    $geometry = $this->parseGeometryData($parcel['geojson']);
+                } elseif (isset($parcel['geometry'])) {
+                    // If geometry is stored as WKT, we might need to convert it
+                    $geometry = $this->parseGeometryData($parcel['geometry']);
+                }
 
-            // Search properties
-            $properties = $this->propertyModel
-                ->like('tax_declaration_no', $query)
-                ->orLike('owner_name', $query)
-                ->orLike('street', $query)
-                ->orLike('barangay', $query)
-                ->findAll();
-
-            foreach ($properties as $property) {
                 $results[] = [
-                    'type' => 'property',
-                    'id' => $property['id'],
-                    'title' => $property['tax_declaration_no'],
-                    'subtitle' => $property['owner_name'],
-                    'description' => $property['street'] . ', ' . $property['barangay'],
-                    'coordinates' => $this->parseCoordinates($property['coordinates'] ?? null)
+                    'type' => 'parcel',
+                    'id' => $parcel['id'],
+                    'pin' => $parcel['pin'] ?? '',
+                    'owner_name' => $parcel['owner_name'] ?? 'Unknown',
+                    'barangay' => $parcel['barangay'] ?? '',
+                    'street_address' => $parcel['street_address'] ?? '',
+                    'property_type' => $parcel['property_type'] ?? '',
+                    'land_use' => $parcel['land_use'] ?? '',
+                    'area_sqm' => $parcel['area_sqm'] ?? 0,
+                    'assessed_value' => $parcel['assessed_value'] ?? 0,
+                    'market_value' => $parcel['market_value'] ?? 0,
+                    'payment_status' => $parcel['payment_status'] ?? '',
+                    'lot_number' => $parcel['lot_number'] ?? '',
+                    'block_number' => $parcel['block_number'] ?? '',
+                    'status' => $parcel['status'] ?? 'active',
+                    'geometry' => $geometry,
+                    // For display in search results
+                    'title' => $parcel['pin'] ?? 'PIN: ' . ($parcel['id'] ?? ''),
+                    'subtitle' => $parcel['owner_name'] ?? 'Unknown Owner',
+                    'description' => ($parcel['street_address'] ?? '') . 
+                                   ($parcel['street_address'] && $parcel['barangay'] ? ', ' : '') . 
+                                   ($parcel['barangay'] ?? ''),
                 ];
             }
 
-            // Search barangays
-            $barangays = $this->getIrigaBarangays();
-            foreach ($barangays as $code => $barangay) {
-                if (stripos($barangay['name'], $query) !== false || stripos($code, $query) !== false) {
-                    $results[] = [
-                        'type' => 'barangay',
-                        'id' => $code,
-                        'title' => 'Barangay ' . $barangay['name'],
-                        'subtitle' => 'Code: ' . $code,
-                        'description' => 'District ' . $barangay['district'],
-                        'coordinates' => $this->getBarangayCoordinates($code)
-                    ];
+            // Also search barangays if query is provided
+            if (!empty($query)) {
+                $barangays = $this->getIrigaBarangays();
+                foreach ($barangays as $code => $barangay) {
+                    if (stripos($barangay['name'], $query) !== false || stripos($code, $query) !== false) {
+                        $results[] = [
+                            'type' => 'barangay',
+                            'id' => $code,
+                            'pin' => '',
+                            'owner_name' => '',
+                            'barangay' => $barangay['name'],
+                            'title' => 'Barangay ' . $barangay['name'],
+                            'subtitle' => 'Code: ' . $code,
+                            'description' => 'District ' . $barangay['district'],
+                            'coordinates' => $this->getBarangayCoordinates($code),
+                            'geometry' => null // Barangay coordinates are in different format
+                        ];
+                    }
                 }
             }
 
             return $this->response->setJSON([
                 'success' => true,
                 'results' => $results,
-                'total' => count($results)
+                'total' => count($results),
+                'parcels_count' => count(array_filter($results, fn($r) => $r['type'] === 'parcel'))
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Error in TaxMapping::search: ' . $e->getMessage());
@@ -806,7 +868,8 @@ class TaxMapping extends BaseController
                 $rectLatLng = $this->getBarangayCoordinates($code); // [[lat,lng] ...]
                 // Convert to [lng,lat] for GeoJSON
                 $ring = array_map(function ($pair) {
-                    return [(float) $pair[1], (float) $pair[0]]; }, $rectLatLng);
+                    return [(float) $pair[1], (float) $pair[0]];
+                }, $rectLatLng);
                 $features[] = [
                     'type' => 'Feature',
                     'properties' => [
@@ -954,6 +1017,177 @@ class TaxMapping extends BaseController
             'download_url' => 'data:text/csv;charset=utf-8,' . urlencode($csv),
             'filename' => 'iriga-properties-' . date('Y-m-d') . '.csv'
         ]);
+    }
+
+    /**
+     * GET /tax-mapping/owners?q=term
+     * Returns users with role='owner' matching the query term
+     */
+    public function owners()
+    {
+        $term = trim((string) $this->request->getGet('q'));
+        $includeProperties = $this->request->getGet('include_properties') === 'true';
+
+        $db = \Config\Database::connect();
+
+        // Enhanced query with property count
+        $selectFields = "u.user_id, CONCAT(u.firstname, ' ', u.lastname) AS name, u.address_line1 AS address, u.phone, u.email";
+
+        if ($includeProperties) {
+            $selectFields .= ", COUNT(DISTINCT COALESCE(p.id, pr.id)) AS property_count";
+        }
+
+        $builder = $db->table('users u')
+            ->select($selectFields)
+            ->where('u.role', 'owner')
+            ->orderBy('u.firstname', 'ASC')
+            ->orderBy('u.lastname', 'ASC')
+            ->limit(20);
+
+        if ($includeProperties) {
+            // Left join with both parcels and properties tables
+            $builder->join('parcels p', 'p.user_id = u.user_id', 'left')
+                ->join('properties pr', 'pr.user_id = u.user_id AND pr.status IN ("active", "pending", "under_review", "disputed")', 'left')
+                ->groupBy('u.user_id');
+        }
+
+        if ($term !== '') {
+            $builder->groupStart()
+                ->like('u.firstname', $term)
+                ->orLike('u.lastname', $term)
+                ->orLike('u.email', $term)
+                ->orLike('u.phone', $term)
+                ->groupEnd();
+        }
+
+        $owners = $builder->get()->getResultArray();
+
+        // Normalize the response
+        $normalizedOwners = [];
+        foreach ($owners as $owner) {
+            $normalizedOwners[] = [
+                'id' => $owner['user_id'],
+                'user_id' => $owner['user_id'],
+                'name' => $owner['name'],
+                'address' => $owner['address'],
+                'phone' => $owner['phone'],
+                'email' => $owner['email'],
+                'property_count' => $includeProperties ? (int) ($owner['property_count'] ?? 0) : null
+            ];
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'owners' => $normalizedOwners
+        ]);
+    }
+
+    /**
+     * GET /tax-mapping/owners/{id}
+     */
+    public function ownerDetail($id)
+    {
+        $userId = (int) $id;
+        if ($userId <= 0) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid user id']);
+        }
+
+        try {
+            $db = \Config\Database::connect();
+            $row = $db->table('users')
+                ->select('user_id, firstname, lastname, email, username, phone, alt_phone, address_line1, address_line2, barangay, city, province, zip_code, role, department, position, status, profile_picture, created_at, updated_at')
+                ->where('user_id', $userId)
+                ->get()->getRowArray();
+            if (!$row) {
+                return $this->response->setJSON(['success' => false, 'message' => 'User not found']);
+            }
+
+            $row['full_name'] = trim(($row['firstname'] ?? '') . ' ' . ($row['lastname'] ?? ''));
+            return $this->response->setJSON(['success' => true, 'owner' => $row]);
+        } catch (\Throwable $e) {
+            log_message('error', 'ownerDetail error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Server error']);
+        }
+    }
+
+    /**
+     * GET /tax-mapping/owner-properties?user_id=1
+     * Returns properties from properties table for property selection dropdown
+     */
+    public function ownerProperties()
+    {
+        $userId = (int) ($this->request->getGet('user_id') ?? 0);
+        if ($userId <= 0) {
+            return $this->response->setJSON(['success' => false, 'properties' => [], 'message' => 'user_id required']);
+        }
+
+        try {
+            $db = \Config\Database::connect();
+
+
+            // Gather from properties table with assessment data from parcels table
+            $props = $db->table('properties p')
+                ->select('p.id AS property_id, 
+                         COALESCE(par.pin, NULL) AS pin, 
+                         p.tax_declaration_no, 
+                         p.barangay AS barangay, 
+                         p.street AS street_address, 
+                         p.property_type, 
+                         p.land_area AS area_sqm, 
+                         p.status, 
+                         p.updated_at,
+                         COALESCE(par.market_value, 0) AS market_value,
+                         COALESCE(par.assessed_value, 0) AS assessed_value,
+                         COALESCE(par.tax_amount, 0) AS tax_amount')
+                ->join('parcels par', 'par.property_id = p.id', 'left')
+                ->where('p.user_id', $userId)
+                ->whereIn('p.status', ['active', 'pending', 'under_review', 'disputed'])
+                ->get()->getResultArray();
+
+            // Normalize keys
+            $normalized = [];
+
+            foreach ($props as $r) {
+                $normalized[] = [
+                    'property_id' => (int) ($r['property_id'] ?? 0),
+                    'pin' => $r['pin'] ?? null,
+                    'barangay' => $r['barangay'] ?? null,
+                    'street_address' => $r['street_address'] ?? null,
+                    'land_use' => $r['property_type'] ?? null,
+                    'property_type' => $r['property_type'] ?? null,
+                    'area_sqm' => $r['area_sqm'] ?? null,
+                    'status' => $r['status'] ?? null,
+                    'updated_at' => $r['updated_at'] ?? null,
+                    'source' => 'properties',
+                    'market_value' => (float) ($r['market_value'] ?? 0),
+                    'assessed_value' => (float) ($r['assessed_value'] ?? 0),
+                    'tax_amount' => (float) ($r['tax_amount'] ?? 0),
+                ];
+            }
+
+
+            // Sort by updated_at desc (nulls last)
+            usort($normalized, function ($a, $b) {
+                $ta = strtotime($a['updated_at'] ?? '');
+                $tb = strtotime($b['updated_at'] ?? '');
+                if ($ta === $tb)
+                    return 0;
+                if (!$ta)
+                    return 1;
+                if (!$tb)
+                    return -1;
+                return $tb <=> $ta;
+            });
+
+            return $this->response->setJSON([
+                'success' => true,
+                'properties' => $normalized,
+                'count' => count($normalized),
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'ownerProperties error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'properties' => []]);
+        }
     }
 
     /**
@@ -1511,5 +1745,778 @@ class TaxMapping extends BaseController
             'parcels' => $sampleParcels,
             'total' => count($sampleParcels)
         ]);
+    }
+
+    /**
+     * Save a new parcel
+     * POST /tax-mapping/parcels
+     */
+    public function saveParcel()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        try {
+            $data = $this->request->getJSON(true);
+
+            if (!$data) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Invalid JSON data'
+                ], 400);
+            }
+
+            // Validate required fields
+            $requiredFields = ['user_id', 'pin', 'geometry'];
+            foreach ($requiredFields as $field) {
+                if (!isset($data[$field]) || empty($data[$field])) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => "Missing required field: $field"
+                    ], 400);
+                }
+            }
+
+            // Prepare data for insertion
+            $parcelData = [
+                'user_id' => (int) $data['user_id'],
+                'property_id' => $data['property_id'] ?? null,
+                'pin' => $data['pin'],
+                'title_number' => $data['title_number'] ?? null,
+                'lot_number' => $data['lot_number'] ?? null,
+                'block_number' => $data['block_number'] ?? null,
+                'barangay' => $data['barangay'] ?? null,
+                'street_address' => $data['street_address'] ?? null,
+                'property_type' => $data['property_type'] ?? 'residential',
+                'land_use' => $data['land_use'] ?? 'residential',
+                'area_sqm' => $data['area_sqm'] ?? 0,
+                'status' => $data['status'] ?? 'active',
+                'assignment_status' => $data['assignment_status'] ?? 'unassigned',
+                'created_by_user_id' => session()->get('user_id')
+            ];
+
+            // PIN components are handled automatically by the model
+
+            // Handle geometry separately
+            $geometryWkt = null;
+            if (isset($data['geometry'])) {
+                $geometry = $data['geometry'];
+
+                if (is_array($geometry)) {
+                    // Convert GeoJSON to WKT
+                    $geometryWkt = $this->geoJsonToWkt($geometry);
+                } else {
+                    $geometryWkt = $data['geometry'];
+                }
+            }
+
+            // Remove geometry from parcelData for now
+            unset($parcelData['geometry']);
+
+
+            // Insert into database
+            $db = \Config\Database::connect();
+
+            try {
+                if ($geometryWkt) {
+                    // Use raw SQL to handle geometry with ST_GeomFromText
+                    $sql = "INSERT INTO parcels (" . implode(', ', array_keys($parcelData)) . ", geometry) VALUES (" .
+                        implode(', ', array_fill(0, count($parcelData), '?')) . ", ST_GeomFromText(?))";
+
+                    $values = array_values($parcelData);
+                    $values[] = $geometryWkt;
+
+                    $result = $db->query($sql, $values);
+                } else {
+                    $result = $db->table('parcels')->insert($parcelData);
+                }
+
+                if ($result) {
+                    $insertId = $db->insertID();
+                    return $this->response->setJSON([
+                        'success' => true,
+                        'id' => $insertId,
+                        'message' => 'Parcel saved successfully'
+                    ]);
+                } else {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'Failed to save parcel'
+                    ], 500);
+                }
+            } catch (\Exception $e) {
+                // Handle specific database errors
+                if (strpos($e->getMessage(), 'uq_parcel_pin') !== false) {
+                    return $this->response->setJSON([
+                        'success' => false,
+                        'message' => 'PIN number already exists. Please use a different PIN.',
+                        'error_code' => 'DUPLICATE_PIN'
+                    ], 400);
+                } else {
+                    throw $e; // Re-throw other exceptions
+                }
+            }
+
+        } catch (\Exception $e) {
+            log_message('error', 'Error saving parcel: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to save parcel: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+    /**
+     * Update an existing parcel geometry and/or attributes
+     * PUT /tax-mapping/parcels/{id}
+     */
+    public function updateParcel($id)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        $parcelId = (int) $id;
+        if ($parcelId <= 0) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid parcel id'], 400);
+        }
+
+        try {
+            $data = $this->request->getJSON(true) ?? [];
+
+            $db = \Config\Database::connect();
+
+            // Build update columns
+            $updateCols = [];
+            $params = [];
+
+            // Optional simple fields
+            $simpleFields = [
+                'pin',
+                'title_number',
+                'lot_number',
+                'block_number',
+                'barangay',
+                'street_address',
+                'property_type',
+                'land_use',
+                'area_sqm',
+                'status'
+            ];
+            foreach ($simpleFields as $f) {
+                if (array_key_exists($f, $data)) {
+                    $updateCols[] = "$f = ?";
+                    $params[] = $data[$f];
+                }
+            }
+
+            // Geometry
+            $useGeometry = false;
+            if (isset($data['geometry'])) {
+                $wkt = is_array($data['geometry']) ? $this->geoJsonToWkt($data['geometry']) : (string) $data['geometry'];
+                $updateCols[] = 'geometry = ST_GeomFromText(?)';
+                $params[] = $wkt;
+                $useGeometry = true;
+            }
+
+            if (empty($updateCols)) {
+                return $this->response->setJSON(['success' => false, 'message' => 'No fields to update'], 400);
+            }
+
+            // Always bump updated_at
+            $updateCols[] = 'updated_at = NOW()';
+
+            $sql = 'UPDATE parcels SET ' . implode(', ', $updateCols) . ' WHERE id = ?';
+            $params[] = $parcelId;
+
+            $ok = $db->query($sql, $params);
+
+            if ($ok) {
+                return $this->response->setJSON([
+                    'success' => true,
+                    'message' => ($useGeometry ? 'Parcel geometry updated' : 'Parcel updated')
+                ]);
+            }
+
+            return $this->response->setJSON(['success' => false, 'message' => 'Update failed'], 500);
+        } catch (\Throwable $e) {
+            log_message('error', 'updateParcel error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Server error'], 500);
+        }
+    }
+
+    /**
+     * Delete (or deactivate) a parcel
+     * DELETE /tax-mapping/parcels/{id}
+     */
+    public function deleteParcel($id)
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+
+        $parcelId = (int) $id;
+        if ($parcelId <= 0) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid parcel id'], 400);
+        }
+
+        try {
+            $db = \Config\Database::connect();
+            // Prefer soft delete by status if possible
+            $ok = $db->table('parcels')->where('id', $parcelId)->update(['status' => 'inactive', 'updated_at' => date('Y-m-d H:i:s')]);
+
+            if ($ok) {
+                return $this->response->setJSON(['success' => true, 'message' => 'Parcel deleted']);
+            }
+            return $this->response->setJSON(['success' => false, 'message' => 'Delete failed'], 500);
+        } catch (\Throwable $e) {
+            log_message('error', 'deleteParcel error: ' . $e->getMessage());
+            return $this->response->setJSON(['success' => false, 'message' => 'Server error'], 500);
+        }
+    }
+
+    /**
+     * Convert GeoJSON to WKT
+     */
+    private function geoJsonToWkt($geoJson)
+    {
+        if (!isset($geoJson['type']) || !isset($geoJson['coordinates'])) {
+            throw new \Exception('Invalid GeoJSON format');
+        }
+
+        $type = strtoupper($geoJson['type']);
+        $coordinates = $geoJson['coordinates'];
+
+        switch ($type) {
+            case 'POINT':
+                // GeoJSON Point: [lng, lat]
+                if (!is_array($coordinates) || count($coordinates) < 2) {
+                    throw new \Exception('Invalid Point coordinates');
+                }
+                $lng = (float) $coordinates[0];
+                $lat = (float) $coordinates[1];
+                return "POINT($lng $lat)";
+
+            case 'LINESTRING':
+                // GeoJSON LineString: [[lng,lat], [lng,lat], ...]
+                if (!is_array($coordinates) || count($coordinates) < 2) {
+                    throw new \Exception('Invalid LineString coordinates');
+                }
+                $points = [];
+                foreach ($coordinates as $coord) {
+                    if (!is_array($coord) || count($coord) < 2) {
+                        throw new \Exception('Invalid LineString coordinate');
+                    }
+                    $lng = (float) $coord[0];
+                    $lat = (float) $coord[1];
+                    $points[] = "$lng $lat";
+                }
+                return 'LINESTRING(' . implode(', ', $points) . ')';
+
+            case 'POLYGON':
+                $rings = [];
+                foreach ($coordinates as $ring) {
+                    $points = [];
+                    foreach ($ring as $coord) {
+                        // GeoJSON format is [lng, lat], MySQL expects [lng, lat] for WKT
+                        $lng = $coord[0];
+                        $lat = $coord[1];
+                        $points[] = "$lng $lat";
+                    }
+                    $rings[] = '(' . implode(', ', $points) . ')';
+                }
+                return 'POLYGON(' . implode(', ', $rings) . ')';
+
+            case 'MULTIPOLYGON':
+                // GeoJSON MultiPolygon: array of polygons (each polygon is array of rings)
+                $polys = [];
+                foreach ($coordinates as $polygon) {
+                    $rings = [];
+                    foreach ($polygon as $ring) {
+                        $points = [];
+                        foreach ($ring as $coord) {
+                            $lng = $coord[0];
+                            $lat = $coord[1];
+                            $points[] = "$lng $lat";
+                        }
+                        $rings[] = '(' . implode(', ', $points) . ')';
+                    }
+                    $polys[] = '(' . implode(', ', $rings) . ')';
+                }
+                return 'MULTIPOLYGON(' . implode(', ', $polys) . ')';
+
+            default:
+                throw new \Exception('Unsupported geometry type: ' . $type);
+        }
+    }
+
+    /**
+     * Save a point marker (alias to saveParcel but for GeoJSON Point)
+     * POST /tax-mapping/points
+     * Body JSON: { user_id, pin, geometry: { type: 'Point', coordinates: [lng,lat] }, ...optional fields }
+     */
+    public function savePoint()
+    {
+        // Reuse the same logic as saveParcel; clients just send geometry.type = 'Point'
+        return $this->saveParcel();
+    }
+
+    /**
+     * GET /tax-mapping/owner-parcels/{userId}
+     * Returns parcels with geometry data for map plotter
+     * Enhanced with better error handling and performance optimizations
+     */
+    public function getOwnerParcels($userId = null)
+    {
+        try {
+            // Validate and get parameters
+            $userId = $userId ?: (int) ($this->request->getGet('user_id') ?? 0);
+            $propertyId = (int) ($this->request->getGet('property_id') ?? 0);
+            $limit = min((int) ($this->request->getGet('limit') ?? 100), 500); // Max 500 parcels
+            $offset = max((int) ($this->request->getGet('offset') ?? 0), 0);
+
+            if ($userId <= 0) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Valid user ID required',
+                    'error_code' => 'INVALID_USER_ID'
+                ], 400);
+            }
+
+            $db = \Config\Database::connect();
+
+            // Build optimized query with only necessary fields
+            $builder = $db->table('parcels p')
+                ->select('
+                    p.id,
+                    p.pin,
+                    p.user_id,
+                    p.property_id,
+                    p.barangay,
+                    p.street_address,
+                    p.property_type,
+                    p.area_sqm,
+                    p.market_value,
+                    p.assessed_value,
+                    p.status,
+                    p.created_at,
+                    p.updated_at,
+                    ST_AsGeoJSON(p.geometry) as geojson,
+                    CONCAT(COALESCE(u.firstname, ""), " ", COALESCE(u.lastname, "")) as owner_name
+                ')
+                ->join('users u', 'u.user_id = p.user_id', 'left')
+                ->where('p.user_id', $userId)
+                ->where('p.status', 'active')
+                ->where('p.geometry IS NOT NULL');
+            // Note: ST_IsValid may not be available in all MySQL builds; avoid to prevent FETCH_ERROR
+
+            // Add property filter if specified
+            if ($propertyId > 0) {
+                $builder->where('p.property_id', $propertyId);
+            }
+
+            // Add pagination and ordering
+            $builder->orderBy('p.created_at', 'DESC')
+                ->limit($limit, $offset);
+
+            $parcels = $builder->get()->getResultArray();
+
+            // Process parcels with enhanced validation
+            $processedParcels = [];
+            $skippedCount = 0;
+
+            foreach ($parcels as $parcel) {
+                $geometry = $this->parseGeometryData($parcel['geojson']);
+
+                if (!$geometry) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                // Build optimized parcel data
+                $processedParcels[] = [
+                    'id' => (int) $parcel['id'],
+                    'pin' => $parcel['pin'],
+                    'user_id' => (int) $parcel['user_id'],
+                    'property_id' => $parcel['property_id'] ? (int) $parcel['property_id'] : null,
+                    'owner_name' => trim($parcel['owner_name']) ?: 'Unknown Owner',
+                    'barangay' => $parcel['barangay'],
+                    'street_address' => $parcel['street_address'],
+                    'property_type' => $parcel['property_type'] ?: 'unknown',
+                    'area_sqm' => (float) $parcel['area_sqm'],
+                    'market_value' => (float) $parcel['market_value'],
+                    'assessed_value' => (float) $parcel['assessed_value'],
+                    'status' => $parcel['status'],
+                    'created_at' => $parcel['created_at'],
+                    'updated_at' => $parcel['updated_at'],
+                    'geometry' => $geometry
+                ];
+            }
+
+            // Get total count for pagination info
+            $totalCount = $this->getParcelCount($userId, $propertyId);
+
+            return $this->response->setJSON([
+                'success' => true,
+                'parcels' => $processedParcels,
+                'count' => count($processedParcels),
+                'total_count' => $totalCount,
+                'pagination' => [
+                    'limit' => $limit,
+                    'offset' => $offset,
+                    'has_more' => ($offset + $limit) < $totalCount
+                ],
+                'metadata' => [
+                    'skipped_invalid_geometries' => $skippedCount,
+                    'processing_time' => microtime(true) - $_SERVER['REQUEST_TIME_FLOAT']
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'getOwnerParcels error: ' . $e->getMessage());
+
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to fetch parcels',
+                'error_code' => 'FETCH_ERROR'
+            ], 500);
+        }
+    }
+
+    /**
+     * Get detailed property information for popup modal
+     */
+    public function propertyDetails($propertyId)
+    {
+        try {
+            $propertyId = (int) $propertyId;
+
+            if ($propertyId <= 0) {
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Invalid property ID',
+                    'error_code' => 'INVALID_PROPERTY_ID'
+                ], 400);
+            }
+
+            $db = \Config\Database::connect();
+
+            // Get detailed property information
+            $query = "
+                SELECT 
+                    p.id,
+                    p.pin,
+                    p.user_id,
+                    p.property_id,
+                    p.barangay,
+                    p.lot_number,
+                    p.block_number,
+                    p.survey_number,
+                    p.title_number,
+                    p.area_sqm,
+                    p.perimeter_m,
+                    p.land_use,
+                    p.zoning_classification,
+                    p.property_type,
+                    p.market_value,
+                    p.assessed_value,
+                    p.assessment_level,
+                    p.tax_amount,
+                    p.payment_status,
+                    p.last_payment_date,
+                    p.years_unpaid,
+                    p.delinquent_amount,
+                    p.street_address,
+                    p.building_area_sqm,
+                    p.no_of_floors,
+                    p.status,
+                    p.assignment_status,
+                    p.mapped_by,
+                    p.verified_by,
+                    p.verified_at,
+                    p.created_at,
+                    p.updated_at,
+                    CONCAT(COALESCE(u.firstname, ''), ' ', COALESCE(u.lastname, '')) as owner_name,
+                    u.phone as contact_number,
+                    u.email,
+                    u.address_line1 as owner_address,
+                    ST_AsGeoJSON(p.geometry) as geojson
+                FROM parcels p
+                LEFT JOIN users u ON u.user_id = p.user_id
+                WHERE p.id = ? AND p.status = 'active'
+            ";
+
+            $result = $db->query($query, [$propertyId])->getRowArray();
+
+            if (!$result) {
+                log_message('debug', 'Property not found for ID: ' . $propertyId);
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Property not found',
+                    'error_code' => 'PROPERTY_NOT_FOUND'
+                ], 404);
+            }
+
+            log_message('debug', 'Property found: ID=' . $propertyId . ', property_id=' . ($result['property_id'] ?? 'null'));
+
+            // Debug: Check what assessment data exists for this property
+            $db = \Config\Database::connect();
+            $assessmentCheck = $db->query("SELECT * FROM assessments WHERE property_id = ?", [$propertyId])->getResultArray();
+            log_message('debug', 'Assessment data for property ' . $propertyId . ': ' . json_encode($assessmentCheck));
+
+            // Fetch latest approved assessment linked via properties table if available
+            $assessment = null;
+            try {
+                // Try to use property_id first, fallback to parcel ID if property_id is null
+                $assessmentPropertyId = $result['property_id'] ?? $propertyId;
+                if ($assessmentPropertyId) {
+                    $assessmentModel = new \App\Models\AssessmentModel();
+                    $assessment = $assessmentModel->getLatestAssessment((int) $assessmentPropertyId);
+                    // Convert to array if it's an object
+                    if ($assessment && is_object($assessment)) {
+                        $assessment = (array) $assessment;
+                    }
+                    log_message('debug', 'Assessment data found for property ' . $assessmentPropertyId . ': ' . json_encode($assessment));
+                }
+
+                // If no assessment found, check if there's assessment data for this parcel ID directly
+                if (!$assessment) {
+                    log_message('debug', 'No assessment found for property_id ' . $assessmentPropertyId . ', checking parcel ID ' . $propertyId);
+                    $assessment = $assessmentModel->getLatestAssessment((int) $propertyId);
+                    if ($assessment && is_object($assessment)) {
+                        $assessment = (array) $assessment;
+                    }
+                    log_message('debug', 'Assessment data found for parcel ID ' . $propertyId . ': ' . json_encode($assessment));
+                }
+            } catch (\Throwable $e) {
+                log_message('debug', 'propertyDetails assessment fetch failed: ' . $e->getMessage());
+            }
+
+            // Clean up the data
+            // Get image data
+            $parcelModel = new \App\Models\ParcelModel();
+            $imagesData = $parcelModel->getAllImagesWithDetails($propertyId);
+
+            $property = [
+                'id' => (int) $result['id'],
+                'pin' => $result['pin'],
+                'user_id' => $result['user_id'] ? (int) $result['user_id'] : null,
+                'property_id' => $result['property_id'] ? (int) $result['property_id'] : null,
+                'barangay' => $result['barangay'],
+                'lot_number' => $result['lot_number'],
+                'block_number' => $result['block_number'],
+                'survey_number' => $result['survey_number'],
+                'title_number' => $result['title_number'],
+                'area_sqm' => (float) $result['area_sqm'],
+                'perimeter_m' => $result['perimeter_m'] ? (float) $result['perimeter_m'] : null,
+                'land_use' => $result['land_use'],
+                'zoning_classification' => $result['zoning_classification'],
+                'property_type' => $result['property_type'],
+                // Prefer assessment values when present
+                'market_value' => isset($assessment['market_value']) ? (float) $assessment['market_value'] : (float) ($result['market_value'] ?? 0),
+                'assessed_value' => isset($assessment['assessed_value']) ? (float) $assessment['assessed_value'] : (float) ($result['assessed_value'] ?? 0),
+                'land_value' => isset($assessment['land_value']) ? (float) $assessment['land_value'] : (isset($result['land_value']) ? (float) $result['land_value'] : null),
+                'improvement_value' => isset($assessment['improvement_value']) ? (float) $assessment['improvement_value'] : (isset($result['improvement_value']) ? (float) $result['improvement_value'] : null),
+                'total_value' => isset($assessment['total_value']) ? (float) $assessment['total_value'] : (isset($result['total_value']) ? (float) $result['total_value'] : null),
+                'assessment_level' => isset($assessment['assessment_level']) ? (float) $assessment['assessment_level'] : (float) ($result['assessment_level'] ?? 0),
+                'tax_amount' => isset($assessment['tax_amount']) ? (float) $assessment['tax_amount'] : (float) ($result['tax_amount'] ?? 0),
+                'payment_status' => $result['payment_status'],
+                'last_payment_date' => $result['last_payment_date'],
+                'years_unpaid' => $result['years_unpaid'] ? (int) $result['years_unpaid'] : null,
+                'delinquent_amount' => $result['delinquent_amount'] ? (float) $result['delinquent_amount'] : null,
+                'street_address' => $result['street_address'],
+                'building_area_sqm' => $result['building_area_sqm'] ? (float) $result['building_area_sqm'] : null,
+                'no_of_floors' => $result['no_of_floors'] ? (int) $result['no_of_floors'] : null,
+                'status' => $result['status'],
+                'assignment_status' => $result['assignment_status'],
+                'mapped_by' => $result['mapped_by'] ? (int) $result['mapped_by'] : null,
+                'verified_by' => $result['verified_by'] ? (int) $result['verified_by'] : null,
+                'verified_at' => $result['verified_at'],
+                'created_at' => $result['created_at'],
+                'updated_at' => $result['updated_at'],
+                'owner_name' => trim($result['owner_name']) ?: 'Unknown Owner',
+                'contact_number' => $result['contact_number'],
+                'email' => $result['email'],
+                'owner_address' => $result['owner_address'],
+                'geojson' => $result['geojson'],
+                'images' => $imagesData,
+                'assessment' => $assessment ? [
+                    'assessment_type' => $assessment['assessment_type'] ?? null,
+                    'market_value' => isset($assessment['market_value']) ? (float) $assessment['market_value'] : null,
+                    'assessed_value' => isset($assessment['assessed_value']) ? (float) $assessment['assessed_value'] : null,
+                    'improvement_value' => isset($assessment['improvement_value']) ? (float) $assessment['improvement_value'] : null,
+                    'land_value' => isset($assessment['land_value']) ? (float) $assessment['land_value'] : null,
+                    'total_value' => isset($assessment['total_value']) ? (float) $assessment['total_value'] : null,
+                    'assessment_date' => $assessment['assessment_date'] ?? null,
+                    'effectivity_year' => $assessment['effectivity_year'] ?? null,
+                    'status' => $assessment['status'] ?? null,
+                    'approved_by' => $assessment['approved_by'] ?? null,
+                    'approved_at' => $assessment['approved_at'] ?? null
+                ] : null
+            ];
+
+            return $this->response->setJSON([
+                'success' => true,
+                'property' => $property
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'propertyDetails error: ' . $e->getMessage() . ' - Property ID: ' . $propertyId);
+
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Failed to fetch property details: ' . $e->getMessage(),
+                'error_code' => 'FETCH_ERROR'
+            ], 500);
+        }
+    }
+
+    /**
+     * Create default assessment data for a property that doesn't have assessment
+     * This helps resolve the mismatch between property registration and assessment data
+     */
+    public function createDefaultAssessment($propertyId)
+    {
+        try {
+            $db = \Config\Database::connect();
+
+            // Check if assessment already exists
+            $existingAssessment = $db->query("SELECT * FROM assessments WHERE property_id = ?", [$propertyId])->getRowArray();
+            if ($existingAssessment) {
+                return [
+                    'success' => false,
+                    'message' => 'Assessment already exists for this property'
+                ];
+            }
+
+            // Get property details
+            $property = $db->query("SELECT * FROM parcels WHERE id = ?", [$propertyId])->getRowArray();
+            if (!$property) {
+                return [
+                    'success' => false,
+                    'message' => 'Property not found'
+                ];
+            }
+
+            // Create default assessment data
+            $assessmentData = [
+                'property_id' => $propertyId,
+                'transaction_id' => null,
+                'assessment_type' => 'initial',
+                'market_value' => $property['market_value'] ?? 0,
+                'assessed_value' => $property['assessed_value'] ?? 0,
+                'improvement_value' => 0,
+                'land_value' => $property['market_value'] ?? 0,
+                'total_value' => $property['market_value'] ?? 0,
+                'assessment_level' => 0,
+                'tax_amount' => 0,
+                'assessment_date' => date('Y-m-d'),
+                'effectivity_year' => date('Y'),
+                'assessment_method' => 'manual',
+                'status' => 'approved',
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $assessmentId = $db->table('assessments')->insert($assessmentData);
+
+            if ($assessmentId) {
+                return [
+                    'success' => true,
+                    'message' => 'Default assessment created successfully',
+                    'assessment_id' => $assessmentId
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'Failed to create assessment'
+                ];
+            }
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Error creating assessment: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Parse and validate geometry data
+     */
+    private function parseGeometryData($geojsonString)
+    {
+        if (!$geojsonString) {
+            return null;
+        }
+
+        try {
+            $geometry = json_decode($geojsonString, true);
+
+            // Validate geometry structure
+            if (
+                !$geometry ||
+                !isset($geometry['type']) ||
+                $geometry['type'] !== 'Polygon' ||
+                !isset($geometry['coordinates']) ||
+                !is_array($geometry['coordinates']) ||
+                empty($geometry['coordinates'][0])
+            ) {
+                return null;
+            }
+
+            // Validate coordinate structure
+            $coordinates = $geometry['coordinates'][0];
+            if (count($coordinates) < 3) {
+                return null; // Need at least 3 points for a polygon
+            }
+
+            // Check for valid coordinate values
+            foreach ($coordinates as $coord) {
+                if (!is_array($coord) || count($coord) < 2) {
+                    return null;
+                }
+
+                $lng = (float) $coord[0];
+                $lat = (float) $coord[1];
+
+                // Basic coordinate validation
+                if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+                    return null;
+                }
+            }
+
+            return $geometry;
+        } catch (\Exception $e) {
+            log_message('error', 'Geometry parsing error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Get total count of parcels for user
+     */
+    private function getParcelCount($userId, $propertyId = null)
+    {
+        try {
+            $db = \Config\Database::connect();
+
+            $builder = $db->table('parcels p')
+                ->where('p.user_id', $userId)
+                ->where('p.status', 'active')
+                ->where('p.geometry IS NOT NULL')
+                ->where('ST_IsValid(p.geometry) = 1');
+
+            if ($propertyId > 0) {
+                $builder->where('p.property_id', $propertyId);
+            }
+
+            return $builder->countAllResults();
+        } catch (\Exception $e) {
+            log_message('error', 'Error getting parcel count: ' . $e->getMessage());
+            return 0;
+        }
     }
 }

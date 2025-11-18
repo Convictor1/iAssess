@@ -66,7 +66,7 @@
         </div>
 
         <!-- Main Chart and Data Table Row -->
-        <div class="chart-data-row">
+        <div class="chart-data-row single-column">
             <!-- Main Chart (Left Panel) -->
             <div class="chart-panel">
                 <div class="chart-header">
@@ -78,47 +78,10 @@
                 </div>
             </div>
 
-            <!-- Data Table (Right Panel) -->
-            <div class="data-panel">
-                <div class="data-header">
-                    <h3>Recent Activity</h3>
-                    <p>Latest assessments and transactions</p>
-                </div>
-                <div class="data-table">
-                    <table class="table table-hover" id="recentActivityTable">
-                        <thead>
-                            <tr>
-                                <th>Activity</th>
-                                <th>Type</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recentActivityTableBody">
-                            <tr>
-                                <td colspan="4" class="text-center">
-                                    <i class="fas fa-spinner fa-spin text-primary"></i> Loading recent activity...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
 
         <!-- Charts and Analytics Row -->
         <div class="charts-row">
-            <!-- Assessment Performance Chart -->
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3>Assessment Performance</h3>
-                    <p>Weekly Assessment Processing for City Assessor Team</p>
-                </div>
-                <div class="chart-container">
-                    <canvas id="weeklyAssessmentChart" width="400" height="200"></canvas>
-                </div>
-            </div>
-
             <!-- Property Overview -->
             <div class="chart-card">
                 <div class="chart-header">
@@ -129,67 +92,44 @@
                     <span class="value" id="totalMarketValue">₱0.00</span>
                     <span class="change text-success" id="marketValueChange">--</span>
                 </div>
-                <div class="chart-container">
-                    <canvas id="propertyChart" width="400" height="200"></canvas>
+                <div class="chart-container" style="min-height: 320px; position: relative;">
+                    <canvas id="propertyChart"></canvas>
                 </div>
             </div>
         </div>
 
-        <!-- Status Summary and Todo Row -->
-        <div class="bottom-row">
-            <!-- Assessment Summary -->
-            <div class="status-card">
-                <div class="status-header">
-                    <h3>Total Assessments</h3>
-                    <div class="status-actions">
-                        <button class="btn btn-sm btn-outline-secondary"
-                            onclick="exportDashboardData('assessments')">Export</button>
-                        <button class="btn btn-sm btn-outline-secondary"
-                            onclick="printDashboardData('assessments')">Print</button>
+        <!-- Overview Charts Row - Transactions, Appointments, Users -->
+        <div class="charts-row overview-charts-row">
+            <!-- Total Transactions Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Total Transactions</h3>
+                    <p>Monthly transaction activity for the last 12 months</p>
                     </div>
-                </div>
-                <div class="status-value" id="totalAssessments">
-                    <i class="fas fa-spinner fa-spin text-primary"></i> Loading...
-                </div>
-                <div class="status-chart">
-                    <canvas id="summaryChart" width="300" height="100"></canvas>
+                <div class="chart-container">
+                    <canvas id="transactionsChart" width="400" height="200"></canvas>
                 </div>
             </div>
 
-            <!-- Assessment Types -->
-            <div class="visitor-charts">
-                <div class="visitor-card">
-                    <h4>Residential</h4>
-                    <div class="donut-chart">
-                        <canvas id="residentialChart" width="150" height="150"></canvas>
-                        <div class="chart-center">
-                            <span class="percentage" id="residentialPercentage">--</span>
+            <!-- Appointments Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Appointments</h3>
+                    <p>Monthly appointment activity for the last 12 months</p>
                         </div>
-                    </div>
-                </div>
-                <div class="visitor-card">
-                    <h4>Commercial</h4>
-                    <div class="donut-chart">
-                        <canvas id="commercialChart" width="150" height="150"></canvas>
-                        <div class="chart-center">
-                            <span class="visits" id="commercialPercentage">--</span>
-                        </div>
-                    </div>
+                <div class="chart-container">
+                    <canvas id="appointmentsChart" width="400" height="200"></canvas>
                 </div>
             </div>
 
-            <!-- Recent Activity -->
-            <div class="todo-card">
-                <div class="todo-header">
-                    <h3>Recent Activity</h3>
-                    <button class="btn btn-sm btn-primary" onclick="refreshRecentActivity()">
-                        <i class="fas fa-sync-alt"></i>
-                    </button>
+            <!-- Users Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Users</h3>
+                    <p>Monthly user registrations for the last 12 months</p>
                 </div>
-                <div class="todo-list" id="recentActivityList">
-                    <div class="loading-item">
-                        <i class="fas fa-spinner fa-spin text-primary"></i> Loading recent activity...
-                    </div>
+                <div class="chart-container">
+                    <canvas id="usersChart" width="400" height="200"></canvas>
                 </div>
             </div>
         </div>
@@ -508,92 +448,26 @@
 
     <!-- Reports Tab Content -->
     <div id="reports-tab" class="dashboard-tab-content">
-        <div class="tab-header">
-            <h3>Reports & Analytics</h3>
-            <div class="tab-actions">
-                <button class="btn btn-outline-primary btn-sm" onclick="loadReportData()" title="Refresh Reports">
-                    <i class="fas fa-sync-alt"></i> Refresh
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-chart-bar fa-4x text-primary mb-3"></i>
+                <h3>Reports & Analytics</h3>
+                <p class="text-muted">Access comprehensive reports and analytics for your assessment system</p>
+            </div>
+            <div class="d-flex justify-content-center gap-3">
+                <button class="btn btn-primary btn-lg" onclick="showSection('reports-section')">
+                    <i class="fas fa-chart-line me-2"></i>Open Reports Dashboard
                 </button>
-                <button class="btn btn-primary" onclick="generateReport()">
-                    <i class="fas fa-chart-bar"></i> Generate Report
+                <button class="btn btn-outline-primary btn-lg" onclick="exportDashboardData('reports')">
+                    <i class="fas fa-download me-2"></i>Quick Export
                 </button>
             </div>
-        </div>
-
-        <div class="reports-grid">
-            <div class="report-card">
-                <div class="report-header">
-                    <h4>Assessment Summary Report</h4>
-                    <i class="fas fa-chart-pie text-primary"></i>
-                </div>
-                <div class="report-content">
-                    <p>Comprehensive overview of all property assessments</p>
-                    <div class="report-actions">
-                        <button class="btn btn-sm btn-outline-primary"
-                            onclick="generateAssessmentReport()">Generate</button>
-                        <button class="btn btn-sm btn-outline-secondary"
-                            onclick="downloadReport('assessment')">Download</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="report-card">
-                <div class="report-header">
-                    <h4>Document Verification Report</h4>
-                    <i class="fas fa-file-check text-success"></i>
-                </div>
-                <div class="report-content">
-                    <p>Status of all document verifications</p>
-                    <div class="report-actions">
-                        <button class="btn btn-sm btn-outline-primary"
-                            onclick="generateDocumentReport()">Generate</button>
-                        <button class="btn btn-sm btn-outline-secondary"
-                            onclick="downloadReport('document')">Download</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="report-card">
-                <div class="report-header">
-                    <h4>Performance Analytics</h4>
-                    <i class="fas fa-tachometer-alt text-info"></i>
-                </div>
-                <div class="report-content">
-                    <p>Assessor performance metrics and trends</p>
-                    <div class="report-actions">
-                        <button class="btn btn-sm btn-outline-primary"
-                            onclick="generatePerformanceReport()">Generate</button>
-                        <button class="btn btn-sm btn-outline-secondary"
-                            onclick="downloadReport('performance')">Download</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="report-card">
-                <div class="report-header">
-                    <h4>Property Valuation Report</h4>
-                    <i class="fas fa-home text-warning"></i>
-                </div>
-                <div class="report-content">
-                    <p>Property values and market analysis</p>
-                    <div class="report-actions">
-                        <button class="btn btn-sm btn-outline-primary"
-                            onclick="generateValuationReport()">Generate</button>
-                        <button class="btn btn-sm btn-outline-secondary"
-                            onclick="downloadReport('valuation')">Download</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="report-charts">
-            <div class="chart-container">
-                <h4>Monthly Assessment Trends</h4>
-                <canvas id="monthlyTrendsChart" width="400" height="200"></canvas>
-            </div>
-            <div class="chart-container">
-                <h4>Document Processing Time</h4>
-                <canvas id="processingTimeChart" width="400" height="200"></canvas>
+            <div class="mt-4">
+                <p class="small text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Click "Open Reports Dashboard" to access detailed analytics, charts, and comprehensive reporting
+                    tools.
+                </p>
             </div>
         </div>
     </div>
@@ -638,7 +512,7 @@
     let __dashboardLoading = false;
 
     // Load dashboard data when page loads (no auto-refresh)
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         loadDashboardData();
         initializeOverviewCharts();
     });
@@ -665,6 +539,24 @@
                 updatePendingDocuments(data.documentsPendingReview);
                 updateUpcomingDeadlines(data.upcomingDeadlines);
                 updateRecentAssessments(data.recentAssessments);
+                // Update assessment chart with real data
+                if (data.dailyAssessmentData && window.assessmentChart) {
+                    updateAssessmentChart(data.dailyAssessmentData);
+                }
+                // Update overview charts with real data
+                if (data.dailyTransactionData && window.transactionsChart) {
+                    updateTransactionsChart(data.dailyTransactionData);
+                }
+                if (data.dailyAppointmentData && window.appointmentsChart) {
+                    updateAppointmentsChart(data.dailyAppointmentData);
+                }
+                if (data.dailyUserData && window.usersChart) {
+                    updateUsersChart(data.dailyUserData);
+                }
+                // Update property distribution chart with real data
+                if (data.propertyDistributionData && window.propertyChart) {
+                    updatePropertyChart(data.propertyDistributionData);
+                }
                 showDashboardLoading(false);
                 __dashboardLoading = false;
 
@@ -734,7 +626,6 @@
         const usersElement = document.getElementById('totalUsers');
         const documentsElement = document.getElementById('documentReviews');
         const propertiesElement = document.getElementById('totalProperties');
-        const totalElement = document.getElementById('totalAssessments');
 
         // Update Pending Assessments - prefer properties needing assessment when available
         if (pendingElement) {
@@ -772,12 +663,6 @@
             propertiesElement.innerHTML = `<span class="kpi-number">${totalProps}</span>`;
         }
 
-        // Update Total Assessments - from stats.total_assessments
-        if (totalElement) {
-            const totalAssessments = (stats.total_assessments ?? stats.assessments?.total ?? 0);
-            totalElement.innerHTML = `<span class="status-number">${totalAssessments}</span>`;
-        }
-
         // Update performance changes if available
         if (stats.performance_change) {
             const pendingChange = document.getElementById('pendingChange');
@@ -791,23 +676,17 @@
             if (processingChange) processingChange.textContent = stats.performance_change.processing_time || '-8.5%';
         }
 
-
     }
 
     // Update only KPIs provided by /assessor/metrics to avoid overwriting others
     function updateKpiFromMetrics(metrics) {
         const pendingElement = document.getElementById('pendingAssessments');
-        const totalElement = document.getElementById('totalAssessments');
 
         if (pendingElement) {
             const pending = (metrics.properties_needing_assessment ?? metrics.pending_assessments ?? 0);
             pendingElement.innerHTML = `<span class="kpi-number">${pending}</span>`;
         }
 
-        if (totalElement) {
-            const totalAssessments = (metrics.total_assessments ?? 0);
-            totalElement.innerHTML = `<span class="status-number">${totalAssessments}</span>`;
-        }
     }
 
     /**
@@ -867,12 +746,105 @@
     }
 
     /**
+     * Update assessment chart with real data
+     */
+    function updateAssessmentChart(dailyData) {
+        if (!window.assessmentChart || !dailyData) return;
+
+        window.assessmentChart.data.labels = dailyData.labels || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        window.assessmentChart.data.datasets[0].data = dailyData.data || [0, 0, 0, 0, 0, 0, 0];
+        window.assessmentChart.update();
+    }
+
+    /**
+     * Update transactions chart with real data
+     */
+    function updateTransactionsChart(dailyData) {
+        if (!window.transactionsChart || !dailyData) return;
+
+        window.transactionsChart.data.labels = dailyData.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        window.transactionsChart.data.datasets[0].data = dailyData.data || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        window.transactionsChart.update();
+    }
+
+    /**
+     * Update appointments chart with real data
+     */
+    function updateAppointmentsChart(dailyData) {
+        if (!window.appointmentsChart || !dailyData) return;
+
+        window.appointmentsChart.data.labels = dailyData.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        window.appointmentsChart.data.datasets[0].data = dailyData.data || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        window.appointmentsChart.update();
+    }
+
+    /**
+     * Update users chart with real data
+     */
+    function updateUsersChart(dailyData) {
+        if (!window.usersChart || !dailyData) return;
+
+        window.usersChart.data.labels = dailyData.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        window.usersChart.data.datasets[0].data = dailyData.data || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        window.usersChart.update();
+    }
+
+    /**
+     * Update property distribution chart with real data
+     */
+    function updatePropertyChart(distributionData) {
+        if (!window.propertyChart || !distributionData) {
+            console.log('Property chart update skipped:', !window.propertyChart ? 'Chart not initialized' : 'No data');
+            return;
+        }
+
+        const labels = distributionData.labels || [];
+        const data = distributionData.data || [];
+
+        // If no data, show white placeholder with border
+        if (data.length === 0 || data.every(val => val === 0)) {
+            window.propertyChart.data.labels = ['No Data Available'];
+            window.propertyChart.data.datasets[0].data = [1];
+            window.propertyChart.data.datasets[0].backgroundColor = ['rgba(255, 255, 255, 1)']; // White
+            window.propertyChart.data.datasets[0].borderColor = ['rgba(0, 0, 0, 0.2)']; // Light gray border
+            window.propertyChart.options.plugins.legend.display = false;
+        } else {
+            // Update chart with real data
+            window.propertyChart.data.labels = labels;
+            window.propertyChart.data.datasets[0].data = data;
+            
+            // Adjust colors array to match number of labels
+            const colors = [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 205, 86, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(153, 102, 255, 0.8)',
+                'rgba(201, 203, 207, 0.8)'
+            ];
+            const borderColors = [
+                'rgba(255, 99, 132, 1)',
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 205, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)',
+                'rgba(201, 203, 207, 1)'
+            ];
+
+            window.propertyChart.data.datasets[0].backgroundColor = colors.slice(0, labels.length);
+            window.propertyChart.data.datasets[0].borderColor = borderColors.slice(0, labels.length);
+            window.propertyChart.options.plugins.legend.display = true; // Show legend when data is available
+        }
+        
+        window.propertyChart.update();
+    }
+
+    /**
      * Refresh dashboard data
      */
     function refreshDashboard() {
         loadDashboardData();
         loadMetrics();
-        loadRecentActivity();
         showNotification('Dashboard refreshed', 'success');
     }
 
@@ -903,7 +875,6 @@
             case 'overview':
                 loadDashboardData();
                 loadMetrics();
-                loadRecentActivity();
                 break;
             case 'assessments':
                 loadAssessmentData();
@@ -1008,25 +979,6 @@
     function loadReportData() {
         // Initialize charts for reports tab
         initializeReportCharts();
-    }
-
-    /**
-     * Load recent activity data
-     */
-    function loadRecentActivity() {
-        apiFetch(`<?= base_url('assessor/recent-activity') ?>`)
-            .then(data => {
-                if (data.error) {
-                    console.error('Recent activity error:', data.error);
-                    return;
-                }
-
-                updateRecentActivityTable(data.activities || []);
-                updateRecentActivityList(data.activities || []);
-            })
-            .catch(error => {
-                console.error('Error loading recent activity:', error);
-            });
     }
 
     /**
@@ -1206,53 +1158,6 @@
     }
 
     /**
-     * Update recent activity table
-     */
-    function updateRecentActivityTable(activities) {
-        const tbody = document.getElementById('recentActivityTableBody');
-        if (!tbody) return;
-
-        if (activities.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="text-center">No recent activity</td></tr>';
-            return;
-        }
-
-        tbody.innerHTML = activities.map(activity => `
-        <tr>
-            <td>${activity.description || 'N/A'}</td>
-            <td>${activity.type || 'N/A'}</td>
-            <td><span class="badge bg-${getStatusColor(activity.status)}">${activity.status || 'N/A'}</span></td>
-            <td>${formatDate(activity.created_at)}</td>
-        </tr>
-    `).join('');
-    }
-
-    /**
-     * Update recent activity list
-     */
-    function updateRecentActivityList(activities) {
-        const list = document.getElementById('recentActivityList');
-        if (!list) return;
-
-        if (activities.length === 0) {
-            list.innerHTML = '<div class="no-activity">No recent activity</div>';
-            return;
-        }
-
-        list.innerHTML = activities.map(activity => `
-        <div class="activity-item">
-            <div class="activity-icon">
-                <i class="fas fa-${getActivityIcon(activity.type)}"></i>
-            </div>
-            <div class="activity-content">
-                <div class="activity-title">${activity.description || 'N/A'}</div>
-                <div class="activity-time">${formatDate(activity.created_at)}</div>
-            </div>
-        </div>
-    `).join('');
-    }
-
-    /**
      * Update document types grid
      */
     function updateDocumentTypesGrid(data) {
@@ -1372,26 +1277,27 @@
         if (window.propertyChart && typeof window.propertyChart.destroy === 'function') {
             window.propertyChart.destroy();
         }
-        if (window.summaryChart && typeof window.summaryChart.destroy === 'function') {
-            window.summaryChart.destroy();
+        if (window.transactionsChart && typeof window.transactionsChart.destroy === 'function') {
+            window.transactionsChart.destroy();
         }
-        if (window.residentialChart && typeof window.residentialChart.destroy === 'function') {
-            window.residentialChart.destroy();
+        if (window.appointmentsChart && typeof window.appointmentsChart.destroy === 'function') {
+            window.appointmentsChart.destroy();
         }
-        if (window.commercialChart && typeof window.commercialChart.destroy === 'function') {
-            window.commercialChart.destroy();
+        if (window.usersChart && typeof window.usersChart.destroy === 'function') {
+            window.usersChart.destroy();
         }
 
-        // Initialize main assessment chart
+        // Initialize main assessment chart with real data
         const assessmentCtx = document.getElementById('assessmentChart');
         if (assessmentCtx) {
+            // Chart will be updated with real data when dashboard data loads
             window.assessmentChart = new Chart(assessmentCtx, {
                 type: 'line',
                 data: {
                     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                     datasets: [{
                         label: 'Daily Assessments',
-                        data: [8, 12, 15, 10, 18, 5, 3],
+                        data: [0, 0, 0, 0, 0, 0, 0],
                         borderColor: 'rgb(75, 192, 192)',
                         backgroundColor: 'rgba(75, 192, 192, 0.1)',
                         tension: 0.1
@@ -1410,65 +1316,54 @@
             });
         }
 
-        // Initialize property chart
+        // Initialize property chart with real data
         const propertyCtx = document.getElementById('propertyChart');
         if (propertyCtx) {
+            // Chart will be updated with real data when dashboard data loads
+            // Initialize with white placeholder to ensure chart renders
             window.propertyChart = new Chart(propertyCtx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Residential', 'Commercial', 'Industrial', 'Agricultural'],
+                    labels: ['Loading...'],
                     datasets: [{
-                        data: [65, 20, 10, 5],
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 0.8)',
-                            'rgba(54, 162, 235, 0.8)',
-                            'rgba(255, 205, 86, 0.8)',
-                            'rgba(75, 192, 192, 0.8)'
-                        ],
-                        borderColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 205, 86, 1)',
-                            'rgba(75, 192, 192, 1)'
-                        ],
+                        data: [1], // Single segment to show white circle
+                        backgroundColor: ['rgba(255, 255, 255, 1)'], // White
+                        borderColor: ['rgba(0, 0, 0, 0.2)'], // Light gray border
                         borderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: false,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1.5,
                     plugins: {
                         title: {
                             display: true,
-                            text: 'Property Distribution'
+                            text: 'Property Distribution',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            display: false // Hide legend for placeholder
                         }
                     }
                 }
             });
         }
 
-        // Initialize summary chart
-        const summaryCtx = document.getElementById('summaryChart');
-        if (summaryCtx) {
-            window.summaryChart = new Chart(summaryCtx, {
+        // Initialize transactions chart
+        const transactionsCtx = document.getElementById('transactionsChart');
+        if (transactionsCtx) {
+            window.transactionsChart = new Chart(transactionsCtx, {
                 type: 'bar',
                 data: {
-                    labels: ['Pending', 'In Progress', 'Completed', 'Approved'],
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                     datasets: [{
-                        label: 'Assessment Status',
-                        data: [25, 15, 45, 35],
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 0.8)',
-                            'rgba(54, 162, 235, 0.8)',
-                            'rgba(255, 205, 86, 0.8)',
-                            'rgba(75, 192, 192, 0.8)'
-                        ],
-                        borderColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 205, 86, 1)',
-                            'rgba(75, 192, 192, 1)'
-                        ],
+                        label: 'Transactions',
+                        data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
                         borderWidth: 1
                     }]
                 },
@@ -1478,35 +1373,41 @@
                     plugins: {
                         title: {
                             display: true,
-                            text: 'Assessment Status Overview'
+                            text: 'Monthly Transactions'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
                         }
                     }
                 }
             });
         }
 
-        // Initialize residential chart
-        const residentialCtx = document.getElementById('residentialChart');
-        if (residentialCtx) {
-            window.residentialChart = new Chart(residentialCtx, {
-                type: 'doughnut',
+        // Initialize appointments chart
+        const appointmentsCtx = document.getElementById('appointmentsChart');
+        if (appointmentsCtx) {
+            window.appointmentsChart = new Chart(appointmentsCtx, {
+                type: 'line',
                 data: {
-                    labels: ['Single Family', 'Multi Family', 'Condo', 'Townhouse'],
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                     datasets: [{
-                        data: [45, 25, 20, 10],
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 0.8)',
-                            'rgba(54, 162, 235, 0.8)',
-                            'rgba(255, 205, 86, 0.8)',
-                            'rgba(75, 192, 192, 0.8)'
-                        ],
-                        borderColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 205, 86, 1)',
-                            'rgba(75, 192, 192, 1)'
-                        ],
-                        borderWidth: 2
+                        label: 'Appointments',
+                        data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        borderColor: 'rgb(255, 159, 64)',
+                        backgroundColor: 'rgba(255, 159, 64, 0.1)',
+                        tension: 0.1,
+                        fill: true
                     }]
                 },
                 options: {
@@ -1515,35 +1416,40 @@
                     plugins: {
                         title: {
                             display: true,
-                            text: 'Residential Property Types'
+                            text: 'Monthly Appointments'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
                         }
                     }
                 }
             });
         }
 
-        // Initialize commercial chart
-        const commercialCtx = document.getElementById('commercialChart');
-        if (commercialCtx) {
-            window.commercialChart = new Chart(commercialCtx, {
-                type: 'doughnut',
+        // Initialize users chart
+        const usersCtx = document.getElementById('usersChart');
+        if (usersCtx) {
+            window.usersChart = new Chart(usersCtx, {
+                type: 'bar',
                 data: {
-                    labels: ['Office', 'Retail', 'Warehouse', 'Restaurant'],
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                     datasets: [{
-                        data: [40, 30, 20, 10],
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 0.8)',
-                            'rgba(54, 162, 235, 0.8)',
-                            'rgba(255, 205, 86, 0.8)',
-                            'rgba(75, 192, 192, 0.8)'
-                        ],
-                        borderColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 205, 86, 1)',
-                            'rgba(75, 192, 192, 1)'
-                        ],
-                        borderWidth: 2
+                        label: 'New Users',
+                        data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
                     }]
                 },
                 options: {
@@ -1552,20 +1458,27 @@
                     plugins: {
                         title: {
                             display: true,
-                            text: 'Commercial Property Types'
+                            text: 'Monthly User Registrations'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
                         }
                     }
                 }
             });
         }
-    }
 
-    /**
-     * Refresh recent activity
-     */
-    function refreshRecentActivity() {
-        loadRecentActivity();
-        showNotification('Recent activity refreshed', 'success');
     }
 
     /**
@@ -1679,17 +1592,6 @@
         return statusColors[status] || 'secondary';
     }
 
-    function getActivityIcon(type) {
-        const activityIcons = {
-            'assessment': 'balance-scale',
-            'transaction': 'exchange-alt',
-            'document': 'file-alt',
-            'appointment': 'calendar-check',
-            'user': 'user'
-        };
-        return activityIcons[type] || 'info-circle';
-    }
-
     function getDocumentTypeIcon(type) {
         const documentIcons = {
             'tax_declaration': 'file-invoice',
@@ -1736,7 +1638,7 @@
     // Dashboard uses fetch API for data loading - no auto-refresh
 
     // Load dashboard data when page loads (normal method)
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         loadDashboardData();
         initializeOverviewCharts();
         updateDashboardTime();

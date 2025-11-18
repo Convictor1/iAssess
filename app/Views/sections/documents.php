@@ -14,9 +14,11 @@
             <h5 class="mb-3">Documents</h5>
             <!-- Toolbar like SharePoint -->
             <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-                <button class="btn btn-sm btn-outline-primary" onclick="openModal('uploadDocumentModal')"><i class="fas fa-upload"></i> Upload</button>
+                <button class="btn btn-sm btn-outline-primary" onclick="openModal('uploadDocumentModal')"><i
+                        class="fas fa-upload"></i> Upload</button>
                 <div class="btn-group">
-                    <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown"
+                        aria-expanded="false">
                         <i class="fas fa-download"></i> Download Forms
                     </button>
                     <ul class="dropdown-menu">
@@ -36,15 +38,18 @@
                 <!-- Hidden bulk action buttons (appear when items are selected) -->
                 <div id="bulkActionsBar" class="ms-2 d-none">
                     <div class="btn-group">
-                        <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelected()"><i class="fas fa-trash"></i> Delete</button>
-                        <button class="btn btn-sm btn-outline-primary" onclick="bulkDownloadSelected()"><i class="fas fa-download"></i> Download</button>
+                        <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelected()"><i
+                                class="fas fa-trash"></i> Delete</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="bulkDownloadSelected()"><i
+                                class="fas fa-download"></i> Download</button>
                     </div>
                     <span class="ms-2 small text-muted" id="bulkCount"></span>
                 </div>
                 <div class="ms-auto">
                     <div class="input-group input-group-sm" style="width: 260px;">
                         <span class="input-group-text"><i class="fas fa-search"></i></span>
-                        <input type="text" id="docSearchInput" class="form-control" placeholder="Find a file" oninput="applyDocSearch()">
+                        <input type="text" id="docSearchInput" class="form-control" placeholder="Find a file"
+                            oninput="applyDocSearch()">
                     </div>
                 </div>
             </div>
@@ -448,7 +453,7 @@
                     return `<tr data-kind="folder">
                                 <td><input type="checkbox"></td>
                                 <td>
-                                    <span class="me-2">${iconFor({kind:'folder'})}</span>
+                                    <span class="me-2">${iconFor({ kind: 'folder' })}</span>
                                     <span data-editable="name" data-old-value="${f.name}">${f.name}</span>
                                 </td>
                                 <td>Folder</td>
@@ -469,10 +474,10 @@
                                 <td><input type="checkbox"></td>
                                 <td>
                                     <span class="me-2">${iconFor(d)}</span>
-                                    <span title="${(d.original_filename||'').replace(/\"/g,'&quot;')}" data-editable="name" data-old-value="${(d.document_name||'').replace(/\"/g,'&quot;')}">${d.document_name || d.original_filename}</span>
+                                    <span title="${(d.original_filename || '').replace(/\"/g, '&quot;')}" data-editable="name" data-old-value="${(d.document_name || '').replace(/\"/g, '&quot;')}">${d.document_name || d.original_filename}</span>
                                     <span class="ms-2 badge bg-${statusBadge}">${d.verification_status || 'pending'}</span>
                                 </td>
-                                <td>${(d.document_type || '').replace(/_/g,' ')}</td>
+                                <td>${(d.document_type || '').replace(/_/g, ' ')}</td>
                                 <td>You</td>
                                 <td>Internal only</td>
                                 <td>${d.verified_by ? 'Assessor' : 'You'}</td>
@@ -502,34 +507,54 @@
             </script>
 
             <!-- Document Details Modal (Preview + Info) -->
-            <div class="modal fade" id="documentDetailsModal" tabindex="-1" aria-labelledby="documentDetailsLabel" aria-hidden="true">
-                <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal fade" id="documentDetailsModal" tabindex="-1" aria-labelledby="documentDetailsLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-dialog-scrollable" style="max-width: 95vw; width: 95vw;">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="documentDetailsLabel">
                                 <i class="fas fa-file me-2"></i>Document Details
                             </h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row g-3">
                                 <div class="col-lg-8">
                                     <div class="position-relative">
-                                        <div id="docPreviewContainer" style="min-height:420px;border:1px solid var(--border-color,#dee2e6);border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+                                        <div id="docPreviewContainer"
+                                            style="min-height:420px;border:1px solid var(--border-color,#dee2e6);border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
                                             <div class="text-center text-muted">
                                                 <div class="spinner-border text-primary mb-2" role="status"></div>
                                                 <div>Loading preview...</div>
                                             </div>
                                         </div>
-                                        <button id="fullSizeBtn" class="btn btn-sm btn-outline-primary position-absolute" style="top:10px;right:10px;z-index:10;display:none;" title="View Full Size">
-                                            <i class="fas fa-expand"></i>
-                                        </button>
+                                        <div class="btn-group position-absolute"
+                                            style="top:10px;right:10px;z-index:10;">
+                                            <button id="zoomOutBtn" class="btn btn-sm btn-outline-secondary"
+                                                style="display:none;" title="Zoom Out">
+                                                <i class="fas fa-search-minus"></i>
+                                            </button>
+                                            <button id="zoomResetBtn" class="btn btn-sm btn-outline-secondary"
+                                                style="display:none;" title="Reset Zoom">
+                                                <i class="fas fa-compress-arrows-alt"></i>
+                                            </button>
+                                            <button id="zoomInBtn" class="btn btn-sm btn-outline-secondary"
+                                                style="display:none;" title="Zoom In">
+                                                <i class="fas fa-search-plus"></i>
+                                            </button>
+                                            <button id="fullSizeBtn" class="btn btn-sm btn-outline-primary"
+                                                style="display:none;" title="View Full Size">
+                                                <i class="fas fa-expand"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-lg-4">
                                     <div class="card border-0 shadow-sm">
                                         <div class="card-body">
-                                            <h6 class="mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Info</h6>
+                                            <h6 class="mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Info
+                                            </h6>
                                             <div class="table-responsive">
                                                 <table class="table table-sm align-middle mb-0">
                                                     <tbody id="docMetaTable">
@@ -562,7 +587,7 @@
             <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
             <script>
                 // Expose routes for external JS with '/public' fallback when base_url lacks it
-                (function() {
+                (function () {
                     var base = '<?= rtrim(base_url(), '/') ?>';
                     var serve = '<?= base_url('owner/documents/serve/') ?>';
                     var download = '<?= base_url('owner/documents/download/') ?>';
@@ -582,44 +607,24 @@
                     };
                 })();
             </script>
-            <!-- Load owner-documents.js with fallback to /public path if base_url is set without /public -->
-            <script>
-                (function() {
-                    var head = document.getElementsByTagName('head')[0];
-                    var primary = '<?= base_url('asset/js/owner-documents.js?v=1') ?>';
-                    var s1 = document.createElement('script');
-                    s1.src = primary;
-                    s1.async = true;
-                    s1.onerror = function() {
-                        try {
-                            var base = '<?= rtrim(base_url(), '/') ?>';
-                            var alt = base + (base.endsWith('/public') ? '' : '/public') + '/asset/js/owner-documents.js?v=1';
-                            var s2 = document.createElement('script');
-                            s2.src = alt;
-                            s2.async = true;
-                            head.appendChild(s2);
-                        } catch (e) {}
-                    };
-                    head.appendChild(s1);
-                })();
-            </script>
+            <!-- Removed external owner-documents.js loader to prevent 404 console errors -->
             <!-- Minimal inline fallbacks if external JS fails to load -->
             <script>
-                (function() {
+                (function () {
                     var serveBase = '<?= base_url('owner/documents/serve/') ?>';
                     var downloadBase = '<?= base_url('owner/documents/download/') ?>';
                     if (typeof window.viewDocument !== 'function') {
-                        window.viewDocument = function(id) {
+                        window.viewDocument = function (id) {
                             try {
                                 window.open(serveBase + id, '_blank');
-                            } catch (e) {}
+                            } catch (e) { }
                         };
                     }
                     if (typeof window.downloadDocument !== 'function') {
-                        window.downloadDocument = function(id) {
+                        window.downloadDocument = function (id) {
                             try {
                                 window.open(downloadBase + id, '_blank');
-                            } catch (e) {}
+                            } catch (e) { }
                         };
                     }
                 })();

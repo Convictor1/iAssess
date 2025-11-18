@@ -210,21 +210,44 @@
         );
     }
 
-    // Logout function
+    // Logout function with confirmation modal
     function logout() {
-        showAdvancedNotification('Logging out...', 'Please wait while we securely log you out.', 'info', 2000);
+        openModal('logoutConfirmModal');
 
-        // Clear local storage data
-        localStorage.removeItem('theme');
-        localStorage.removeItem('userPreferences');
+        // Attach one-time confirm handler
+        const confirmBtn = document.getElementById('confirmLogoutBtn');
+        if (confirmBtn) {
+            const handler = function() {
+                // Feedback
+                showAdvancedNotification('Logging out...', 'Please wait while we securely log you out.', 'info', 1500);
 
-        // Clear session storage
-        sessionStorage.clear();
+                // Clear client-side state
+                try {
+                    localStorage.removeItem('theme');
+                } catch (e) {}
+                try {
+                    localStorage.removeItem('userPreferences');
+                } catch (e) {}
+                try {
+                    sessionStorage.clear();
+                } catch (e) {}
 
-        // Redirect to logout endpoint after brief delay
-        setTimeout(() => {
-            window.location.href = '<?= base_url('auth/logout') ?>';
-        }, 1000);
+                // Close modal to avoid UI clash
+                closeModal('logoutConfirmModal');
+
+                // Redirect to Auth controller logout
+                window.location.href = '<?= base_url('auth/logout') ?>';
+
+                // Cleanup listener
+                confirmBtn.removeEventListener('click', handler);
+            };
+            // Ensure no duplicate listeners
+            confirmBtn.replaceWith(confirmBtn.cloneNode(true));
+            const newConfirmBtn = document.getElementById('confirmLogoutBtn');
+            newConfirmBtn.addEventListener('click', handler, {
+                once: true
+            });
+        }
     }
 
 
@@ -236,6 +259,11 @@
         // Auto-fill user data when opening transaction modal
         if (modalId === 'newTransactionModal') {
             loadAndFillUserData();
+        }
+
+        // Auto-fill user data when opening profile edit modal
+        if (modalId === 'profileEditModal') {
+            loadProfileData();
         }
     }
 
@@ -373,6 +401,113 @@
                     'Failed to load your information. Please fill manually.',
                     'error');
             });
+    }
+
+    // Function to load user data for profile edit modal
+    function loadProfileData() {
+        showLoading();
+
+        fetch('<?= base_url('owner/user-data') ?>', {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+
+                if (data.success && data.data) {
+                    const userData = data.data;
+
+                    // Populate profile edit form fields
+                    const firstNameField = document.getElementById('modalFirstName');
+                    const lastNameField = document.getElementById('modalLastName');
+                    const emailField = document.getElementById('modalEmail');
+                    const phoneField = document.getElementById('modalPhone');
+                    const addressField = document.getElementById('modalAddress');
+                    const profilePicturePreview = document.getElementById('profilePicturePreview');
+                    const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+
+                    if (firstNameField && userData.firstname) {
+                        firstNameField.value = userData.firstname;
+                    }
+
+                    if (lastNameField && userData.lastname) {
+                        lastNameField.value = userData.lastname;
+                    }
+
+                    if (emailField && userData.email) {
+                        emailField.value = userData.email;
+                    }
+
+                    if (phoneField && userData.phone) {
+                        phoneField.value = userData.phone;
+                    }
+
+                    if (addressField && userData.address) {
+                        addressField.value = userData.address;
+                    }
+
+                    // Handle profile picture
+                    if (userData.profile_picture) {
+                        profilePicturePreview.src = userData.profile_picture;
+                        profilePicturePreview.style.display = 'block';
+                        profilePicturePlaceholder.style.display = 'none';
+                        document.getElementById('removePictureBtn').style.display = 'inline-block';
+                    } else {
+                        profilePicturePreview.style.display = 'none';
+                        profilePicturePlaceholder.style.display = 'flex';
+                        document.getElementById('removePictureBtn').style.display = 'none';
+                    }
+
+                    // Set up profile picture upload handler
+                    const profilePictureInput = document.getElementById('profilePictureInput');
+                    if (profilePictureInput) {
+                        profilePictureInput.onchange = function(e) {
+                            const file = e.target.files[0];
+                            if (file) {
+                                const reader = new FileReader();
+                                reader.onload = function(e) {
+                                    profilePicturePreview.src = e.target.result;
+                                    profilePicturePreview.style.display = 'block';
+                                    profilePicturePlaceholder.style.display = 'none';
+                                    document.getElementById('removePictureBtn').style.display = 'inline-block';
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                        };
+                    }
+                } else {
+                    showAdvancedNotification('Profile Load Error',
+                        'Unable to load your profile information. Please try again.',
+                        'warning');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showAdvancedNotification('Profile Load Error',
+                    'Failed to load your profile information. Please try again.',
+                    'error');
+            });
+    }
+
+    // Function to remove profile picture
+    function removeProfilePicture() {
+        const profilePicturePreview = document.getElementById('profilePicturePreview');
+        const profilePicturePlaceholder = document.getElementById('profilePicturePlaceholder');
+        const profilePictureInput = document.getElementById('profilePictureInput');
+        const removePictureBtn = document.getElementById('removePictureBtn');
+
+        // Reset the file input
+        if (profilePictureInput) {
+            profilePictureInput.value = '';
+        }
+
+        // Hide preview and show placeholder
+        profilePicturePreview.style.display = 'none';
+        profilePicturePlaceholder.style.display = 'flex';
+        removePictureBtn.style.display = 'none';
     }
 
     function showTransactionModal() {
@@ -814,6 +949,29 @@
         const targetSection = document.getElementById(sectionName);
         if (targetSection) {
             targetSection.classList.add('active');
+            // Initialize section-specific functionality
+            if (sectionName === 'reports-section') {
+                // Initialize reports data when reports section is shown
+                if (typeof window.refreshReports === 'function') {
+                    setTimeout(() => {
+                        window.refreshReports();
+                    }, 100); // Small delay to ensure section is visible
+                }
+            } else if (sectionName === 'documents-section') {
+                // Initialize documents data when documents section is shown
+                if (typeof window.loadDocuments === 'function') {
+                    setTimeout(() => {
+                        window.loadDocuments();
+                    }, 100);
+                }
+            } else if (sectionName === 'transactions-section') {
+                // Initialize transactions data when transactions section is shown
+                if (typeof window.loadTransactions === 'function') {
+                    setTimeout(() => {
+                        window.loadTransactions();
+                    }, 100);
+                }
+            }
         }
 
         // Update navigation active states (clean without status indicators)
@@ -954,29 +1112,100 @@
             var container = document.getElementById('docPreviewContainer');
             var dlBtn = document.getElementById('docDownloadBtn');
             var openRaw = document.getElementById('docOpenRawBtn');
+            var zoomInBtn = document.getElementById('zoomInBtn');
+            var zoomOutBtn = document.getElementById('zoomOutBtn');
+            var zoomResetBtn = document.getElementById('zoomResetBtn');
             var url = '<?= base_url('owner/documents/serve/') ?>' + documentId;
 
             if (container) {
                 container.innerHTML = '<div class="text-center text-muted"><div class="spinner-border text-primary mb-2" role="status"></div><div>Loading preview...</div></div>';
-                (function () {
+                (function() {
                     var headCT = '';
-                    fetch(url, { method: 'HEAD', credentials: 'include' })
-                        .then(function (hr) { headCT = (hr.headers.get('Content-Type') || '').toLowerCase(); })
-                        .catch(function () { headCT = ''; })
-                        .finally(function () {
+                    fetch(url, {
+                            method: 'HEAD',
+                            credentials: 'include'
+                        })
+                        .then(function(hr) {
+                            headCT = (hr.headers.get('Content-Type') || '').toLowerCase();
+                        })
+                        .catch(function() {
+                            headCT = '';
+                        })
+                        .finally(function() {
                             if (headCT.indexOf('image/') === 0) {
-                                container.innerHTML = '<img src="' + url + '" alt="preview" style="max-width:100%;max-height:100%;object-fit:contain;">';
+                                container.innerHTML = '<img id="docPreviewImage" src="' + url + '" alt="preview" style="max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;">';
+                                // show zoom controls for image
+                                if (zoomInBtn && zoomOutBtn && zoomResetBtn) {
+                                    var scale = 1;
+
+                                    function applyScale() {
+                                        var img = document.getElementById('docPreviewImage');
+                                        if (img) img.style.transform = 'scale(' + scale + ')';
+                                    }
+                                    zoomInBtn.style.display = 'inline-block';
+                                    zoomOutBtn.style.display = 'inline-block';
+                                    zoomResetBtn.style.display = 'inline-block';
+                                    zoomInBtn.onclick = function() {
+                                        scale = Math.min(scale + 0.1, 5);
+                                        applyScale();
+                                    };
+                                    zoomOutBtn.onclick = function() {
+                                        scale = Math.max(scale - 0.1, 0.2);
+                                        applyScale();
+                                    };
+                                    zoomResetBtn.onclick = function() {
+                                        scale = 1;
+                                        applyScale();
+                                    };
+                                }
                                 return;
                             }
-                            fetch(url, { credentials: 'include' })
-                                .then(function (r) { return r.blob(); })
-                                .then(function (blob) {
+                            fetch(url, {
+                                    credentials: 'include'
+                                })
+                                .then(function(r) {
+                                    return r.blob();
+                                })
+                                .then(function(blob) {
                                     var objectUrl = URL.createObjectURL(blob);
                                     // keep a global ref for cleanup on modal close
-                                    try { window.__docPreviewObjectURL = objectUrl; } catch (e) { /* no-op */ }
-                                    container.innerHTML = '<iframe src="' + objectUrl + '#toolbar=1" style="width:100%;height:520px;border:0;" allow="fullscreen"></iframe>';
+                                    try {
+                                        window.__docPreviewObjectURL = objectUrl;
+                                    } catch (e) {
+                                        /* no-op */ }
+                                    // render PDF with object URL
+                                    container.innerHTML = '<iframe id="docPreviewFrame" src="' + objectUrl + '#view=fitH" style="width:100%;height:520px;border:0;" allow="fullscreen"></iframe>';
+                                    // Basic zoom controls via CSS zoom on iframe (browser-dependent)
+                                    if (zoomInBtn && zoomOutBtn && zoomResetBtn) {
+                                        var zoom = 1;
+
+                                        function applyZoom() {
+                                            var frame = document.getElementById('docPreviewFrame');
+                                            if (frame) {
+                                                frame.style.transform = 'scale(' + zoom + ')';
+                                                frame.style.transformOrigin = '0 0';
+                                                frame.style.width = (100 / zoom) + '%';
+                                                frame.style.height = (520 / zoom) + 'px';
+                                            }
+                                        }
+                                        zoomInBtn.style.display = 'inline-block';
+                                        zoomOutBtn.style.display = 'inline-block';
+                                        zoomResetBtn.style.display = 'inline-block';
+                                        zoomInBtn.onclick = function() {
+                                            zoom = Math.min(zoom + 0.1, 3);
+                                            applyZoom();
+                                        };
+                                        zoomOutBtn.onclick = function() {
+                                            zoom = Math.max(zoom - 0.1, 0.5);
+                                            applyZoom();
+                                        };
+                                        zoomResetBtn.onclick = function() {
+                                            zoom = 1;
+                                            applyZoom();
+                                        };
+                                    }
                                 })
-                                .catch(function () {
+                                .catch(function() {
                                     container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-file fa-2x mb-2"></i><p>Preview not available. Use Download.</p></div>';
                                 });
                         });
@@ -1024,10 +1253,38 @@
                             var uploadedAt = doc.updated_at || doc.created_at || '';
                             var size = doc.file_size ? Number(doc.file_size) : null;
                             var related = 'N/A';
-                            if (doc.property && (doc.property.tax_declaration_no || doc.property.street)) {
-                                related = 'TD: ' + (doc.property.tax_declaration_no || 'N/A') + ' • ' + ((doc.property.street || '') + (doc.property.barangay ? ', ' + doc.property.barangay : ''));
-                            } else if (doc.property_id) {
-                                related = 'Property ID #' + doc.property_id;
+                            if (doc.property_id) {
+                                // Build property description from available data
+                                var propertyParts = [];
+
+                                // Add tax declaration number if available
+                                if (doc.tax_declaration_no) {
+                                    propertyParts.push('TD: ' + doc.tax_declaration_no);
+                                }
+
+                                // Add address components
+                                var addressParts = [];
+                                if (doc.unit_no) addressParts.push('Unit ' + doc.unit_no);
+                                if (doc.lot_no) addressParts.push('Lot ' + doc.lot_no);
+                                if (doc.block_no) addressParts.push('Block ' + doc.block_no);
+                                if (doc.street) addressParts.push(doc.street);
+                                if (doc.barangay) addressParts.push(doc.barangay);
+                                if (doc.city_municipality) addressParts.push(doc.city_municipality);
+
+                                if (addressParts.length > 0) {
+                                    propertyParts.push(addressParts.join(', '));
+                                }
+
+                                // Add property classification if available
+                                if (doc.property_classification) {
+                                    propertyParts.push(doc.property_classification);
+                                }
+
+                                if (propertyParts.length > 0) {
+                                    related = propertyParts.join(' • ');
+                                } else {
+                                    related = 'Property ID #' + doc.property_id;
+                                }
                             }
                             tbody.innerHTML =
                                 '<tr><th class="text-muted w-25">Name</th><td>' + escapeHtml(name) + '</td></tr>' +
@@ -1039,9 +1296,11 @@
                         }
                     })
                     .catch(function() {
-                        /* no-op */ });
+                        /* no-op */
+                    });
             } catch (e2) {
-                /* no-op */ }
+                /* no-op */
+            }
 
             if (typeof bootstrap !== 'undefined' && bootstrap.Modal && modalEl) {
                 bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -2023,6 +2282,174 @@
     // ================================
     // Add Property Modal JS
 
+    // ================================
+    // RELATED PROPERTY PICKER (Modal-based)
+    // ================================
+    let __ownerPropertiesCache = null;
+    let __propertyPickerTargetId = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Enhance selects to open picker modal instead of native dropdown
+        ['relatedProperty', 'editRelatedProperty', 'simpleProperty'].forEach(selectId => {
+            const selectEl = document.getElementById(selectId);
+            if (!selectEl) return;
+            selectEl.addEventListener('mousedown', function(e) {
+                // Prevent native dropdown and open modal picker
+                e.preventDefault();
+                openPropertyPicker(selectId);
+            });
+            // Also handle keyboard focus (Enter/Space)
+            selectEl.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openPropertyPicker(selectId);
+                }
+            });
+        });
+    });
+
+    function openPropertyPicker(targetSelectId) {
+        __propertyPickerTargetId = targetSelectId;
+        const modal = document.getElementById('propertyPickerModal');
+        if (!modal) return;
+
+        // Lazy-load data if needed
+        if (!__ownerPropertiesCache) {
+            fetchOwnerProperties().then(() => {
+                renderPropertyPickerTable();
+                showModal('propertyPickerModal');
+            }).catch(() => {
+                renderPropertyPickerTable();
+                showModal('propertyPickerModal');
+            });
+        } else {
+            renderPropertyPickerTable();
+            showModal('propertyPickerModal');
+        }
+
+        // Wire filters
+        const searchEl = document.getElementById('propertyPickerSearch');
+        const typeEl = document.getElementById('propertyPickerType');
+        const statusEl = document.getElementById('propertyPickerStatus');
+        if (searchEl && !searchEl.__wired) {
+            let t;
+            searchEl.addEventListener('input', function() {
+                clearTimeout(t);
+                t = setTimeout(renderPropertyPickerTable, 200);
+            });
+            searchEl.__wired = true;
+        }
+        if (typeEl && !typeEl.__wired) {
+            typeEl.addEventListener('change', renderPropertyPickerTable);
+            typeEl.__wired = true;
+        }
+        if (statusEl && !statusEl.__wired) {
+            statusEl.addEventListener('change', renderPropertyPickerTable);
+            statusEl.__wired = true;
+        }
+    }
+
+    function fetchOwnerProperties() {
+        return fetch('<?= base_url('owner/properties/list') ?>', {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data || data.success !== true) {
+                    throw new Error('Failed to load properties');
+                }
+                __ownerPropertiesCache = Array.isArray(data.properties) ? data.properties : [];
+                return __ownerPropertiesCache;
+            })
+            .catch(err => {
+                console.error('Error fetching properties for picker:', err);
+                __ownerPropertiesCache = Array.isArray(__ownerPropertiesCache) ? __ownerPropertiesCache : [];
+                return __ownerPropertiesCache;
+            });
+    }
+
+    function renderPropertyPickerTable() {
+        const tableBody = document.querySelector('#propertyPickerTable tbody');
+        const emptyState = document.getElementById('propertyPickerEmpty');
+        if (!tableBody) return;
+
+        const q = (document.getElementById('propertyPickerSearch')?.value || '').toLowerCase();
+        const type = (document.getElementById('propertyPickerType')?.value || '').toLowerCase();
+        const status = (document.getElementById('propertyPickerStatus')?.value || '').toLowerCase();
+
+        const rows = (__ownerPropertiesCache || [])
+            .filter(p => {
+                const matchesText = !q || (
+                    (p.tax_declaration_no || '').toLowerCase().includes(q) ||
+                    (p.street || '').toLowerCase().includes(q) ||
+                    (p.barangay || '').toLowerCase().includes(q) ||
+                    (p.property_type || '').toLowerCase().includes(q)
+                );
+                const matchesType = !type || (String(p.property_type || '').toLowerCase() === type);
+                const matchesStatus = !status || (String(p.status || '').toLowerCase() === status);
+                return matchesText && matchesType && matchesStatus;
+            })
+            .map(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${escapeHtml(p.tax_declaration_no || 'N/A')}</td>
+                    <td>${escapeHtml([p.street, p.city_municipality].filter(Boolean).join(', ') || 'N/A')}</td>
+                    <td>${escapeHtml((p.property_type || 'N/A').toString())}</td>
+                    <td>${escapeHtml(p.barangay || 'N/A')}</td>
+                    <td style="text-align: right;">
+                        <button type="button" class="btn btn-sm btn-primary" data-select-property="${p.id}">
+                            Select
+                        </button>
+                    </td>`;
+                return tr;
+            });
+
+        tableBody.innerHTML = '';
+        rows.forEach(tr => tableBody.appendChild(tr));
+
+        if (emptyState) emptyState.style.display = rows.length ? 'none' : 'block';
+
+        // Wire select buttons
+        tableBody.querySelectorAll('button[data-select-property]').forEach(btn => {
+            if (btn.__wired) return;
+            btn.__wired = true;
+            btn.addEventListener('click', function() {
+                const propertyId = this.getAttribute('data-select-property');
+                applyPropertySelection(propertyId);
+            });
+        });
+    }
+
+    function applyPropertySelection(propertyId) {
+        const targetId = __propertyPickerTargetId;
+        if (!targetId) return;
+        const selectEl = document.getElementById(targetId);
+        if (!selectEl) return;
+
+        // Ensure the option exists; if not, add a temporary descriptive option
+        let option = Array.from(selectEl.options).find(o => String(o.value) === String(propertyId));
+        if (!option) {
+            const p = (__ownerPropertiesCache || []).find(x => String(x.id) === String(propertyId));
+            option = document.createElement('option');
+            option.value = propertyId;
+            option.textContent = p ? `${p.tax_declaration_no || 'TD'} - ${p.street || ''}${p.barangay ? ', ' + p.barangay : ''}` : `Property #${propertyId}`;
+            selectEl.appendChild(option);
+        }
+        selectEl.value = String(propertyId);
+
+        // Close modal and emit change for any listeners
+        closeModal('propertyPickerModal');
+        const evt = new Event('change', {
+            bubbles: true
+        });
+        selectEl.dispatchEvent(evt);
+    }
+
     function savePropertyModal() {
         // Get form data
         const taxDeclarationNo = document.getElementById('newTaxDeclarationNo')?.value?.trim();
@@ -2037,9 +2464,6 @@
         const cityMunicipality = document.getElementById('newCityMunicipality')?.value?.trim();
         const province = document.getElementById('newProvince')?.value?.trim();
         const zipCode = document.getElementById('newZipCode')?.value?.trim();
-        const landArea = document.getElementById('newLandArea')?.value;
-        const floorArea = document.getElementById('newFloorArea')?.value;
-        const yearConstructed = document.getElementById('newYearConstructed')?.value;
         const boundariesNorth = document.getElementById('newBoundariesNorth')?.value?.trim();
         const boundariesSouth = document.getElementById('newBoundariesSouth')?.value?.trim();
         const boundariesEast = document.getElementById('newBoundariesEast')?.value?.trim();
@@ -2047,32 +2471,10 @@
         const notes = document.getElementById('newPropertyNotes')?.value?.trim();
 
         // Validate required fields
-        /*
         if (!taxDeclarationNo || !propertyType || !street || !barangay) {
             showAdvancedNotification('Validation Error', 'Please fill in all required fields (Tax Declaration No, Property Type, Street, Barangay)', 'error');
             return;
         }
-
-        // Validate year constructed
-        if (yearConstructed) {
-            const year = parseInt(yearConstructed);
-            if (isNaN(year) || year < 1900 || year > 2100) {
-                showAdvancedNotification('Validation Error', 'Year constructed must be between 1900 and 2100', 'error');
-                return;
-            }
-        }
-
-        // Validate land area and floor area
-        if (landArea && (isNaN(parseFloat(landArea)) || parseFloat(landArea) <= 0)) {
-            showAdvancedNotification('Validation Error', 'Land area must be a positive number', 'error');
-            return;
-        }
-
-        if (floorArea && (isNaN(parseFloat(floorArea)) || parseFloat(floorArea) <= 0)) {
-            showAdvancedNotification('Validation Error', 'Floor area must be a positive number', 'error');
-            return;
-        }
-        */
 
         // Prepare property data
         const propertyData = {
@@ -2088,9 +2490,6 @@
             city_municipality: cityMunicipality,
             province: province,
             zip_code: zipCode,
-            land_area: landArea ? parseFloat(landArea) : null,
-            floor_area: floorArea ? parseFloat(floorArea) : null,
-            year_constructed: yearConstructed ? parseInt(yearConstructed) : null,
             boundaries_north: boundariesNorth,
             boundaries_south: boundariesSouth,
             boundaries_east: boundariesEast,
@@ -2099,52 +2498,51 @@
         };
 
         // Check if tax declaration number already exists
-        /*
         checkTaxDeclarationExists(taxDeclarationNo).then(exists => {
             if (exists) {
                 showAdvancedNotification('Validation Error', 'Tax declaration number already exists. Please use a different number.', 'error');
                 return;
             }
-        */
-        // Show loading
-        showLoading();
 
-        // Debug: Property data prepared for submission
-        // Property data being sent to server
+            // Show loading
+            showLoading();
 
-        // Send request to create property
-        fetch('<?= base_url('owner/property/create') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(propertyData)
-            })
-            .then(response => response.json())
-            .then(data => {
-                hideLoading();
-                if (data.success) {
-                    showAdvancedNotification('Success', 'Property added successfully!', 'success');
-                    closeModal('addPropertyModal');
+            // Debug: Property data prepared for submission
+            // Property data being sent to server
 
-                    // Clear form
-                    clearPropertyForm();
+            // Send request to create property
+            fetch('<?= base_url('owner/property/create') ?>', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(propertyData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.success) {
+                        showAdvancedNotification('Success', 'Property added successfully!', 'success');
+                        closeModal('addPropertyModal');
 
-                    // Reload page after short delay to show new property
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1500);
-                } else {
-                    showAdvancedNotification('Error', data.message || 'Failed to add property', 'error');
-                }
-            })
-            .catch(error => {
-                hideLoading();
-                console.error('Error:', error);
-                showAdvancedNotification('Error', 'Failed to add property. Please try again.', 'error');
-            });
-        // });
+                        // Clear form
+                        clearPropertyForm();
+
+                        // Reload page after short delay to show new property
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1500);
+                    } else {
+                        showAdvancedNotification('Error', data.message || 'Failed to add property', 'error');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    console.error('Error:', error);
+                    showAdvancedNotification('Error', 'Failed to add property. Please try again.', 'error');
+                });
+        });
     }
 
     // Clear property form
@@ -2152,7 +2550,7 @@
         const formFields = [
             'newTaxDeclarationNo', 'newTitleNumber', 'newPropertyType', 'newPropertyClassification',
             'newUnitNo', 'newLotNo', 'newBlockNo', 'newStreet', 'newBarangay', 'newCityMunicipality',
-            'newProvince', 'newZipCode', 'newLandArea', 'newFloorArea', 'newYearConstructed',
+            'newProvince', 'newZipCode',
             'newBoundariesNorth', 'newBoundariesSouth', 'newBoundariesEast', 'newBoundariesWest',
             'newPropertyNotes'
         ];
@@ -2205,9 +2603,6 @@
                          <p><strong>City/Municipality:</strong> ${property.city_municipality || 'N/A'}</p>
                         <p><strong>Province:</strong> ${property.province || 'N/A'}</p>
                         <p><strong>Zip Code:</strong> ${property.zip_code || 'N/A'}</p>
-                        <p><strong>Land Area:</strong> ${property.land_area ? property.land_area + ' sq.m' : 'N/A'}</p>
-                        <p><strong>Floor Area:</strong> ${property.floor_area ? property.floor_area + ' sq.m' : 'N/A'}</p>
-                        <p><strong>Year Constructed:</strong> ${property.year_constructed || 'N/A'}</p>
 
                          </div>
                     </div>
@@ -2273,10 +2668,7 @@
                         'editCityMunicipality': property.city_municipality,
                         'editProvince': property.province,
                         'editZipCode': property.zip_code,
-                        'editLandArea': property.land_area,
-                        'editFloorArea': property.floor_area,
                         'editMarketValue': property.market_value,
-                        'editYearConstructed': property.year_constructed,
                         'editBoundariesNorth': property.boundaries_north,
                         'editBoundariesSouth': property.boundaries_south,
                         'editBoundariesEast': property.boundaries_east,
@@ -2434,10 +2826,7 @@
             city_municipality: document.getElementById('newCityMunicipality')?.value?.trim(),
             province: document.getElementById('newProvince')?.value?.trim(),
             zip_code: document.getElementById('newZipCode')?.value?.trim(),
-            land_area: document.getElementById('newLandArea')?.value?.trim(),
-            floor_area: document.getElementById('newFloorArea')?.value?.trim(),
             // market_value removed
-            year_constructed: document.getElementById('newYearConstructed')?.value?.trim(),
             boundaries_north: document.getElementById('newBoundariesNorth')?.value?.trim(),
             boundaries_south: document.getElementById('newBoundariesSouth')?.value?.trim(),
             boundaries_east: document.getElementById('newBoundariesEast')?.value?.trim(),
@@ -2488,7 +2877,7 @@
         const formFields = [
             'newTaxDeclarationNo', 'newTitleNumber', 'newPropertyType', 'newPropertyClassification',
             'newUnitNo', 'newLotNo', 'newBlockNo', 'newStreet', 'newBarangay', 'newCityMunicipality',
-            'newProvince', 'newZipCode', 'newLandArea', 'newFloorArea', 'newYearConstructed',
+            'newProvince', 'newZipCode',
             'newBoundariesNorth', 'newBoundariesSouth', 'newBoundariesEast', 'newBoundariesWest',
             'newPropertyNotes'
         ];
@@ -3363,23 +3752,34 @@
 
                         if (container) {
                             container.innerHTML = '<div class="text-center text-muted"><div class="spinner-border text-primary mb-2" role="status"></div><div>Loading preview...</div></div>';
-                            (function () {
+                            (function() {
                                 var headCT = '';
-                                fetch(url, { method: 'HEAD', credentials: 'include' })
-                                    .then(function (hr) { headCT = (hr.headers.get('Content-Type') || '').toLowerCase(); })
-                                    .catch(function () { headCT = ''; })
-                                    .finally(function () {
+                                fetch(url, {
+                                        method: 'HEAD',
+                                        credentials: 'include'
+                                    })
+                                    .then(function(hr) {
+                                        headCT = (hr.headers.get('Content-Type') || '').toLowerCase();
+                                    })
+                                    .catch(function() {
+                                        headCT = '';
+                                    })
+                                    .finally(function() {
                                         if (headCT.indexOf('image/') === 0) {
                                             container.innerHTML = '<img src="' + url + '" alt="preview" style="max-width:100%;max-height:100%;object-fit:contain;">';
                                             return;
                                         }
-                                        fetch(url, { credentials: 'include' })
-                                            .then(function (r) { return r.blob(); })
-                                            .then(function (blob) {
+                                        fetch(url, {
+                                                credentials: 'include'
+                                            })
+                                            .then(function(r) {
+                                                return r.blob();
+                                            })
+                                            .then(function(blob) {
                                                 var objectUrl = URL.createObjectURL(blob);
                                                 container.innerHTML = '<iframe src="' + objectUrl + '#toolbar=1" style="width:100%;height:520px;border:0;" allow="fullscreen"></iframe>';
                                             })
-                                            .catch(function () {
+                                            .catch(function() {
                                                 container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-file fa-2x mb-2"></i><p>Preview not available. Use Download.</p></div>';
                                             });
                                     });
@@ -3427,10 +3827,38 @@
                                         var uploadedAt = doc.updated_at || doc.created_at || '';
                                         var size = doc.file_size ? Number(doc.file_size) : null;
                                         var related = 'N/A';
-                                        if (doc.property && (doc.property.tax_declaration_no || doc.property.street)) {
-                                            related = 'TD: ' + (doc.property.tax_declaration_no || 'N/A') + ' • ' + ((doc.property.street || '') + (doc.property.barangay ? ', ' + doc.property.barangay : ''));
-                                        } else if (doc.property_id) {
-                                            related = 'Property ID #' + doc.property_id;
+                                        if (doc.property_id) {
+                                            // Build property description from available data
+                                            var propertyParts = [];
+
+                                            // Add tax declaration number if available
+                                            if (doc.tax_declaration_no) {
+                                                propertyParts.push('TD: ' + doc.tax_declaration_no);
+                                            }
+
+                                            // Add address components
+                                            var addressParts = [];
+                                            if (doc.unit_no) addressParts.push('Unit ' + doc.unit_no);
+                                            if (doc.lot_no) addressParts.push('Lot ' + doc.lot_no);
+                                            if (doc.block_no) addressParts.push('Block ' + doc.block_no);
+                                            if (doc.street) addressParts.push(doc.street);
+                                            if (doc.barangay) addressParts.push(doc.barangay);
+                                            if (doc.city_municipality) addressParts.push(doc.city_municipality);
+
+                                            if (addressParts.length > 0) {
+                                                propertyParts.push(addressParts.join(', '));
+                                            }
+
+                                            // Add property classification if available
+                                            if (doc.property_classification) {
+                                                propertyParts.push(doc.property_classification);
+                                            }
+
+                                            if (propertyParts.length > 0) {
+                                                related = propertyParts.join(' • ');
+                                            } else {
+                                                related = 'Property ID #' + doc.property_id;
+                                            }
                                         }
                                         tbody.innerHTML =
                                             '<tr><th class="text-muted w-25">Name</th><td>' + escapeHtml(name) + '</td></tr>' +
@@ -3442,9 +3870,11 @@
                                     }
                                 })
                                 .catch(function() {
-                                    /* no-op */ });
+                                    /* no-op */
+                                });
                         } catch (e2) {
-                            /* no-op */ }
+                            /* no-op */
+                        }
 
                         if (typeof bootstrap !== 'undefined' && bootstrap.Modal && modalEl) {
                             bootstrap.Modal.getOrCreateInstance(modalEl).show();

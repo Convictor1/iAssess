@@ -4,29 +4,7 @@
             <i class="fas fa-file-alt"></i>
             Document Verification
         </div>
-        <div class="section-actions d-flex align-items-center gap-2 flex-wrap">
-            <div class="input-group" style="flex: 0 0 250px;">
-                <span class="input-group-text"><i class="fas fa-search"></i></span>
-                <input type="text" id="docSearch" class="form-control" placeholder="Search documents...">
-            </div>
-            <select id="docStatusFilter" class="form-select" style="flex: 0 0 140px;">
-                <option value="">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="verified">Verified</option>
-                <option value="rejected">Rejected</option>
-            </select>
-            <button class="btn btn-primary" onclick="loadDocuments()">
-                <i class="fas fa-sync-alt me-1"></i>Refresh
-            </button>
-        </div>
-
-        <!-- View Toggle -->
-        <div class="d-flex justify-content-end mb-2">
-            <div class="btn-group">
-                <button id="docListBtn" class="btn btn-outline-secondary"><i class="fas fa-list"></i></button>
-                <button id="docGridBtn" class="btn btn-outline-secondary active"><i class="fas fa-th"></i></button>
-            </div>
-        </div>
+			
     </div>
 
     <!-- Dashboard Cards -->
@@ -77,6 +55,14 @@
         </div>
     </div>
 
+		<!-- View Toggle (moved below dashboard to match appointments) -->
+		<div class="d-flex justify-content-end mb-2">
+			<div class="btn-group">
+				<button id="docListBtn" class="btn btn-outline-secondary"><i class="fas fa-list"></i></button>
+				<button id="docGridBtn" class="btn btn-outline-secondary active"><i class="fas fa-th"></i></button>
+        </div>
+    </div>
+
     <!-- Loading -->
     <div id="documentsLoading" class="text-center my-3" style="display:none;">
         <div class="spinner-border" role="status"></div>
@@ -121,8 +107,7 @@
     };
     let docView = 'grid';
 
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('Document verification system initialized');
+    document.addEventListener('DOMContentLoaded', function () {
 
         // Setup event listeners
         const search = document.getElementById('docSearch');
@@ -131,7 +116,6 @@
         if (search) {
             search.addEventListener('input', debounce(e => {
                 docFilters.search = e.target.value;
-                console.log('Search filter changed:', docFilters.search);
                 loadDocuments();
             }, 300));
         }
@@ -139,7 +123,6 @@
         if (status) {
             status.addEventListener('change', e => {
                 docFilters.status = e.target.value;
-                console.log('Status filter changed:', docFilters.status);
                 loadDocuments();
             });
         }
@@ -149,13 +132,13 @@
         const gridBtn = document.getElementById('docGridBtn');
 
         if (listBtn) {
-            listBtn.addEventListener('click', function() {
+            listBtn.addEventListener('click', function () {
                 switchDocumentView('list');
             });
         }
 
         if (gridBtn) {
-            gridBtn.addEventListener('click', function() {
+            gridBtn.addEventListener('click', function () {
                 switchDocumentView('grid');
             });
         }
@@ -193,8 +176,6 @@
     }
 
     function loadDocuments() {
-        console.log('=== loadDocuments() called ===');
-        console.log('Loading documents...'); // Debug log
         setLoading('documents', true);
 
         const params = new URLSearchParams({
@@ -204,26 +185,18 @@
         });
 
         const url = '<?= base_url('assessor/documents') ?>?' + params.toString();
-        console.log('Fetching from:', url); // Debug log
 
         // First, let's test if the endpoint is working
         fetch('<?= base_url('assessor/test-documents') ?>', {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(r => r.json())
             .then(testRes => {
-                console.log('Test endpoint response:', testRes); // Debug log
-
                 if (testRes.success) {
-                    console.log('Documents table exists:', testRes.data.documents_table_exists);
-                    console.log('Total documents:', testRes.data.total_documents);
-                    console.log('Sample documents:', testRes.data.sample_documents);
-
                     if (testRes.data.total_documents === 0) {
-                        console.log('No documents found in database');
                         setLoading('documents', false);
                         renderDocuments([]);
                         updateDashboardCards([]);
@@ -235,20 +208,14 @@
 
         // Now try to load actual documents
         fetch(url, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                cache: 'no-store'
-            })
-            .then(r => {
-                console.log('Response status:', r.status); // Debug log
-                return r.json();
-            })
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            cache: 'no-store'
+        })
+            .then(r => r.json())
             .then(res => {
-                console.log('=== Documents Response ===');
-                console.log('Response data:', res); // Debug log
-                console.log('Documents count:', res.data ? res.data.length : 'No data');
                 setLoading('documents', false);
 
                 if (!res.success) {
@@ -268,7 +235,6 @@
     }
 
     function renderDocuments(documents) {
-        console.log('Rendering documents:', documents);
 
         if (documents.length === 0) {
             // Handle empty state for both views
@@ -479,15 +445,9 @@
             // Always use the serve endpoint so paths work regardless of storage
             const href = '<?= base_url('owner/documents/serve') ?>/' + encodeURIComponent(id);
 
-            // PDF → PDF.js if available
+            // PDF → open new tab directly
             if (mime === 'application/pdf' || filename.endsWith('.pdf')) {
-                const viewer = '<?= base_url('pdfjs/web/viewer.html') ?>';
-                if (viewer && viewer.indexOf('undefined') === -1) {
-                    const url = viewer + '?file=' + encodeURIComponent(href);
-                    window.open(url, '_blank');
-                } else {
-                    window.open(href, '_blank');
-                }
+                window.open(href, '_blank');
                 return;
             }
 
@@ -549,35 +509,28 @@
             if (window.__docLightbox) {
                 window.__docLightbox.destroy();
             }
-        } catch (_) {}
+        } catch (_) { }
         try {
             window.__docLightbox = GLightbox({
                 selector: '.glightbox'
             });
-        } catch (_) {}
+        } catch (_) { }
     }
 
     function assessorVerifyDocument(id) {
-        console.log('Verifying document ID:', id);
         if (confirm('Are you sure you want to verify this document?')) {
-            console.log('Sending verification request...');
             fetch('<?= base_url('assessor/document/verify') ?>', {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: `document_id=${id}&notes=Document verified by assessor`
-                })
-                .then(r => {
-                    console.log('Response status:', r.status);
-                    return r.json();
-                })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `document_id=${id}&notes=Document verified by assessor`
+            })
+                .then(r => r.json())
                 .then(res => {
-                    console.log('Verification response:', res);
                     if (res.success) {
                         showNotification('Document verified successfully', 'success');
-                        console.log('Reloading documents...');
                         forceRefreshDocuments(); // Hard refresh to update the view
                     } else {
                         showNotification(res.message || 'Failed to verify document', 'error');
@@ -594,13 +547,13 @@
         const reason = prompt('Please provide a rejection reason:');
         if (reason && reason.trim()) {
             fetch('<?= base_url('assessor/document/reject') ?>', {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: `document_id=${id}&reason=${encodeURIComponent(reason.trim())}`
-                })
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `document_id=${id}&reason=${encodeURIComponent(reason.trim())}`
+            })
                 .then(r => r.json())
                 .then(res => {
                     if (res.success) {
@@ -711,7 +664,6 @@
 
     // Force refresh documents with cache busting
     function forceRefreshDocuments() {
-        console.log('Force refreshing documents...');
         setLoading('documents', true);
 
         // Clear any stored documents to force fresh load
@@ -739,14 +691,11 @@
 
         if (searchInput) searchInput.value = '';
         if (statusSelect) statusSelect.value = '';
-
-        console.log('Document filters cleared');
         loadDocuments();
     }
 
     // Enhanced document refresh with better error handling
     function refreshDocuments() {
-        console.log('Refreshing documents...');
         setLoading('documents', true);
 
         // Clear any stored documents to force fresh load
@@ -755,3 +704,4 @@
         loadDocuments();
     }
 </script>
+

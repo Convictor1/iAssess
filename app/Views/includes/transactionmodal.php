@@ -1,7 +1,6 @@
 <!-- ================================ -->
 <!-- MULTI-STEP TRANSACTION MODAL -->
 <!-- ================================ -->
-
 <style>
     /* Enhanced Loading Overlay (from application form) */
     .loading-overlay {
@@ -16,11 +15,9 @@
         align-items: center;
         z-index: 10000;
     }
-
     .loading-overlay.show {
         display: flex;
     }
-
     .loading-content {
         background: white;
         padding: 40px;
@@ -30,7 +27,6 @@
         max-width: 300px;
         width: 90%;
     }
-
     .loading-spinner {
         width: 50px;
         height: 50px;
@@ -40,7 +36,6 @@
         animation: spin 1s linear infinite;
         margin: 0 auto 20px auto;
     }
-
     @keyframes spin {
         0% {
             transform: rotate(0deg);
@@ -131,23 +126,14 @@
         padding: 16px;
         border-radius: 8px;
         background: white;
+        user-select: text;
+        /* Allow text selection */
+        -webkit-user-select: text;
+        -moz-user-select: text;
+        -ms-user-select: text;
     }
 
-    .cert-card::before {
-        content: "Click to select";
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        font-size: 10px;
-        color: #6c757d;
-        opacity: 0.7;
-        transition: opacity 0.2s ease;
-    }
-
-    .cert-card:hover::before {
-        opacity: 1;
-        color: #007bff;
-    }
+    /* Removed click to select text - cleaner interface */
 
     .cert-card:hover {
         border-color: #007bff;
@@ -453,88 +439,88 @@
 
     // Assessment Types Configuration
     const assessmentTypes = [{
-            value: 'new_house',
-            label: 'New Declaration (House/Building)',
-            icon: 'fas fa-home'
-        },
-        {
-            value: 'new_machinery',
-            label: 'New Declaration (Machineries)',
-            icon: 'fas fa-cogs'
-        },
-        {
-            value: 'transfer',
-            label: 'Transfer of Ownership',
-            icon: 'fas fa-exchange-alt'
-        },
-        {
-            value: 'consolidation',
-            label: 'Consolidation',
-            icon: 'fas fa-compress-arrows-alt'
-        },
-        {
-            value: 'segregation',
-            label: 'Segregation',
-            icon: 'fas fa-expand-arrows-alt'
-        },
-        {
-            value: 'reassessment',
-            label: 'Re-Assessment',
-            icon: 'fas fa-redo'
-        },
-        {
-            value: 'cancellation',
-            label: 'Others: Cancellation',
-            icon: 'fas fa-times-circle'
-        },
-        {
-            value: 'correction',
-            label: 'Others: Correction',
-            icon: 'fas fa-edit'
-        },
-        {
-            value: 'untagging',
-            label: 'Others: Untagging of Idle Land',
-            icon: 'fas fa-tag'
-        },
-        {
-            value: 'undeclared',
-            label: 'Others: Undeclared Land/Revision',
-            icon: 'fas fa-file-plus'
-        }
+        value: 'new_house',
+        label: 'New Declaration (House/Building)',
+        icon: 'fas fa-home'
+    },
+    {
+        value: 'new_machinery',
+        label: 'New Declaration (Machineries)',
+        icon: 'fas fa-cogs'
+    },
+    {
+        value: 'transfer',
+        label: 'Transfer of Ownership',
+        icon: 'fas fa-exchange-alt'
+    },
+    {
+        value: 'consolidation',
+        label: 'Consolidation',
+        icon: 'fas fa-compress-arrows-alt'
+    },
+    {
+        value: 'segregation',
+        label: 'Segregation',
+        icon: 'fas fa-expand-arrows-alt'
+    },
+    {
+        value: 'reassessment',
+        label: 'Re-Assessment',
+        icon: 'fas fa-redo'
+    },
+    {
+        value: 'cancellation',
+        label: 'Others: Cancellation',
+        icon: 'fas fa-times-circle'
+    },
+    {
+        value: 'correction',
+        label: 'Others: Correction',
+        icon: 'fas fa-edit'
+    },
+    {
+        value: 'untagging',
+        label: 'Others: Untagging of Idle Land',
+        icon: 'fas fa-tag'
+    },
+    {
+        value: 'undeclared',
+        label: 'Others: Undeclared Land/Revision',
+        icon: 'fas fa-file-plus'
+    }
     ];
 
     // Certification Types Configuration
     const certificationTypes = [{
-            value: 'tax_declaration',
-            label: 'CERTIFIED TRUE COPY OF TAX DECLARATION',
-            price: 50
-        },
-        {
-            value: 'no_improvement',
-            label: 'CERTIFICATE OF NO IMPROVEMENT (Vacant Lot)',
-            price: 50
-        },
-        {
-            value: 'land_holdings',
-            label: 'CERTIFICATE OF LAND HOLDINGS',
-            price: 50
-        },
-        {
-            value: 'tax_mapping',
-            label: 'TAXMAPPING VERIFICATION MAP',
-            price: 100
-        },
-        {
-            value: 'old_td_traceback',
-            label: 'CERTIFIED TRUE COPY OF OLD T.D. (Traceback)',
-            price: 50
-        },
-        {
-            value: 'others',
-            label: 'Others',
-            price: 75
-        }
+        value: 'tax_declaration',
+        label: 'CERTIFIED TRUE COPY OF TAX DECLARATION',
+        price: 50
+    },
+    {
+        value: 'no_improvement',
+        label: 'CERTIFICATE OF NO IMPROVEMENT (Vacant Lot)',
+        price: 50
+    },
+    {
+        value: 'land_holdings',
+        label: 'CERTIFICATE OF LAND HOLDINGS',
+        price: 50
+    },
+    {
+        value: 'tax_mapping',
+        label: 'TAXMAPPING VERIFICATION MAP',
+        price: 100
+    },
+    {
+        value: 'old_td_traceback',
+        label: 'CERTIFIED TRUE COPY OF OLD T.D. (Traceback)',
+        price: 50
+    },
+    {
+        value: 'others',
+        label: 'Others',
+        price: 75
+    }
     ];
 
     // Other Certificate Options
@@ -755,8 +741,6 @@
                 break;
             case 5: // Requestor Information
                 container.innerHTML = await generateRequestorInfoForm();
-                // Auto-fill requestor information with user data
-                setTimeout(() => loadAndFillUserData(), 10);
                 break;
             case 6: // Review & Submit
                 container.innerHTML = generateReviewStep();
@@ -781,8 +765,6 @@
                 break;
             case 5: // Requestor Information
                 container.innerHTML = await generateRequestorInfoForm();
-                // Auto-fill requestor information with user data
-                setTimeout(() => loadAndFillUserData(), 100);
                 break;
             case 6: // Review & Submit
                 container.innerHTML = generateReviewStep();
@@ -804,8 +786,6 @@
                 break;
             case 4: // Requestor Information
                 container.innerHTML = await generateRequestorInfoForm();
-                // Auto-fill requestor information with user data
-                setTimeout(() => loadAndFillUserData(), 100);
                 break;
             case 5: // Review & Submit
                 container.innerHTML = generateReviewStep();
@@ -920,63 +900,49 @@
             </div>
             
             <div class="requirements-content">
-                <div class="requirements-box">
-                    <h5>${title}</h5>
+                <div class="requirements-box" style="border: 1px solid #bbb; padding: 24px 32px 18px 32px; border-radius: 8px; background: #fff; margin-bottom: 16px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                    <h5 style="font-size: 1.2em; font-weight: bold; margin-bottom: 10px; text-align: center;">${title}</h5>
                     ${transactionType === 'certification' ? '<p style="margin-bottom: 10px;">Please bring the following upon release:</p>' : ''}
                     
-                    <div class="table-container" style="margin: 10px 0;">
-                        <table class="custom-table" style="font-size: 14px;">
-                            <tbody>
+                    <ul style="margin: 0; padding: 0; list-style: none;">
                                 ${requirements.map((req, index) => {
-                                    let requirementText = req;
-                                    let downloadButton = '';
-                                    
-                                    // Check each form type to see if this requirement matches
-                                    for (const [formKey, formConfig] of Object.entries(DOWNLOAD_FORMS)) {
-                                        if (formConfig.keyPattern.test(req)) {
-                                            // Handle sworn statement with parentheses
-                                            if (formKey === FORM_TYPES.SWORN_STATEMENT) {
-                                                requirementText = req.replace(/\s*\(Download Sworn Statement\)/i, '').trim();
-                                                downloadButton = `<button class="download-btn" style="padding: 4px 8px; font-size: 12px;" onclick="downloadForm('${formKey}')" title="Click to download ${formConfig.title}">
+            let requirementText = req;
+            let downloadButton = '';
+
+            // Check each form type to see if this requirement matches
+            for (const [formKey, formConfig] of Object.entries(DOWNLOAD_FORMS)) {
+                if (formConfig.keyPattern.test(req)) {
+                    // Handle sworn statement with parentheses
+                    if (formKey === FORM_TYPES.SWORN_STATEMENT) {
+                        requirementText = req.replace(/\s*\(Download Sworn Statement\)/i, '').trim();
+                        downloadButton = `<a href="#" onclick="downloadForm('${formKey}'); return false;" style="color: #0056b3; text-decoration: underline; margin-left: 20px;">
                                                     <i class="fas fa-download"></i> Download Sworn Statement
-                                                </button>`;
-                                            }
-                                            // Handle correction form (standalone)
-                                            else if (formKey === FORM_TYPES.CORRECTION_FORM) {
-                                                requirementText = 'Correction Form';
-                                                downloadButton = `<button class="download-btn" style="padding: 4px 8px; font-size: 12px;" onclick="downloadForm('${formKey}')" title="Click to download ${formConfig.title}">
+                                                </a>`;
+                    }
+                    // Handle correction form (standalone)
+                    else if (formKey === FORM_TYPES.CORRECTION_FORM) {
+                        requirementText = 'Correction Form';
+                        downloadButton = `<a href="#" onclick="downloadForm('${formKey}'); return false;" style="color: #0056b3; text-decoration: underline; margin-left: 20px;">
                                                     <i class="fas fa-download"></i> Download Correction Form
-                                                </button>`;
-                                            }
-                                            // Handle untagging form (embedded in text)
-                                            else if (formKey === FORM_TYPES.UNTAGGING_FORM) {
-                                                requirementText = req.replace(/Download Untagging Idle Land Form/i, '').trim();
-                                                downloadButton = `<button class="download-btn" style="padding: 4px 8px; font-size: 12px;" onclick="downloadForm('${formKey}')" title="Click to download ${formConfig.title}">
+                                                </a>`;
+                    }
+                    // Handle untagging form (embedded in text)
+                    else if (formKey === FORM_TYPES.UNTAGGING_FORM) {
+                        requirementText = req.replace(/Download Untagging Idle Land Form/i, '').trim();
+                        downloadButton = `<a href="#" onclick="downloadForm('${formKey}'); return false;" style="color: #0056b3; text-decoration: underline; margin-left: 20px;">
                                                     <i class="fas fa-download"></i> Download Untagging Form
-                                                </button>`;
-                                            }
-                                            break;
-                                        }
-                                    }
-                                    
-                                    let rows = `<tr style="line-height: 1.3;">
-                                        <td style="width: 20px; padding: 8px 4px; vertical-align: top;"><span style="color: #003366; font-weight: bold;">•</span></td>
-                                        <td style="padding: 8px; vertical-align: top;" colspan="2">${requirementText}</td>
-                                    </tr>`;
-                                    
-                                    // Add download button row if there's a download button
-                                    if (downloadButton) {
-                                        rows += `<tr style="line-height: 1.2;">
-                                            <td style="width: 20px; padding: 2px 4px;"></td>
-                                            <td style="padding: 4px 8px;" colspan="2">${downloadButton}</td>
-                                        </tr>`;
-                                    }
-                                    
-                                    return rows;
-                                }).join('')}
-                            </tbody>
-                        </table>
-                    </div>
+                                                </a>`;
+                    }
+                    break;
+                }
+            }
+
+            return `<li style="margin-bottom: 8px; line-height: 1.4; color: #000;">
+                        ${requirementText}
+                        ${downloadButton}
+                    </li>`;
+        }).join('')}
+                    </ul>
                     ${transactionType !== 'certification' ? `
                         <p><strong>Please bring all necessary documents on your scheduled appointment date.</strong></p>
                         <p><strong>Incomplete documents will not be processed.</strong></p>
@@ -1123,9 +1089,20 @@
     async function generateRequestorInfoForm() {
         // Load assessors for the dropdown
         console.log('generateRequestorInfoForm called, loading assessors...');
-        const assessors = await loadAssessors();
-        console.log('Loaded assessors:', assessors);
-        console.log('Number of assessors:', assessors.length);
+        let assessors = [];
+        try {
+            assessors = await loadAssessors();
+            console.log('Loaded assessors:', assessors);
+            console.log('Number of assessors:', assessors ? assessors.length : 0);
+        } catch (error) {
+            console.error('Error loading assessors:', error);
+            assessors = [];
+        }
+
+        // Ensure assessors is always an array
+        if (!Array.isArray(assessors)) {
+            assessors = [];
+        }
 
         // Create the basic form HTML first
         const formHTML = `
@@ -1138,37 +1115,27 @@
             <div class="requestor-form">
                 <div class="form-group">
                     <label for="requestorName">Full Name <span class="required">*</span></label>
-                    <input type="text" id="modalRequestorName" name="requestorName" class="form-control" placeholder="Enter your full name" required>
+                    <input type="text" id="modalRequestorName" name="requestorName" class="form-control" placeholder="Enter your full name" required autocomplete="off">
                 </div>
                 
                 <div class="form-group">
                     <label for="requestorAddress">Address <span class="required">*</span></label>
-                    <input type="text" id="modalRequestorAddress" name="requestorAddress" class="form-control" placeholder="Enter your complete address" required>
+                    <input type="text" id="modalRequestorAddress" name="requestorAddress" class="form-control" placeholder="Enter your complete address" required autocomplete="off">
                 </div>
                 
                 <div class="form-group">
                     <label for="requestorContact">Contact Number <span class="required">*</span></label>
-                    <input type="tel" id="modalContactNumber" name="requestorContact" class="form-control" placeholder="e.g., 09123456789" required>
+                    <input type="tel" id="modalContactNumber" name="requestorContact" class="form-control" placeholder="e.g., 09123456789" required autocomplete="off">
                 </div>
                 
                 <div class="form-group">
                     <label for="requestorEmail">Email Address <span class="required">*</span></label>
-                    <input type="email" id="modalEmailAddress" name="requestorEmail" class="form-control" placeholder="your.email@example.com" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="assignedAssessor">Preferred Assessor (Optional)</label>
-                    <select id="assignedAssessor" name="assignedAssessor" class="form-control">
-                        <option value="">Auto-assign to available assessor</option>
-                    </select>
-                    <small class="form-text">
-                        Leave blank for automatic assignment (${assessors.length} total assessors available)
-                    </small>
+                    <input type="email" id="modalEmailAddress" name="requestorEmail" class="form-control" placeholder="your.email@example.com" required autocomplete="off">
                 </div>
                 
                 <div class="form-group">
                     <label for="requestorPurpose">Purpose <span class="required">*</span></label>
-                    <textarea id="requestorPurpose" name="requestorPurpose" class="form-control" placeholder="Specify the purpose of your request" rows="3" required></textarea>
+                    <textarea id="requestorPurpose" name="requestorPurpose" class="form-control" placeholder="Specify the purpose of your request" rows="3" required autocomplete="off"></textarea>
                 </div>
             </div>
         </div>
@@ -1176,89 +1143,8 @@
 
         // Use setTimeout to populate the dropdown after DOM is created (matching appointment pattern)
         setTimeout(() => {
-            const select = document.getElementById('assignedAssessor');
-            if (select && assessors.length > 0) {
-                console.log('Populating assessor dropdown...');
-
-                // Clear existing options except default
-                select.innerHTML = '<option value="">Auto-assign to available assessor</option>';
-
-                // Separate preferred and other assessors
-                const preferredAssessors = assessors.filter(a => a.is_preferred === true || a.is_preferred === 1 || a.is_preferred === '1');
-                const otherAssessors = assessors.filter(a => !preferredAssessors.includes(a));
-
-                console.log('Preferred assessors:', preferredAssessors);
-                console.log('Other assessors:', otherAssessors);
-
-                // Add preferred assessors group
-                if (preferredAssessors.length > 0) {
-                    const preferredGroup = document.createElement('optgroup');
-                    preferredGroup.label = 'Recommended for this transaction type';
-
-                    preferredAssessors.forEach(assessor => {
-                        const option = document.createElement('option');
-                        option.value = assessor.id;
-                        option.textContent = `✓ ${assessor.firstname} ${assessor.lastname} - ${assessor.department || 'N/A'}`;
-                        option.setAttribute('data-department', assessor.department || '');
-                        option.setAttribute('data-position', assessor.position || '');
-                        preferredGroup.appendChild(option);
-                    });
-
-                    select.appendChild(preferredGroup);
-                }
-
-                // Add other assessors group
-                if (otherAssessors.length > 0) {
-                    const otherGroup = document.createElement('optgroup');
-                    otherGroup.label = 'Other available assessors';
-
-                    otherAssessors.forEach(assessor => {
-                        const option = document.createElement('option');
-                        option.value = assessor.id;
-                        option.textContent = `${assessor.firstname} ${assessor.lastname} - ${assessor.department || 'N/A'}`;
-                        option.setAttribute('data-department', assessor.department || '');
-                        option.setAttribute('data-position', assessor.position || '');
-                        otherGroup.appendChild(option);
-                    });
-
-                    select.appendChild(otherGroup);
-                }
-
-                // If no separation worked, add all assessors
-                if (preferredAssessors.length === 0 && otherAssessors.length === 0) {
-                    console.log('No preferred/other separation, adding all assessors...');
-                    const allGroup = document.createElement('optgroup');
-                    allGroup.label = 'Available assessors';
-
-                    assessors.forEach(assessor => {
-                        const option = document.createElement('option');
-                        option.value = assessor.id;
-                        option.textContent = `${assessor.firstname} ${assessor.lastname} - ${assessor.department || 'N/A'}`;
-                        option.setAttribute('data-department', assessor.department || '');
-                        option.setAttribute('data-position', assessor.position || '');
-                        allGroup.appendChild(option);
-                    });
-
-                    select.appendChild(allGroup);
-                }
-
-                console.log('Assessor dropdown populated with', select.options.length - 1, 'assessors');
-
-                // Update the help text
-                const helpText = select.nextElementSibling;
-                if (helpText && helpText.classList.contains('form-text')) {
-                    helpText.innerHTML = `
-                         ${preferredAssessors.length > 0 ?
-                            `✓ ${preferredAssessors.length} recommended assessors shown first. ` :
-                            ''
-                        }
-                         Leave blank for automatic assignment (${assessors.length} total assessors available)
-                     `;
-                }
-            } else {
-                console.log('No select element found or no assessors to populate');
-            }
-        }, 100);
+            // Preferred Assessor dropdown removed; no population needed
+        }, 0);
 
         return formHTML;
     }
@@ -1808,8 +1694,7 @@
                 address: document.getElementById('modalRequestorAddress')?.value || '',
                 contact: document.getElementById('modalContactNumber')?.value || '',
                 email: document.getElementById('modalEmailAddress')?.value || '',
-                purpose: document.getElementById('requestorPurpose')?.value || '',
-                assignedTo: document.getElementById('assignedAssessor')?.value || ''
+                purpose: document.getElementById('requestorPurpose')?.value || ''
             };
 
             if (transactionType === 'assessment') {
@@ -1930,13 +1815,13 @@
         submitBtn.classList.add('btn-loading');
 
         fetch('<?= base_url('owner/transaction/create') ?>', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify(submitData)
-            })
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(submitData)
+        })
             .then(response => {
                 console.log('Response status:', response.status);
                 if (!response.ok) {
@@ -2006,8 +1891,7 @@
                     requestor_address: assessmentData.requestorInfo?.address || '',
                     contact_number: assessmentData.requestorInfo?.contact || '',
                     email_address: assessmentData.requestorInfo?.email || '',
-                    purpose: assessmentData.requestorInfo?.purpose || '',
-                    assigned_to: assessmentData.requestorInfo?.assignedTo || ''
+                    purpose: assessmentData.requestorInfo?.purpose || ''
                 };
                 break;
 
@@ -2033,8 +1917,7 @@
                     requestor_address: certificationData.requestorInfo?.address || '',
                     contact_number: certificationData.requestorInfo?.contact || '',
                     email_address: certificationData.requestorInfo?.email || '',
-                    purpose: certificationData.requestorInfo?.purpose || '',
-                    assigned_to: certificationData.requestorInfo?.assignedTo || ''
+                    purpose: certificationData.requestorInfo?.purpose || ''
                 };
                 break;
 
@@ -2049,8 +1932,7 @@
                     requestor_address: noPropertyData.requestorInfo?.address || '',
                     contact_number: noPropertyData.requestorInfo?.contact || '',
                     email_address: noPropertyData.requestorInfo?.email || '',
-                    purpose: noPropertyData.requestorInfo?.purpose || '',
-                    assigned_to: noPropertyData.requestorInfo?.assignedTo || ''
+                    purpose: noPropertyData.requestorInfo?.purpose || ''
                 };
                 break;
         }
@@ -2060,29 +1942,17 @@
         Object.keys(submitData).forEach(key => {
             let value = submitData[key];
 
-            // Special handling for assigned_to field - keep null/empty as null for database
-            if (key === 'assigned_to') {
-                cleanedSubmitData[key] = (value && value !== '') ? value : null;
-                return;
-            }
+            // Remove special handling for assigned_to (no longer included)
 
-            // Convert undefined/null to empty string for other fields
             if (value === undefined || value === null) {
                 value = '';
             }
 
-            // Ensure all values are strings
             cleanedSubmitData[String(key)] = String(value);
         });
 
         console.log('Cleaned submit data:', cleanedSubmitData);
         return cleanedSubmitData;
-    } // Load and fill user data in requestor information form
-    function loadAndFillUserData() {
-        // Try to get user data from session or make an API call
-        // For now, we'll leave the fields empty for manual entry
-        // This function can be enhanced to auto-fill user data if available
-        console.log('Loading user data for auto-fill...');
     }
 
     function closeTransactionModal() {
@@ -2128,12 +1998,12 @@
     }
 
     // Initialize modal when document is ready
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Add event listeners for modal functionality
         const modal = document.getElementById('newTransactionModal');
         if (modal) {
             // Prevent closing the modal when clicking outside of its content
-            modal.addEventListener('click', function(event) {
+            modal.addEventListener('click', function (event) {
                 if (event.target === modal) {
                     // Do nothing to keep the modal open (static backdrop behavior)
                 }
@@ -2141,7 +2011,7 @@
         }
 
         // Add event delegation for dynamically created elements
-        document.addEventListener('change', function(event) {
+        document.addEventListener('change', function (event) {
             // Handle certificate copies input changes
             if (event.target.classList.contains('certCopiesInput')) {
                 updateCertificationTotal();
@@ -2424,20 +2294,20 @@
             link.style.display = 'none';
             document.body.appendChild(link);
             link.click();
-            
+
             // Clean up
             setTimeout(() => {
                 document.body.removeChild(link);
             }, 100);
-            
+
             // Show success notification
             if (typeof showAdvancedNotification === 'function') {
                 showAdvancedNotification(`Downloading ${formData.title}...`, 'success', 3000);
             }
-            
+
             // Log download action
             console.log(`Downloaded form: ${formData.title} (${formKey})`);
-            
+
         } catch (error) {
             console.error('Download error:', error);
             if (typeof showAdvancedNotification === 'function') {
@@ -2453,7 +2323,7 @@
 
     // Helper function to check if a requirement has a downloadable form
     function hasDownloadableForm(requirementText) {
-        return Object.values(DOWNLOAD_FORMS).some(form => 
+        return Object.values(DOWNLOAD_FORMS).some(form =>
             form.keyPattern.test(requirementText)
         );
     }

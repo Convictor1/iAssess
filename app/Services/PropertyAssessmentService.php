@@ -187,12 +187,25 @@ class PropertyAssessmentService
      */
     public function getPropertyAssessments(int $propertyId): array
     {
-        return $this->assessmentModel
-            ->select('assessments.*, u.firstname as assessor_firstname, u.lastname as assessor_lastname')
-            ->join('users u', 'u.user_id = assessments.approved_by', 'left')
-            ->where('assessments.property_id', $propertyId)
-            ->orderBy('created_at', 'DESC')
-            ->findAll();
+        try {
+            $assessments = $this->assessmentModel
+                ->select('assessments.*, u.firstname as assessor_firstname, u.lastname as assessor_lastname')
+                ->join('users u', 'u.user_id = assessments.approved_by', 'left')
+                ->where('assessments.property_id', $propertyId)
+                ->orderBy('created_at', 'DESC')
+                ->findAll();
+
+            return [
+                'success' => true,
+                'assessments' => $assessments
+            ];
+        } catch (\Throwable $e) {
+            log_message('error', 'PropertyAssessmentService::getPropertyAssessments error: ' . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Failed to load assessments: ' . $e->getMessage()
+            ];
+        }
     }
 
     /**

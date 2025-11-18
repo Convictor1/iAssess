@@ -46,10 +46,12 @@
         }
 
         .logo {
-            width: 200px;
-            height: 100px;
+            width: 120px;
+            height: 120px;
             margin-top: 20px;
             margin-left: 35px;
+            object-fit: contain;
+            border-radius: 50%;
         }
 
         .image {
@@ -214,7 +216,7 @@
                 <div class="col-lg-6">
                     <div class="card1 pb-5">
                         <div class="row">
-                            <img src="https://i.imgur.com/CXQmsmF.png" class="logo" alt="Logo" />
+                            <img src="<?= base_url('public/asset/img/iassess_icon.png') ?>" class="logo" alt="Logo" />
                         </div>
                         <div class="row px-3 justify-content-center mt-4 mb-5 border-line">
                             <img src="https://i.imgur.com/uNGdWHi.png" class="image" alt="Illustration" />
@@ -254,65 +256,41 @@
                                 <label class="mb-1">
                                     <h6 class="mb-0 text-sm" style="color:#8e1616;">First Name</h6>
                                 </label>
-                                <input
-                                    type="text"
-                                    name="firstname"
-                                    placeholder="First Name"
-                                    value="<?= old('firstname') ?>"
-                                    required>
+                                <input type="text" name="firstname" placeholder="First Name"
+                                    value="<?= old('firstname') ?>" required>
                             </div>
                             <div class="row px-3">
                                 <label class="mb-1">
                                     <h6 class="mb-0 text-sm" style="color:#8e1616;">Last Name</h6>
                                 </label>
-                                <input
-                                    type="text"
-                                    name="lastname"
-                                    placeholder="Last Name"
-                                    value="<?= old('lastname') ?>"
-                                    required>
+                                <input type="text" name="lastname" placeholder="Last Name"
+                                    value="<?= old('lastname') ?>" required>
                             </div>
                             <div class="row px-3">
                                 <label class="mb-1">
                                     <h6 class="mb-0 text-sm" style="color:#8e1616;">Email Address</h6>
                                 </label>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    placeholder="Email"
-                                    value="<?= old('email') ?>"
+                                <input type="email" name="email" placeholder="Email" value="<?= old('email') ?>"
                                     required>
                             </div>
                             <div class="row px-3">
                                 <label class="mb-1">
                                     <h6 class="mb-0 text-sm" style="color:#8e1616;">Phone</h6>
                                 </label>
-                                <input
-                                    type="text"
-                                    name="phone"
-                                    placeholder="Phone"
-                                    value="<?= old('phone') ?>"
+                                <input type="text" name="phone" placeholder="Phone" value="<?= old('phone') ?>"
                                     required>
                             </div>
                             <div class="row px-3">
                                 <label class="mb-1">
                                     <h6 class="mb-0 text-sm" style="color:#8e1616;">Password</h6>
                                 </label>
-                                <input
-                                    type="password"
-                                    name="password"
-                                    placeholder="Password"
-                                    required>
+                                <input type="password" name="password" placeholder="Password" required>
                             </div>
                             <div class="row px-3">
                                 <label class="mb-1">
                                     <h6 class="mb-0 text-sm" style="color:#8e1616;">Confirm Password</h6>
                                 </label>
-                                <input
-                                    type="password"
-                                    name="pass_confirm"
-                                    placeholder="Confirm Password"
-                                    required>
+                                <input type="password" name="pass_confirm" placeholder="Confirm Password" required>
                             </div>
                             <div class="row px-3">
                                 <label class="mb-1">
@@ -321,7 +299,8 @@
                                 <select name="role" class="form-control" required>
                                     <option value="">Select a role</option>
                                     <option value="owner" <?= old('role') == 'owner' ? 'selected' : '' ?>>Owner</option>
-                                    <option value="assessor" <?= old('role') == 'assessor' ? 'selected' : '' ?>>Assessor</option>
+                                    <option value="assessor" <?= old('role') == 'assessor' ? 'selected' : '' ?>>Assessor
+                                    </option>
                                     <option value="admin" <?= old('role') == 'admin' ? 'selected' : '' ?>>Admin</option>
                                 </select>
                             </div>
@@ -332,7 +311,8 @@
 
                         <div class="row mb-4 px-3">
                             <small class="font-weight-bold" style="color:#8e1616;">
-                                Already have an account? <a href="login" style="color:#8e1616; text-decoration: underline;">Login</a>
+                                Already have an account? <a href="login"
+                                    style="color:#8e1616; text-decoration: underline;">Login</a>
                             </small>
                         </div>
                     </div>

@@ -333,6 +333,11 @@
             transition: all 0.2s ease;
             background: white;
             position: relative;
+            user-select: text;
+            /* Allow text selection */
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
         }
 
         .cert-card:hover {
@@ -565,7 +570,8 @@
                             <label for="certification">Certifications</label>
                         </div>
                         <div class="radio-option">
-                            <input type="radio" id="noProperty" name="transactionType" value="Certificate of No Property">
+                            <input type="radio" id="noProperty" name="transactionType"
+                                value="Certificate of No Property">
                             <label for="noProperty">Certificate of No Property</label>
                         </div>
                     </div>
@@ -605,17 +611,20 @@
 
                     <div class="form-group">
                         <label for="owner_name">Owner's Name <span class="required">*</span></label>
-                        <input type="text" class="form-control" id="owner_name" name="owner_name" placeholder="Enter property owner's full name">
+                        <input type="text" class="form-control" id="owner_name" name="owner_name"
+                            placeholder="Enter property owner's full name">
                         <div id="ownerNameError" class="error-msg"></div>
                     </div>
 
                     <div class="form-group">
                         <label for="tax_declaration_nos">Tax Declaration Number</label>
                         <div class="flex-row">
-                            <input type="text" class="form-control" id="tax_declaration_nos" name="tax_declaration_nos" placeholder="e.g., F-001-12345" maxlength="200">
+                            <input type="text" class="form-control" id="tax_declaration_nos" name="tax_declaration_nos"
+                                placeholder="e.g., F-001-12345" maxlength="200">
                             <button type="button" id="addTaxDecBtn" class="btn btn-primary">Add</button>
                         </div>
-                        <small class="text-muted">Maximum 200 characters. You can add multiple tax declaration numbers.</small>
+                        <small class="text-muted">Maximum 200 characters. You can add multiple tax declaration
+                            numbers.</small>
                         <div id="taxDecInputError" class="error-msg"></div>
                     </div>
 
@@ -637,15 +646,18 @@
 
                     <div class="form-group">
                         <label for="title_number">Title Number (T.C.T./C.C.T.)</label>
-                        <input type="text" class="form-control" id="title_number" name="title_number" placeholder="Enter title number">
-                        <small class="text-muted">Required if Tax Declaration Number is not available. Use / as separator for multiple titles.</small>
+                        <input type="text" class="form-control" id="title_number" name="title_number"
+                            placeholder="Enter title number">
+                        <small class="text-muted">Required if Tax Declaration Number is not available. Use / as
+                            separator for multiple titles.</small>
                         <div id="titleNoError" class="error-msg"></div>
                     </div>
 
                     <div class="flex-row">
                         <div class="form-group">
                             <label for="unit_no">Unit No.</label>
-                            <input type="text" class="form-control" id="unit_no" name="unit_no" placeholder="Unit number">
+                            <input type="text" class="form-control" id="unit_no" name="unit_no"
+                                placeholder="Unit number">
                             <small class="text-muted">For condo units only</small>
                         </div>
                         <div class="form-group">
@@ -654,18 +666,21 @@
                         </div>
                         <div class="form-group">
                             <label for="block_no">Block No.</label>
-                            <input type="text" class="form-control" id="block_no" name="block_no" placeholder="Block number">
+                            <input type="text" class="form-control" id="block_no" name="block_no"
+                                placeholder="Block number">
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label for="street">Street Name</label>
-                        <input type="text" class="form-control" id="street" name="street" placeholder="Enter street name">
+                        <input type="text" class="form-control" id="street" name="street"
+                            placeholder="Enter street name">
                     </div>
 
                     <div class="form-group">
                         <label for="location">Location <span class="required">*</span></label>
-                        <input type="text" class="form-control" id="location" name="location" placeholder="Enter property location">
+                        <input type="text" class="form-control" id="location" name="location"
+                            placeholder="Enter property location">
                         <div id="locationError" class="error-msg"></div>
                     </div>
                     <div class="form-group">
@@ -723,38 +738,44 @@
 
                     <div class="form-group">
                         <label for="requestor_name">Full Name <span class="required">*</span></label>
-                        <input type="text" class="form-control" id="requestor_name" name="requestor_name" placeholder="Enter your full name">
+                        <input type="text" class="form-control" id="requestor_name" name="requestor_name"
+                            placeholder="Enter your full name">
                         <div id="requestorNameError" class="error-msg"></div>
                     </div>
 
                     <div class="form-group">
                         <label for="requestor_address">Address <span class="required">*</span></label>
-                        <input type="text" class="form-control" id="requestor_address" name="requestor_address" placeholder="Enter your complete address">
+                        <input type="text" class="form-control" id="requestor_address" name="requestor_address"
+                            placeholder="Enter your complete address">
                         <div id="requestorAddressError" class="error-msg"></div>
                     </div>
 
                     <div class="flex-row">
                         <div class="form-group">
                             <label for="contact_number">Contact Number <span class="required">*</span></label>
-                            <input type="text" class="form-control" id="contact_number" name="contact_number" placeholder="e.g., 09123456789">
+                            <input type="text" class="form-control" id="contact_number" name="contact_number"
+                                placeholder="e.g., 09123456789">
                             <div id="requestorContactError" class="error-msg"></div>
                         </div>
                         <div class="form-group">
                             <label for="email_address">Email Address <span class="required">*</span></label>
-                            <input type="email" class="form-control" id="email_address" name="email_address" placeholder="your.email@example.com">
+                            <input type="email" class="form-control" id="email_address" name="email_address"
+                                placeholder="your.email@example.com">
                             <div id="requestorEmailError" class="error-msg"></div>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label for="purpose">Purpose <span class="required">*</span></label>
-                        <input type="text" class="form-control" id="purpose" name="purpose" placeholder="Specify the purpose of your request">
+                        <input type="text" class="form-control" id="purpose" name="purpose"
+                            placeholder="Specify the purpose of your request">
                         <div id="requestorPurposeError" class="error-msg"></div>
                     </div>
 
                     <div class="step-buttons">
                         <button type="button" class="btn btn-secondary" onclick="prevStep(6)">Back</button>
-                        <button type="button" class="btn btn-primary" onclick="validateRequestorInfo()">Continue</button>
+                        <button type="button" class="btn btn-primary"
+                            onclick="validateRequestorInfo()">Continue</button>
                     </div>.
                 </div> <!-- Step 7: Review & Submission -->
                 <div class="step" id="step7">
@@ -780,9 +801,12 @@
                 <div class="step" id="step8">
                     <h2 class="step-title">PROPERTY VERIFICATION SECTION</h2>
                     <div class="form-group">
-                        <label for="noPropertyNames" style="font-weight: bold; color: #d00;">CERT. OF NO PROPERTY: NAME TO BE SEARCHED *</label>
-                        <p style="margin: 10px 0; color: #666;">Please type name/s to be searched/certified below<br>(for multiple names please use <strong>;</strong> as separator)</p>
-                        <textarea id="noPropertyNames" name="noPropertyNames" placeholder="Enter name/s here..." style="width:100%;height:120px;padding:10px;border:1px solid #ddd;border-radius:4px;"></textarea>
+                        <label for="noPropertyNames" style="font-weight: bold; color: #d00;">CERT. OF NO PROPERTY: NAME
+                            TO BE SEARCHED *</label>
+                        <p style="margin: 10px 0; color: #666;">Please type name/s to be searched/certified
+                            below<br>(for multiple names please use <strong>;</strong> as separator)</p>
+                        <textarea id="noPropertyNames" name="noPropertyNames" placeholder="Enter name/s here..."
+                            style="width:100%;height:120px;padding:10px;border:1px solid #ddd;border-radius:4px;"></textarea>
                     </div>
                     <div class="step-buttons">
                         <button type="button" class="btn btn-secondary" onclick="prevStep(8)">Back</button>
@@ -793,20 +817,25 @@
                 <!-- Step 9: Property Verification (for Certificate of No Property) -->
                 <div class="step" id="step9">
                     <h2 class="step-title">Property Verification</h2>
-                    <div class="alert alert-info" style="background-color:#d1ecf1;border:1px solid #bee5eb;color:#0c5460;padding:15px;border-radius:4px;margin-bottom:20px;">
+                    <div class="alert alert-info"
+                        style="background-color:#d1ecf1;border:1px solid #bee5eb;color:#0c5460;padding:15px;border-radius:4px;margin-bottom:20px;">
                         <strong>Property Verification Process:</strong><br>
-                        The system will verify the provided property names against our records to confirm no ownership exists under your name.
+                        The system will verify the provided property names against our records to confirm no ownership
+                        exists under your name.
                     </div>
                     <div class="form-group">
                         <label>Verification Status:</label>
-                        <div id="verificationResults" style="padding:15px;background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;">
+                        <div id="verificationResults"
+                            style="padding:15px;background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;">
                             <p>Click "Verify Properties" to check the provided property names.</p>
                         </div>
                     </div>
                     <div class="step-buttons">
                         <button type="button" class="btn btn-secondary" onclick="prevStep(9)">Back</button>
-                        <button type="button" class="btn btn-info" onclick="verifyProperties()">Verify Properties</button>
-                        <button type="button" class="btn btn-primary" onclick="nextStep(9)" id="continueAfterVerification" style="display:none;">Continue</button>
+                        <button type="button" class="btn btn-info" onclick="verifyProperties()">Verify
+                            Properties</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(9)"
+                            id="continueAfterVerification" style="display:none;">Continue</button>
                     </div>
                 </div>
             </form>
@@ -832,7 +861,9 @@
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
                     <div style="margin-bottom: 10px;">
                         <strong>Reference Number:</strong>
-                        <div id="modalRefNo" style="font-family: monospace; font-size: 18px; font-weight: bold; color: #003366; margin-top: 5px;"></div>
+                        <div id="modalRefNo"
+                            style="font-family: monospace; font-size: 18px; font-weight: bold; color: #003366; margin-top: 5px;">
+                        </div>
                     </div>
                     <div style="margin-bottom: 10px;">
                         <strong>Appointment Date:</strong>
@@ -1036,7 +1067,7 @@
             <label><input type='radio' id='assess_untagging' name='assessmentType' value='untagging'> Others: Untagging of Idle Land</label><br>
             <label><input type='radio' id='assess_undeclared' name='assessmentType' value='undeclared'> Others: Undeclared Land/Revision</label><br>`;
                     document.querySelectorAll('input[name="assessmentType"]').forEach(r => {
-                        r.onclick = function() {
+                        r.onclick = function () {
                             formData.assessmentType = this.value;
                         };
                     });
@@ -1154,7 +1185,7 @@
             </div>
             <div id='certErrorMsg' class='error-msg'></div>`; // Card click logic
                     document.querySelectorAll('.cert-card').forEach((card) => {
-                        card.addEventListener('click', function(e) {
+                        card.addEventListener('click', function (e) {
                             // Don't trigger if clicking on input fields or select
                             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
 
@@ -1189,7 +1220,7 @@
 
                     // Dropdown change logic for "Others"
                     document.querySelectorAll('.otherCertInput').forEach((dropdown) => {
-                        dropdown.addEventListener('change', function() {
+                        dropdown.addEventListener('change', function () {
                             const card = dropdown.closest('.cert-card');
                             const customInput = card.querySelector('.customCertInput');
 
@@ -1205,7 +1236,7 @@
                         });
                     }); // Checkbox logic (keep existing functionality)
                     document.querySelectorAll('.certType').forEach((cb, idx) => {
-                        cb.onchange = function() {
+                        cb.onchange = function () {
                             const card = cb.closest('.cert-card');
                             const numInput = card.querySelector('.certCopiesInput');
                             const otherInput = card.querySelector('.otherCertInput');
@@ -1233,7 +1264,7 @@
                     }); // Store number of copies in formData.certCopies on input
                     if (!formData.certCopies) formData.certCopies = {};
                     document.querySelectorAll('.certCopiesInput').forEach((input, idx) => {
-                        input.addEventListener('input', function() {
+                        input.addEventListener('input', function () {
                             const card = input.closest('.cert-card');
                             const cb = card.querySelector('.certType');
                             if (cb && cb.checked) {
@@ -1259,7 +1290,7 @@
 
                     // For 'Others' dropdown, update key in formData.certCopies when selection changes
                     document.querySelectorAll('.otherCertInput').forEach((dropdown, idx) => {
-                        dropdown.addEventListener('change', function() {
+                        dropdown.addEventListener('change', function () {
                             const card = dropdown.closest('.cert-card');
                             const cb = card.querySelector('.certType');
                             const numInput = card.querySelector('.certCopiesInput');
@@ -1279,7 +1310,7 @@
 
                     // For custom text input, update key when text changes
                     document.querySelectorAll('.customCertInput').forEach((input, idx) => {
-                        input.addEventListener('input', function() {
+                        input.addEventListener('input', function () {
                             const card = input.closest('.cert-card');
                             const cb = card.querySelector('.certType');
                             const numInput = card.querySelector('.certCopiesInput');
@@ -1532,7 +1563,7 @@
                         const radios = document.getElementsByName('tracebackYearOption');
                         const yearInput = document.getElementById('tracebackYearInput');
                         radios.forEach(radio => {
-                            radio.onchange = function() {
+                            radio.onchange = function () {
                                 if (this.value === 'others') {
                                     yearInput.disabled = false;
                                     yearInput.focus();
@@ -1643,37 +1674,37 @@
                             <div style="padding: 20px;">`;
 
                     const propertyFields = [{
-                            id: 'owner_name',
-                            label: "Owner's Name"
-                        },
-                        {
-                            id: 'title_number',
-                            label: 'Title Number'
-                        },
-                        {
-                            id: 'unit_no',
-                            label: 'Unit No.'
-                        },
-                        {
-                            id: 'lot_no',
-                            label: 'Lot No.'
-                        },
-                        {
-                            id: 'block_no',
-                            label: 'Block No.'
-                        },
-                        {
-                            id: 'street',
-                            label: 'Street'
-                        },
-                        {
-                            id: 'location',
-                            label: 'Location'
-                        },
-                        {
-                            id: 'barangay',
-                            label: 'Barangay'
-                        }
+                        id: 'owner_name',
+                        label: "Owner's Name"
+                    },
+                    {
+                        id: 'title_number',
+                        label: 'Title Number'
+                    },
+                    {
+                        id: 'unit_no',
+                        label: 'Unit No.'
+                    },
+                    {
+                        id: 'lot_no',
+                        label: 'Lot No.'
+                    },
+                    {
+                        id: 'block_no',
+                        label: 'Block No.'
+                    },
+                    {
+                        id: 'street',
+                        label: 'Street'
+                    },
+                    {
+                        id: 'location',
+                        label: 'Location'
+                    },
+                    {
+                        id: 'barangay',
+                        label: 'Barangay'
+                    }
                     ];
 
                     propertyFields.forEach((field, index) => {
@@ -1865,25 +1896,25 @@
                             <div style="padding: 20px;">`;
 
                 const requestorFields = [{
-                        id: 'requestor_name',
-                        label: 'Full Name'
-                    },
-                    {
-                        id: 'requestor_address',
-                        label: 'Address'
-                    },
-                    {
-                        id: 'contact_number',
-                        label: 'Contact Number'
-                    },
-                    {
-                        id: 'email_address',
-                        label: 'Email Address'
-                    },
-                    {
-                        id: 'purpose',
-                        label: 'Purpose'
-                    }
+                    id: 'requestor_name',
+                    label: 'Full Name'
+                },
+                {
+                    id: 'requestor_address',
+                    label: 'Address'
+                },
+                {
+                    id: 'contact_number',
+                    label: 'Contact Number'
+                },
+                {
+                    id: 'email_address',
+                    label: 'Email Address'
+                },
+                {
+                    id: 'purpose',
+                    label: 'Purpose'
+                }
                 ];
 
                 requestorFields.forEach((field, index) => {
@@ -1920,7 +1951,7 @@
 
             // Add dynamic Tax Dec table logic
             let taxDecList = [];
-            document.getElementById('addTaxDecBtn').onclick = function() {
+            document.getElementById('addTaxDecBtn').onclick = function () {
 
                 const input = document.getElementById('tax_declaration_nos');
                 const val = input.value.trim();
@@ -1956,7 +1987,7 @@
                 tbody.innerHTML = '';
                 taxDecList.forEach((td, i) => {
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td style='text-align:center;'>${i+1}</td><td>${td}</td><td><button type='button' onclick='removeTaxDec(${i})' style='background:#e53935;color:#fff;padding:4px 12px;border:none;border-radius:4px;'>Remove</button></td>`;
+                    tr.innerHTML = `<td style='text-align:center;'>${i + 1}</td><td>${td}</td><td><button type='button' onclick='removeTaxDec(${i})' style='background:#e53935;color:#fff;padding:4px 12px;border:none;border-radius:4px;'>Remove</button></td>`;
                     tbody.appendChild(tr);
                 });
             }
@@ -2134,7 +2165,7 @@
 
             // Override form submit for AJAX
             const form = document.getElementById('multiStepForm');
-            form.addEventListener('submit', function(e) {
+            form.addEventListener('submit', function (e) {
                 e.preventDefault();
                 let payload = {};
                 // Assessment Transaction
@@ -2223,14 +2254,14 @@
                 submitBtn.textContent = 'Submitting...';
 
                 fetch('<?= base_url('application/submit') ?>', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-CSRF-TOKEN': csrfToken
-                        },
-                        body: JSON.stringify(payload)
-                    })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify(payload)
+                })
                     .then(response => {
                         console.log('Response Status:', response.status);
                         if (!response.ok) {
@@ -2305,7 +2336,7 @@
             }
 
             // Initialize the form when page loads
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 // Start with step 1 and set up required attributes
                 showStep(1);
             });

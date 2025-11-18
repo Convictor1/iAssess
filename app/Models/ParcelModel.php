@@ -15,18 +15,16 @@ class ParcelModel extends Model
 
     protected $allowedFields = [
         'pin',
-        'td_no',
-        'owner_id',
-        'province_code',
-        'municipality_code',
-        'barangay_code',
-        'section_code',
-        'parcel_number',
+        'user_id',
+        'property_id',
+        'barangay',
         'lot_number',
         'block_number',
         'survey_number',
         'title_number',
         'geometry',
+        'coordinates',
+        'bearing_distance_data',
         'area_sqm',
         'perimeter_m',
         'land_use',
@@ -41,20 +39,18 @@ class ParcelModel extends Model
         'years_unpaid',
         'delinquent_amount',
         'street_address',
-        'boundaries_north',
-        'boundaries_south',
-        'boundaries_east',
-        'boundaries_west',
         'year_constructed',
         'building_area_sqm',
         'no_of_floors',
-        'property_images',
         'documents',
         'remarks',
         'status',
+        'assignment_status',
         'mapped_by',
         'verified_by',
-        'verified_at'
+        'created_by_user_id',
+        'verified_at',
+        'property_images'
     ];
 
     protected $useTimestamps = true;
@@ -64,22 +60,20 @@ class ParcelModel extends Model
 
     protected $validationRules = [
         'pin' => 'required|max_length[50]|is_unique[parcels.pin,id,{id}]',
-        'td_no' => 'permit_empty|max_length[50]|is_unique[parcels.td_no,id,{id}]',
-        'owner_id' => 'required|integer|is_not_unique[property_owners.id]',
-        'province_code' => 'required|max_length[10]',
-        'municipality_code' => 'required|max_length[10]',
-        'barangay_code' => 'required|max_length[10]',
-        'section_code' => 'required|max_length[10]',
-        'parcel_number' => 'required|max_length[10]',
+        'user_id' => 'permit_empty|integer|is_not_unique[users.user_id]',
+        'property_id' => 'permit_empty|integer|is_not_unique[properties.id]',
+        'barangay' => 'permit_empty|max_length[100]',
         'geometry' => 'required',
         'area_sqm' => 'required|decimal|greater_than[0]',
         'land_use' => 'required|max_length[50]',
         'property_type' => 'required|in_list[residential,commercial,industrial,agricultural,institutional,recreational,other]',
-        'market_value' => 'required|decimal|greater_than_equal_to[0]',
-        'assessed_value' => 'required|decimal|greater_than_equal_to[0]',
-        'assessment_level' => 'required|decimal|greater_than[0]|less_than_equal_to[100]',
+        'market_value' => 'permit_empty|decimal|greater_than_equal_to[0]',
+        'assessed_value' => 'permit_empty|decimal|greater_than_equal_to[0]',
+        'assessment_level' => 'permit_empty|decimal|greater_than[0]|less_than_equal_to[100]',
         'payment_status' => 'permit_empty|in_list[paid,unpaid,partial,delinquent]',
-        'status' => 'permit_empty|in_list[active,inactive,disputed,consolidated,subdivided]'
+        'status' => 'permit_empty|in_list[active,inactive,disputed,consolidated,subdivided]',
+        'assignment_status' => 'permit_empty|in_list[unassigned,assigned,pending_verification]',
+        'property_images' => 'permit_empty|integer|is_not_unique[property_images.id]'
     ];
 
     protected $validationMessages = [
@@ -87,12 +81,11 @@ class ParcelModel extends Model
             'required' => 'Property Index Number (PIN) is required',
             'is_unique' => 'PIN already exists in the system'
         ],
-        'td_no' => [
-            'is_unique' => 'Tax Declaration Number already exists'
+        'user_id' => [
+            'is_not_unique' => 'Invalid user selected as owner'
         ],
-        'owner_id' => [
-            'required' => 'Property owner is required',
-            'is_not_unique' => 'Invalid property owner selected'
+        'property_id' => [
+            'is_not_unique' => 'Invalid property reference'
         ],
         'geometry' => [
             'required' => 'Property boundary coordinates are required'
@@ -100,6 +93,9 @@ class ParcelModel extends Model
         'area_sqm' => [
             'required' => 'Property area is required',
             'greater_than' => 'Property area must be greater than 0'
+        ],
+        'property_images' => [
+            'is_not_unique' => 'Invalid property image reference'
         ]
     ];
 
@@ -107,8 +103,24 @@ class ParcelModel extends Model
     public function getWithOwner($id = null)
     {
         $builder = $this->db->table($this->table . ' p')
-            ->select('p.*, po.name as owner_name, po.address as owner_address, po.contact_number, po.email, po.owner_type')
-            ->join('property_owners po', 'p.owner_id = po.id', 'left');
+            ->select('p.*, CONCAT(u.firstname, " ", u.lastname) as owner_name, u.address_line1 as owner_address, u.phone as contact_number, u.email, u.role as owner_type,
+                     ST_AsGeoJSON(p.geometry) as geojson')
+            ->join('users u', 'p.user_id = u.user_id', 'left');
+
+        if ($id !== null) {
+            return $builder->where('p.id', $id)->get()->getRowArray();
+        }
+
+        return $builder->get()->getResultArray();
+    }
+
+    public function getWithOwnerAndImages($id = null)
+    {
+        $builder = $this->db->table($this->table . ' p')
+            ->select('p.*, CONCAT(u.firstname, " ", u.lastname) as owner_name, u.address_line1 as owner_address, u.phone as contact_number, u.email, u.role as owner_type,
+                     pi.image_filename, pi.image_path, pi.image_category, pi.is_approved as image_approved')
+            ->join('users u', 'p.user_id = u.user_id', 'left')
+            ->join('property_images pi', 'p.property_images = pi.id', 'left');
 
         if ($id !== null) {
             return $builder->where('p.id', $id)->get()->getRowArray();
@@ -120,8 +132,8 @@ class ParcelModel extends Model
     public function getWithPaymentHistory($id)
     {
         return $this->db->table($this->table . ' p')
-            ->select('p.*, po.name as owner_name, tp.tax_year, tp.payment_status as yearly_status, tp.payment_date, tp.total_amount, tp.paid_amount')
-            ->join('property_owners po', 'p.owner_id = po.id', 'left')
+            ->select('p.*, CONCAT(u.firstname, " ", u.lastname) as owner_name, tp.tax_year, tp.payment_status as yearly_status, tp.payment_date, tp.total_amount, tp.paid_amount')
+            ->join('users u', 'p.user_id = u.user_id', 'left')
             ->join('tax_payments tp', 'p.id = tp.parcel_id', 'left')
             ->where('p.id', $id)
             ->orderBy('tp.tax_year', 'DESC')
@@ -136,40 +148,168 @@ class ParcelModel extends Model
             return null;
         }
 
-        $images = $this->db->table('property_images')
-            ->where('parcel_id', $id)
-            ->where('status', 'active')
-            ->orderBy('created_at', 'DESC')
-            ->get()
-            ->getResultArray();
+        // Get the specific image referenced by property_images column
+        if (!empty($parcel['property_images'])) {
+            $image = $this->db->table('property_images')
+                ->where('id', $parcel['property_images'])
+                ->where('is_approved', 1)
+                ->get()
+                ->getRowArray();
 
-        $parcel['images'] = $images;
+            $parcel['primary_image'] = $image;
+        } else {
+            $parcel['primary_image'] = null;
+        }
+
+        // Also get all images for the related property (if property_id exists)
+        if (!empty($parcel['property_id'])) {
+            $allImages = $this->db->table('property_images')
+                ->where('property_id', $parcel['property_id'])
+                ->where('is_approved', 1)
+                ->orderBy('image_order', 'ASC')
+                ->orderBy('created_at', 'ASC')
+                ->get()
+                ->getResultArray();
+
+            $parcel['all_images'] = $allImages;
+        } else {
+            $parcel['all_images'] = [];
+        }
+
         return $parcel;
+    }
+
+    public function setPrimaryImage($parcelId, $imageId)
+    {
+        // Validate that the image exists and is approved
+        $image = $this->db->table('property_images')
+            ->where('id', $imageId)
+            ->where('is_approved', 1)
+            ->get()
+            ->getRowArray();
+
+        if (!$image) {
+            return false;
+        }
+
+        // Update the parcel with the primary image reference
+        return $this->update($parcelId, ['property_images' => $imageId]);
+    }
+
+    public function removePrimaryImage($parcelId)
+    {
+        return $this->update($parcelId, ['property_images' => null]);
+    }
+
+    // Enhanced image management methods
+    public function getAllImagesWithDetails($parcelId)
+    {
+        $parcel = $this->find($parcelId);
+        if (!$parcel) {
+            return null;
+        }
+
+        $imagesModel = new \App\Models\PropertyImagesModel();
+
+        // Get all images for the related property
+        $allImages = [];
+        if (!empty($parcel['property_id'])) {
+            $allImages = $imagesModel->getByProperty($parcel['property_id']);
+        }
+
+        // Get the primary image details
+        $primaryImage = null;
+        if (!empty($parcel['property_images'])) {
+            $primaryImage = $imagesModel->getWithDetails($parcel['property_images']);
+        }
+
+        return [
+            'primary_image' => $primaryImage,
+            'all_images' => $allImages,
+            'total_count' => count($allImages),
+            'approved_count' => count(array_filter($allImages, fn($img) => $img['is_approved'] == 1))
+        ];
+    }
+
+    public function setPrimaryImageFromProperty($parcelId)
+    {
+        $parcel = $this->find($parcelId);
+        if (!$parcel || !$parcel['property_id']) {
+            return false;
+        }
+
+        $imagesModel = new \App\Models\PropertyImagesModel();
+        $primaryImage = $imagesModel->getPrimaryImage($parcel['property_id']);
+
+        if ($primaryImage) {
+            return $this->update($parcelId, ['property_images' => $primaryImage['id']]);
+        }
+
+        return false;
+    }
+
+    public function getImagesByCategory($parcelId, $category = null)
+    {
+        $parcel = $this->find($parcelId);
+        if (!$parcel || !$parcel['property_id']) {
+            return [];
+        }
+
+        $imagesModel = new \App\Models\PropertyImagesModel();
+
+        if ($category) {
+            return $imagesModel->getByCategory($parcel['property_id'], $category);
+        }
+
+        return $imagesModel->getByProperty($parcel['property_id'], true);
+    }
+
+    public function getImageStatistics($parcelId)
+    {
+        $parcel = $this->find($parcelId);
+        if (!$parcel || !$parcel['property_id']) {
+            return null;
+        }
+
+        $imagesModel = new \App\Models\PropertyImagesModel();
+        return $imagesModel->getStatistics($parcel['property_id']);
+    }
+
+    public function hasImages($parcelId, $approvedOnly = true)
+    {
+        $parcel = $this->find($parcelId);
+        if (!$parcel || !$parcel['property_id']) {
+            return false;
+        }
+
+        $imagesModel = new \App\Models\PropertyImagesModel();
+        $images = $imagesModel->getByProperty($parcel['property_id'], $approvedOnly);
+
+        return count($images) > 0;
     }
 
     // Search methods
     public function searchParcels($searchTerm, $filters = [])
     {
         $builder = $this->db->table($this->table . ' p')
-            ->select('p.*, po.name as owner_name, ad.name as barangay_name')
-            ->join('property_owners po', 'p.owner_id = po.id', 'left')
-            ->join('administrative_divisions ad', 'p.barangay_code = SUBSTRING(ad.code, -3) AND ad.type = "barangay"', 'left');
+            ->select('p.*, CONCAT(u.firstname, " ", u.lastname) as owner_name, p.barangay as barangay_name, ST_AsGeoJSON(p.geometry) as geojson')
+            ->join('users u', 'p.user_id = u.user_id', 'left');
 
-        // Text search
+        // Text search - also search owner name
         if (!empty($searchTerm)) {
             $builder->groupStart()
                 ->like('p.pin', $searchTerm)
-                ->orLike('p.td_no', $searchTerm)
-                ->orLike('po.name', $searchTerm)
                 ->orLike('p.street_address', $searchTerm)
                 ->orLike('p.lot_number', $searchTerm)
                 ->orLike('p.block_number', $searchTerm)
+                ->orLike('u.firstname', $searchTerm)
+                ->orLike('u.lastname', $searchTerm)
                 ->groupEnd();
         }
 
         // Apply filters
-        if (!empty($filters['barangay_code'])) {
-            $builder->where('p.barangay_code', $filters['barangay_code']);
+        if (!empty($filters['barangay'])) {
+            $builder->where('p.barangay', $filters['barangay']);
         }
         if (!empty($filters['property_type'])) {
             $builder->where('p.property_type', $filters['property_type']);
@@ -205,9 +345,9 @@ class ParcelModel extends Model
         $geometry = "POLYGON(({$bounds['sw_lng']} {$bounds['sw_lat']}, {$bounds['ne_lng']} {$bounds['sw_lat']}, {$bounds['ne_lng']} {$bounds['ne_lat']}, {$bounds['sw_lng']} {$bounds['ne_lat']}, {$bounds['sw_lng']} {$bounds['sw_lat']}))";
 
         return $this->db->query("
-            SELECT p.*, po.name as owner_name, ST_AsGeoJSON(p.geometry) as geojson
+            SELECT p.*, CONCAT(u.firstname, ' ', u.lastname) as owner_name, ST_AsGeoJSON(p.geometry) as geojson
             FROM {$this->table} p
-            LEFT JOIN property_owners po ON p.owner_id = po.id
+            LEFT JOIN users u ON p.user_id = u.user_id
             WHERE ST_Intersects(p.geometry, ST_GeomFromText(?))
             AND p.status = 'active'
             ORDER BY p.pin
@@ -235,10 +375,10 @@ class ParcelModel extends Model
     public function getNearbyParcels($parcelId, $distance = 100)
     {
         return $this->db->query("
-            SELECT p2.*, po.name as owner_name,
+            SELECT p2.*, CONCAT(u.firstname, ' ', u.lastname) as owner_name,
                    ST_Distance(p1.geometry, p2.geometry) as distance_m
             FROM {$this->table} p1, {$this->table} p2
-            LEFT JOIN property_owners po ON p2.owner_id = po.id
+            LEFT JOIN users u ON p2.user_id = u.user_id
             WHERE p1.id = ?
             AND p2.id != ?
             AND ST_DWithin(p1.geometry, p2.geometry, ?)
@@ -266,8 +406,8 @@ class ParcelModel extends Model
             ->where('p.status', 'active');
 
         // Apply filters
-        if (!empty($filters['barangay_code'])) {
-            $builder->where('p.barangay_code', $filters['barangay_code']);
+        if (!empty($filters['barangay'])) {
+            $builder->where('p.barangay', $filters['barangay']);
         }
         if (!empty($filters['property_type'])) {
             $builder->where('p.property_type', $filters['property_type']);
@@ -283,8 +423,8 @@ class ParcelModel extends Model
     {
         return $this->db->query("
             SELECT 
-                p.barangay_code,
-                ad.name as barangay_name,
+                p.barangay,
+                p.barangay as barangay_name,
                 COUNT(*) as total_parcels,
                 SUM(p.area_sqm) as total_area_sqm,
                 SUM(p.assessed_value) as total_assessed_value,
@@ -292,10 +432,9 @@ class ParcelModel extends Model
                 SUM(CASE WHEN p.payment_status = 'delinquent' THEN 1 ELSE 0 END) as delinquent_parcels,
                 ROUND((SUM(CASE WHEN p.payment_status = 'paid' THEN 1 ELSE 0 END) / COUNT(*)) * 100, 2) as payment_rate
             FROM {$this->table} p
-            LEFT JOIN administrative_divisions ad ON p.barangay_code = SUBSTRING(ad.code, -3) AND ad.type = 'barangay'
             WHERE p.status = 'active'
-            GROUP BY p.barangay_code, ad.name
-            ORDER BY ad.name
+            GROUP BY p.barangay
+            ORDER BY p.barangay
         ")->getResultArray();
     }
 
@@ -305,54 +444,55 @@ class ParcelModel extends Model
 
         return $this->db->query("
             SELECT 
-                p.barangay_code,
-                ad.name as barangay_name,
+                p.barangay,
+                p.barangay as barangay_name,
                 COUNT(DISTINCT p.id) as total_parcels,
                 SUM(tp.total_amount) as total_due,
                 SUM(tp.paid_amount) as total_collected,
                 SUM(tp.balance) as total_balance,
                 ROUND((SUM(tp.paid_amount) / SUM(tp.total_amount)) * 100, 2) as collection_rate
             FROM {$this->table} p
-            LEFT JOIN administrative_divisions ad ON p.barangay_code = SUBSTRING(ad.code, -3) AND ad.type = 'barangay'
             LEFT JOIN tax_payments tp ON p.id = tp.parcel_id AND tp.tax_year = ?
             WHERE p.status = 'active'
-            GROUP BY p.barangay_code, ad.name
+            GROUP BY p.barangay
             ORDER BY collection_rate DESC
         ", [$year])->getResultArray();
     }
 
     // PIN generation method
-    public function generatePIN($provinceCode, $municipalityCode, $barangayCode, $sectionCode)
+    public function generatePIN($barangay = null)
     {
-        // Get the next parcel number for this section
+        // Get the next parcel number for this barangay
         $lastParcel = $this->db->table($this->table)
-            ->select('parcel_number')
-            ->where('province_code', $provinceCode)
-            ->where('municipality_code', $municipalityCode)
-            ->where('barangay_code', $barangayCode)
-            ->where('section_code', $sectionCode)
-            ->orderBy('parcel_number', 'DESC')
+            ->select('pin')
+            ->where('barangay', $barangay)
+            ->orderBy('id', 'DESC')
             ->limit(1)
             ->get()
             ->getRowArray();
 
-        $nextNumber = $lastParcel ? intval($lastParcel['parcel_number']) + 1 : 1;
-        $parcelNumber = str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+        $nextNumber = 1;
+        if ($lastParcel && preg_match('/IRG-(\d{4})-(\d+)/', $lastParcel['pin'], $matches)) {
+            $nextNumber = intval($matches[2]) + 1;
+        }
 
-        return "{$provinceCode}-{$municipalityCode}-{$barangayCode}-{$sectionCode}-{$parcelNumber}";
+        $year = date('Y');
+        $parcelNumber = str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+
+        return "IRG-{$year}-{$parcelNumber}";
     }
 
     // GeoJSON export
     public function exportGeoJSON($filters = [])
     {
         $builder = $this->db->table($this->table . ' p')
-            ->select('p.*, po.name as owner_name, ST_AsGeoJSON(p.geometry) as geojson')
-            ->join('property_owners po', 'p.owner_id = po.id', 'left')
+            ->select('p.*, CONCAT(u.firstname, " ", u.lastname) as owner_name, ST_AsGeoJSON(p.geometry) as geojson')
+            ->join('users u', 'p.user_id = u.user_id', 'left')
             ->where('p.status', 'active');
 
         // Apply filters
-        if (!empty($filters['barangay_code'])) {
-            $builder->where('p.barangay_code', $filters['barangay_code']);
+        if (!empty($filters['barangay'])) {
+            $builder->where('p.barangay', $filters['barangay']);
         }
         if (!empty($filters['property_type'])) {
             $builder->where('p.property_type', $filters['property_type']);

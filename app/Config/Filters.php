@@ -53,7 +53,7 @@ class Filters extends BaseFilters
      */
     public array $required = [
         'before' => [
-            'forcehttps', // Force Global Secure Requests
+            // 'forcehttps', // Force Global Secure Requests - Disabled for HTTP mobile API
             'pagecache',  // Web Page Caching
         ],
         'after' => [

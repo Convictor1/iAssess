@@ -291,10 +291,12 @@
                     Administrative PIN is required to proceed.
                 </div>
                 <form id="pinVerificationForm">
+                    <!-- Hidden username field for accessibility -->
+                    <input type="text" name="username" style="display: none;" autocomplete="username">
                     <div class="mb-3">
                         <label for="adminPin" class="form-label">Administrative PIN</label>
                         <input type="password" class="form-control" id="adminPin" placeholder="Enter administrative PIN"
-                            maxlength="4" required>
+                            maxlength="4" autocomplete="new-password" required>
                         <div class="form-text">Enter the 4-digit administrative PIN to authorize this action.</div>
                     </div>
                     <div id="pinError" class="alert alert-danger d-none" role="alert">
@@ -1068,10 +1070,7 @@
     function downloadTransaction(transactionId) {
         // Download transaction document
         window.location.href = `<?= base_url('assessor/transactions/') ?>${transactionId}/download`;
-    }
-
-    /**
-     * Open transaction detail modal
+    }      /*       * * Open transaction detail modal
      */
     function openTransactionDetail(transactionId) {
         const modal = new bootstrap.Modal(document.getElementById('transactionDetailModal'));
